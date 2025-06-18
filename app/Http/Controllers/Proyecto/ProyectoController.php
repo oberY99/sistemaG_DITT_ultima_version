@@ -37,7 +37,110 @@ class ProyectoController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // Validación principal
+        $validated = $request->validate([
+            'titulo' => 'required|string|max:255',
+            'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
+            'nombre_comercial' => 'nullable|string|max:255',
+            'id_escuela' => 'required|exists:escuela,id_escuela',
+            'id_tipo_proyecto' => 'required|exists:tipo_proyecto,id_tipo_proyecto',
+            'id_trl' => 'nullable|exists:trl,id',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'nullable|date|after:fecha_inicio',
+            'presupuesto' => 'nullable|numeric|min:0',
+            'problema' => 'required|string',
+            'beneficiario' => 'required|string',
+            'solucion' => 'required|string',
+            'descripcion' => 'required|string',
+            'id_asesor' => 'required|exists:asesor,asesor_id',
+            'integrantes' => 'required|array|min:1',
+            'integrantes.*.dni' => 'required|digits:8',
+            'integrantes.*.nombres' => 'required|string',
+            'integrantes.*.id_rol_proyecto' => 'required|exists:rol_proyecto,id_rol_proyecto',
+        ], [
+            'titulo.required' => 'El título del proyecto es obligatorio',
+            'id_linea_investigacion.required' => 'Debe seleccionar una línea de investigación',
+            'id_escuela.required' => 'Debe seleccionar una escuela',
+            'id_tipo_proyecto.required' => 'Debe seleccionar un tipo de proyecto',
+            'fecha_inicio.required' => 'La fecha de inicio es obligatoria',
+            'problema.required' => 'El problema es obligatorio',
+            'beneficiario.required' => 'El beneficiario directo es obligatorio',
+            'solucion.required' => 'La solución propuesta es obligatoria',
+            'descripcion.required' => 'La descripción es obligatoria',
+            'id_asesor.required' => 'Debe seleccionar un docente asesor',
+            'integrantes.required' => 'Debe agregar al menos un integrante',
+        ]);
+
+        // Validación avanzada: unicidad de integrantes (DNI único por proyecto)
+        $dnis = array_column($request->input('integrantes', []), 'dni');
+        if (count($dnis) !== count(array_unique($dnis))) {
+            return response()->json([
+                'errors' => [
+                    'integrantes' => ['No puede haber integrantes con el mismo DNI en el proyecto.']
+                ]
+            ], 422);
+        }
+        // Validar que el asesor no esté como integrante
+        $asesorDni = \App\Models\Asesor::find($validated['id_asesor'])?->persona?->nro_doc;
+        if ($asesorDni && in_array($asesorDni, $dnis)) {
+            return response()->json([
+                'errors' => [
+                    'id_asesor' => ['El asesor no puede ser también integrante.']
+                ]
+            ], 422);
+        }
+        // Validación condicional: TRL obligatorio si tipo de proyecto requiere
+        $tipoProyecto = \App\Models\TipoProyecto::find($validated['id_tipo_proyecto']);
+        if ($tipoProyecto && $tipoProyecto->requiere_trl && !$validated['id_trl']) {
+            return response()->json([
+                'errors' => [
+                    'id_trl' => ['Debe seleccionar un TRL para este tipo de proyecto.']
+                ]
+            ], 422);
+        }
+        try {
+            \DB::beginTransaction();
+            // Crear proyecto
+            $proyecto = new \App\Models\Proyecto();
+            $proyecto->fill($validated);
+            $proyecto->save();
+            // Sincronizar integrantes
+            $integrantesData = $request->input('integrantes', []);
+            $integrantesIds = [];
+            foreach ($integrantesData as $integrante) {
+                // Buscar o crear persona
+                $persona = \App\Models\Persona::firstOrCreate(
+                    ['nro_doc' => $integrante['dni']],
+                    ['nombres' => $integrante['nombres']]
+                );
+                // Crear integrante
+                $integranteModel = new \App\Models\Integrante([
+                    'id_proyecto' => $proyecto->id_proyecto,
+                    'id_persona' => $persona->id_persona,
+                    'id_rol_proyecto' => $integrante['id_rol_proyecto'],
+                ]);
+                $integranteModel->save();
+                $integrantesIds[] = $integranteModel->id;
+            }
+            // Asignar asesor
+            $proyecto->id_asesor = $validated['id_asesor'];
+            $proyecto->save();
+            \DB::commit();
+            return response()->json([
+                'success' => true,
+                'message' => 'Proyecto registrado exitosamente',
+                'redirect' => route('proyectos.index'),
+                'proyecto_id' => $proyecto->id_proyecto,
+                'id' => $proyecto->id_proyecto
+            ]);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al registrar el proyecto: ' . $e->getMessage(),
+                'errors' => ['general' => [$e->getMessage()]]
+            ], 500);
+        }
     }
 
     /**
@@ -61,7 +164,97 @@ class ProyectoController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate([
+            'titulo' => 'required|string|max:255',
+            'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
+            'nombre_comercial' => 'nullable|string|max:255',
+            'id_escuela' => 'required|exists:escuela,id_escuela',
+            'id_tipo_proyecto' => 'required|exists:tipo_proyecto,id_tipo_proyecto',
+            'id_trl' => 'nullable|exists:trl,id',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'nullable|date|after:fecha_inicio',
+            'presupuesto' => 'nullable|numeric|min:0',
+            'problema' => 'required|string',
+            'beneficiario' => 'required|string',
+            'solucion' => 'required|string',
+            'descripcion' => 'required|string',
+            'id_asesor' => 'required|exists:asesor,asesor_id',
+            'integrantes' => 'required|array|min:1',
+            'integrantes.*.dni' => 'required|digits:8',
+            'integrantes.*.nombres' => 'required|string',
+            'integrantes.*.id_rol_proyecto' => 'required|exists:rol_proyecto,id_rol_proyecto',
+        ]);
+        $dnis = array_column($request->input('integrantes', []), 'dni');
+        if (count($dnis) !== count(array_unique($dnis))) {
+            return response()->json([
+                'errors' => [
+                    'integrantes' => ['No puede haber integrantes con el mismo DNI en el proyecto.']
+                ]
+            ], 422);
+        }
+        $asesorDni = \App\Models\Asesor::find($validated['id_asesor'])?->persona?->nro_doc;
+        if ($asesorDni && in_array($asesorDni, $dnis)) {
+            return response()->json([
+                'errors' => [
+                    'id_asesor' => ['El asesor no puede ser también integrante.']
+                ]
+            ], 422);
+        }
+        $tipoProyecto = \App\Models\TipoProyecto::find($validated['id_tipo_proyecto']);
+        if ($tipoProyecto && $tipoProyecto->requiere_trl && !$validated['id_trl']) {
+            return response()->json([
+                'errors' => [
+                    'id_trl' => ['Debe seleccionar un TRL para este tipo de proyecto.']
+                ]
+            ], 422);
+        }
+        try {
+            \DB::beginTransaction();
+            $proyecto = \App\Models\Proyecto::findOrFail($id);
+            $proyecto->fill($validated);
+            $proyecto->save();
+            // Sincronizar integrantes (eliminar los que ya no están, agregar nuevos, actualizar existentes)
+            $integrantesData = $request->input('integrantes', []);
+            $integrantesIds = [];
+            foreach ($integrantesData as $integrante) {
+                $persona = \App\Models\Persona::firstOrCreate(
+                    ['nro_doc' => $integrante['dni']],
+                    ['nombres' => $integrante['nombres']]
+                );
+                $integranteModel = \App\Models\Integrante::updateOrCreate(
+                    [
+                        'id_proyecto' => $proyecto->id_proyecto,
+                        'id_persona' => $persona->id_persona,
+                    ],
+                    [
+                        'id_rol_proyecto' => $integrante['id_rol_proyecto'],
+                    ]
+                );
+                $integrantesIds[] = $integranteModel->id;
+            }
+            // Eliminar integrantes que ya no están
+            \App\Models\Integrante::where('id_proyecto', $proyecto->id_proyecto)
+                ->whereNotIn('id', $integrantesIds)
+                ->delete();
+            // Asignar asesor
+            $proyecto->id_asesor = $validated['id_asesor'];
+            $proyecto->save();
+            \DB::commit();
+            return response()->json([
+                'success' => true,
+                'message' => 'Proyecto actualizado exitosamente',
+                'redirect' => route('proyectos.index'),
+                'proyecto_id' => $proyecto->id_proyecto,
+                'id' => $proyecto->id_proyecto
+            ]);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar el proyecto: ' . $e->getMessage(),
+                'errors' => ['general' => [$e->getMessage()]]
+            ], 500);
+        }
     }
 
     /**

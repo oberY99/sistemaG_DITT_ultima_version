@@ -1380,5 +1380,186 @@ body {
             console.log('Sistema DITT con submenus desplegables cargado correctamente');
         });
     </script>
+<script>
+// ===== WIZARD DASHBOARD =====
+let wizardProyectoId = null;
+function nuevoProyecto() {
+    wizardProyectoId = null;
+    fetch('/dashboard-form-proyecto')
+        .then(response => response.text())
+        .then(html => {
+            abrirModal('Nuevo Proyecto', `<div id='wizardPaso1'>${html}</div>`);
+            agregarWizardBotonSiguiente(false);
+        });
+}
+function agregarWizardBotonSiguiente(esEdicion = false) {
+    const form = document.getElementById('formProyecto');
+    if (!form) return;
+    let btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.innerHTML = "Siguiente <i class='fas fa-arrow-right'></i>";
+    btn.style = 'margin-top:20px;float:right;';
+    btn.onclick = function() { wizardGuardarProyecto(form, esEdicion); };
+    form.appendChild(btn);
+    // Oculta el botón submit nativo si existe
+    const submit = form.querySelector('[type=submit]');
+    if(submit) submit.style.display = 'none';
+}
+function mostrarErroresValidacion(form, errors) {
+    form.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
+    form.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+    for (const campo in errors) {
+        errors[campo].forEach(msg => {
+            let input = form.querySelector(`[name='${campo}']`);
+            // Para arrays tipo integrantes.0.dni
+            if (!input && campo.includes('.')) {
+                const partes = campo.split('.');
+                if (partes.length === 2) {
+                    input = form.querySelector(`[name^='${partes[0]}'][name$='[${partes[1]}]']`);
+                }
+            }
+            if (input) {
+                input.classList.add('is-invalid');
+                let feedback = input.parentElement.querySelector('.invalid-feedback');
+                if (feedback) feedback.textContent = msg;
+            }
+        });
+    }
+}
+function wizardMostrarPasoVinculacion(esEdicion = false) {
+    fetch('/dashboard-form-vinculacion?proyecto_id='+wizardProyectoId)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('modalBody').innerHTML = `<div id='wizardPaso2'>${html}</div>`;
+        });
+}
+function wizardAnterior() {
+    fetch('/dashboard-form-proyecto/'+wizardProyectoId)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('modalBody').innerHTML = `<div id='wizardPaso1'>${html}</div>`;
+            agregarWizardBotonSiguiente(true);
+        });
+}
+function verProyecto(id) {
+    const detalles = `
+        <div style="padding: 20px;">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Cargando detalles del proyecto...</p>
+            </div>
+        </div>
+    `;
+    abrirModal('Detalles del Proyecto', detalles);
+    setTimeout(() => {
+        document.getElementById('modalBody').innerHTML = `
+            <div style="padding: 20px;">
+                <h4 style="color: #2d3748; margin-bottom: 16px;">Información del Proyecto</h4>
+                <div style="display: grid; gap: 12px;">
+                    <div><strong>Código:</strong> PROJ-000${id}</div>
+                    <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
+                    <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
+                </div>
+                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
+                    <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
+                </div>
+            </div>
+        `;
+    }, 1500);
+}
+function editarProyecto(id) {
+    wizardProyectoId = id;
+    fetch(`/dashboard-form-proyecto/${id}`)
+        .then(response => response.text())
+        .then(html => {
+            abrirModal('Editar Proyecto', `<div id='wizardPaso1'>${html}</div>`);
+            agregarWizardBotonSiguiente(true);
+        });
+}
+function wizardGuardarProyecto(form, esEdicion = false) {
+    const data = new FormData(form);
+    form.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
+    form.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+    const btn = form.querySelector('button[type=button]');
+    if(btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...';
+    }
+    let url = '/proyectos';
+    let method = 'POST';
+    if (esEdicion || wizardProyectoId) {
+        url = `/proyectos/${wizardProyectoId}`;
+        method = 'POST';
+        data.append('_method', 'PUT');
+    }
+    fetch(url, {
+        method: method,
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+        },
+        body: data
+    })
+    .then(async res => {
+        if (res.status === 422) {
+            const errors = await res.json();
+            mostrarErroresValidacion(form, errors.errors);
+            throw new Error('Errores de validación');
+        }
+        if (!res.ok) throw new Error('Error al guardar proyecto');
+        return res.json();
+    })
+    .then(data => {
+        wizardProyectoId = data.proyecto_id || data.id || data.proyecto?.id || wizardProyectoId;
+        wizardMostrarPasoVinculacion(esEdicion);
+    })
+    .catch(e => {
+        if(!form.querySelector('.alert-danger')){
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger';
+            alert.innerHTML = 'Ocurrió un error al guardar el proyecto.';
+            form.prepend(alert);
+        }
+    })
+    .finally(() => {
+        if(btn) {
+            btn.disabled = false;
+            btn.innerHTML = "Siguiente <i class='fas fa-arrow-right'></i>";
+        }
+    });
+}
+function actualizarTabla() {
+    location.reload();
+}
+window.nuevoProyecto = nuevoProyecto;
+window.editarProyecto = editarProyecto;
+window.verProyecto = verProyecto;
+window.wizardAnterior = wizardAnterior;
+window.wizardMostrarPasoVinculacion = wizardMostrarPasoVinculacion;
+// ===== END WIZARD DASHBOARD =====
+
+// ===== DOCENTE AUTOCOMPLETE POR DNI =====
+function buscarDocentePorDNI(dni) {
+    const nombreInput = document.getElementById('nombre_docente');
+    if (!dni || dni.length !== 8 || isNaN(dni)) {
+        if (nombreInput) nombreInput.value = '';
+        return;
+    }
+    fetch(`/api/persona/buscar?dni=${dni}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data && (data.success || data.nombre_completo)) {
+                nombreInput.value = data.nombre_completo || data.nombre || '';
+            } else {
+                nombreInput.value = '';
+            }
+        })
+        .catch(() => {
+            if (nombreInput) nombreInput.value = '';
+        });
+}
+window.buscarDocentePorDNI = buscarDocentePorDNI;
+// ===== FIN DOCENTE AUTOCOMPLETE =====
+</script>
 </body>
 </html>

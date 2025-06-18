@@ -243,20 +243,33 @@ class VinculacionController extends Controller
             }
             // Guardar nuevas instituciones
             foreach ($validated['instituciones'] as $inst) {
+                // Buscar o crear persona representante
+                $persona = \App\Models\Persona::firstOrCreate(
+                    ['nro_doc' => $inst['dni_representante']],
+                    ['nombres' => $inst['nombre_representante']]
+                );
                 $vinculacion->instituciones()->create([
                     'tipo' => $inst['tipo'],
                     'nombre_institucion' => $inst['nombre_institucion'],
-                    'id_representante' => $inst['id_representante'] ?? null,
-                    'nombre_representante' => $inst['nombre_representante'] ?? null,
-                    'dni_representante' => $inst['dni_representante'] ?? null,
-                    'cargo_representante' => $inst['cargo_representante'] ?? null,
+                    'id_representante' => $persona->id_persona,
+                    'nombre_representante' => $inst['nombre_representante'],
+                    'dni_representante' => $inst['dni_representante'],
+                    'cargo_representante' => $inst['cargo_representante'],
                 ]);
             }
             DB::commit();
-            return redirect()->route('proyectos.index')->with('success', 'Vinculación actualizada exitosamente para el proyecto ' . $proyecto->codigo);
-        } catch (Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => 'Error al actualizar la vinculación: ' . $e->getMessage()])->withInput();
+            return response()->json([
+                'success' => true,
+                'message' => 'Vinculación actualizada exitosamente para el proyecto ' . $proyecto->codigo,
+                'redirect' => route('proyectos.index')
+            ]);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar la vinculación: ' . $e->getMessage(),
+                'errors' => ['general' => [$e->getMessage()]]
+            ], 500);
         }
     }
 

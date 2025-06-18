@@ -77,6 +77,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard-form-proyecto', [\App\Http\Controllers\DashboardProyectoFormController::class, 'create']);
     Route::get('/dashboard-form-proyecto/{id}', [\App\Http\Controllers\DashboardProyectoFormController::class, 'edit']);
 
+    // Formulario profesional de vinculación para wizard
+    Route::get('/dashboard-form-vinculacion', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'create']);
+    Route::get('/dashboard-form-vinculacion/{proyecto_id}', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'edit']);
+    Route::patch('/dashboard-vinculacion/{proyecto_id}', [\App\Http\Controllers\VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
+
     // Contenido de proyectos (AJAX)
     Route::get('/proyectos-content', function () {
         return view('components.proyectos-tabla')->render();

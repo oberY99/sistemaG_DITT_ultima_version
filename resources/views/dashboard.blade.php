@@ -7,7 +7,7 @@
 @section('content')
 <div class="card">
     <div class="card-header">
-        <div><!---prueba git -->
+        <div>
             <h3 class="card-title">
                 <i class="fas fa-project-diagram" style="color: #3182ce;"></i>
                 Proyectos con Potencial de Innovación
@@ -183,82 +183,4 @@
         @endif
     </div>
 </div>
-
-<script>
-function nuevoProyecto() {
-    fetch('/dashboard-form-proyecto')
-        .then(response => response.text())
-        .then(html => {
-            abrirModal('Nuevo Proyecto', html);
-        });
-}
-
-function verProyecto(id) {
-    const detalles = `
-        <div style="padding: 20px;">
-            <div class="loading">
-                <i class="fas fa-spinner"></i>
-                <p>Cargando detalles del proyecto...</p>
-            </div>
-        </div>
-    `;
-
-    abrirModal('Detalles del Proyecto', detalles);
-
-    // Simular carga de detalles
-    setTimeout(() => {
-        document.getElementById('modalBody').innerHTML = `
-            <div style="padding: 20px;">
-                <h4 style="color: #2d3748; margin-bottom: 16px;">Información del Proyecto</h4>
-                <div style="display: grid; gap: 12px;">
-                    <div><strong>Código:</strong> PROJ-000${id}</div>
-                    <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
-                    <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
-                </div>
-
-                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
-                    <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
-                </div>
-            </div>
-        `;
-    }, 1500);
-}
-
-function editarProyecto(id) {
-    abrirModal('Editar Proyecto', `<div class='loading'><i class='fas fa-spinner'></i><p>Cargando formulario de edición...</p></div>`);
-    fetch(`/dashboard-form-proyecto/${id}`)
-        .then(response => response.text())
-        .then(html => {
-            document.getElementById('modalBody').innerHTML = html;
-        });
-}
-
-function guardarProyecto(event) {
-    event.preventDefault();
-
-    document.getElementById('modalBody').innerHTML = `
-        <div class="loading">
-            <i class="fas fa-spinner"></i>
-            <p>Guardando proyecto...</p>
-        </div>
-    `;
-
-    // Simular guardado
-    setTimeout(() => {
-        document.getElementById('modalBody').innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #22543d;">
-                <i class="fas fa-check-circle" style="font-size: 48px; margin-bottom: 16px; color: #38a169;"></i>
-                <h3>¡Proyecto guardado exitosamente!</h3>
-                <button onclick="cerrarModal(); location.reload();" class="btn btn-primary" style="margin-top: 20px;">
-                    Continuar
-                </button>
-            </div>
-        `;
-    }, 2000);
-}
-
-function actualizarTabla() {
-    location.reload();
-}
-</script>
 @endsection

@@ -633,7 +633,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div id="hiddenInputsInstitucionesOng"></div>
 </div>
 
-<!-- Resumen de lo que se va a guardar
+<!-- Resumen de lo que se va a guardar -->
 <div class="card mt-4 mb-4">
     <div class="card-header bg-info text-white">
         <strong><i class="fas fa-list"></i> Resumen de lo que se guardará</strong>
@@ -644,7 +644,8 @@ document.addEventListener('DOMContentLoaded', function() {
         <h5>ODS seleccionados:</h5>
         <ul id="resumenOds"></ul>
     </div>
-</div>-->
+</div>
+
 
 <div class="text-center mt-3">
     <div class="d-flex justify-content-center gap-2 flex-wrap button-group">
@@ -669,16 +670,30 @@ function renderResumenOerAer() {
         return;
     }
     vinculaciones.forEach(function(item, idx) {
-        let aerList = (item.aers || []).map(aer => aer.codigo && aer.nombre ? `${aer.codigo} - ${aer.nombre}` : (aer.nombre || aer.codigo || 'AER no especificado')); // a.nombre aquí es la descripción, a.codigo es el código
+        let aerList = (item.aers || []).map(aer => aer.codigo && aer.nombre ? `${aer.codigo} - ${aer.nombre}` : (aer.nombre || aer.codigo || 'AER no especificado'));
         let li = document.createElement('li');
         li.innerHTML = `<strong>OER:</strong> ${item.oer_codigo || ''} - ${item.oer_nombre || ''} <br><strong>AER:</strong> ${aerList}`;
         resumen.appendChild(li);
     });
 }
+
+// Llama a renderResumenOerAer y renderResumenOds tras cada cambio
+function agregarOerAer(oer, aers) {
+    vinculaciones.push({oer_codigo: oer.codigo, oer_nombre: oer.nombre, aers});
+    renderResumenOerAer();
+}
+function eliminarOerAer(idx) {
+    vinculaciones.splice(idx,1);
+    renderResumenOerAer();
+}
+
 // Al cargar, si hay tarjetas ya renderizadas, reconstruye vinculaciones
 window.addEventListener('DOMContentLoaded', function() {
     if (typeof vinculaciones === 'undefined' || !Array.isArray(vinculaciones)) {
         window.vinculaciones = [];
+    }
+    if (typeof odsSeleccionados === 'undefined' || !Array.isArray(odsSeleccionados)) {
+        window.odsSeleccionados = [];
     }
     const cards = document.querySelectorAll('#listaOerAer .oer-card');
     if (cards.length > 0 && vinculaciones.length === 0) {
@@ -696,6 +711,7 @@ window.addEventListener('DOMContentLoaded', function() {
         });
     }
     renderResumenOerAer();
+    renderResumenOds();
 });
 // Renderiza el resumen de ODS
 function renderResumenOds() {
@@ -711,6 +727,16 @@ function renderResumenOds() {
         resumen.appendChild(li);
     });
 }
+
+function agregarOds(ods) {
+    odsSeleccionados.push(ods);
+    renderResumenOds();
+}
+function eliminarOds(idx) {
+    odsSeleccionados.splice(idx,1);
+    renderResumenOds();
+}
+
 // Llama a los render cada vez que cambian los datos
 // Inicializa al cargar
 </script>
