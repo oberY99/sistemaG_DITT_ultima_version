@@ -1375,7 +1375,7 @@ body {
             }
         });
 
-        // Debug al cargar página
+        // Debug al cargar págin
         document.addEventListener('DOMContentLoaded', function() {
             console.log('Sistema DITT con submenus desplegables cargado correctamente');
         });
@@ -1486,31 +1486,122 @@ function wizardGuardarProyecto(form, esEdicion = false) {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...';
     }
-    let url = '/proyectos';
-    let method = 'POST';
-    if (esEdicion || wizardProyectoId) {
-        url = `/proyectos/${wizardProyectoId}`;
-        method = 'POST';
-        data.append('_method', 'PUT');
+    // --- NUEVO FLUJO WIZARD ---
+window.wizardData = window.wizardData || { proyecto: {}, vinculacion: {} };
+
+// Validación simple por paso (puedes extenderla)
+function validarProyecto(data) {
+    let errors = {};
+    if (!data.titulo || data.titulo.length < 3) errors.titulo = 'Título requerido (mín. 3 caracteres)';
+    if (!data.descripcion) errors.descripcion = 'Descripción requerida';
+    if (!data.id_escuela) errors.id_escuela = 'Escuela requerida';
+    if (!data.nombre_docente) errors.nombre_docente = 'Docente responsable requerido';
+    if (!data.dni_docente) errors.dni_docente = 'DNI docente requerido';
+    if (!data.fecha_inicio) errors.fecha_inicio = 'Fecha de inicio requerida';
+    return errors;
+}
+function validarVinculacion(data) {
+    let errors = {};
+    if (!data.oer) errors.oer = 'Selecciona al menos un OER';
+    if (!data.aer) errors.aer = 'Selecciona al menos un AER';
+    if (!data.ods) errors.ods = 'Selecciona al menos un ODS';
+    // Validación de instituciones (puedes extender)
+    return errors;
+}
+
+// Mostrar errores en el paso actual
+function mostrarErroresPaso(errors, form) {
+    form.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+    for (const campo in errors) {
+        const input = form.querySelector(`[name="${campo}"]`);
+        if (input) {
+            input.classList.add('is-invalid');
+            let feedback = input.parentNode.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                input.parentNode.appendChild(feedback);
+            }
+            feedback.innerText = errors[campo];
+        }
     }
-    fetch(url, {
-        method: method,
+}
+
+// Al guardar el paso proyecto:
+function guardarPasoProyecto(form) {
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    const errors = validarProyecto(data);
+    if (Object.keys(errors).length > 0) {
+        mostrarErroresPaso(errors, form);
+        return false;
+    }
+    wizardData.proyecto = data;
+    mostrarPaso('vinculacion');
+}
+
+// Al guardar el paso vinculacion:
+function guardarPasoVinculacion(form) {
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    const errors = validarVinculacion(data);
+    if (Object.keys(errors).length > 0) {
+        mostrarErroresPaso(errors, form);
+        return false;
+    }
+    wizardData.vinculacion = data;
+    mostrarPaso('resumen');
+    renderResumenWizard();
+}
+
+// Renderiza resumen antes de enviar
+function renderResumenWizard() {
+    const resumenDiv = document.getElementById('wizardResumen');
+    if (!resumenDiv) return;
+    resumenDiv.innerHTML = `
+        <h5>Resumen del Proyecto</h5>
+        <b>Título:</b> ${wizardData.proyecto.titulo || ''}<br>
+        <b>Descripción:</b> ${wizardData.proyecto.descripcion || ''}<br>
+        <b>Escuela:</b> ${wizardData.proyecto.id_escuela || ''}<br>
+        <b>Docente:</b> ${wizardData.proyecto.nombre_docente || ''} (${wizardData.proyecto.dni_docente || ''})<br>
+        <b>Fecha Inicio:</b> ${wizardData.proyecto.fecha_inicio || ''}<br>
+        <b>OER:</b> ${wizardData.vinculacion.oer || ''}<br>
+        <b>AER:</b> ${wizardData.vinculacion.aer || ''}<br>
+        <b>ODS:</b> ${wizardData.vinculacion.ods || ''}<br>
+        <button type="button" class="btn btn-secondary" onclick="mostrarPaso('proyecto')">Editar Proyecto</button>
+        <button type="button" class="btn btn-secondary" onclick="mostrarPaso('vinculacion')">Editar Vinculación</button>
+        <button type="button" class="btn btn-primary" onclick="finalizarWizard()">Finalizar y Registrar</button>
+    `;
+}
+
+// Al finalizar el wizard:
+function finalizarWizard() {
+    fetch('/proyectos-wizard', {
+        method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
         },
-        body: data
+        body: JSON.stringify(wizardData),
+        credentials: 'same-origin'
     })
     .then(async res => {
         if (res.status === 422) {
             const errors = await res.json();
-            mostrarErroresValidacion(form, errors.errors);
+            mostrarErroresValidacionWizard(errors.errors);
             throw new Error('Errores de validación');
         }
         if (!res.ok) throw new Error('Error al guardar proyecto');
         return res.json();
     })
     .then(data => {
-        wizardProyectoId = data.proyecto_id || data.id || data.proyecto?.id || wizardProyectoId;
+        // Wizard finalizado, muestra mensaje de éxito o redirige
+        alert('¡Proyecto registrado con éxito!');
+        location.reload();
+    });
+}
+// --- FIN NUEVO FLUJO ---
         wizardMostrarPasoVinculacion(esEdicion);
     })
     .catch(e => {

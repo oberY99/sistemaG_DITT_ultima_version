@@ -136,9 +136,11 @@ function guardarVinculacion(event) {
     fetch('/vinculaciones', {
         method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+            'Accept': 'application/json'
         },
-        body: data
+        body: data,
+        credentials: 'same-origin'
     })
     .then(async res => {
         if (res.status === 422) {
