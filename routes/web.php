@@ -204,3 +204,9 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 });
+
+
+Route::get('/proyectos-innovacion-content', function () {
+    return view('livewire.proyectos-innovacion-page');
+});
+
