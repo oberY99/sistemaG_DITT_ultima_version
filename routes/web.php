@@ -61,8 +61,8 @@ Route::post('/proyecto/{id}/vinculacion', [VinculacionController::class, 'store'
 // Rutas protegidas (requieren login)
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // Dashboard (ahora listado de proyectos)
+    Route::get('/dashboard', [App\Http\Controllers\Proyecto\ProyectoController::class, 'index'])->name('dashboard');
 
     // API para datos del dashboard (AJAX)
     Route::get('/api/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
@@ -72,6 +72,10 @@ Route::middleware(['auth'])->group(function () {
         $controller = new DashboardController();
         return $controller->index();
     });
+
+    // Formularios profesionales para proyectos en dashboard (alta y edición)
+    Route::get('/dashboard-form-proyecto', [\App\Http\Controllers\DashboardProyectoFormController::class, 'create']);
+    Route::get('/dashboard-form-proyecto/{id}', [\App\Http\Controllers\DashboardProyectoFormController::class, 'edit']);
 
     // Contenido de proyectos (AJAX)
     Route::get('/proyectos-content', function () {

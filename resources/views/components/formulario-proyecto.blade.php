@@ -2,42 +2,49 @@
 <form id="formProyecto" onsubmit="guardarProyecto(event)">
     <div style="display: grid; gap: 20px;">
         <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
-                Título del Proyecto *
+            <label for="titulo" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
+                Título del Proyecto <span style="color:#e53e3e">*</span>
+                <span title="Campo obligatorio" style="color:#a0aec0; cursor:help;">&#9432;</span>
             </label>
-            <input type="text" name="titulo" required
-                   style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
-                   placeholder="Ingrese el título del proyecto">
+            <input type="text" id="titulo" name="titulo" required maxlength="500"
+                   style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;"
+                   placeholder="Ingrese el título del proyecto"
+                   value="{{ old('titulo', $proyecto->titulo ?? '') }}">
+            <div class="invalid-feedback" id="error-titulo"></div>
         </div>
 
         <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
+            <label for="nombre_comercial" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                 Nombre Comercial
             </label>
-            <input type="text" name="nombre_comercial"
-                   style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
-                   placeholder="Nombre comercial (opcional)">
+            <input type="text" id="nombre_comercial" name="nombre_comercial" maxlength="255"
+                   style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;"
+                   placeholder="Nombre comercial (opcional)"
+                   value="{{ old('nombre_comercial', $proyecto->nombre_comercial ?? '') }}">
+            <div class="invalid-feedback" id="error-nombre_comercial"></div>
         </div>
 
         <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
-                Descripción *
+            <label for="descripcion" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
+                Descripción <span style="color:#e53e3e">*</span>
+                <span title="Campo obligatorio" style="color:#a0aec0; cursor:help;">&#9432;</span>
             </label>
-            <textarea name="descripcion" required rows="4"
-                      style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical;"
-                      placeholder="Describa el proyecto detalladamente"></textarea>
+            <textarea id="descripcion" name="descripcion" required rows="4" maxlength="2000"
+                      style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; resize: vertical;"
+                      placeholder="Describa el proyecto detalladamente">{{ old('descripcion', $proyecto->descripcion ?? '') }}</textarea>
+            <div class="invalid-feedback" id="error-descripcion"></div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
             <div>
-                <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
-                    Escuela *
+                <label for="id_escuela" style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
+                    Escuela <span style="color:#e53e3e">*</span>
                 </label>
-                <select name="id_escuela" required
-                        style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;">
+                <select id="id_escuela" name="id_escuela" required
+                        style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;">
                     <option value="">Seleccione una escuela</option>
                     @foreach(\App\Models\Escuela::where('activo', true)->orderBy('nombre')->get() as $escuela)
-                        <option value="{{ $escuela->id }}">{{ $escuela->nombre }}</option>
+                        <option value="{{ $escuela->id }}" {{ (old('id_escuela', $proyecto->id_escuela ?? '') == $escuela->id) ? 'selected' : '' }}>{{ $escuela->nombre }}</option>
                     @endforeach
                 </select>
             </div>
@@ -46,8 +53,9 @@
                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                     Fecha de Inicio *
                 </label>
-                <input type="date" name="fecha_inicio" required
-                       style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;">
+                <input type="date" id="fecha_inicio" name="fecha_inicio" required
+                       style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
+                       value="{{ old('fecha_inicio', isset($proyecto->fecha_inicio) ? \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('Y-m-d') : '') }}">
             </div>
         </div>
 
@@ -56,18 +64,21 @@
                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                     Docente Asesor *
                 </label>
-                <input type="text" name="nombre_docente" required
+                <input type="text" id="nombre_docente" name="nombre_docente" required maxlength="255"
                        style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
-                       placeholder="Nombre del docente">
+                       placeholder="Nombre del docente" autocomplete="off"
+                       value="{{ old('nombre_docente', $proyecto->nombre_docente ?? '') }}">
             </div>
 
             <div>
                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                     DNI del Docente *
                 </label>
-                <input type="text" name="dni_docente" required maxlength="8"
+                <input type="text" id="dni_docente" name="dni_docente" required maxlength="8" pattern="\d{8}"
                        style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
-                       placeholder="12345678">
+                       placeholder="12345678" autocomplete="off"
+                       value="{{ old('dni_docente', $proyecto->dni_docente ?? '') }}"
+                       oninput="if(this.value.length===8){buscarDocentePorDNI(this.value);}else{document.getElementById('nombre_docente').value='';}">
             </div>
         </div>
 
@@ -76,17 +87,19 @@
                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                     Fecha de Fin
                 </label>
-                <input type="date" name="fecha_fin"
-                       style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;">
+                <input type="date" id="fecha_fin" name="fecha_fin"
+                       style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
+                       value="{{ old('fecha_fin', isset($proyecto->fecha_fin) ? \Carbon\Carbon::parse($proyecto->fecha_fin)->format('Y-m-d') : '') }}">
             </div>
 
             <div>
                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #374151;">
                     Presupuesto (S/.)
                 </label>
-                <input type="number" name="presupuesto" min="0" step="0.01"
+                <input type="number" id="presupuesto" name="presupuesto" min="0" step="0.01"
                        style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
-                       placeholder="0.00">
+                       placeholder="0.00"
+                       value="{{ old('presupuesto', $proyecto->presupuesto ?? '') }}">
             </div>
         </div>
     </div>

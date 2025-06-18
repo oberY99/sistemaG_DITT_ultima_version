@@ -10,9 +10,18 @@ class ProyectoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        // Preparar consulta base con relaciones
+        $query = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+            ->where('activo', true)
+            ->orderBy('created_at', 'desc');
+
+        // Paginación (10 por página)
+        $proyectos = $query->paginate(10);
+
+        // Retornar vista con proyectos
+        return view('dashboard', compact('proyectos'));
     }
 
     /**

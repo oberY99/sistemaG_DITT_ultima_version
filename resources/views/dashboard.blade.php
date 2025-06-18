@@ -22,18 +22,6 @@
     </div>
 
     <div class="card-body">
-        @php
-            try {
-                $proyectos = \App\Models\Proyecto::with(['escuela'])
-                                ->where('activo', true)
-                                ->orderBy('created_at', 'desc')
-                                ->take(10)
-                                ->get();
-            } catch (\Exception $e) {
-                $proyectos = collect();
-            }
-        @endphp
-
         @if($proyectos->count() > 0)
             <table class="table">
                 <thead>
@@ -112,6 +100,76 @@
                     Actualizar
                 </button>
             </div>
+
+            {{-- Paginador personalizado --}}
+            @if ($proyectos->lastPage() > 1)
+                <style>
+                    .custom-pagination {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        gap: 6px;
+                        margin-top: 30px;
+                        margin-bottom: 10px;
+                    }
+                    .custom-pagination a, .custom-pagination span {
+                        min-width: 36px;
+                        height: 36px;
+                        padding: 0 12px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 20px;
+                        background: #f7fafc;
+                        color: #3182ce;
+                        font-weight: 600;
+                        font-size: 16px;
+                        border: none;
+                        transition: background 0.2s, color 0.2s;
+                        text-decoration: none;
+                        box-shadow: 0 2px 8px rgba(49,130,206,0.06);
+                    }
+                    .custom-pagination a:hover {
+                        background: #3182ce;
+                        color: #fff;
+                    }
+                    .custom-pagination .active {
+                        background: #3182ce;
+                        color: #fff;
+                        pointer-events: none;
+                        font-weight: 700;
+                    }
+                    .custom-pagination .disabled {
+                        color: #a0aec0;
+                        background: #e2e8f0;
+                        pointer-events: none;
+                    }
+                </style>
+                <nav aria-label="Paginación de proyectos" class="custom-pagination">
+                    {{-- Previous Page Link --}}
+                    @if ($proyectos->onFirstPage())
+                        <span class="disabled">&laquo;</span>
+                    @else
+                        <a href="{{ $proyectos->previousPageUrl() }}" rel="prev">&laquo;</a>
+                    @endif
+
+                    {{-- Pagination Elements --}}
+                    @for ($i = 1; $i <= $proyectos->lastPage(); $i++)
+                        @if ($i == $proyectos->currentPage())
+                            <span class="active">{{ $i }}</span>
+                        @else
+                            <a href="{{ $proyectos->url($i) }}">{{ $i }}</a>
+                        @endif
+                    @endfor
+
+                    {{-- Next Page Link --}}
+                    @if ($proyectos->hasMorePages())
+                        <a href="{{ $proyectos->nextPageUrl() }}" rel="next">&raquo;</a>
+                    @else
+                        <span class="disabled">&raquo;</span>
+                    @endif
+                </nav>
+            @endif
         @else
             <div class="empty-state">
                 <i class="fas fa-project-diagram"></i>
@@ -128,66 +186,11 @@
 
 <script>
 function nuevoProyecto() {
-    const formulario = `
-        <form id="formProyecto" onsubmit="guardarProyecto(event)">
-            <div class="form-group">
-                <label class="form-label">Título del Proyecto *</label>
-                <input type="text" name="titulo" class="form-input" required placeholder="Ingrese el título del proyecto">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Nombre Comercial</label>
-                <input type="text" name="nombre_comercial" class="form-input" placeholder="Nombre comercial (opcional)">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Descripción *</label>
-                <textarea name="descripcion" class="form-input form-textarea" required placeholder="Describa el proyecto detalladamente"></textarea>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="form-group">
-                    <label class="form-label">Escuela *</label>
-                    <select name="id_escuela" class="form-input" required>
-                        <option value="">Seleccione una escuela</option>
-                        @foreach(\App\Models\Escuela::where('activo', true)->orderBy('nombre')->get() as $escuela)
-                            <option value="{{ $escuela->id }}">{{ $escuela->nombre }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Fecha de Inicio *</label>
-                    <input type="date" name="fecha_inicio" class="form-input" required>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="form-group">
-                    <label class="form-label">Docente Asesor *</label>
-                    <input type="text" name="nombre_docente" class="form-input" required placeholder="Nombre del docente">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">DNI del Docente *</label>
-                    <input type="text" name="dni_docente" class="form-input" required maxlength="8" placeholder="12345678">
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-                <button type="button" onclick="cerrarModal()" class="btn btn-secondary">
-                    Cancelar
-                </button>
-
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i>
-                    Guardar Proyecto
-                </button>
-            </div>
-        </form>
-    `;
-
-    abrirModal('Nuevo Proyecto', formulario);
+    fetch('/dashboard-form-proyecto')
+        .then(response => response.text())
+        .then(html => {
+            abrirModal('Nuevo Proyecto', html);
+        });
 }
 
 function verProyecto(id) {
@@ -222,19 +225,12 @@ function verProyecto(id) {
 }
 
 function editarProyecto(id) {
-    abrirModal('Editar Proyecto', `
-        <div class="loading">
-            <i class="fas fa-spinner"></i>
-            <p>Cargando formulario de edición...</p>
-        </div>
-    `);
-
-    // Simular carga del formulario
-    setTimeout(() => {
-        // Aquí cargarías el formulario con los datos del proyecto
-        nuevoProyecto(); // Por ahora usa el mismo formulario
-        document.getElementById('modalTitle').textContent = 'Editar Proyecto';
-    }, 1000);
+    abrirModal('Editar Proyecto', `<div class='loading'><i class='fas fa-spinner'></i><p>Cargando formulario de edición...</p></div>`);
+    fetch(`/dashboard-form-proyecto/${id}`)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('modalBody').innerHTML = html;
+        });
 }
 
 function guardarProyecto(event) {

@@ -7,6 +7,9 @@
     <title>@yield('title', 'Dashboard') - Sistema DITT</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Bootstrap 4 solo para paginación y componentes -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-+YQ4/1Q8G8Jp6MB+6t7O1Jv4lN6E9e9Tt3c6Hq6p3z6t8j4a5Q5F5F5F5F5F5F5F" crossorigin="anonymous">
+
     <style>
      /* =====================================================
    CSS COMPLETO SISTEMA DITT - CORREGIDO
