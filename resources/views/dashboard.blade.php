@@ -7,7 +7,7 @@
 @section('content')
 <div class="card">
     <div class="card-header">
-        <div>
+        <div><!---prueba git -->
             <h3 class="card-title">
                 <i class="fas fa-project-diagram" style="color: #3182ce;"></i>
                 Proyectos con Potencial de Innovación
