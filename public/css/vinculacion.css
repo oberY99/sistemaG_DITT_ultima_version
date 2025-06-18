@@ -1,0 +1,820 @@
+/* =====================================================
+   VINCULACIÓN – SISTEMA DE DISEÑO
+   Autor: Cascade AI 2025
+   Descripción: Hoja de estilos central para la vista
+   proyectos/vinculacion.blade.php  y componentes afines.
+   ===================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ---------- VARIABLES ---------- */
+:root {
+    --primary: #2563eb;
+    --primary-light: #e0e7ff;
+    --primary-dark: #1e40af;
+
+    --success: #10b981;
+    --success-light: #d1fae5;
+
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+
+    --gray-100: #f8fafc;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+}
+
+/* ---------- BASE ---------- */
+html {
+    scroll-behavior: smooth;
+}
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    font-size: 15px;
+}
+h1, h2, h3, h4, h5 {
+    font-weight: 600;
+    color: var(--primary-dark);
+    letter-spacing: -0.3px;
+}
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.2rem; }
+
+/* ---------- HEADER ---------- */
+.header {
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    padding: 32px 20px 40px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    color: #fff;
+    margin-bottom: 32px;
+}
+.header h1 {
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+    color: #fff;
+}
+.header p {
+    color: #dbeafe;
+    margin: 3px 0;
+    font-size: .95rem;
+}
+
+/* ---------- CONTAINER ---------- */
+.container {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+.form-container {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+    margin-bottom: 40px;
+}
+.card-info {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.03), 0 6px 12px rgba(0,0,0,0.05);
+    border-top: 4px solid var(--primary);
+    transition: all 0.3s ease;
+}
+
+.card-info:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.05), 0 8px 15px rgba(0,0,0,0.07);
+}
+
+/* Efectos de animación para mejorar la experiencia */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-section {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Mejorar la visualización de los campos de descripción */
+.form-section:nth-child(1) { animation-delay: 0.1s; }
+.form-section:nth-child(2) { animation-delay: 0.2s; }
+.form-section:nth-child(3) { animation-delay: 0.3s; }
+.form-section:nth-child(4) { animation-delay: 0.4s; }
+
+/* ---------- FORM CONTROLS ---------- */
+.form-control {
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    width: 100%;
+    background-color: var(--gray-50);
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
+    background-color: white;
+    transform: translateY(-1px);
+    transition: all 0.2s ease-in-out;
+}
+
+.form-control::placeholder {
+    color: var(--gray-400);
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-size: .95rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .15s, box-shadow .15s;
+    line-height: 1.2;
+}
+.btn i { font-size: 1.05em; }
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37,99,235,.25);
+}
+.btn-secondary {
+    background: var(--gray-300);
+    color: var(--gray-700);
+}
+.btn-secondary:hover {
+    background: var(--gray-500);
+    color: #fff;
+}
+.btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+.btn-danger:hover {
+    background: #fecaca;
+    color: #b91c1c;
+}
+.btn-success {
+    background: var(--success);
+    color: #fff;
+}
+.btn-success:hover { background: #0f9f6e; }
+
+/* ---------- INPUTS & SELECT2 ---------- */
+.form-control,
+.select2-container--default .select2-selection--multiple,
+.select2-container--default .select2-selection--single {
+    border-radius: 10px !important;
+    border: 1.5px solid var(--gray-300) !important;
+    padding: 10px 14px !important;
+    font-size: 1rem !important;
+    line-height: 1.4 !important;
+    min-height: 45px;
+    box-sizing: border-box;
+    color: #222 !important;
+    background: #fff !important;
+    transition: box-shadow .2s;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #222 !important;
+    font-size: 1rem !important;
+    line-height: 1.4 !important;
+    padding-left: 2px !important;
+    white-space: normal !important;
+}
+
+.select2-container--default .select2-selection--multiple {
+    min-height: 54px !important;
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    background: #fff !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    transition: min-height .2s, max-height .2s;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 98%;
+    overflow-wrap: anywhere;
+    margin-bottom: 4px !important;
+    font-size: 1rem !important;
+    padding: 4px 10px !important;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: #e0e7ff !important;
+    color: #1e40af !important;
+    border-radius: 8px !important;
+    font-weight: 600;
+    margin-top: 6px !important;
+    margin-right: 4px !important;
+    font-size: 0.97rem !important;
+    padding: 2px 8px !important;
+    white-space: normal !important;
+    max-width: 98%;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .form-control,
+  .select2-container--default .select2-selection--multiple,
+  .select2-container--default .select2-selection--single {
+    font-size: .97rem !important;
+    min-height: 38px;
+    height: auto;
+  }
+  .select2-container--default .select2-selection--multiple {
+    max-height: 130px !important;
+  }
+}
+
+.form-control:focus,
+.select2-container--default .select2-selection--multiple:focus,
+.select2-container--default .select2-selection--single:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important;
+}
+.label-required { color: var(--danger); }
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 2px 8px;
+    margin-top: 6px;
+}
+
+/* ---------- CARDS & CHIPS ---------- */
+.vinculacion-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 14px rgba(37,99,235,0.08);
+    padding: 18px 24px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.vinculacion-icon,
+.oer-icon, .aer-icon, .ods-icon, .institucion-icon {
+    font-size: 1.9em;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.vinculacion-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.vinculacion-badge,
+.oer-badge, .aer-badge, .ods-badge, .institucion-badge {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 3px 12px;
+    font-size: .9rem;
+}
+/* Sub-chips (AER / ODS) */
+.aer-card, .ods-card {
+    background: #f8faff;
+    border-radius: 12px;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 6px 4px 0;
+    box-shadow: 0 1px 6px rgba(37,99,235,0.08);
+}
+
+/* ---------- ACTION BUTTONS IN CARDS ---------- */
+.vinculacion-actions .btn,
+.aer-actions .btn,
+.ods-actions .btn,
+.institucion-actions .btn {
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* ---------- ALERTS ---------- */
+.alert-success {
+    background: var(--success-light);
+    border: 1px solid var(--success);
+    color: var(--success);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.success-notification {
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+.success-icon {
+    background: var(--success);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.success-content {
+    padding: 15px 20px;
+    flex: 1;
+}
+
+.success-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+    color: var(--success);
+}
+
+.success-message {
+    color: var(--gray-700);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.success-action {
+    margin-top: 10px;
+}
+
+.alert-danger {
+    background: var(--danger-light);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    border-radius: 12px;
+    padding: 15px 20px;
+}
+
+/* ---------- MODAL ---------- */
+.modal-header {
+    border-bottom: none;
+}
+.modal-content {
+    border-radius: 18px;
+}
+.modal-title {
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+/* ---------- SECTION TITLES ---------- */
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--gray-200);
+    display: flex;
+    position: relative;
+    align-items: center;
+}
+
+.section-title i {
+    margin-right: 10px;
+    color: var(--primary);
+    font-size: 1.3rem;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+/* ---------- INTEGRANTES ACTIONS ---------- */
+.integrante-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.integrante-actions .btn {
+    border: none;
+    box-shadow: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+/* ---------- FORM SECTIONS ---------- */
+.form-section {
+    margin-bottom: 32px;
+    padding: 24px 26px;
+    background: var(--gray-100);
+    border-radius: 14px;
+    border-left: 4px solid var(--primary);
+}
+
+/* ---------- GRID LAYOUTS ---------- */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
+}
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
+}
+@media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- FORM GROUP ---------- */
+.form-group {
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    color: var(--gray-700);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.form-group:focus-within label {
+    color: var(--primary-dark);
+}
+
+/* ---------- FORM HELP ---------- */
+.form-help {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ---------- NOTIFICATION SYSTEM ---------- */
+.notification {
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    border-left: 5px solid;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.notification-icon {
+    margin-right: 15px;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.notification-message {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.notification-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+}
+
+.notification-close:hover {
+    opacity: 1;
+}
+
+/* Success notification */
+.notification-success {
+    background-color: #f0fdf4;
+    border-color: #22c55e;
+    color: #166534;
+}
+
+.notification-success .notification-icon {
+    background-color: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+/* Error notification */
+.notification-error {
+    background-color: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+}
+
+.notification-error .notification-icon {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+/* Warning notification */
+.notification-warning {
+    background-color: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+.notification-warning .notification-icon {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+/* Info notification */
+.notification-info {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e40af;
+}
+
+.notification-info .notification-icon {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.form-help span.char-count {
+    background-color: var(--gray-100);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    margin-left: auto;
+}
+
+.form-help::before {
+    content: '\f05a'; /* Font Awesome info icon */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    margin-right: 5px;
+    font-size: 0.8rem;
+    color: var(--primary);
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: bold;
+    margin-left: 3px;
+}
+
+/* ---------- UTILITIES ---------- */
+.mt-1{margin-top:4px!important}.mt-2{margin-top:8px!important}.mt-3{margin-top:16px!important}
+.mb-1{margin-bottom:4px!important}.mb-2{margin-bottom:8px!important}.mb-3{margin-bottom:16px!important}
+
+/* ---------- CHIPS DINÁMICOS (AER / ODS / ETC.) ---------- */
+.aer-chip, .ods-chip, .institucion-chip {
+    background: var(--primary-light);
+    border-radius: 10px;
+    padding: 6px 14px;
+    margin: 4px 6px 4px 0;
+    box-shadow: 0 2px 8px rgba(37,99,235,.10);
+    display: inline-block;
+    font-size: .85rem;
+    color: var(--primary-dark);
+    font-weight: 500;
+}
+
+/* ---------- ICON-ONLY BUTTON ---------- */
+.btn-icon {
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+}
+
+/* ---------- BUTTON GROUP ---------- */
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+/* Asegurar que todos los botones tengan un estilo consistente */
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Asegurar que los inputs tengan una altura consistente */
+textarea.form-control {
+    height: auto;
+    min-height: 120px;
+    line-height: 1.5;
+    resize: vertical;
+    background-color: #f9fafc;
+    transition: all 0.3s ease;
+    border-left: 3px solid var(--gray-300);
+}
+
+textarea.form-control:focus {
+    background-color: #fff;
+    border-left: 3px solid var(--primary);
+}
+
+/* Estilos para inputs tipo date */
+input[type="date"].form-control {
+    padding-right: 10px;
+}
+
+/* ---------- FORM COMPONENTS ---------- */
+.form-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(37,99,235,0.1);
+    border: 1.5px solid var(--primary-light);
+    max-width: 750px;
+    margin: 0 auto 32px auto;
+}
+
+.form-subtitle {
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-button {
+    height: 46px;
+    border-radius: 0 12px 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    transition: all 0.2s ease;
+}
+
+.search-button:hover {
+    background-color: var(--primary);
+    color: white;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    font-weight: 600;
+    padding: 12px 28px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.3);
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(var(--primary-rgb), 0.4);
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 5px rgba(var(--primary-rgb), 0.3);
+}
+
+.success-message {
+    color: var(--success);
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.error-message {
+    color: var(--danger);
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.dni-input-group {
+    display: flex;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.dni-input-group input {
+    border-radius: 12px 0 0 12px !important;
+    flex: 1;
+}
+
+/* Estilos para campos de ancho completo y ampliado */
+.form-grid-2 .full-width {
+    grid-column: 1 / -1; /* Ocupa todo el ancho disponible */
+}
+
+.form-grid-2 .wide-field {
+    grid-column: span 1.5; /* Ocupa más espacio que un campo normal */
+}
+
+/* ---------- MEDIA QUERIES ---------- */
+@media (max-width: 768px) {
+    .form-container { padding: 24px 18px; }
+    .header h1 { font-size: 1.3rem; }
+}

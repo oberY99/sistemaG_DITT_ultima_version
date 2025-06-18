@@ -1,0 +1,18 @@
+// Fragmento para agregar al método store() de VinculacionController.php después de guardar la vinculación
+use Illuminate\Support\Facades\Mail;
+use App\Mail\VinculacionRegistrada;
+
+$proyecto_id = $request->proyecto_id ?? $request->input('proyecto_id');
+$proyecto = \DB::table('proyecto')->where('id_proyecto', $proyecto_id)->first();
+$integrantes = \DB::table('integrantes')->where('proyecto_id', $proyecto_id)->get();
+
+foreach ($integrantes as $integrante) {
+    $persona = \DB::table('persona')->where('nro_doc', $integrante->dni)->first();
+    if ($persona && $persona->correo) {
+        Mail::to($persona->correo)->send(new VinculacionRegistrada(
+            $integrante->nombre,
+            $proyecto->titulo,
+            'Se ha registrado una nueva vinculación para el proyecto ' . $proyecto->titulo . '. Puedes revisar los detalles en el sistema.'
+        ));
+    }
+}

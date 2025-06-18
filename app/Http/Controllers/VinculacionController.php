@@ -1,0 +1,297 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Proyecto;
+use App\Models\Vinculacion;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Exception;
+
+
+class VinculacionController extends Controller
+{
+    public function create($proyecto_id)
+    {
+        try {
+            $proyecto = Proyecto::with('vinculacion', 'escuela')->findOrFail($proyecto_id);
+            $vinculacionExistente = $proyecto->vinculacion;
+            $oers = \App\Models\Oer::orderBy('nombre')->get();
+            $aers = \App\Models\Aer::orderBy('nombre')->get();
+            $ods = \App\Models\Ods::orderBy('nombre')->get();
+            return view('proyectos.vinculacion', compact('proyecto', 'vinculacionExistente', 'oers', 'aers', 'ods'));
+        } catch (\Exception $e) {
+            return view('proyectos.vinculacion', [
+                'proyecto' => null,
+                'vinculacionExistente' => null,
+                'oers' => collect([]),
+                'aers' => collect([]),
+                'ods' => collect([]),
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function store(Request $request, $proyecto_id)
+    {
+        // --- LOG INICIAL: Imprime todo el request recibido ---
+        \Log::info('REQUEST COMPLETO VINCULACION', $request->all());
+        if (!$request->has('oer')) {
+            \Log::warning('NO LLEGA OER EN REQUEST', $request->all());
+        }
+        if (!$request->has('ods')) {
+            \Log::warning('NO LLEGA ODS EN REQUEST', $request->all());
+        }
+        if (!$request->has('instituciones')) {
+            \Log::warning('NO LLEGA INSTITUCIONES EN REQUEST', $request->all());
+        }
+
+        try {
+            \Log::info('ANTES VALIDACION', $request->all());
+            $validated = $request->validate([
+                'oer' => 'required|array|min:1',
+                'oer.*.id_oer' => 'required|integer|exists:oer,id_oer',
+                'oer.*.aer' => 'required|array|min:1',
+                'oer.*.aer.*' => 'required|integer|exists:aer,id_aer',
+                'ods' => 'required|array|min:1',
+                'ods.*' => 'required|integer|exists:ods,id_ods',
+                'instituciones' => 'required|array|min:1',
+                'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
+                'instituciones.*.nombre_institucion' => 'required|string|max:255',
+                'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
+                'instituciones.*.nombre_representante' => 'nullable|string|max:255',
+                'instituciones.*.dni_representante' => 'nullable|string|max:15',
+                'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+            ]);
+
+            \Log::info('VALIDADO: OER', $validated['oer'] ?? []);
+            \Log::info('VALIDADO: ODS', $validated['ods'] ?? []);
+            \Log::info('VALIDADO: INSTITUCIONES', $validated['instituciones'] ?? []);
+
+            try {
+                DB::beginTransaction();
+
+                $proyecto = Proyecto::findOrFail($proyecto_id);
+                $vinculacion = Vinculacion::create([
+                    'id_proyecto' => $proyecto->id_proyecto,
+                ]);
+
+                \Log::info('ANTES DE GUARDAR OER Y AER');
+                // OER y AER
+                foreach ($validated['oer'] as $oerData) {
+                    \Log::info('GUARDANDO OER', $oerData);
+                    $vOer = $vinculacion->vinculacionOer()->create([
+                        'id_oer' => $oerData['id_oer'],
+                    ]);
+                    \Log::info('GUARDANDO AER PARA OER', $oerData['aer']);
+                    foreach ($oerData['aer'] as $id_aer) {
+                        $vOer->aer()->create([
+                            'id_aer' => $id_aer,
+                        ]);
+                    }
+                }
+
+                \Log::info('ANTES DE GUARDAR ODS');
+                // ODS
+                foreach ($validated['ods'] as $id_ods) {
+                    \Log::info('GUARDANDO ODS', ['id_ods' => $id_ods]);
+                    $vinculacion->vinculacionOds()->create([
+                        'id_ods' => $id_ods,
+                    ]);
+                }
+
+                \Log::info('ANTES DE GUARDAR INSTITUCIONES');
+                // Instituciones colaboradoras
+                foreach ($validated['instituciones'] as $inst) {
+                    \Log::info('GUARDANDO INSTITUCION', $inst);
+                    $vinculacion->instituciones()->create([
+                        'tipo' => $inst['tipo'],
+                        'nombre_institucion' => $inst['nombre_institucion'],
+                        'id_representante' => $inst['id_representante'] ?? null,
+                        'nombre_representante' => $inst['nombre_representante'] ?? null,
+                        'dni_representante' => $inst['dni_representante'] ?? null,
+                        'cargo_representante' => $inst['cargo_representante'] ?? null,
+                    ]);
+                }
+
+                \Log::info('ANTES DEL COMMIT');
+                DB::commit();
+                \Log::info('VINCULACION EXITOSA', ['proyecto_id' => $proyecto->id_proyecto]);
+
+                // --- Notificación por correo a los integrantes ---
+                try {
+                    $integrantes = \DB::table('integrantes')->where('proyecto_id', $proyecto->id_proyecto)->get();
+                    foreach ($integrantes as $integrante) {
+                        $persona = \DB::table('persona')->where('nro_doc', $integrante->dni)->first();
+                        if ($persona && $persona->correo) {
+                            \Mail::to($persona->correo)->send(new \App\Mail\VinculacionRegistrada(
+                                $integrante->nombre,
+                                $proyecto->titulo,
+                                'Se ha registrado una nueva vinculación para el proyecto ' . $proyecto->titulo . '. Puedes revisar los detalles en el sistema.'
+                            ));
+                        }
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error enviando correo a integrantes', ['error' => $e->getMessage()]);
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Vinculación registrada exitosamente para el proyecto ' . $proyecto->codigo,
+                    'redirect' => route('proyectos.index')
+                ]);
+
+            } catch (Exception $e) {
+                DB::rollBack();
+                // Devolver una respuesta JSON en caso de error para que el frontend la pueda procesar
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al registrar la vinculación: ' . $e->getMessage(),
+                    'errors' => ['general' => [$e->getMessage()]] // Formato consistente con errores de validación
+                ], 500); // Usar un código de estado de error del servidor
+            }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('VALIDACION FALLIDA VINCULACION', [
+                'errors' => $e->validator->errors()->toArray(),
+                'input' => $request->all()
+            ]);
+            // Log de los campos individuales
+            \Log::error('OER en input:', ['oer' => $request->input('oer')]);
+            \Log::error('ODS en input:', ['ods' => $request->input('ods')]);
+            \Log::error('Instituciones en input:', ['instituciones' => $request->input('instituciones')]);
+            throw $e;
+        }
+    }
+
+    public function show($proyecto_id)
+    {
+        try {
+            $proyecto = Proyecto::with(['vinculacion.vinculacionOer.aer', 'vinculacion.vinculacionOds', 'vinculacion.instituciones', 'escuela'])->findOrFail($proyecto_id);
+            if (!$proyecto->vinculacion) {
+                return redirect()->route('vinculacion.create', $proyecto_id)
+                                ->with('info', 'Este proyecto aún no tiene vinculación registrada.');
+            }
+            $vinculacion = $proyecto->vinculacion;
+            return view('proyectos.vinculacion-detalle', compact('proyecto', 'vinculacion'));
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Error al cargar la vinculación: ' . $e->getMessage()]);
+        }
+    }
+
+    public function edit($proyecto_id)
+    {
+        try {
+            $proyecto = Proyecto::with(['vinculacion.vinculacionOer.aer', 'vinculacion.vinculacionOds', 'vinculacion.instituciones', 'escuela'])->findOrFail($proyecto_id);
+            if (!$proyecto->vinculacion) {
+                return redirect()->route('vinculacion.create', $proyecto_id)
+                                ->with('info', 'Este proyecto no tiene vinculación registrada. Créela aquí.');
+            }
+            $vinculacionExistente = $proyecto->vinculacion;
+            return view('proyectos.vinculacion', compact('proyecto', 'vinculacionExistente'));
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Error al cargar la vinculación para editar: ' . $e->getMessage()]);
+        }
+    }
+
+    public function update(Request $request, $proyecto_id)
+    {
+        $validated = $request->validate([
+            'oer' => 'required|array|min:1',
+            'oer.*.id_oer' => 'required|integer|exists:oer,id_oer',
+            'oer.*.aer' => 'required|array|min:1',
+            'oer.*.aer.*' => 'required|integer|exists:aer,id_aer',
+            'ods' => 'required|array|min:1',
+            'ods.*' => 'required|integer|exists:ods,id_ods',
+            'instituciones' => 'required|array|min:1',
+            'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
+            'instituciones.*.nombre_institucion' => 'required|string|max:255',
+            'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
+            'instituciones.*.nombre_representante' => 'nullable|string|max:255',
+            'instituciones.*.dni_representante' => 'nullable|string|max:15',
+            'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+        ]);
+        try {
+            DB::beginTransaction();
+            $proyecto = Proyecto::findOrFail($proyecto_id);
+            $vinculacion = $proyecto->vinculacion;
+            if (!$vinculacion) {
+                return back()->withErrors(['error' => 'No existe vinculación para este proyecto']);
+            }
+            // Eliminar detalles previos
+            $vinculacion->vinculacionOer()->each(function($oer) {
+                $oer->aer()->delete();
+            });
+            $vinculacion->vinculacionOer()->delete();
+            $vinculacion->vinculacionOds()->delete();
+            $vinculacion->instituciones()->delete();
+            // Guardar nuevos OER/AER
+            foreach ($validated['oer'] as $oerData) {
+                $vOer = $vinculacion->vinculacionOer()->create([
+                    'id_oer' => $oerData['id_oer'],
+                ]);
+                foreach ($oerData['aer'] as $id_aer) {
+                    $vOer->aer()->create([
+                        'id_aer' => $id_aer,
+                    ]);
+                }
+            }
+            // Guardar nuevos ODS
+            foreach ($validated['ods'] as $id_ods) {
+                $vinculacion->vinculacionOds()->create([
+                    'id_ods' => $id_ods,
+                ]);
+            }
+            // Guardar nuevas instituciones
+            foreach ($validated['instituciones'] as $inst) {
+                $vinculacion->instituciones()->create([
+                    'tipo' => $inst['tipo'],
+                    'nombre_institucion' => $inst['nombre_institucion'],
+                    'id_representante' => $inst['id_representante'] ?? null,
+                    'nombre_representante' => $inst['nombre_representante'] ?? null,
+                    'dni_representante' => $inst['dni_representante'] ?? null,
+                    'cargo_representante' => $inst['cargo_representante'] ?? null,
+                ]);
+            }
+            DB::commit();
+            return redirect()->route('proyectos.index')->with('success', 'Vinculación actualizada exitosamente para el proyecto ' . $proyecto->codigo);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Error al actualizar la vinculación: ' . $e->getMessage()])->withInput();
+        }
+    }
+
+    public function destroy($proyecto_id)
+    {
+        try {
+            $proyecto = Proyecto::findOrFail($proyecto_id);
+            $vinculacion = $proyecto->vinculacion;
+
+            if (!$vinculacion) {
+                return back()->withErrors(['error' => 'No se encontró vinculación para este proyecto']);
+            }
+
+            // Realizar un borrado físico en lugar de un borrado lógico
+            $vinculacion->delete();
+
+            return redirect()->route('proyectos.index')
+                            ->with('success', 'Vinculación eliminada exitosamente para el proyecto ' . $proyecto->codigo);
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Error al eliminar la vinculación: ' . $e->getMessage()]);
+        }
+    }
+
+    public function index()
+    {
+        $vinculaciones = Vinculacion::with([
+            'proyecto',
+            'vinculacionOer.oer',
+            'vinculacionOer.aer.aer',
+            'vinculacionOds.ods',
+            'instituciones'
+        ])->latest()->get();
+
+        return view('vinculaciones.index', compact('vinculaciones'));
+    }
+}
+// ...
