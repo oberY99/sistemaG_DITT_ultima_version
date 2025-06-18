@@ -1254,6 +1254,13 @@ body {
                 'proyectos-crear': { titulo: 'Crear Proyecto', subtitulo: 'Registrar nuevo proyecto de innovación' },
                 'proyectos-listar': { titulo: 'Lista de Proyectos', subtitulo: 'Administrar todos los proyectos registrados' },
                 'proyectos-configurar': { titulo: 'Configurar Proyecto', subtitulo: 'Configuración avanzada de proyectos' },
+                // 🔥 AGREGADO: Proyectos de Innovación
+                'proyectos-innovacion': { titulo: 'Proyectos de Innovación', subtitulo: 'Gestión de proyectos en fase de innovación' },
+                'semilleros-innovacion': { titulo: 'Semilleros de Innovación', subtitulo: 'Grupos de investigación e innovación' },
+                'concursos-postulaciones': { titulo: 'Concursos y Postulaciones', subtitulo: 'Participación en convocatorias' },
+                'eventos-innovacion': { titulo: 'Eventos de Innovación', subtitulo: 'Gestión de eventos y actividades' },
+                'proyectos-ihub': { titulo: 'Proyectos iHub', subtitulo: 'Proyectos del centro de innovación' },
+                'ihub-asesorias': { titulo: 'iHub Asesorías', subtitulo: 'Servicios de asesoría especializada' },
                 'evaluacion-crear': { titulo: 'Crear Evaluación', subtitulo: 'Diseñar criterios de evaluación' },
                 'evaluacion-resultados': { titulo: 'Resultados de Evaluación', subtitulo: 'Análisis de resultados obtenidos' },
                 'evaluacion-reportes': { titulo: 'Reportes de Evaluación', subtitulo: 'Generar informes detallados' },
@@ -1276,8 +1283,57 @@ body {
                 </div>
             `;
 
+            // 🚀 CARGAR ESPECÍFICO PARA PROYECTOS DE INNOVACIÓN - AGREGADO
+            if (seccion === 'proyectos-innovacion') {
+                fetch('/proyectos-innovacion-content')
+                    .then(response => {
+                        console.log('Respuesta del servidor para proyectos-innovacion:', response.status);
+                        if (!response.ok) {
+                            throw new Error('Error ' + response.status + ': ' + response.statusText);
+                        }
+                        return response.text();
+                    })
+                    .then(html => {
+                        console.log('Componente proyectos-innovacion cargado exitosamente');
+                        document.getElementById('main-content').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error cargando proyectos-innovacion:', error);
+                        document.getElementById('main-content').innerHTML = `
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
+                                        Error al cargar Proyectos de Innovación
+                                    </h3>
+                                </div>
+                                <div class="card-body" style="padding: 40px; text-align: center;">
+                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
+                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar la tabla de Proyectos de Innovación</h4>
+                                        <p style="color: #742a2a; margin-bottom: 20px;">
+                                            <strong>Error:</strong> ${error.message}
+                                            <br><br>
+                                            <strong>Verifica que tengas:</strong>
+                                            <br>
+                                            ✅ La ruta en web.php: <code>/proyectos-innovacion-content</code>
+                                            <br>
+                                            ✅ El componente Livewire: <code>php artisan make:livewire ProyectosInnovacion</code>
+                                            <br>
+                                            ✅ La vista: <code>proyectos-innovacion-page.blade.php</code>
+                                        </p>
+                                        <button class="btn btn-primary" onclick="navegarA('proyectos-innovacion')">
+                                            <i class="fas fa-redo"></i>
+                                            Reintentar Carga
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+            }
             // 🚀 CARGAR ESPECÍFICO PARA LISTA DE PROYECTOS
-            if (seccion === 'proyectos-listar') {
+            else if (seccion === 'proyectos-listar') {
                 // Cargar el componente proyectos-tabla.blade.php
                 fetch('/proyectos-content')
                     .then(response => {
@@ -1343,9 +1399,9 @@ body {
                                         Esta funcionalidad está siendo desarrollada.
                                         <br>La sección <strong>"${info.titulo}"</strong> estará disponible próximamente.
                                     </p>
-                                    <button class="btn btn-primary" onclick="navegarA('proyectos-listar')">
-                                        <i class="fas fa-list"></i>
-                                        Ir a Lista de Proyectos
+                                    <button class="btn btn-primary" onclick="navegarA('proyectos-innovacion')">
+                                        <i class="fas fa-lightbulb"></i>
+                                        Ir a Proyectos de Innovación
                                     </button>
                                 </div>
                             </div>
@@ -1439,7 +1495,7 @@ function wizardAnterior() {
         .then(response => response.text())
         .then(html => {
             document.getElementById('modalBody').innerHTML = `<div id='wizardPaso1'>${html}</div>`;
-            agregarWizardBotonSiguiente(true);
+            agregarWizardBotonSiquiente(true);
         });
 }
 function verProyecto(id) {
