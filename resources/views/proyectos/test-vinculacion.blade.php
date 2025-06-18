@@ -21,7 +21,7 @@
         <input type="hidden" name="instituciones[0][id_representante]" value="1">
         <input type="hidden" name="instituciones[0][nombre_representante]" value="Juan Perez">
         <input type="hidden" name="instituciones[0][dni_representante]" value="12345678">
-        <button type="submit" class="btn btn-success">Probar Vinculación</button>
+        <button type="submit" class="btn btn-success">Probar Vinculación 1</button>
     </form>
 </div>
 @endsection
