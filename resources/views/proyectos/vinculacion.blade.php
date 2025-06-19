@@ -5,6 +5,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evidencia de Vinculación - Sistema de Innovación</title>
+
+    <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <!-- Hoja de estilos central de Vinculación -->
     <link rel="stylesheet" href="{{ asset('css/vinculacion.css') }}">
