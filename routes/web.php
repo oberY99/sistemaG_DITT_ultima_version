@@ -95,9 +95,13 @@ Route::middleware(['auth'])->group(function () {
     // ✅ RUTAS PARA VINCULACIONES (protegidas)
     Route::get('/vinculaciones', [VinculacionController::class, 'index'])->name('vinculacion.index');
 
-    // ✅ RUTAS ADICIONALES PARA PROYECTOS (protegidas - para administración)
-    Route::prefix('proyectos')->name('proyectos.')->group(function () {
-        Route::get('/', [ProyectoController::class, 'index'])->name('index');
+            // Wizard API Routes
+        Route::post('/wizard', [\App\Http\Controllers\WizardProyectoController::class, 'store'])->name('wizard.store');
+        Route::put('/wizard/{proyecto}', [\App\Http\Controllers\WizardProyectoController::class, 'update'])->name('wizard.update');
+
+        // ✅ RUTAS ADICIONALES PARA PROYECTOS (protegidas - para administración)
+        Route::prefix('proyectos')->name('proyectos.')->group(function () {
+            Route::get('/', [ProyectoController::class, 'index'])->name('index');
         Route::get('/crear', [ProyectoController::class, 'create'])->name('create');
         Route::post('/', [ProyectoController::class, 'store'])->name('store');
         Route::get('/{proyecto}', [ProyectoController::class, 'show'])->name('show');
