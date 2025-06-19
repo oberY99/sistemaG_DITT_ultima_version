@@ -352,6 +352,50 @@
             flex-direction: column;
         }
     }
+/* Logo Animacion*/ 
+    .logo-ditt-diamante {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+            vertical-align: middle;
+            border-radius: 6px;
+            animation: efectoDiamante 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes efectoDiamante {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 
+                    0 2px 8px rgba(0,0,0,0.1),
+                    0 0 0 0 rgba(37, 99, 235, 0);
+                filter: brightness(1);
+            }
+            25% {
+                transform: scale(1.05) rotate(5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+            50% { 
+                transform: scale(1.1) rotate(0deg);
+                box-shadow: 
+                    0 6px 20px rgba(37, 99, 235, 0.3),
+                    0 0 0 4px rgba(255, 215, 0, 0.2);
+                filter: brightness(1.2) drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+            }
+            75% {
+                transform: scale(1.05) rotate(-5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+        }
+
+    
     </style>
 </head>
 <body class="bg-gray-100">
@@ -373,7 +417,9 @@
               <!-- Notificación de información -->
               <div class="notification notification-info mb-4" id="alertaRegistroRapido">
                 <div class="notification-icon">
-                  <i class="fas fa-info-circle"></i>
+                  <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             alt="Logo DITT" 
+             class="logo-ditt-diamante">
                 </div>
                 <div class="notification-content">
                   <div class="notification-title">Registro necesario</div>
@@ -478,7 +524,11 @@
     
     <div class="container">
         <div class="header">
-            <h1><i class="fas fa-clipboard-list"></i> REGISTRO DE PROYECTO</h1>
+            <h1>
+                <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             alt="Logo DITT" 
+             class="logo-ditt-diamante">
+                REGISTRO DE PROYECTO</h1>
             <p>Datos Generales de Proyectos con Potencial de Innovación</p>
         </div>
         
