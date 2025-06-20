@@ -1,5 +1,20 @@
-<div class="container mt-5">
-    <h2>Registro y Vinculación de Proyecto (Wizard)</h2>
+
+<div>
+
+    <!-- BOTÓN DE PRUEBA TEMPORAL -->
+    <button wire:click="mostrarWizard" class="btn btn-warning mb-2">
+        Forzar abrir wizard (test Livewire)
+    </button>
+    @if($mostrarModal)
+<div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="min-width:1100px;">
+        <div class="modal-content p-4" style="padding:2rem;">
+            <div class="modal-header">
+                <h5 class="modal-title">Registrar Proyecto</h5>
+                <button type="button" class="btn-close" wire:click="cerrarWizard" aria-label="Close"></button>
+            </div>
+      <div class="modal-body">
+        <h2>Registro y Vinculación de Proyecto (Wizard)</h2>
     <div class="card mt-4">
         <div class="card-header">
             Paso {{ $paso }} de 5
@@ -147,29 +162,37 @@
 
             @elseif($paso === 2)
                 <h4>Integrantes del Proyecto</h4>
-                <form wire:submit.prevent="agregarIntegrante" class="mb-4">
+                <form wire:submit.prevent="agregarIntegrante" class="mb-4 px-3 py-2">
                     <div class="form-row">
                         <div class="form-group col-md-3">
                             <label>DNI <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @if($errors->has('nuevoIntegrante.dni')) is-invalid @endif" wire:model.defer="nuevoIntegrante.dni" maxlength="8">
+                            <div class="input-group">
+    <input type="text" class="form-control @if($errors->has('nuevoIntegrante.dni')) is-invalid @endif" wire:model.defer="nuevoIntegrante.dni" maxlength="8">
+    <button class="btn btn-outline-secondary" type="button" wire:click="buscarDni" title="Buscar DNI">
+        <i class="fa fa-search"></i>
+    </button>
+</div>
                             @if($errors->has('nuevoIntegrante.dni'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.dni') }}</div>
                             @endif
                         </div>
                         <div class="form-group col-md-3">
                             <label>Nombre <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @if($errors->has('nuevoIntegrante.nombre')) is-invalid @endif" wire:model.defer="nuevoIntegrante.nombre">
+                            <input type="text" class="form-control @if($errors->has('nuevoIntegrante.nombre')) is-invalid @endif" wire:model.defer="nuevoIntegrante.nombre" @if($nuevoIntegrante['id_persona']) readonly @endif>
                             @if($errors->has('nuevoIntegrante.nombre'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.nombre') }}</div>
                             @endif
                         </div>
                         <div class="form-group col-md-3">
                             <label>Correo <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control @if($errors->has('nuevoIntegrante.correo')) is-invalid @endif" wire:model.defer="nuevoIntegrante.correo">
+                            <input type="email" class="form-control @if($errors->has('nuevoIntegrante.correo')) is-invalid @endif" wire:model.defer="nuevoIntegrante.correo" @if($nuevoIntegrante['id_persona']) readonly @endif>
                             @if($errors->has('nuevoIntegrante.correo'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.correo') }}</div>
                             @endif
                         </div>
+                        @if($nuevoIntegrante['dni'] && !$nuevoIntegrante['id_persona'])
+                            <div class="alert alert-warning py-1 mb-1">DNI no encontrado en la base de datos. Completa los datos manualmente.</div>
+                        @endif
                         <div class="form-group col-md-3">
                             <label>Rol <span class="text-danger">*</span></label>
                             <select class="form-control @if($errors->has('nuevoIntegrante.rol')) is-invalid @endif" wire:model.defer="nuevoIntegrante.rol">
@@ -188,7 +211,38 @@
                     </div>
                 </form>
 
-                <!-- ... (resto del paso 2 sin cambios) ... -->
+                <!-- Lista de integrantes agregados -->
+                @if(count($integrantes) > 0)
+                <div class="mt-3">
+                    <h5>Integrantes agregados</h5>
+                    <table class="table table-bordered table-sm w-100" style="min-width:950px;">
+                        <thead>
+                            <tr>
+                                <th>DNI</th>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Rol</th>
+<th style="width:90px;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($integrantes as $i)
+    <tr>
+        <td>{{ $i['dni'] }}</td>
+        <td>{{ $i['nombre'] }}</td>
+        <td>{{ $i['correo'] }}</td>
+        <td>{{ $i['rol'] }}</td>
+        <td>
+            <button class="btn btn-danger btn-sm" wire:click="eliminarIntegrante({{ $loop->index }})" title="Eliminar"><i class="fa fa-trash"></i></button>
+        </td>
+    </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @endif
+
+                <!-- Resto del paso 2 sin cambios -->
 
             @elseif($paso === 3)
                 <h4>Vinculación (OER, AER, ODS)</h4>
@@ -223,7 +277,7 @@
                     @endif
                 </form>
 
-                <!-- ... (resto del paso 3) ... -->
+                <!-- Resto del paso 3 -->
 
                 <div class="form-group">
                     <label>ODS vinculados <span class="text-danger">*</span></label>
@@ -295,7 +349,12 @@
                     </div>
                 </form>
 
-                <!-- ... (resto del paso 4) ... -->
+                <!-- Resto del paso 4 -->
+
+            @elseif($paso === 5)
+                <h4>Resumen y Finalización</h4>
+                <!-- Contenido del paso 5 -->
+
             @endif
         </div>
 
@@ -309,4 +368,9 @@
             </button>
         </div>
     </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endif
 </div>

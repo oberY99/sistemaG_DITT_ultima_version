@@ -9,7 +9,7 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
-    
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Bootstrap 4 solo para paginación y componentes -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
@@ -799,6 +799,7 @@ body {
     background: #a0aec0;
 }
     </style>
+    @livewireStyles
 </head>
 <body>
     <!-- Sidebar -->
@@ -1467,12 +1468,12 @@ body {
                             </div>
                         </form>
                     </div>`;
-                    
+
                     abrirModal('Nuevo Proyecto', modalContent);
-                    
+
                     // Inicializar el wizard
                     wizardCurrentStep = 'proyecto';
-                    
+
                     // Mostrar el primer paso
                     document.querySelectorAll('.wizard-paso').forEach(step => {
                         step.classList.add('d-none');
@@ -1480,7 +1481,7 @@ body {
                     document.querySelector('#paso-proyecto')?.classList.remove('d-none');
                 });
         }
-        
+
         function wizardMostrarPaso(paso, event) {
             event.preventDefault();
             const pasoActual = wizardCurrentStep;
@@ -1488,7 +1489,7 @@ body {
             const pasos = ['proyecto', 'vinculacion', 'integrantes'];
             const indiceActual = pasos.indexOf(pasoActual);
             const indiceSiguiente = pasos.indexOf(pasoSiguiente);
-            
+
             if (indiceSiguiente > indiceActual) {
                 // Validar el paso actual antes de avanzar
                 const form = document.getElementById('wizard-form');
@@ -1498,10 +1499,10 @@ body {
                     return;
                 }
             }
-            
+
             // Ocultar el paso actual
             document.querySelector(`#paso-${pasoActual}`)?.classList.add('d-none');
-            
+
             // Mostrar el paso siguiente
             document.querySelector(`#paso-${pasoSiguiente}`)?.classList.remove('d-none');
 
@@ -1509,14 +1510,14 @@ body {
             if (pasoSiguiente === 'proyecto' && typeof inicializarDniAsesorWizard === 'function') {
                 inicializarDniAsesorWizard();
             }
-            
+
             // Actualizar el paso actual
             wizardCurrentStep = pasoSiguiente;
-            
+
             // Actualizar los botones de navegación
             actualizarBotonesNavegacion();
         }
-        
+
         function limpiarErrores() {
             const box = document.getElementById('wizard-errors');
             if (box) {
@@ -1526,7 +1527,7 @@ body {
             document.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
             document.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
         }
-        
+
         function mostrarErroresValidacion(form, errors) {
             form.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
             form.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
@@ -1548,7 +1549,7 @@ body {
                 });
             }
         }
-        
+
         function wizardMostrarPasoVinculacion() {
             fetch('/dashboard-form-vinculacion?proyecto_id='+wizardProyectoId)
                 .then(response => response.text())
@@ -1560,7 +1561,7 @@ body {
                         actualizarBotonesNavegacion();
                 });
         }
-        
+
         function wizardAnterior() {
             fetch('/dashboard-form-proyecto/'+wizardProyectoId)
                 .then(response => response.text())
@@ -1576,7 +1577,7 @@ body {
                     agregarWizardBotonSiguiente(true);
                 });
         }
-        
+
         function verProyecto(id) {
             const detalles = `
                 <div style="padding: 20px;">
@@ -1603,7 +1604,7 @@ body {
                 `;
             }, 1500);
         }
-        
+
         function editarProyecto(id) {
             wizardProyectoId = id;
             fetch(`/dashboard-form-proyecto/${id}`)
@@ -1613,7 +1614,7 @@ body {
                     agregarWizardBotonSiguiente(true);
                 });
         }
-        
+
         function wizardGuardarProyecto(form, esEdicion = false) {
             const data = new FormData(form);
             const btn = form.querySelector('button[type=button]');
@@ -1633,11 +1634,11 @@ body {
             .then(async response => {
                 if (response.status === 422) {
                     const errors = await response.json();
-                    
+
                     // Limpiar errores anteriores
                     form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
                     form.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
-                    
+
                     // Mostrar todos los errores
                     for (const [field, messages] of Object.entries(errors.errors)) {
                         const input = form.querySelector(`[name="${field}"]`);
@@ -1649,7 +1650,7 @@ body {
                             }
                         }
                     }
-                    
+
                     throw new Error('Errores de validación: ' + Object.values(errors.errors).flat().join(', '));
                 }
                 if (!response.ok) {
@@ -1678,11 +1679,11 @@ body {
                 }
             });
         }
-        
+
         function actualizarTabla() {
             location.reload();
         }
-        
+
         // ===== WIZARD CONFIGURACIÓN Y VALIDACIÓN =====
         // Inicialización global del wizard
         window.wizardData = {
@@ -1690,7 +1691,7 @@ body {
             vinculacion: {},
             integrantes: []
         };
-        
+
         // Inicializar variables globales del wizard
         let wizardCurrentStep = 'proyecto'; // Paso inicial
         const wizardSteps = ['proyecto', 'vinculacion', 'integrantes']; // Orden de los pasos
@@ -1718,7 +1719,7 @@ body {
                     'tipo_convenio': 'El tipo de convenio es obligatorio'
                 },
                 validate: (data) => {
-                    return data.nombre_institucion && data.nombre_institucion.trim() !== '' && 
+                    return data.nombre_institucion && data.nombre_institucion.trim() !== '' &&
                            data.tipo_convenio && data.tipo_convenio.trim() !== '';
                 }
             },
@@ -1740,23 +1741,23 @@ body {
                 console.error('Configuración no encontrada para el paso:', paso);
                 return ['Error de configuración del formulario. Por favor, recargue la página.'];
             }
-            
+
             const config = window.wizardConfig[paso];
             const errors = [];
-            
+
             // Validar campos requeridos
             if (config.required && Array.isArray(config.required)) {
                 config.required.forEach(field => {
                     try {
                         let value = formData.get(field);
-                        
+
                         // Si no se encuentra el campo directamente, intentar con notación de array (ej: proyecto[titulo])
                         if ((value === null || value === '') && field.indexOf('[') === -1) {
                             value = formData.get(`${paso}[${field}]`);
                         }
-                        
+
                         if (value === null || value === undefined || value === '') {
-                            const errorMsg = (config.fields && config.fields[field]) || 
+                            const errorMsg = (config.fields && config.fields[field]) ||
                                            `El campo ${field} es obligatorio`;
                             errors.push(errorMsg);
                         }
@@ -1766,7 +1767,7 @@ body {
                     }
                 });
             }
-            
+
             // Validación personalizada si existe
             if (typeof config.validate === 'function') {
                 try {
@@ -1782,9 +1783,9 @@ body {
                             data[key] = value;
                         }
                     });
-                    
+
                     if (!config.validate(data)) {
-                        const defaultError = config.required && config.required.length > 0 && config.fields ? 
+                        const defaultError = config.required && config.required.length > 0 && config.fields ?
                                           config.fields[config.required[0]] : 'Error de validación';
                         errors.push(defaultError);
                     }
@@ -1793,7 +1794,7 @@ body {
                     errors.push('Error en la validación del formulario');
                 }
             }
-            
+
             console.log(`Validación del paso ${paso}:`, errors.length > 0 ? errors : 'Válido');
             return errors;
         }
@@ -1801,7 +1802,7 @@ body {
         // Función para guardar datos del paso actual
         function guardarPasoActual(paso, form) {
             const formData = new FormData(form);
-            
+
             // Convertir FormData a objeto
             const data = {};
             formData.forEach((value, key) => {
@@ -1814,7 +1815,7 @@ body {
                     data[key] = value;
                 }
             });
-            
+
             // Actualizar wizardData según el paso
             switch(paso) {
                 case 'proyecto':
@@ -1827,18 +1828,18 @@ body {
                     wizardData.integrantes = data.integrantes || [];
                     break;
             }
-            
+
             console.log('Datos guardados para paso:', paso, wizardData);
         }
         // ===== END WIZARD ALMACENAMIENTO PROGRESIVO =====
-        
+
         // ===== WIZARD NAVEGACIÓN Y ENVÍO =====
         function wizardMostrarPaso(siguientePaso, event) {
             // Prevenir el comportamiento por defecto del botón
             if (event) event.preventDefault();
-            
+
             console.log('Mostrando paso:', { current: wizardCurrentStep, siguiente: siguientePaso });
-            
+
             // Obtener el formulario correcto
             const currentForm = document.querySelector('#wizard-form');
             if (!currentForm) {
@@ -1846,7 +1847,7 @@ body {
                 alert('Error: No se pudo encontrar el formulario. Por favor, recargue la página.');
                 return false;
             }
-            
+
             // Si estamos en el paso de integrantes, asegurarse de que wizardData.integrantes esté actualizado
             if (wizardCurrentStep === 'integrantes') {
                 const integrantes = [];
@@ -1860,13 +1861,13 @@ body {
                 });
                 wizardData.integrantes = integrantes;
             }
-            
+
             const formData = new FormData(currentForm);
-            
+
             // Validar paso actual antes de avanzar
             const errores = validarPaso(wizardCurrentStep, formData);
             console.log('Errores de validación:', errores);
-            
+
             if (errores.length > 0) {
                 // Mostrar errores
                 const errorContainer = document.querySelector('#wizard-errors') || document.createElement('div');
@@ -1877,7 +1878,7 @@ body {
                     <ul class="mb-0">
                         ${errores.map(e => `<li>${e}</li>`).join('')}
                     </ul>`;
-                
+
                 if (!document.querySelector('#wizard-errors')) {
                     currentForm.prepend(errorContainer);
                 } else {
@@ -1885,24 +1886,24 @@ body {
                 }
                 return false;
             }
-            
+
             // Guardar datos del paso actual en memoria
             guardarPasoActual(wizardCurrentStep, currentForm);
             console.log('Datos guardados para paso', wizardCurrentStep, ':', wizardData);
-            
+
             // Limpiar errores
             const errorContainer = document.querySelector('#wizard-errors');
             if (errorContainer) {
                 errorContainer.classList.add('d-none');
                 errorContainer.innerHTML = '';
             }
-            
+
             // Actualizar paso actual
             const pasoAnterior = wizardCurrentStep;
             wizardCurrentStep = siguientePaso;
-            
+
             console.log('Cambiando de paso:', { de: pasoAnterior, a: siguientePaso });
-            
+
             // Mostrar el paso correspondiente
             document.querySelectorAll('.wizard-paso').forEach(step => {
                 step.classList.add('d-none');
@@ -1913,7 +1914,7 @@ body {
             if(wizardCurrentStep === 'proyecto' && typeof inicializarDniAsesorWizard === 'function') {
                 inicializarDniAsesorWizard();
             }
-            
+
             // Actualizar indicadores de progreso
             document.querySelectorAll('.wizard-step').forEach((step, index) => {
                 if (index < wizardSteps.indexOf(wizardCurrentStep)) {
@@ -1926,12 +1927,12 @@ body {
                     step.classList.remove('active', 'completed');
                 }
             });
-            
+
             // Mostrar/ocultar botones de navegación según el paso actual
             const btnAnterior = document.querySelector('.wizard-btn-anterior');
             const btnSiguiente = document.querySelector('.wizard-btn-siguiente');
             const btnGuardar = document.querySelector('.wizard-btn-guardar');
-            
+
             if (wizardCurrentStep === 'proyecto') {
                 if (btnAnterior) btnAnterior.style.display = 'none';
                 if (btnSiguiente) btnSiguiente.style.display = 'inline-block';
@@ -1945,16 +1946,16 @@ body {
                 if (btnSiguiente) btnSiguiente.style.display = 'inline-block';
                 if (btnGuardar) btnGuardar.style.display = 'none';
             }
-            
+
             return true;
         }
-        
+
         function wizardGuardarProyecto(event) {
             // Prevenir el comportamiento por defecto del formulario
             if (event) event.preventDefault();
-            
+
             console.log('Iniciando guardado del proyecto...');
-            
+
             // Obtener el formulario correcto
             const currentForm = document.querySelector('#wizard-form');
             if (!currentForm) {
@@ -1962,12 +1963,12 @@ body {
                 alert('Error: No se pudo encontrar el formulario. Por favor, recargue la página.');
                 return false;
             }
-            
+
             // Actualizar wizardData con los datos del último paso
             guardarPasoActual(wizardCurrentStep, currentForm);
-            
+
             console.log('Datos a guardar:', wizardData);
-            
+
             // Validar todos los pasos
             const errores = [];
             Object.keys(window.wizardConfig).forEach(paso => {
@@ -1976,7 +1977,7 @@ body {
                     errores.push(...pasoErrores);
                 }
             });
-            
+
             if (errores.length > 0) {
                 // Mostrar errores
                 const errorContainer = document.querySelector('#wizard-errors') || document.createElement('div');
@@ -1987,7 +1988,7 @@ body {
                     <ul class="mb-0">
                         ${errores.map(e => `<li>${e}</li>`).join('')}
                     </ul>`;
-                
+
                 if (!document.querySelector('#wizard-errors')) {
                     currentForm.prepend(errorContainer);
                 } else {
@@ -1995,26 +1996,26 @@ body {
                 }
                 return false;
             }
-            
+
             // Guardar datos del paso actual en memoria
             guardarPasoActual(wizardCurrentStep, currentForm);
-            
+
             // Validar que todos los pasos estén completos
             const pasosCompletos = ['proyecto', 'vinculacion', 'integrantes'].every(paso => {
                 const config = wizardConfig[paso];
                 const data = wizardData[paso];
                 return config.required.every(field => {
                     const value = data[field];
-                    return value !== undefined && value !== null && value !== '' && 
+                    return value !== undefined && value !== null && value !== '' &&
                           (Array.isArray(value) ? value.length > 0 : true);
                 });
             });
-            
+
             if (!pasosCompletos) {
                 alert('Por favor complete todos los pasos del formulario antes de guardar');
                 return;
             }
-            
+
             const btn = document.querySelector('.wizard-btn-guardar');
             if (btn) {
                 btn.disabled = true;
@@ -2070,17 +2071,17 @@ body {
             })
             .catch(error => {
                 console.error('Error:', error);
-                const errorContainer = document.querySelector('#wizard-errors') || 
+                const errorContainer = document.querySelector('#wizard-errors') ||
                                      document.createElement('div');
                 errorContainer.id = 'wizard-errors';
                 errorContainer.className = 'alert alert-danger mt-3';
                 errorContainer.innerHTML = `<strong>Error al guardar:</strong> ${error.message}`;
-                
+
                 const form = document.querySelector('#wizard-form');
                 if (form && !form.contains(errorContainer)) {
                     form.prepend(errorContainer);
                 }
-                
+
                 // Hacer scroll al principio del formulario para mostrar el error
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             })
@@ -2091,7 +2092,7 @@ body {
                 }
             });
         }
-        
+
         // ===== DOCENTE AUTOCOMPLETE POR DNI =====
         function buscarDocentePorDNI(dni) {
             const nombreInput = document.getElementById('nombre_docente');
@@ -2112,7 +2113,7 @@ body {
                     if (nombreInput) nombreInput.value = '';
                 });
         }
-        
+
         // Asignar funciones al objeto window para acceso global
         window.nuevoProyecto = nuevoProyecto;
         window.editarProyecto = editarProyecto;
@@ -2179,5 +2180,6 @@ function inicializarDniAsesorWizard() {
 // Ejemplo:
 // if (paso === 'proyecto') inicializarDniAsesorWizard();
 </script>
+@livewireScripts
 </body>
 </html>
