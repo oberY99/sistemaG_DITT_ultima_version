@@ -5,6 +5,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evidencia de Vinculación - Sistema de Innovación</title>
+
+    <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <!-- Hoja de estilos central de Vinculación -->
     <link rel="stylesheet" href="{{ asset('css/vinculacion.css') }}">
@@ -14,13 +19,65 @@
     <!-- Select2 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 </head>
+
+<style>
+        /* PEGA AQUÍ LA ANIMACIÓN QUE ELIJAS DEL ARTIFACT ANTERIOR */
+        
+        /* Ejemplo con "efecto diamante" (recomendado): */
+        .logo-ditt-diamante {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+            vertical-align: middle;
+            border-radius: 6px;
+            animation: efectoDiamante 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes efectoDiamante {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 
+                    0 2px 8px rgba(0,0,0,0.1),
+                    0 0 0 0 rgba(37, 99, 235, 0);
+                filter: brightness(1);
+            }
+            25% {
+                transform: scale(1.05) rotate(5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+            50% { 
+                transform: scale(1.1) rotate(0deg);
+                box-shadow: 
+                    0 6px 20px rgba(37, 99, 235, 0.3),
+                    0 0 0 4px rgba(255, 215, 0, 0.2);
+                filter: brightness(1.2) drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+            }
+            75% {
+                transform: scale(1.05) rotate(-5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+        }
+</style>
 <body>
     <div class="container">
-        <div class="header">
-            <h1><i class="fas fa-link"></i> VINCULACIÓN - EVIDENCIA DE LAS CUATRO HÉLICES PARA EL DESARROLLO REGIONAL</h1>
-            <p>PLAN DE DESARROLLO CONCERTADO 2033 - ODS 2030</p>
-            <p><strong>EVIDENCIA DE VINCULACIÓN</strong></p>
-        </div>
+    <div class="header">
+        <h1>
+             <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             alt="Logo DITT" 
+             class="logo-ditt-diamante">
+            VINCULACIÓN - EVIDENCIA DE LAS CUATRO HÉLICES PARA EL DESARROLLO REGIONAL
+        </h1>
+        <p>PLAN DE DESARROLLO CONCERTADO 2033 - ODS 2030</p>
+        <p><strong>EVIDENCIA DE VINCULACIÓN</strong></p>
+    </div>
 
         <div class="form-container">
             @if(session('success'))
@@ -634,6 +691,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <!-- Resumen de lo que se va a guardar -->
+<!--
 <div class="card mt-4 mb-4">
     <div class="card-header bg-info text-white">
         <strong><i class="fas fa-list"></i> Resumen de lo que se guardará</strong>
@@ -644,7 +702,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <h5>ODS seleccionados:</h5>
         <ul id="resumenOds"></ul>
     </div>
-</div>
+</div>-->
 
 
 <div class="text-center mt-3">

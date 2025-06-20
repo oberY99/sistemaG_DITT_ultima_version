@@ -7,12 +7,11 @@
     <title>Registro de Proyecto - Sistema de Innovación</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
-    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-    <meta name="theme-color" content="#1E3A8A">
-    
+    <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
+
+
     <!-- jQuery y Bootstrap (antes que otros scripts) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -352,6 +351,50 @@
             flex-direction: column;
         }
     }
+/* Logo Animacion*/ 
+    .logo-ditt-diamante {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+            vertical-align: middle;
+            border-radius: 6px;
+            animation: efectoDiamante 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes efectoDiamante {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 
+                    0 2px 8px rgba(0,0,0,0.1),
+                    0 0 0 0 rgba(37, 99, 235, 0);
+                filter: brightness(1);
+            }
+            25% {
+                transform: scale(1.05) rotate(5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+            50% { 
+                transform: scale(1.1) rotate(0deg);
+                box-shadow: 
+                    0 6px 20px rgba(37, 99, 235, 0.3),
+                    0 0 0 4px rgba(255, 215, 0, 0.2);
+                filter: brightness(1.2) drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+            }
+            75% {
+                transform: scale(1.05) rotate(-5deg);
+                box-shadow: 
+                    0 4px 12px rgba(37, 99, 235, 0.2),
+                    0 0 0 2px rgba(37, 99, 235, 0.1);
+                filter: brightness(1.1);
+            }
+        }
+
+    
     </style>
 </head>
 <body class="bg-gray-100">
@@ -373,7 +416,9 @@
               <!-- Notificación de información -->
               <div class="notification notification-info mb-4" id="alertaRegistroRapido">
                 <div class="notification-icon">
-                  <i class="fas fa-info-circle"></i>
+                  <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             alt="Logo DITT" 
+             class="logo-ditt-diamante">
                 </div>
                 <div class="notification-content">
                   <div class="notification-title">Registro necesario</div>
@@ -478,7 +523,11 @@
     
     <div class="container">
         <div class="header">
-            <h1><i class="fas fa-clipboard-list"></i> REGISTRO DE PROYECTO</h1>
+            <h1>
+                <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             alt="Logo DITT" 
+             class="logo-ditt-diamante">
+                REGISTRO DE PROYECTO</h1>
             <p>Datos Generales de Proyectos con Potencial de Innovación</p>
         </div>
         
