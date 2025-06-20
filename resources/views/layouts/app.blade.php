@@ -1432,7 +1432,7 @@ body {
             console.log('Sistema DITT con submenus desplegables cargado correctamente');
         });
 
-        // ===== WIZARD DASHBOARD =====
+        // === UTILIDADES WIZARD =====
         function nuevoProyecto() {
             wizardProyectoId = null;
             fetch('/dashboard-form-proyecto')
@@ -1476,6 +1476,52 @@ body {
                 });
         }
         
+        function wizardMostrarPaso(paso, event) {
+            event.preventDefault();
+            const pasoActual = wizardCurrentStep;
+            const pasoSiguiente = paso;
+            const pasos = ['proyecto', 'vinculacion', 'integrantes'];
+            const indiceActual = pasos.indexOf(pasoActual);
+            const indiceSiguiente = pasos.indexOf(pasoSiguiente);
+            
+            if (indiceSiguiente > indiceActual) {
+                // Validar el paso actual antes de avanzar
+                const form = document.getElementById('wizard-form');
+                const errores = validarPaso(pasoActual, new FormData(form));
+                if (errores.length > 0) {
+                    mostrarErroresValidacion(form, errores);
+                    return;
+                }
+            }
+            
+            // Ocultar el paso actual
+            document.querySelector(`#paso-${pasoActual}`)?.classList.add('d-none');
+            
+            // Mostrar el paso siguiente
+            document.querySelector(`#paso-${pasoSiguiente}`)?.classList.remove('d-none');
+
+            // Si es el paso proyecto, inicializar el autocompletado de DNI asesor
+            if (pasoSiguiente === 'proyecto' && typeof inicializarDniAsesorWizard === 'function') {
+                inicializarDniAsesorWizard();
+            }
+            
+            // Actualizar el paso actual
+            wizardCurrentStep = pasoSiguiente;
+            
+            // Actualizar los botones de navegación
+            actualizarBotonesNavegacion();
+        }
+        
+        function limpiarErrores() {
+            const box = document.getElementById('wizard-errors');
+            if (box) {
+                box.classList.add('d-none');
+                box.innerHTML = '';
+            }
+            document.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+            document.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
+        }
+        
         function mostrarErroresValidacion(form, errors) {
             form.querySelectorAll('.invalid-feedback').forEach(e => e.textContent = '');
             form.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
@@ -1502,7 +1548,11 @@ body {
             fetch('/dashboard-form-vinculacion?proyecto_id='+wizardProyectoId)
                 .then(response => response.text())
                 .then(html => {
-                    document.getElementById('modalBody').innerHTML = `<div id='wizardPaso2'>${html}</div>`;
+                    document.getElementById('modalBody').innerHTML = `<div id='paso-vinculacion' class='wizard-paso'>${html}</div>`;
+                        limpiarErrores();
+                        repopularFormularioPaso('vinculacion');
+                        wizardCurrentStep='vinculacion';
+                        actualizarBotonesNavegacion();
                 });
         }
         
@@ -1510,7 +1560,14 @@ body {
             fetch('/dashboard-form-proyecto/'+wizardProyectoId)
                 .then(response => response.text())
                 .then(html => {
-                    document.getElementById('modalBody').innerHTML = `<div id='wizardPaso1'>${html}</div>`;
+                    document.getElementById('modalBody').innerHTML = `<div id='paso-proyecto' class='wizard-paso'>${html}</div>`;
+                     limpiarErrores();
+                     repopularFormularioPaso('proyecto');
+                     if (typeof inicializarDniAsesorWizard === 'function') {
+                         inicializarDniAsesorWizard();
+                     }
+                     wizardCurrentStep='proyecto';
+                     actualizarBotonesNavegacion();
                     agregarWizardBotonSiguiente(true);
                 });
         }
@@ -1846,6 +1903,11 @@ body {
                 step.classList.add('d-none');
             });
             document.querySelector(`#paso-${wizardCurrentStep}`)?.classList.remove('d-none');
+
+            // Re-inicializar autocompletado de DNI asesor si estamos en el paso Proyecto
+            if(wizardCurrentStep === 'proyecto' && typeof inicializarDniAsesorWizard === 'function') {
+                inicializarDniAsesorWizard();
+            }
             
             // Actualizar indicadores de progreso
             document.querySelectorAll('.wizard-step').forEach((step, index) => {
@@ -2059,5 +2121,58 @@ body {
         console.clear();
     }
     </script>
+<script>
+// Función global reutilizable para autocompletar persona por DNI
+function autoCompletarPersonaPorDNI(dniInputId, nombreInputId, estadoId) {
+    const dniInput = document.getElementById(dniInputId);
+    const nombreInput = document.getElementById(nombreInputId);
+    const estado = document.getElementById(estadoId);
+    if (!dniInput || !nombreInput || !estado) {
+        console.warn('[DNI-AUTO] No se encontraron los campos para IDs:', dniInputId, nombreInputId, estadoId);
+        return;
+    }
+    console.log('[DNI-AUTO] Listener adjuntado a', dniInputId);
+    dniInput.addEventListener('input', function() {
+        console.log('[DNI-AUTO] Input cambiado:', dniInput.value);
+        const dni = dniInput.value.trim();
+        if (dni.length === 8 && /^\d{8}$/.test(dni)) {
+            console.log('[DNI-AUTO] Lanzando fetch a /api/persona/' + dni);
+            estado.textContent = 'Buscando...';
+            fetch(`/api/persona/${dni}`)
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (data && data.nombre) {
+                        nombreInput.value = data.nombre;
+                        nombreInput.readOnly = true;
+                        estado.textContent = 'Persona encontrada';
+                        estado.className = 'form-text text-success';
+                    } else {
+                        nombreInput.value = '';
+                        nombreInput.readOnly = false;
+                        estado.textContent = 'DNI no encontrado, ingrese nombre manualmente';
+                        estado.className = 'form-text text-warning';
+                    }
+                })
+                .catch(() => {
+                    estado.textContent = 'Error consultando DNI';
+                    estado.className = 'form-text text-danger';
+                    nombreInput.value = '';
+                    nombreInput.readOnly = false;
+                });
+        } else {
+            nombreInput.value = '';
+            nombreInput.readOnly = true;
+            estado.textContent = '';
+        }
+    });
+}
+// Inicialización dinámica para Asesor en Proyecto
+function inicializarDniAsesorWizard() {
+    autoCompletarPersonaPorDNI('dni_asesor_proyecto', 'nombre_asesor_proyecto', 'estado_dni_asesor_proyecto');
+}
+// Llama a inicializarDniAsesorWizard() cada vez que muestres el paso Proyecto en el wizard (por ejemplo, en wizardMostrarPaso('proyecto'));
+// Ejemplo:
+// if (paso === 'proyecto') inicializarDniAsesorWizard();
+</script>
 </body>
 </html>
