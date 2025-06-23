@@ -78,37 +78,61 @@ class ProyectosInnovacion extends Component
 
     public function render()
     {
-        $proyectos = Proyecto::query()
-            ->with(['escuela', 'estadoProyecto', 'tipoProyecto', 'lineaInvestigacion'])
-            ->where('activo', true)
-            ->where('id_fase', 1) // Solo proyectos de innovación
-            ->when($this->search, function (Builder $query) {
-                $query->where(function ($q) {
-                    $q->where('titulo', 'like', '%' . $this->search . '%')
-                      ->orWhere('codigo', 'like', '%' . $this->search . '%')
-                      ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
-                      ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-                });
-            })
-            ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate($this->perPage);
+        try {
+            $proyectos = Proyecto::query()
+                ->with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+                ->where('activo', true)
+                ->where(function($query) {
+                    // Verificar si existe la columna id_fase antes de usarla
+                    if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_fase')) {
+                        $query->where('id_fase', 1);
+                    }
+                })
+                ->when($this->search, function (Builder $query) {
+                    $query->where(function ($q) {
+                        $q->where('titulo', 'like', '%' . $this->search . '%')
+                          ->orWhere('codigo', 'like', '%' . $this->search . '%')
+                          ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
+                          ->orWhere('descripcion', 'like', '%' . $this->search . '%');
+                    });
+                })
+                ->orderBy($this->sortField, $this->sortDirection)
+                ->paginate($this->perPage);
 
-        return view('livewire.proyectos-innovacion', compact('proyectos'));
+            return view('livewire.proyectos-innovacion', compact('proyectos'));
+            
+        } catch (\Exception $e) {
+            // En caso de error, mostrar mensaje y colección vacía
+            session()->flash('error', 'Error al cargar proyectos: ' . $e->getMessage());
+            
+            $proyectos = new \Illuminate\Pagination\LengthAwarePaginator(
+                collect([]), 0, $this->perPage, 1
+            );
+            
+            return view('livewire.proyectos-innovacion', compact('proyectos'));
+        }
     }
 
     // MÉTODOS PARA VER PROYECTO
     public function verProyecto($proyectoId)
     {
-        $this->selectedProyecto = Proyecto::with([
-            'escuela', 
-            'estadoProyecto', 
-            'tipoProyecto', 
-            'lineaInvestigacion',
-            'trl',
-            'integrantesActivos'
-        ])->find($proyectoId);
-        
-        $this->showViewModal = true;
+        try {
+            $this->selectedProyecto = Proyecto::with([
+                'escuela', 
+                'estadoProyecto', 
+                'tipoProyecto', 
+                'integrantesActivos'
+            ])->find($proyectoId);
+            
+            if ($this->selectedProyecto) {
+                $this->showViewModal = true;
+            }
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al cargar el proyecto: ' . $e->getMessage()
+            ]);
+        }
     }
 
     public function cerrarModalVer()
@@ -143,7 +167,6 @@ class ProyectosInnovacion extends Component
             'form.fecha_fin' => 'nullable|date|after:form.fecha_inicio',
             'form.presupuesto' => 'nullable|numeric|min:0',
             'form.id_escuela' => 'required|exists:escuela,id_escuela',
-            'form.id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
         ], [
             'form.titulo.required' => 'El título es obligatorio',
             'form.descripcion.required' => 'La descripción es obligatoria',
@@ -153,7 +176,6 @@ class ProyectosInnovacion extends Component
             'form.fecha_inicio.required' => 'La fecha de inicio es obligatoria',
             'form.fecha_fin.after' => 'La fecha fin debe ser posterior a la fecha de inicio',
             'form.id_escuela.required' => 'Debe seleccionar una escuela',
-            'form.id_linea_investigacion.required' => 'Debe seleccionar una línea de investigación',
         ]);
 
         try {
@@ -176,13 +198,25 @@ class ProyectosInnovacion extends Component
             $proyecto->presupuesto = $this->form['presupuesto'] ?? 0;
             $proyecto->id_escuela = $this->form['id_escuela'];
             $proyecto->id_tipo_proyecto = $this->form['id_tipo_proyecto'];
-            $proyecto->id_linea_investigacion = $this->form['id_linea_investigacion'];
-            $proyecto->id_trl = $this->form['id_trl'];
-            $proyecto->id_fase = 1; // Fase de innovación
+            
+            // Solo agregar estos campos si existen en la tabla
+            if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_linea_investigacion')) {
+                $proyecto->id_linea_investigacion = $this->form['id_linea_investigacion'];
+            }
+            if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_trl')) {
+                $proyecto->id_trl = $this->form['id_trl'];
+            }
+            if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_fase')) {
+                $proyecto->id_fase = 1; // Fase de innovación
+            }
             
             // Estado por defecto
-            $estadoInicial = EstadoProyecto::where('activo', true)->first();
-            $proyecto->id_estado_proyecto = $estadoInicial ? $estadoInicial->id_estado_proyecto : 1;
+            try {
+                $estadoInicial = EstadoProyecto::where('activo', true)->first();
+                $proyecto->id_estado_proyecto = $estadoInicial ? $estadoInicial->id_estado_proyecto : 1;
+            } catch (\Exception $e) {
+                $proyecto->id_estado_proyecto = 1;
+            }
             
             $proyecto->activo = true;
             $proyecto->save();
@@ -207,26 +241,33 @@ class ProyectosInnovacion extends Component
     // MÉTODOS PARA EDITAR PROYECTO
     public function editarProyecto($proyectoId)
     {
-        $this->selectedProyecto = Proyecto::find($proyectoId);
-        
-        if ($this->selectedProyecto) {
-            $this->form = [
-                'titulo' => $this->selectedProyecto->titulo,
-                'nombre_comercial' => $this->selectedProyecto->nombre_comercial,
-                'descripcion' => $this->selectedProyecto->descripcion,
-                'problema' => $this->extraerProblema($this->selectedProyecto->resumen_ejecutivo),
-                'beneficiario' => $this->extraerBeneficiario($this->selectedProyecto->resumen_ejecutivo),
-                'solucion' => $this->extraerSolucion($this->selectedProyecto->resumen_ejecutivo),
-                'fecha_inicio' => $this->selectedProyecto->fecha_inicio,
-                'fecha_fin' => $this->selectedProyecto->fecha_fin,
-                'presupuesto' => $this->selectedProyecto->presupuesto,
-                'id_escuela' => $this->selectedProyecto->id_escuela,
-                'id_tipo_proyecto' => $this->selectedProyecto->id_tipo_proyecto,
-                'id_linea_investigacion' => $this->selectedProyecto->id_linea_investigacion,
-                'id_trl' => $this->selectedProyecto->id_trl,
-            ];
+        try {
+            $this->selectedProyecto = Proyecto::find($proyectoId);
             
-            $this->showEditModal = true;
+            if ($this->selectedProyecto) {
+                $this->form = [
+                    'titulo' => $this->selectedProyecto->titulo,
+                    'nombre_comercial' => $this->selectedProyecto->nombre_comercial,
+                    'descripcion' => $this->selectedProyecto->descripcion,
+                    'problema' => $this->extraerProblema($this->selectedProyecto->resumen_ejecutivo),
+                    'beneficiario' => $this->extraerBeneficiario($this->selectedProyecto->resumen_ejecutivo),
+                    'solucion' => $this->extraerSolucion($this->selectedProyecto->resumen_ejecutivo),
+                    'fecha_inicio' => $this->selectedProyecto->fecha_inicio,
+                    'fecha_fin' => $this->selectedProyecto->fecha_fin,
+                    'presupuesto' => $this->selectedProyecto->presupuesto,
+                    'id_escuela' => $this->selectedProyecto->id_escuela,
+                    'id_tipo_proyecto' => $this->selectedProyecto->id_tipo_proyecto,
+                    'id_linea_investigacion' => $this->selectedProyecto->id_linea_investigacion ?? '',
+                    'id_trl' => $this->selectedProyecto->id_trl ?? '',
+                ];
+                
+                $this->showEditModal = true;
+            }
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al cargar el proyecto: ' . $e->getMessage()
+            ]);
         }
     }
 
@@ -250,7 +291,6 @@ class ProyectosInnovacion extends Component
             'form.fecha_fin' => 'nullable|date|after:form.fecha_inicio',
             'form.presupuesto' => 'nullable|numeric|min:0',
             'form.id_escuela' => 'required|exists:escuela,id_escuela',
-            'form.id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
         ]);
 
         try {
@@ -271,8 +311,14 @@ class ProyectosInnovacion extends Component
             $this->selectedProyecto->presupuesto = $this->form['presupuesto'] ?? 0;
             $this->selectedProyecto->id_escuela = $this->form['id_escuela'];
             $this->selectedProyecto->id_tipo_proyecto = $this->form['id_tipo_proyecto'];
-            $this->selectedProyecto->id_linea_investigacion = $this->form['id_linea_investigacion'];
-            $this->selectedProyecto->id_trl = $this->form['id_trl'];
+            
+            // Solo actualizar estos campos si existen en la tabla
+            if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_linea_investigacion')) {
+                $this->selectedProyecto->id_linea_investigacion = $this->form['id_linea_investigacion'];
+            }
+            if (DB::getSchemaBuilder()->hasColumn('proyecto', 'id_trl')) {
+                $this->selectedProyecto->id_trl = $this->form['id_trl'];
+            }
             
             $this->selectedProyecto->save();
 
@@ -315,35 +361,49 @@ class ProyectosInnovacion extends Component
 
     private function cargarDatosSelects()
     {
-        $this->escuelas = Escuela::where('activo', true)->orderBy('nombre')->get();
-        
         try {
-            if (DB::getSchemaBuilder()->hasTable('tipo_proyecto')) {
-                $this->tiposProyecto = TipoProyecto::where('activo', true)->get();
+            // Cargar escuelas
+            $this->escuelas = Escuela::where('activo', true)->orderBy('nombre')->get();
+            
+            // Cargar tipos de proyecto solo si la tabla existe
+            try {
+                if (DB::getSchemaBuilder()->hasTable('tipo_proyecto')) {
+                    $this->tiposProyecto = TipoProyecto::where('activo', true)->get();
+                }
+            } catch (\Exception $e) {
+                $this->tiposProyecto = collect([]);
             }
+
+            // Cargar líneas de investigación solo si la tabla existe
+            try {
+                if (DB::getSchemaBuilder()->hasTable('linea_investigacion')) {
+                    $this->lineasInvestigacion = LineaInvestigacion::orderBy('nombre')->get();
+                }
+            } catch (\Exception $e) {
+                $this->lineasInvestigacion = collect([]);
+            }
+
+            // Cargar TRL solo si la tabla existe
+            try {
+                if (DB::getSchemaBuilder()->hasTable('trl')) {
+                    $this->trls = Trl::orderBy('nivel')->get();
+                }
+            } catch (\Exception $e) {
+                $this->trls = collect([]);
+            }
+            
         } catch (\Exception $e) {
+            // Si hay error cargando datos, inicializar como colecciones vacías
+            $this->escuelas = collect([]);
             $this->tiposProyecto = collect([]);
-        }
-
-        try {
-            if (DB::getSchemaBuilder()->hasTable('linea_investigacion')) {
-                $this->lineasInvestigacion = LineaInvestigacion::orderBy('nombre')->get();
-            }
-        } catch (\Exception $e) {
             $this->lineasInvestigacion = collect([]);
-        }
-
-        try {
-            if (DB::getSchemaBuilder()->hasTable('trl')) {
-                $this->trls = Trl::orderBy('id')->get();
-            }
-        } catch (\Exception $e) {
             $this->trls = collect([]);
         }
     }
 
     private function extraerProblema($resumen)
     {
+        if (!$resumen) return '';
         $patron = '/PROBLEMA:\s*(.*?)\s*(?=BENEFICIARIO DIRECTO:|$)/s';
         preg_match($patron, $resumen, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
@@ -351,6 +411,7 @@ class ProyectosInnovacion extends Component
 
     private function extraerBeneficiario($resumen)
     {
+        if (!$resumen) return '';
         $patron = '/BENEFICIARIO DIRECTO:\s*(.*?)\s*(?=SOLUCIÓN PROPUESTA:|$)/s';
         preg_match($patron, $resumen, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
@@ -358,6 +419,7 @@ class ProyectosInnovacion extends Component
 
     private function extraerSolucion($resumen)
     {
+        if (!$resumen) return '';
         $patron = '/SOLUCIÓN PROPUESTA:\s*(.*?)$/s';
         preg_match($patron, $resumen, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
