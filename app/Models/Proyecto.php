@@ -31,6 +31,8 @@ class Proyecto extends Model
         'id_escuela',
         'id_asesor',
         'id_trl',
+        'id_linea_investigacion', // ✅ AGREGADO
+        'id_fase', // ✅ AGREGADO para proyectos de innovación
         'nro_celular',
         'correo',
         'activo'
@@ -60,6 +62,32 @@ class Proyecto extends Model
     public function escuela()
     {
         return $this->belongsTo(Escuela::class, 'id_escuela');
+    }
+
+    // ========== ✅ NUEVAS RELACIONES AGREGADAS ==========
+
+    /**
+     * Relación con Línea de Investigación
+     */
+    public function lineaInvestigacion()
+    {
+        return $this->belongsTo(LineaInvestigacion::class, 'id_linea_investigacion', 'id_linea_investigacion');
+    }
+
+    /**
+     * Relación con TRL (Technology Readiness Level)
+     */
+    public function trl()
+    {
+        return $this->belongsTo(Trl::class, 'id_trl', 'id');
+    }
+
+    /**
+     * Relación con Asesor (Persona)
+     */
+    public function asesor()
+    {
+        return $this->belongsTo(Persona::class, 'id_asesor', 'id_persona');
     }
 
     // ========== RELACIONES CON INTEGRANTES ==========
@@ -110,6 +138,53 @@ class Proyecto extends Model
         return $query->whereDoesntHave('vinculacion');
     }
 
+    // ========== ✅ NUEVOS SCOPES AGREGADOS ==========
+
+    /**
+     * Scope para proyectos de innovación (id_fase = 1)
+     */
+    public function scopeInnovacion($query)
+    {
+        return $query->where('id_fase', 1);
+    }
+
+    /**
+     * Scope para proyectos por fase específica
+     */
+    public function scopePorFase($query, $fase)
+    {
+        return $query->where('id_fase', $fase);
+    }
+
+    /**
+     * Scope para proyectos por escuela
+     */
+    public function scopePorEscuela($query, $escuelaId)
+    {
+        return $query->where('id_escuela', $escuelaId);
+    }
+
+    /**
+     * Scope para proyectos por estado
+     */
+    public function scopePorEstado($query, $estadoId)
+    {
+        return $query->where('id_estado_proyecto', $estadoId);
+    }
+
+    /**
+     * Scope para búsqueda general
+     */
+    public function scopeBuscar($query, $termino)
+    {
+        return $query->where(function($q) use ($termino) {
+            $q->where('titulo', 'like', "%{$termino}%")
+              ->orWhere('codigo', 'like', "%{$termino}%")
+              ->orWhere('nombre_comercial', 'like', "%{$termino}%")
+              ->orWhere('descripcion', 'like', "%{$termino}%");
+        });
+    }
+
     // ========== MÉTODOS EXISTENTES ==========
 
     public static function generarCodigo()
@@ -158,7 +233,6 @@ class Proyecto extends Model
         $integrante->proyecto_id = $this->id_proyecto;
         $integrante->dni = $datosIntegrante['dni'];
         $integrante->nombre = $datosIntegrante['nombre'];
-
 
         $integrante->activo = true;
         $integrante->save();
@@ -249,5 +323,235 @@ class Proyecto extends Model
     public function getDetallesVinculacionAttribute()
     {
         return $this->vinculacion ? $this->vinculacion->toArray() : null;
+    }
+
+    // ========== ✅ NUEVOS ACCESSORS AGREGADOS ==========
+
+    /**
+     * Título corto para mostrar en listas
+     */
+    public function getTituloCortoAttribute()
+    {
+        return \Str::limit($this->titulo, 50);
+    }
+
+    /**
+     * Descripción corta para mostrar en listas
+     */
+    public function getDescripcionCortaAttribute()
+    {
+        return \Str::limit($this->descripcion, 100);
+    }
+
+    /**
+     * Presupuesto formateado con moneda
+     */
+    public function getPresupuestoFormateadoAttribute()
+    {
+        return 'S/. ' . number_format($this->presupuesto, 2);
+    }
+
+    /**
+     * Fecha de inicio formateada
+     */
+    public function getFechaInicioFormateadaAttribute()
+    {
+        return $this->fecha_inicio ? $this->fecha_inicio->format('d/m/Y') : '-';
+    }
+
+    /**
+     * Fecha de fin formateada
+     */
+    public function getFechaFinFormateadaAttribute()
+    {
+        return $this->fecha_fin ? $this->fecha_fin->format('d/m/Y') : '-';
+    }
+
+    /**
+     * Duración del proyecto en días
+     */
+    public function getDuracionDiasAttribute()
+    {
+        if ($this->fecha_inicio && $this->fecha_fin) {
+            return $this->fecha_inicio->diffInDays($this->fecha_fin);
+        }
+        return null;
+    }
+
+    /**
+     * Color del estado para UI
+     */
+    public function getEstadoColorAttribute()
+    {
+        if (!$this->estadoProyecto) return 'secondary';
+        
+        $colores = [
+            'En proceso' => 'warning',
+            'Completado' => 'success',
+            'Cancelado' => 'danger',
+            'Pausado' => 'secondary',
+            'Iniciado' => 'info',
+            'En revisión' => 'primary',
+            'Aprobado' => 'success',
+        ];
+
+        return $colores[$this->estadoProyecto->nombre] ?? 'primary';
+    }
+
+    /**
+     * Progreso del proyecto basado en estado (0-100)
+     */
+    public function getProgresoAttribute()
+    {
+        if (!$this->estadoProyecto) return 0;
+
+        $progresoPorEstado = [
+            'Iniciado' => 10,
+            'En proceso' => 50,
+            'En desarrollo' => 70,
+            'En revisión' => 90,
+            'Completado' => 100,
+            'Aprobado' => 100,
+            'Cancelado' => 0,
+            'Pausado' => 25,
+        ];
+
+        return $progresoPorEstado[$this->estadoProyecto->nombre] ?? 0;
+    }
+
+    /**
+     * Verificar si es proyecto de innovación
+     */
+    public function getEsInnovacionAttribute()
+    {
+        return $this->id_fase == 1;
+    }
+
+    /**
+     * Obtener nombre de la fase
+     */
+    public function getNombreFaseAttribute()
+    {
+        $fases = [
+            1 => 'Innovación',
+            2 => 'Desarrollo',
+            3 => 'Transferencia',
+            4 => 'Comercialización'
+        ];
+
+        return $fases[$this->id_fase] ?? 'Sin definir';
+    }
+
+    // ========== ✅ NUEVOS MÉTODOS DE VALIDACIÓN ==========
+
+    /**
+     * Verificar si el proyecto puede ser editado
+     */
+    public function puedeEditarse()
+    {
+        return $this->activo && 
+               (!$this->estadoProyecto || 
+                !in_array($this->estadoProyecto->nombre, ['Completado', 'Cancelado']));
+    }
+
+    /**
+     * Verificar si el proyecto puede ser eliminado
+     */
+    public function puedeEliminarse()
+    {
+        return !$this->tieneVinculacion() && $this->integrantesActivos->count() === 0;
+    }
+
+    /**
+     * Verificar si el proyecto está activo y en proceso
+     */
+    public function estaEnProceso()
+    {
+        return $this->activo && 
+               $this->estadoProyecto && 
+               in_array($this->estadoProyecto->nombre, ['Iniciado', 'En proceso', 'En desarrollo']);
+    }
+
+    // ========== ✅ MÉTODOS ESTÁTICOS ADICIONALES ==========
+
+    /**
+     * Obtener estadísticas generales de proyectos
+     */
+    public static function obtenerEstadisticas()
+    {
+        return [
+            'total' => self::count(),
+            'activos' => self::where('activo', true)->count(),
+            'innovacion' => self::where('id_fase', 1)->where('activo', true)->count(),
+            'con_vinculacion' => self::whereHas('vinculacion')->count(),
+            'sin_vinculacion' => self::whereDoesntHave('vinculacion')->where('activo', true)->count(),
+            'completados' => self::whereHas('estadoProyecto', function($q) {
+                $q->where('nombre', 'Completado');
+            })->count(),
+            'esta_semana' => self::where('created_at', '>=', now()->subDays(7))->count(),
+            'este_mes' => self::where('created_at', '>=', now()->subMonth())->count(),
+            'presupuesto_total' => self::where('activo', true)->sum('presupuesto'),
+        ];
+    }
+
+    /**
+     * Generar código mejorado con año
+     */
+    public static function generarCodigoMejorado()
+    {
+        $year = date('Y');
+        $count = self::whereYear('created_at', $year)->count() + 1;
+        
+        return 'PROJ-' . $year . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+    }
+
+    // ========== ✅ MÉTODOS PARA RESUMEN EJECUTIVO ==========
+
+    /**
+     * Extraer problema del resumen ejecutivo
+     */
+    public function extraerProblema()
+    {
+        if (!$this->resumen_ejecutivo) return '';
+        
+        $patron = '/PROBLEMA:\s*(.*?)\s*(?=BENEFICIARIO DIRECTO:|$)/s';
+        preg_match($patron, $this->resumen_ejecutivo, $matches);
+        return isset($matches[1]) ? trim($matches[1]) : '';
+    }
+
+    /**
+     * Extraer beneficiario del resumen ejecutivo
+     */
+    public function extraerBeneficiario()
+    {
+        if (!$this->resumen_ejecutivo) return '';
+        
+        $patron = '/BENEFICIARIO DIRECTO:\s*(.*?)\s*(?=SOLUCIÓN PROPUESTA:|$)/s';
+        preg_match($patron, $this->resumen_ejecutivo, $matches);
+        return isset($matches[1]) ? trim($matches[1]) : '';
+    }
+
+    /**
+     * Extraer solución del resumen ejecutivo
+     */
+    public function extraerSolucion()
+    {
+        if (!$this->resumen_ejecutivo) return '';
+        
+        $patron = '/SOLUCIÓN PROPUESTA:\s*(.*?)$/s';
+        preg_match($patron, $this->resumen_ejecutivo, $matches);
+        return isset($matches[1]) ? trim($matches[1]) : '';
+    }
+
+    /**
+     * Construir resumen ejecutivo desde partes
+     */
+    public function construirResumenEjecutivo($problema, $beneficiario, $solucion)
+    {
+        $resumen = "PROBLEMA:\n" . trim($problema) . "\n\n";
+        $resumen .= "BENEFICIARIO DIRECTO:\n" . trim($beneficiario) . "\n\n";
+        $resumen .= "SOLUCIÓN PROPUESTA:\n" . trim($solucion);
+        
+        return $resumen;
     }
 }
