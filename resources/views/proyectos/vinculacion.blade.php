@@ -70,7 +70,7 @@
     <div class="container">
     <div class="header">
         <h1>
-             <img src="{{ asset('imagen/inicio/logo.png') }}" 
+             <img src="{{ asset('images/inicio/logo.png') }}" 
              alt="Logo DITT" 
              class="logo-ditt-diamante">
             VINCULACIÓN - EVIDENCIA DE LAS CUATRO HÉLICES PARA EL DESARROLLO REGIONAL
