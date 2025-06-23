@@ -15,10 +15,11 @@
             <p class="card-subtitle">Últimos proyectos registrados en el sistema</p>
         </div>
 
-        <button onclick="nuevoProyecto()" class="btn btn-primary">
+        <button class="btn btn-primary" wire:click="$dispatch('abrirWizardProyecto')">
             <i class="fas fa-plus"></i>
             Nuevo Proyecto
         </button>
+        @livewire('wizard-proyecto')
     </div>
 
     <div class="card-body">

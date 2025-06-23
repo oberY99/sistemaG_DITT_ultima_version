@@ -207,6 +207,10 @@ Route::middleware(['auth'])->group(function () {
             }
         });
     });
+
+    Route::get('/proyectos/wizard', function () {
+        return view('livewire.wizard-proyecto');
+    })->name('proyectos.wizard');
 });
 
 
