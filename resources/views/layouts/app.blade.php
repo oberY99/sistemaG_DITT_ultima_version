@@ -7,15 +7,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
      <!--- favicon-->
     <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
-<<<<<<< HEAD
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/logo.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/logo.png') }}">
     
-=======
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
 
->>>>>>> 5ee07ac010a75590ae2d4759ffd3e1ffd5bd7f44
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Bootstrap 4 solo para paginación y componentes -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
