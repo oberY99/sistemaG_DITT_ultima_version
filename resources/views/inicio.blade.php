@@ -1,0 +1,371 @@
+{{-- resources/views/inicio.blade.php --}}
+@extends('layouts.app')
+
+@section('page-title', 'Dashboard Principal')
+@section('page-subtitle', 'Administra todos los proyectos de innovación y transferencia tecnológica')
+
+@section('content')
+<!-- Tarjetas de estadísticas principales -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <!-- Total de Proyectos -->
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+        <div class="card-body" style="padding: 25px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 100px; opacity: 0.1;">
+                <i class="fas fa-project-diagram"></i>
+            </div>
+            <div style="position: relative; z-index: 2;">
+                <h3 style="margin: 0; font-size: 32px; font-weight: bold;">
+                    {{ $proyectosCount ?? 0 }}
+                </h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 16px;">
+                    Proyectos Activos
+                </p>
+                <small style="opacity: 0.7;">
+                    <i class="fas fa-chart-line"></i> 
+                    {{ isset($proyectos) ? $proyectos->where('created_at', '>=', now()->startOfMonth())->count() : 0 }} este mes
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proyectos en Progreso -->
+    <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+        <div class="card-body" style="padding: 25px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 100px; opacity: 0.1;">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <div style="position: relative; z-index: 2;">
+                <h3 style="margin: 0; font-size: 32px; font-weight: bold;">
+                    {{ isset($proyectos) ? $proyectos->whereIn('id_estado_proyecto', [1, 2])->count() : 0 }}
+                </h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 16px;">
+                    En Progreso
+                </p>
+                <small style="opacity: 0.7;">
+                    <i class="fas fa-clock"></i> 
+                    Proyectos activos
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Innovación -->
+    <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border: none;">
+        <div class="card-body" style="padding: 25px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 100px; opacity: 0.1;">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+            <div style="position: relative; z-index: 2;">
+                <h3 style="margin: 0; font-size: 32px; font-weight: bold;">
+                    {{ isset($proyectos) ? $proyectos->where('id_tipo_proyecto', 1)->count() : 0 }}
+                </h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 16px;">
+                    Innovación
+                </p>
+                <small style="opacity: 0.7;">
+                    <i class="fas fa-rocket"></i> 
+                    Proyectos I+D+i
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usuario Activo -->
+    <div class="card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; border: none;">
+        <div class="card-body" style="padding: 25px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 100px; opacity: 0.1;">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div style="position: relative; z-index: 2;">
+                <h3 style="margin: 0; font-size: 24px; font-weight: bold;">
+                    {{ Auth::user()->username ?? 'Usuario' }}
+                </h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 16px;">
+                    Sesión Activa
+                </p>
+                <small style="opacity: 0.7;">
+                    <i class="fas fa-clock"></i> 
+                    {{ date('d/m/Y H:i') }}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+    <button class="card" onclick="nuevoProyecto()" style="border: 2px dashed #007bff; background: #f8f9ff; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+        <div class="card-body" style="padding: 20px; text-align: center;">
+            <i class="fas fa-plus-circle" style="font-size: 32px; color: #007bff; margin-bottom: 10px;"></i>
+            <h5 style="color: #007bff; margin: 0;">Nuevo Proyecto</h5>
+            <small style="color: #6c757d;">Registrar proyecto</small>
+        </div>
+    </button>
+
+    <button class="card" onclick="navegarA('proyectos-innovacion')" style="border: 2px dashed #28a745; background: #f8fff9; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+        <div class="card-body" style="padding: 20px; text-align: center;">
+            <i class="fas fa-lightbulb" style="font-size: 32px; color: #28a745; margin-bottom: 10px;"></i>
+            <h5 style="color: #28a745; margin: 0;">Innovación</h5>
+            <small style="color: #6c757d;">Gestionar I+D+i</small>
+        </div>
+    </button>
+
+    <button class="card" onclick="navegarA('proyectos-listar')" style="border: 2px dashed #ffc107; background: #fffef8; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+        <div class="card-body" style="padding: 20px; text-align: center;">
+            <i class="fas fa-folder-open" style="font-size: 32px; color: #ffc107; margin-bottom: 10px;"></i>
+            <h5 style="color: #ffc107; margin: 0;">Ver Proyectos</h5>
+            <small style="color: #6c757d;">Lista completa</small>
+        </div>
+    </button>
+
+    <button class="card" onclick="navegarA('reportes-analytics')" style="border: 2px dashed #dc3545; background: #fff8f8; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+        <div class="card-body" style="padding: 20px; text-align: center;">
+            <i class="fas fa-chart-bar" style="font-size: 32px; color: #dc3545; margin-bottom: 10px;"></i>
+            <h5 style="color: #dc3545; margin: 0;">Reportes</h5>
+            <small style="color: #6c757d;">Analytics</small>
+        </div>
+    </button>
+</div>
+
+<!-- Tabla de Proyectos Recientes -->
+<div class="card" style="box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: none;">
+    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-bottom: none;">
+        <div style="display: flex; justify-content: between; align-items: center;">
+            <div>
+                <h3 class="card-title" style="margin: 0; color: white;">
+                    <i class="fas fa-folder-open"></i> 
+                    Proyectos Recientes
+                </h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 14px;">
+                    Últimos proyectos registrados en el sistema
+                </p>
+            </div>
+            @if(isset($proyectos) && $proyectos->count() > 0)
+                <span class="badge" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 12px; border-radius: 20px;">
+                    {{ $proyectos->count() }} proyectos
+                </span>
+            @endif
+        </div>
+    </div>
+    
+    <div class="card-body" style="padding: 0;">
+        @if(isset($proyectos) && $proyectos->count() > 0)
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead style="background: #f8f9fa;">
+                        <tr>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-hashtag" style="color: #6c757d;"></i> Código
+                            </th>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-file-alt" style="color: #6c757d;"></i> Título del Proyecto
+                            </th>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-graduation-cap" style="color: #6c757d;"></i> Escuela
+                            </th>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-chalkboard-teacher" style="color: #6c757d;"></i> Docente
+                            </th>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-calendar" style="color: #6c757d;"></i> Fecha
+                            </th>
+                            <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-flag" style="color: #6c757d;"></i> Estado
+                            </th>
+                            <th style="padding: 15px; text-align: center; font-weight: 600; color: #495057; border-bottom: 2px solid #dee2e6;">
+                                <i class="fas fa-cogs" style="color: #6c757d;"></i> Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($proyectos as $index => $proyecto)
+                        <tr style="border-bottom: 1px solid #e9ecef; transition: background-color 0.2s ease;" 
+                            onmouseover="this.style.backgroundColor='#f8f9fa'" 
+                            onmouseout="this.style.backgroundColor='transparent'">
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <code style="background: #e9ecef; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: #495057;">
+                                    {{ $proyecto->codigo ?? 'DITT-' . str_pad($proyecto->id, 4, '0', STR_PAD_LEFT) }}
+                                </code>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <div>
+                                    <strong style="color: #212529; font-size: 14px;">
+                                        {{ Str::limit($proyecto->titulo ?? 'Sin título', 40) }}
+                                    </strong>
+                                    @if($proyecto->nombre_comercial)
+                                        <br>
+                                        <small style="color: #6c757d; font-style: italic;">
+                                            {{ Str::limit($proyecto->nombre_comercial, 30) }}
+                                        </small>
+                                    @endif
+                                </div>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <span style="background: #007bff; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500;">
+                                    {{ $proyecto->escuela->nombre ?? 'N/A' }}
+                                </span>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <div>
+                                    <strong style="color: #212529; font-size: 13px;">
+                                        {{ $proyecto->nombre_docente ?? 'N/A' }}
+                                    </strong>
+                                    @if($proyecto->dni_docente)
+                                        <br>
+                                        <small style="color: #6c757d;">
+                                            DNI: {{ $proyecto->dni_docente }}
+                                        </small>
+                                    @endif
+                                </div>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <div style="font-size: 13px;">
+                                    <i class="fas fa-calendar-plus" style="color: #28a745; margin-right: 5px;"></i>
+                                    {{ $proyecto->created_at ? $proyecto->created_at->format('d/m/Y') : 'N/A' }}
+                                    @if($proyecto->fecha_inicio)
+                                        <br>
+                                        <small style="color: #6c757d;">
+                                            <i class="fas fa-play" style="color: #007bff; margin-right: 3px;"></i>
+                                            Inicio: {{ \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') }}
+                                        </small>
+                                    @endif
+                                </div>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                @if($proyecto->estadoProyecto)
+                                    <span style="background: #28a745; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500;">
+                                        <i class="fas fa-check-circle"></i> {{ $proyecto->estadoProyecto->nombre }}
+                                    </span>
+                                @else
+                                    <span style="background: #6c757d; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500;">
+                                        <i class="fas fa-question-circle"></i> Sin estado
+                                    </span>
+                                @endif
+                            </td>
+                            <td style="padding: 15px; text-align: center; vertical-align: middle;">
+                                <div style="display: flex; gap: 5px; justify-content: center;">
+                                    <button onclick="verProyecto({{ $proyecto->id }})" 
+                                            style="background: #17a2b8; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.2s ease;"
+                                            onmouseover="this.style.background='#138496'"
+                                            onmouseout="this.style.background='#17a2b8'"
+                                            title="Ver detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button onclick="editarProyecto({{ $proyecto->id }})" 
+                                            style="background: #ffc107; color: #212529; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.2s ease;"
+                                            onmouseover="this.style.background='#e0a800'"
+                                            onmouseout="this.style.background='#ffc107'"
+                                            title="Editar proyecto">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Footer de la tabla -->
+            <div style="background: #f8f9fa; padding: 15px; border-top: 1px solid #dee2e6; text-align: center;">
+                <button onclick="navegarA('proyectos-listar')" 
+                        style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.2s ease;"
+                        onmouseover="this.style.background='#0056b3'"
+                        onmouseout="this.style.background='#007bff'">
+                    <i class="fas fa-list"></i> Ver todos los proyectos
+                </button>
+            </div>
+        @else
+            <!-- Estado vacío -->
+            <div style="text-align: center; padding: 60px 20px; color: #6c757d;">
+                <div style="margin-bottom: 20px;">
+                    <i class="fas fa-folder-open" style="font-size: 64px; color: #dee2e6;"></i>
+                </div>
+                <h4 style="color: #495057; margin-bottom: 10px;">No hay proyectos registrados</h4>
+                <p style="margin-bottom: 30px; font-size: 16px;">
+                    Comienza creando tu primer proyecto en el sistema DITT
+                </p>
+                <button onclick="nuevoProyecto()" 
+                        style="background: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.2s ease;"
+                        onmouseover="this.style.background='#0056b3'"
+                        onmouseout="this.style.background='#007bff'">
+                    <i class="fas fa-plus"></i> Crear Primer Proyecto
+                </button>
+            </div>
+        @endif
+    </div>
+</div>
+
+<!-- Información del sistema (solo en desarrollo) -->
+@if(config('app.debug'))
+<div class="card" style="margin-top: 30px; border: 2px solid #17a2b8; background: #e7f6fd;">
+    <div class="card-header" style="background: #17a2b8; color: white;">
+        <h5 style="margin: 0;">
+            <i class="fas fa-cog"></i> 
+            Información del Sistema (Modo Desarrollo)
+        </h5>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div>
+                <strong>Fecha/Hora:</strong><br>
+                <small>{{ date('d/m/Y H:i:s') }}</small>
+            </div>
+            <div>
+                <strong>Ruta Actual:</strong><br>
+                <small>{{ Route::currentRouteName() }}</small>
+            </div>
+            <div>
+                <strong>Usuario:</strong><br>
+                <small>{{ Auth::user()->username ?? 'No autenticado' }}</small>
+            </div>
+            <div>
+                <strong>Vista:</strong><br>
+                <small>resources/views/inicio.blade.php</small>
+            </div>
+            <div>
+                <strong>Layout:</strong><br>
+                <small>layouts/app</small>
+            </div>
+            <div>
+                <strong>Laravel:</strong><br>
+                <small>{{ app()->version() }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
+<style>
+/* Estilos específicos para hover effects en las tarjetas de acción */
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Animación para las tarjetas de estadísticas */
+.card {
+    transition: all 0.3s ease;
+}
+
+/* Efectos hover para botones */
+button:hover {
+    transform: translateY(-1px);
+}
+
+/* Responsivo para móviles */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 15px !important;
+    }
+    
+    table {
+        font-size: 12px;
+    }
+    
+    th, td {
+        padding: 8px !important;
+    }
+}
+</style>
+@endsection

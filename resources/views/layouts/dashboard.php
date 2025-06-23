@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard.blade.php --}}
+{{-- resources/views/inicio.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', 'Gestión de Proyectos')

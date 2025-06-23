@@ -5,7 +5,7 @@
         <div>
             <h3 class="proyectos-title">
                 <i class="fas fa-project-diagram" style="color: #2596be;"></i>
-                Proyectos con Potencial de Innovación
+                Proyectos con Potencial de Innovación hola
             </h3>
             <p style="color: #64748b; margin-top: 4px;">Últimos proyectos registrados en el sistema</p>
         </div>

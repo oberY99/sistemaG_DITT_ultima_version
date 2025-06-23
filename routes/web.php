@@ -8,12 +8,16 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\VinculacionController;
 
-// Ruta principal
+// ============================================================================
+// RUTAS PÚBLICAS (Sin autenticación)
+// ============================================================================
+
+// Ruta principal - redirige según autenticación
 Route::get('/', function () {
-    return Auth::check() ? redirect('/dashboard') : redirect('/login');
+    return Auth::check() ? redirect('/inicio') : redirect('/login');
 });
 
-// Login
+// Rutas de autenticación
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
@@ -26,13 +30,12 @@ Route::post('/login', function (Illuminate\Http\Request $request) {
 
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
-        return redirect('/dashboard');
+        return redirect('/inicio');
     }
 
     return back()->withErrors(['username' => 'Credenciales incorrectas']);
 });
 
-// Logout
 Route::post('/logout', function (Illuminate\Http\Request $request) {
     Auth::logout();
     $request->session()->invalidate();
@@ -40,78 +43,109 @@ Route::post('/logout', function (Illuminate\Http\Request $request) {
     return redirect('/login');
 })->name('logout');
 
-// ✅ RUTAS PÚBLICAS (SIN AUTENTICACIÓN)
-// Ruta para buscar persona por DNI (pública para el formulario de registro)
-// Route::get('/api/persona/buscar', [PersonaController::class, 'buscarPorDni'])->name('api.persona.buscar'); // Conflictiva, movida a api.php
-Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registroRapido'])->name('api.persona.registro');
-
-// ✅ REGISTRO DE PROYECTO - AHORA ES PÚBLICO
+// Rutas públicas de proyectos
 Route::get('/registro-proyecto', [ProyectoController::class, 'create'])->name('proyecto.registro');
 Route::post('/registro-proyecto', [ProyectoController::class, 'store'])->name('proyecto.store');
 
-// Ruta temporal para probar el formulario mínimo de vinculación
-Route::get('/probar-vinculacion', function () {
-    $proyecto = \App\Models\Proyecto::first(); // O un proyecto válido
-    return view('proyectos.test-vinculacion', compact('proyecto'));
-});
-// ✅ RUTAS DE VINCULACIÓN - CORREGIDAS PARA USAR EL MISMO PARÁMETRO
+// Rutas públicas de vinculación
 Route::get('/proyecto/{id}/vinculacion', [VinculacionController::class, 'create'])->name('vinculacion.create');
 Route::post('/proyecto/{id}/vinculacion', [VinculacionController::class, 'store'])->name('vinculacion.store');
 
-// Rutas protegidas (requieren login)
+// API pública
+Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registroRapido'])->name('api.persona.registro');
+
+// ============================================================================
+// RUTAS PROTEGIDAS (Requieren autenticación)
+// ============================================================================
+
 Route::middleware(['auth'])->group(function () {
-
-    // Dashboard (ahora listado de proyectos)
-    Route::get('/dashboard', [App\Http\Controllers\Proyecto\ProyectoController::class, 'index'])->name('dashboard');
-
-    // API para datos del dashboard (AJAX)
-    Route::get('/api/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
-
-    // Contenido del dashboard (AJAX) - FALLBACK por compatibilidad
-    Route::get('/dashboard-content', function () {
-        $controller = new DashboardController();
-        return $controller->index();
-    });
-
-    // Formularios profesionales para proyectos en dashboard (alta y edición)
-    Route::get('/dashboard-form-proyecto', [\App\Http\Controllers\DashboardProyectoFormController::class, 'create']);
-    Route::get('/dashboard-form-proyecto/{id}', [\App\Http\Controllers\DashboardProyectoFormController::class, 'edit']);
-
-    // Formulario profesional de vinculación para wizard
-    Route::get('/dashboard-form-vinculacion', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'create']);
-    Route::get('/dashboard-form-vinculacion/{proyecto_id}', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'edit']);
-    Route::patch('/dashboard-vinculacion/{proyecto_id}', [\App\Http\Controllers\VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
-
-    // Contenido de proyectos (AJAX)
-    Route::get('/proyectos-content', function () {
-        return view('components.proyectos-tabla')->render();
-    });
-
-    // Usuarios (admin)
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::resource('usuarios', UsuarioController::class);
-    });
-
-    // ✅ RUTAS PARA VINCULACIONES (protegidas)
-    Route::get('/vinculaciones', [VinculacionController::class, 'index'])->name('vinculacion.index');
-
-            // Wizard API Routes
-        Route::post('/wizard', [\App\Http\Controllers\WizardProyectoController::class, 'store'])->name('wizard.store');
-        Route::put('/wizard/{proyecto}', [\App\Http\Controllers\WizardProyectoController::class, 'update'])->name('wizard.update');
-
-        // ✅ RUTAS ADICIONALES PARA PROYECTOS (protegidas - para administración)
-        Route::prefix('proyectos')->name('proyectos.')->group(function () {
-            Route::get('/', [ProyectoController::class, 'index'])->name('index');
+    
+    // ===============================
+    // PÁGINA DE INICIO (Dashboard)
+    // ===============================
+    
+    // Ruta principal de inicio - SIMPLIFICADA
+    Route::get('/inicio', function () {
+        // Obtener datos necesarios para la vista
+        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+            ->where('activo', true)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        
+        return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+    })->name('inicio');
+    
+    // Ruta de compatibilidad para dashboard
+    Route::get('/dashboard', function () {
+        return redirect('/inicio');
+    })->name('dashboard');
+    
+    // ===============================
+    // RUTAS DE PROYECTOS
+    // ===============================
+    
+    Route::prefix('proyectos')->name('proyectos.')->group(function () {
+        Route::get('/', [ProyectoController::class, 'index'])->name('index');
         Route::get('/crear', [ProyectoController::class, 'create'])->name('create');
         Route::post('/', [ProyectoController::class, 'store'])->name('store');
         Route::get('/{proyecto}', [ProyectoController::class, 'show'])->name('show');
         Route::get('/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('edit');
         Route::put('/{proyecto}', [ProyectoController::class, 'update'])->name('update');
         Route::delete('/{proyecto}', [ProyectoController::class, 'destroy'])->name('destroy');
+        
+        // Wizard de proyectos
+        Route::get('/wizard', function () {
+            return view('livewire.wizard-proyecto');
+        })->name('wizard');
     });
-
-    // API para proyectos (protegida)
+    
+    // ===============================
+    // RUTAS DE VINCULACIONES
+    // ===============================
+    
+    Route::get('/vinculaciones', [VinculacionController::class, 'index'])->name('vinculacion.index');
+    
+    // ===============================
+    // RUTAS DE ADMINISTRACIÓN
+    // ===============================
+    
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('usuarios', UsuarioController::class);
+    });
+    
+    // ===============================
+    // API INTERNA (Protegida)
+    // ===============================
+    
+    // API de dashboard/inicio
+    Route::get('/api/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
+    
+    // API de proyectos
     Route::prefix('api/proyectos')->group(function () {
+        
+        // Obtener todos los proyectos
+        Route::get('/', function() {
+            try {
+                $proyectos = \App\Models\Proyecto::with(['escuela'])
+                    ->where('activo', true)
+                    ->orderBy('created_at', 'desc')
+                    ->paginate(10);
+
+                return response()->json([
+                    'success' => true,
+                    'proyectos' => $proyectos
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener proyectos'
+                ], 500);
+            }
+        });
+        
+        // Crear proyecto
         Route::post('/crear', function(Illuminate\Http\Request $request) {
             $validatedData = $request->validate([
                 'titulo' => 'required|string|max:500',
@@ -144,7 +178,8 @@ Route::middleware(['auth'])->group(function () {
                 ], 500);
             }
         });
-
+        
+        // Obtener proyecto específico
         Route::get('/{id}', function($id) {
             try {
                 $proyecto = \App\Models\Proyecto::with(['escuela'])->findOrFail($id);
@@ -153,27 +188,7 @@ Route::middleware(['auth'])->group(function () {
                 return response()->json(['success' => false, 'message' => 'Proyecto no encontrado'], 404);
             }
         });
-
-        // Obtener todos los proyectos activos
-        Route::get('/', function() {
-            try {
-                $proyectos = \App\Models\Proyecto::with(['escuela'])
-                    ->where('activo', true)
-                    ->orderBy('created_at', 'desc')
-                    ->paginate(10);
-
-                return response()->json([
-                    'success' => true,
-                    'proyectos' => $proyectos
-                ]);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error al obtener proyectos'
-                ], 500);
-            }
-        });
-
+        
         // Actualizar proyecto
         Route::put('/{id}', function(Illuminate\Http\Request $request, $id) {
             try {
@@ -207,14 +222,57 @@ Route::middleware(['auth'])->group(function () {
             }
         });
     });
-
-    Route::get('/proyectos/wizard', function () {
-        return view('livewire.wizard-proyecto');
-    })->name('proyectos.wizard');
+    
+    // ===============================
+    // RUTAS AJAX PARA CONTENIDO
+    // ===============================
+    
+    // Contenido de inicio
+    Route::get('/inicio-content', function () {
+        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+            ->where('activo', true)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        
+        return view('inicio', compact('proyectosCount', 'proyectosRecientes'))->render();
+    });
+    
+    // Contenido de proyectos
+    Route::get('/proyectos-content', function () {
+        return view('components.proyectos-tabla')->render();
+    });
+    
+    // ===============================
+    // RUTAS DEL WIZARD
+    // ===============================
+    
+    Route::post('/wizard', [\App\Http\Controllers\WizardProyectoController::class, 'store'])->name('wizard.store');
+    Route::put('/wizard/{proyecto}', [\App\Http\Controllers\WizardProyectoController::class, 'update'])->name('wizard.update');
+    
+    // ===============================
+    // FORMULARIOS DE DASHBOARD
+    // ===============================
+    
+    Route::get('/dashboard-form-proyecto', [\App\Http\Controllers\DashboardProyectoFormController::class, 'create']);
+    Route::get('/dashboard-form-proyecto/{id}', [\App\Http\Controllers\DashboardProyectoFormController::class, 'edit']);
+    Route::get('/dashboard-form-vinculacion', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'create']);
+    Route::get('/dashboard-form-vinculacion/{proyecto_id}', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'edit']);
+    Route::patch('/dashboard-vinculacion/{proyecto_id}', [\App\Http\Controllers\VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
 });
 
+// ============================================================================
+// RUTAS ADICIONALES
+// ============================================================================
 
+// Contenido de innovación (fuera del middleware auth)
 Route::get('/proyectos-innovacion-content', function () {
     return view('livewire.proyectos-innovacion-page');
 });
 
+// Ruta de prueba para vinculación
+Route::get('/probar-vinculacion', function () {
+    $proyecto = \App\Models\Proyecto::first();
+    return view('proyectos.test-vinculacion', compact('proyecto'));
+});
