@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Proyecto;
+namespace App\Http\Controllers; // ✅ CAMBIADO: Removido "Proyecto"
 
 use App\Http\Controllers\Controller;
 use App\Models\Proyecto;
