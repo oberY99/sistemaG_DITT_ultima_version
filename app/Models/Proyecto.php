@@ -29,6 +29,7 @@ class Proyecto extends Model
         'id_estado_proyecto',
         'id_tipo_proyecto',
         'id_escuela',
+        'id_sublinea_investigacion',
         'id_asesor',
         'id_trl',
         'nro_celular',
@@ -46,6 +47,11 @@ class Proyecto extends Model
     ];
 
     // ========== RELACIONES EXISTENTES ==========
+    
+    public function sublineaInvestigacion()
+    {
+        return $this->belongsTo(SublineaInvestigacion::class, 'id_sublinea_investigacion', 'id');
+    }
     
     public function estadoProyecto()
     {

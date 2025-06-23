@@ -18,5 +18,8 @@ class LineaInvestigacion extends Model
         'descripcion'
     ];
 
-
+    public function sublineas()
+    {
+        return $this->hasMany(SublineaInvestigacion::class, 'id_linea_investigacion', 'id_linea_investigacion');
+    }
 }

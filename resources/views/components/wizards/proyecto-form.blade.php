@@ -27,7 +27,7 @@
         </div>
         <div class="form-group col-md-6">
             <label for="nombre_comercial">Nombre Comercial</label>
-            <input type="text" name="nombre_comercial" id="nombre_comercial" class="form-control" maxlength="255">
+            <input type="text" name="nombre_comercial" id="nombre_comercial" class="form-control" maxlength="255" placeholder="Ejemplo: Innovación S.A.C, Soluciones XYZ, etc.">
         </div>
         <div class="form-group col-md-6">
             <label for="id_escuela">Escuela/Carrera Profesional <span class="required">*</span></label>

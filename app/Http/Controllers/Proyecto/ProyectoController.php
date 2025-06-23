@@ -29,7 +29,13 @@ class ProyectoController extends Controller
      */
     public function create()
     {
-        //
+        // Obtener líneas y sublíneas de investigación activas
+        $lineasInvestigacion = \App\Models\LineaInvestigacion::where('activo', 1)->orderBy('nombre')->get();
+        $sublineasInvestigacion = \App\Models\SublineaInvestigacion::select(['id as id_sublinea_investigacion', 'nombre', 'id_linea_investigacion'])->where('activo', 1)->orderBy('nombre')->get();
+        $escuelas = \App\Models\Escuela::where('activo', 1)->orderBy('nombre')->get();
+        $tiposProyecto = \App\Models\TipoProyecto::orderBy('nombre')->get();
+
+        return view('proyectos.registro', compact('lineasInvestigacion', 'sublineasInvestigacion', 'escuelas', 'tiposProyecto'));
     }
 
     /**

@@ -49,14 +49,24 @@ class ProyectoController extends Controller
                 // Si no existe la tabla, continuar sin estados
             }
 
-            return view('proyectos.registro', compact('escuelas', 'tiposProyecto', 'estadosProyecto'));
+            $sublineasInvestigacion = \App\Models\SublineaInvestigacion::select(['id as id_sublinea_investigacion', 'nombre', 'id_linea_investigacion'])
+                ->where('activo', 1)
+                ->orderBy('nombre')
+                ->get();
+
+            return view('proyectos.registro', compact('escuelas', 'tiposProyecto', 'estadosProyecto', 'sublineasInvestigacion'));
 
         } catch (\Exception $e) {
             // Si hay error, devolver vista con arrays vacíos
+            $sublineasInvestigacion = \App\Models\SublineaInvestigacion::select(['id as id_sublinea_investigacion', 'nombre', 'id_linea_investigacion'])
+                ->where('activo', 1)
+                ->orderBy('nombre')
+                ->get();
             return view('proyectos.registro', [
                 'escuelas' => collect([]),
                 'tiposProyecto' => collect([]),
-                'estadosProyecto' => collect([])
+                'estadosProyecto' => collect([]),
+                'sublineasInvestigacion' => $sublineasInvestigacion
             ])->withErrors(['error' => 'Error al cargar datos: ' . $e->getMessage()]);
         }
     }

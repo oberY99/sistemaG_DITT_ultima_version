@@ -15,84 +15,84 @@
     <!-- jQuery y Bootstrap (antes que otros scripts) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="{{ asset('css/vinculacion.css') }}">
     <!-- Diseño visual unificado: solo se usa vinculacion.css -->
-    
+
     <style>
     /* Estilos para el modal emergente */
     .modal-backdrop {
         opacity: 0.6 !important;
         background-color: #1a1a1a !important;
     }
-    
+
     .modal {
         z-index: 1050 !important;
         display: none;
     }
-    
+
     .modal.fade .modal-dialog {
         transform: translate(0, -50px);
         transition: transform 0.3s ease-out;
     }
-    
+
     .modal.show .modal-dialog {
         transform: translate(0, 0);
     }
-    
+
     #modalRegistroRapido .modal-content {
         border-radius: 12px;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         border: none;
     }
-    
+
     #modalRegistroRapido .modal-header {
         background: linear-gradient(135deg, #3a7bd5, #00d2ff);
         color: white;
         border-radius: 12px 12px 0 0;
         padding: 16px 20px;
     }
-    
+
     #modalRegistroRapido .modal-title {
         font-weight: 600;
         display: flex;
         align-items: center;
         gap: 10px;
     }
-    
+
     #modalRegistroRapido .modal-body {
         padding: 20px 24px;
     }
-    
+
     #modalRegistroRapido .form-control {
         border-radius: 6px;
         height: 45px;
         border: 1px solid #e0e0e0;
         box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
     }
-    
+
     #modalRegistroRapido .form-control:focus {
         border-color: #3a7bd5;
         box-shadow: 0 0 0 0.2rem rgba(58, 123, 213, 0.25);
     }
-    
+
     #modalRegistroRapido label {
         font-weight: 500;
         margin-bottom: 6px;
         color: #444;
     }
-    
+
     #modalRegistroRapido .required {
         color: #e74c3c;
     }
-    
+
     #modalRegistroRapido .modal-footer {
         border-top: 1px solid #f0f0f0;
         padding: 16px 24px;
     }
-    
+
     #modalRegistroRapido .btn-primary {
         background: linear-gradient(135deg, #3a7bd5, #00d2ff);
         border: none;
@@ -102,23 +102,23 @@
         border-radius: 6px;
         transition: all 0.3s ease;
     }
-    
+
     #modalRegistroRapido .btn-primary:hover {
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     }
-    
+
     #modalRegistroRapido .btn-secondary {
         background: #f8f9fa;
         color: #444;
         border: 1px solid #ddd;
         font-weight: 500;
     }
-    
+
     @media (max-width: 600px) {
         #modalRegistroRapido .modal-body { padding: 14px 4vw 8px 4vw; }
     }
-    
+
     /* Otros estilos del formulario */
     .btn-danger:hover {
         background: #DC2626;
@@ -351,7 +351,7 @@
             flex-direction: column;
         }
     }
-/* Logo Animacion*/ 
+/* Logo Animacion*/
     .logo-ditt-diamante {
             width: 32px;
             height: 32px;
@@ -364,37 +364,37 @@
         }
 
         @keyframes efectoDiamante {
-            0%, 100% { 
+            0%, 100% {
                 transform: scale(1) rotate(0deg);
-                box-shadow: 
+                box-shadow:
                     0 2px 8px rgba(0,0,0,0.1),
                     0 0 0 0 rgba(37, 99, 235, 0);
                 filter: brightness(1);
             }
             25% {
                 transform: scale(1.05) rotate(5deg);
-                box-shadow: 
+                box-shadow:
                     0 4px 12px rgba(37, 99, 235, 0.2),
                     0 0 0 2px rgba(37, 99, 235, 0.1);
                 filter: brightness(1.1);
             }
-            50% { 
+            50% {
                 transform: scale(1.1) rotate(0deg);
-                box-shadow: 
+                box-shadow:
                     0 6px 20px rgba(37, 99, 235, 0.3),
                     0 0 0 4px rgba(255, 215, 0, 0.2);
                 filter: brightness(1.2) drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
             }
             75% {
                 transform: scale(1.05) rotate(-5deg);
-                box-shadow: 
+                box-shadow:
                     0 4px 12px rgba(37, 99, 235, 0.2),
                     0 0 0 2px rgba(37, 99, 235, 0.1);
                 filter: brightness(1.1);
             }
         }
 
-    
+
     </style>
 </head>
 <body class="bg-gray-100">
@@ -412,12 +412,12 @@
             <form id="formRegistroRapido" style="padding: 0 4px 0 4px;">
               @csrf
               <input type="hidden" id="campo_destino" value="">
-              
+
               <!-- Notificación de información -->
               <div class="notification notification-info mb-4" id="alertaRegistroRapido">
                 <div class="notification-icon">
-                  <img src="{{ asset('imagen/inicio/logo.png') }}" 
-             alt="Logo DITT" 
+                  <img src="{{ asset('imagen/inicio/logo.png') }}"
+             alt="Logo DITT"
              class="logo-ditt-diamante">
                 </div>
                 <div class="notification-content">
@@ -425,7 +425,7 @@
                   <div class="notification-message">La persona con este DNI no está registrada. Por favor complete los datos para registrarla.</div>
                 </div>
               </div>
-              
+
               <!-- Notificación de error -->
               <div class="notification notification-error mb-4" id="alertaRapidoError" style="display:none">
                 <div class="notification-icon">
@@ -439,7 +439,7 @@
                   <i class="fas fa-times"></i>
                 </button>
               </div>
-              
+
               <!-- Notificación de éxito -->
               <div class="notification notification-success mb-4" id="alertaRapidoExito" style="display:none">
                 <div class="notification-icon">
@@ -497,13 +497,13 @@
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="mb-1">Correo</label>
-                    <input type="email" class="form-control" name="correo" autocomplete="off">
+                    <label class="mb-1">Correo <span class="required">*</span></label>
+                    <input type="email" class="form-control"  name="correo" autocomplete="off">
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="mb-1">Teléfono</label>
+                    <label class="mb-1">Teléfono <span class="required">*</label>
                     <input type="text" class="form-control" name="telefono" autocomplete="off">
                   </div>
                 </div>
@@ -520,17 +520,17 @@
         </div>
       </div>
     </div>
-    
+
     <div class="container">
         <div class="header">
             <h1>
-                <img src="{{ asset('imagen/inicio/logo.png') }}" 
-             alt="Logo DITT" 
+                <img src="{{ asset('imagen/inicio/logo.png') }}"
+             alt="Logo DITT"
              class="logo-ditt-diamante">
                 REGISTRO DE PROYECTO</h1>
             <p>Datos Generales de Proyectos con Potencial de Innovación</p>
         </div>
-        
+
         <!-- Componente de notificación de éxito -->
         @if(session('success'))
             <div class="notification notification-success">
@@ -555,7 +555,7 @@
                 </button>
             </div>
         @endif
-        
+
         <!-- Componente de notificación de error -->
         @if($errors->any())
             <div class="notification notification-error">
@@ -575,7 +575,7 @@
                 </button>
             </div>
         @endif
-        
+
         <!-- Componente de notificación de éxito (oculto por defecto) -->
         <div id="mensajeExito" class="notification notification-success" style="display: none;">
             <div class="notification-icon">
@@ -589,7 +589,7 @@
                 <i class="fas fa-times"></i>
             </button>
         </div>
-        
+
         <!-- Componente de notificación de error (oculto por defecto) -->
         <div id="mensajeError" class="notification notification-error" style="display: none;">
             <div class="notification-icon">
@@ -634,9 +634,20 @@
                             <span class="error-message"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
                         @enderror
                     </div>
+
+                    <div class="form-group">
+                        <label for="id_sublinea_investigacion">Sub-Línea de Investigación <span class="required">*</span></label>
+                        <select name="id_sublinea_investigacion" id="id_sublinea_investigacion" class="form-control input-lg" required>
+                            <option value="">Seleccione una sublínea...</option>
+                            {{-- Opciones se llenan por JS --}}
+                        </select>
+                        @error('id_sublinea_investigacion')
+                            <span class="error-message"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
+                        @enderror
+                    </div>
                     <div class="form-group">
                         <label for="nombre_comercial">Nombre Comercial (si lo tuviera)</label>
-                        <input type="text" id="nombre_comercial" name="nombre_comercial" class="form-control input-lg" value="{{ old('nombre_comercial') }}" maxlength="255">
+                        <input type="text" id="nombre_comercial" name="nombre_comercial" class="form-control input-lg" value="{{ old('nombre_comercial') }}" maxlength="255" placeholder="Ejemplo: DataVision, EduTech, etc.">
                         <div class="form-help">Opcional - Solo si ya tiene un nombre comercial definido</div>
                     </div>
                     <div class="form-group">
@@ -701,7 +712,7 @@
                         <div class="form-grid-2">
                             <!-- Campo oculto para ID de persona -->
                             <input type="hidden" id="persona_id" name="persona_id" value="">
-                            
+
                             <div class="form-group">
                                 <label for="integrante_dni">DNI <span class="required">*</span></label>
                                 <div class="input-group dni-input-group">
@@ -716,7 +727,7 @@
                                 <div class="error-message" id="error_dni"></div>
                                 <div class="success-message" id="success_dni" style="display: none;"></div>
                             </div>
-                            
+
                             <div class="form-group">
                                 <label for="vinculo_universidad">Vínculo con la Universidad <span class="required">*</span></label>
                                 <select id="vinculo_universidad" name="vinculo_universidad" class="form-control">
@@ -727,20 +738,20 @@
                                 </select>
                                 <div class="error-message" id="error_vinculo"></div>
                             </div>
-                            
+
                             <div class="form-group full-width">
                                 <label for="integrante_nombre">Nombres y Apellidos <span class="required">*</span></label>
                                 <input type="text" id="integrante_nombre" class="form-control" maxlength="255" placeholder="Nombres y apellidos del integrante" readonly>
                                 <div class="error-message" id="error_nombre"></div>
                             </div>
-                            
+
                             <!-- Campos ocultos para correo y celular -->
                             <div class="form-group wide-field" id="correo_container" style="display: none;">
                                 <label for="integrante_correo">Correo electrónico <span class="required">*</span></label>
                                 <input type="email" id="integrante_correo" class="form-control" maxlength="255" placeholder="correo@ejemplo.com">
                                 <div class="error-message" id="error_correo"></div>
                             </div>
-                            
+
                             <div class="form-group" id="celular_container" style="display: none;">
                                 <label for="integrante_celular">Celular</label>
                                 <input type="text" id="integrante_celular" class="form-control" maxlength="9" placeholder="Celular (opcional)">
@@ -1001,7 +1012,7 @@
                 this.mostrarError('dni', 'No se pueden agregar más de 5 integrantes al proyecto');
                 return;
             }
-            
+
             const dni = document.getElementById('integrante_dni').value.trim();
             const nombre = document.getElementById('integrante_nombre').value.trim();
             const vinculo = document.getElementById('vinculo_universidad').value;
@@ -1015,7 +1026,7 @@
                 if (!vinculo) this.mostrarError('vinculo', 'Debe seleccionar un vínculo');
                 return;
             }
-            
+
             if (this.integrantes.find(i => i.dni === dni)) {
                 this.mostrarError('dni', 'Ya existe un integrante con este DNI');
                 return;
@@ -1036,7 +1047,7 @@
             this.actualizarUI();
             this.limpiarFormulario();
             this.mostrarMensajeExito(`Integrante ${nombre} agregado correctamente`);
-            
+
             const contador = document.getElementById('contadorIntegrantes');
             if (contador) {
                 const total = this.integrantes.length;
@@ -1174,6 +1185,16 @@
 
     const gestor = new GestorIntegrantes();
 
+    // Sincronizar integrantes desde Livewire Wizard
+    window.addEventListener('sincronizar-integrantes', function(event) {
+        if (event.detail && event.detail.integrantes) {
+            gestor.integrantes = event.detail.integrantes;
+            gestor.actualizarLista();
+            gestor.actualizarContador();
+            gestor.actualizarCampoOculto();
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
         const btnRealAgregarIntegranteToList = document.getElementById('btnRealAgregarIntegrante');
         if (btnRealAgregarIntegranteToList) {
@@ -1183,7 +1204,7 @@
                 gestor.agregarIntegrante();
             });
         }
-        
+
         const textareas = document.querySelectorAll('textarea[maxlength]');
         textareas.forEach(textarea => {
             const countElement = document.getElementById(`${textarea.id}_count`);
@@ -1203,7 +1224,7 @@
         if (form.length > 0) {
             form[0].reset(); // Reset previous values
         }
-        
+
         const dniModalInput = $('#dni_rapido_modal');
         if (dniModalInput.length > 0) {
             dniModalInput.val(dniValue || ''); // Set DNI
@@ -1219,7 +1240,7 @@
             modal.data('targetFieldName', targetNameFieldId);
             modal.data('targetFieldId', targetIdFieldId);
         }
-        
+
         // Clear previous alerts in modal
         const alertaError = $('#alertaRapidoError');
         if (alertaError.length > 0) alertaError.hide();
@@ -1628,7 +1649,7 @@
                             const modalElement = $('#modalRegistroRapido');
                             const targetNameFieldId = modalElement.data('targetFieldName');
                             const targetIdFieldId = modalElement.data('targetFieldId');
-                            
+
                             let personaNombreCompleto = `${response.persona.nombres || ''} ${response.persona.apellido_paterno || ''} ${response.persona.apellido_materno || ''}`.trim();
 
                             if (targetNameFieldId && document.getElementById(targetNameFieldId)) {
@@ -1662,7 +1683,7 @@
 
                             $('#alertaRapidoExito').text('Persona registrada exitosamente: ' + personaNombreCompleto).show();
                             $('#alertaRapidoError').hide();
-                            
+
                             setTimeout(function() {
                                 modalElement.modal('hide');
                                 $('#alertaRapidoExito').hide();
@@ -1715,9 +1736,48 @@
         });
     }
  </script>
-    
+
     <!-- jQuery (si no está ya incluido) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+<pre>{{ var_export($sublineasInvestigacion, true) }}</pre>
+<script>
+@if(isset($sublineasInvestigacion))
+    const sublineasInvestigacion = @json($sublineasInvestigacion);
+console.log('sublineasInvestigacion', sublineasInvestigacion);
+@else
+    const sublineasInvestigacion = [];
+@endif
+
+document.addEventListener('DOMContentLoaded', function() {
+    const lineaSelect = document.getElementById('id_linea_investigacion');
+    const sublineaSelect = document.getElementById('id_sublinea_investigacion');
+    if (!lineaSelect || !sublineaSelect) return;
+
+    function renderSublineas(lineaId) {
+        sublineaSelect.innerHTML = '<option value="">Seleccione una sublínea...</option>';
+        sublineasInvestigacion.forEach(function(sub) {
+            if (sub.id_linea_investigacion == lineaId) {
+                const opt = document.createElement('option');
+                opt.value = sub.id_sublinea_investigacion;
+                opt.textContent = sub.nombre;
+                sublineaSelect.appendChild(opt);
+            }
+        });
+    }
+
+    lineaSelect.addEventListener('change', function() {
+        renderSublineas(this.value);
+    });
+
+    // Si hay valor viejo (para editar o errores)
+    @if(old('id_linea_investigacion'))
+        renderSublineas('{{ old('id_linea_investigacion') }}');
+        @if(old('id_sublinea_investigacion'))
+            sublineaSelect.value = "{{ old('id_sublinea_investigacion') }}";
+        @endif
+    @endif
+});
+</script>
 </html>

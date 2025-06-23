@@ -19,6 +19,10 @@ class WizardProyecto extends Component
     public function cerrarWizard()
     {
         $this->mostrarModal = false;
+        // Emitir los integrantes al frontend JS
+        $this->dispatchBrowserEvent('sincronizar-integrantes', [
+            'integrantes' => $this->integrantes
+        ]);
     }
 
     public function resetearWizard()
@@ -102,10 +106,12 @@ class WizardProyecto extends Component
 
     public function eliminarIntegrante($index)
     {
-        unset($this->integrantes[$index]);
-        $this->integrantes = array_values($this->integrantes);
+        $integrantes = $this->integrantes;
+        unset($integrantes[$index]);
+        $this->integrantes = array_values($integrantes);
+        // Forzar reactividad manual si necesario (Livewire v3):
+        $this->integrantes = collect($this->integrantes)->values()->toArray();
     }
-
 
     public function anterior()
     {
