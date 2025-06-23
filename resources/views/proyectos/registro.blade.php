@@ -416,7 +416,7 @@
               <!-- Notificación de información -->
               <div class="notification notification-info mb-4" id="alertaRegistroRapido">
                 <div class="notification-icon">
-                  <img src="{{ asset('imagen/inicio/logo.png') }}" 
+                  <img src="{{ asset('images/inicio/logo.png') }}" 
              alt="Logo DITT" 
              class="logo-ditt-diamante">
                 </div>
@@ -524,7 +524,7 @@
     <div class="container">
         <div class="header">
             <h1>
-                <img src="{{ asset('imagen/inicio/logo.png') }}" 
+                <img src="{{ asset('images/inicio/logo.png') }}" 
              alt="Logo DITT" 
              class="logo-ditt-diamante">
                 REGISTRO DE PROYECTO</h1>
