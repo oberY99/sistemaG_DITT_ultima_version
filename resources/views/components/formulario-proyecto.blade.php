@@ -109,7 +109,7 @@
                 style="padding: 12px 24px; border: 1px solid #d1d5db; background: white; color: #374151; border-radius: 8px; cursor: pointer;">
             Cancelar
         </button>
-        
+
         <button type="submit"
                 style="padding: 12px 24px; background: #2596be; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
             <i class="fas fa-save"></i>
@@ -121,13 +121,13 @@
 <script>
 function guardarProyecto(event) {
     event.preventDefault();
-    
+
     const form = document.getElementById('formProyecto');
     const formData = new FormData(form);
-    
+
     // Mostrar loading
     document.getElementById('modal-body').innerHTML = '<div class="loading"><i class="fas fa-spinner"></i><p>Guardando proyecto...</p></div>';
-    
+
     // Simular guardado (aquí harías la petición AJAX real)
     setTimeout(() => {
         // Simular éxito
