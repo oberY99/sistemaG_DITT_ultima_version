@@ -64,17 +64,20 @@ Route::middleware(['auth'])->group(function () {
     // PÁGINA DE INICIO (Dashboard)
     // ===============================
     
-    // Ruta principal de inicio - SIMPLIFICADA
+    // Ruta principal de inicio - CORREGIDA
     Route::get('/inicio', function () {
         // Obtener datos necesarios para la vista
         $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
             ->where('activo', true)
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
         
-        return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+        return view('inicio', [
+            'proyectosCount' => $proyectosCount,
+            'proyectos' => $proyectos
+        ]);
     })->name('inicio');
     
     // Ruta de compatibilidad para dashboard
@@ -87,7 +90,10 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     
     Route::prefix('proyectos')->name('proyectos.')->group(function () {
+        // Listado de proyectos - AGREGADA LA RUTA QUE FALTABA
         Route::get('/', [ProyectoController::class, 'index'])->name('index');
+        Route::get('/listar', [ProyectoController::class, 'index'])->name('listar'); // AGREGADA
+        
         Route::get('/crear', [ProyectoController::class, 'create'])->name('create');
         Route::post('/', [ProyectoController::class, 'store'])->name('store');
         Route::get('/{proyecto}', [ProyectoController::class, 'show'])->name('show');
@@ -100,6 +106,44 @@ Route::middleware(['auth'])->group(function () {
             return view('livewire.wizard-proyecto');
         })->name('wizard');
     });
+    
+    // ===============================
+    // RUTAS DE INNOVACIÓN
+    // ===============================
+    
+    // Ruta principal de innovación
+    Route::get('/proyectos-innovacion', function () {
+        return view('proyectos.innovacion');
+    })->name('proyectos.innovacion');
+    
+    // Ruta adicional para innovación (para compatibilidad)
+    Route::get('/innovacion/proyectos', function () {
+        return redirect()->route('proyectos.innovacion');
+    })->name('innovacion.proyectos');
+    
+    // ===============================
+    // RUTAS ADICIONALES REQUERIDAS
+    // ===============================
+    
+    // Ruta para reportes
+    Route::get('/reportes', function () {
+        return view('reportes.index');
+    })->name('reportes.index');
+    
+    // Ruta para analytics
+    Route::get('/analytics', function () {
+        return view('analytics.index');
+    })->name('analytics.index');
+    
+    // Ruta combinada para reportes y analytics
+    Route::get('/reportes-analytics', function () {
+        return view('reportes.analytics');
+    })->name('reportes.analytics');
+    
+    // Registro público de proyectos
+    Route::get('/registro-publico', function () {
+        return view('proyectos.registro-publico');
+    })->name('registro.publico');
     
     // ===============================
     // RUTAS DE VINCULACIONES
@@ -230,18 +274,23 @@ Route::middleware(['auth'])->group(function () {
     // Contenido de inicio
     Route::get('/inicio-content', function () {
         $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
             ->where('activo', true)
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
         
-        return view('inicio', compact('proyectosCount', 'proyectosRecientes'))->render();
+        return view('inicio', compact('proyectosCount', 'proyectos'))->render();
     });
     
     // Contenido de proyectos
     Route::get('/proyectos-content', function () {
         return view('components.proyectos-tabla')->render();
+    });
+    
+    // Contenido de innovación 
+    Route::get('/proyectos-innovacion-content', function () {
+        return view('livewire.proyectos-innovacion-page');
     });
     
     // ===============================
@@ -263,13 +312,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // ============================================================================
-// RUTAS ADICIONALES
+// RUTAS ADICIONALES FUERA DE AUTH
 // ============================================================================
-
-// Contenido de innovación (fuera del middleware auth)
-Route::get('/proyectos-innovacion-content', function () {
-    return view('livewire.proyectos-innovacion-page');
-});
 
 // Ruta de prueba para vinculación
 Route::get('/probar-vinculacion', function () {
