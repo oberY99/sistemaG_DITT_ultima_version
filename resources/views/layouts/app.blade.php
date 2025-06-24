@@ -1349,6 +1349,7 @@
         console.clear();
     }
     </script>
+<script src="{{ asset('js/persona-form-utils.js') }}"></script>
 <script>
 // Función global reutilizable para autocompletar persona por DNI
 function autoCompletarPersonaPorDNI(dniInputId, nombreInputId, estadoId) {

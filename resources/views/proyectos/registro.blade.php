@@ -395,7 +395,9 @@
         }
 
 
-    </style>
+    .contador-aviso { color: #f59e42 !important; font-weight: 600; }
+.contador-peligro { color: #e11d48 !important; font-weight: 700; }
+</style>
 </head>
 <body class="bg-gray-100">
     <!-- Modal para registro rápido de persona (estilo emergente) -->
@@ -420,8 +422,8 @@
                   <img src="{{ asset('imagen/inicio/logo.png') }}"
              alt="Logo DITT"
 =======
-                  <img src="{{ asset('images/inicio/logo.png') }}" 
-             alt="Logo DITT" 
+                  <img src="{{ asset('images/inicio/logo.png') }}"
+             alt="Logo DITT"
 >>>>>>> ec2dda63d6f8a72019bcad0e8863e0d93e53a1ee
              class="logo-ditt-diamante">
                 </div>
@@ -477,6 +479,131 @@
                     </select>
                   </div>
                 </div>
+                <!-- CAMPOS DINÁMICOS SEGÚN TIPO DE PERSONA -->
+                <!-- Estudiante/Docente -->
+                <div class="col-md-12 d-none" id="grupo-escuela-facultad">
+                  <div class="form-row">
+                    
+                    <div class="form-group col-md-6">
+                      <label>Escuela <span class="required">*</span></label>
+                      <select class="form-control" name="id_escuela" id="id_escuela_rapido" required>
+                        <option value="">Seleccione...</option>
+                        @foreach($escuelas as $escuela)
+                            <option value="{{ $escuela->id_escuela }}">
+                                {{ $escuela->nombre }} ({{ $escuela->abreviatura }})
+                            </option>
+                        @endforeach
+                        {{-- Se llena por JS según facultad --}}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <!-- Administrativo -->
+                <div class="col-md-12 d-none" id="grupo-dependencia">
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label>Dependencia/Oficina <span class="required">*</span></label>
+                      <select class="form-control" name="dependencia" id="id_oficina_rapido">
+    <option value="">Seleccione...</option>
+    @php
+        $unidadesAdministrativas = [
+            'DIRECCIÓN UNIVERSITARIA' => [
+                'Dirección Universitaria de Administración',
+                'Dirección Universitaria Académica',
+                'Dirección Universitaria de Bienestar',
+                'Dirección Universitaria de Investigación',
+                'Dirección Universitaria de Extensión',
+                'Dirección Universitaria de Tecnologías de la Información',
+            ],
+            'OFICINAS' => [
+                'Oficina de Personal',
+                'Oficina de Abastecimiento',
+                'Oficina de Contabilidad',
+                'Oficina de Tesorería',
+                'Oficina de Planificación',
+                'Oficina de Calidad',
+                'Oficina de Servicios Generales',
+                'Oficina de Imagen Institucional',
+                'Oficina de Asesoría Jurídica',
+            ],
+            'ÁREAS' => [
+                'Área de Mantenimiento',
+                'Área de Seguridad',
+                'Área de Soporte Técnico',
+            ],
+        ];
+    @endphp
+    @foreach($unidadesAdministrativas as $grupo => $unidades)
+        <optgroup label="{{ $grupo }}">
+            @foreach($unidades as $unidad)
+                <option value="{{ $unidad }}">{{ $unidad }}</option>
+            @endforeach
+        </optgroup>
+    @endforeach
+</select>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label>Cargo <span class="required">*</span></label>
+                      <select class="form-control" name="cargo" id="id_cargo_rapido">
+    <option value="">Seleccione...</option>
+    @php
+        $cargosAdministrativos = [
+            'Jefe de Oficina',
+            'Director',
+            'Coordinador',
+            'Analista',
+            'Asistente Administrativo',
+            'Secretario(a)',
+            'Técnico',
+            'Auxiliar',
+            'Encargado',
+            'Especialista',
+            'Responsable',
+            'Supervisor',
+        ];
+    @endphp
+    @foreach($cargosAdministrativos as $cargo)
+        <option value="{{ $cargo }}">{{ $cargo }}</option>
+    @endforeach
+</select>
+                    </div>
+                  </div>
+                </div>
+                <!-- Externo -->
+                <div class="col-md-12 d-none" id="grupo-externo">
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label>Institución/Empresa <span class="required">*</span></label>
+                      <input type="text" class="form-control" name="institucion" id="institucion_rapido">
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label>Cargo <span class="required">*</span></label>
+                      <input type="text" class="form-control" name="cargo" id="cargo_rapido">
+                    </div>
+                  </div>
+                </div>
+                <!-- FIN CAMPOS DINÁMICOS -->
+
+<script>
+// Delegación robusta para campos dinámicos según tipo de persona
+$(document).on('change', '#tipo_persona_rapido', function() {
+    let tipo = $(this).val();
+    $('#grupo-escuela-facultad').addClass('d-none');
+    $('#grupo-dependencia').addClass('d-none');
+    $('#grupo-externo').addClass('d-none');
+    if (tipo === '1' || tipo === '2') {
+        $('#grupo-escuela-facultad').removeClass('d-none');
+    } else if (tipo === '3') {
+        $('#grupo-dependencia').removeClass('d-none');
+    } else if (tipo === '4') {
+        $('#grupo-externo').removeClass('d-none');
+    }
+});
+$(document).ready(function() {
+    $('#tipo_persona_rapido').trigger('change');
+});
+</script>
+
                 <div class="col-md-12">
                   <div class="form-group mb-3">
                     <label class="mb-1">Nombres Completos <span class="required">*</span></label>
@@ -533,8 +660,8 @@
                 <img src="{{ asset('imagen/inicio/logo.png') }}"
              alt="Logo DITT"
 =======
-                <img src="{{ asset('images/inicio/logo.png') }}" 
-             alt="Logo DITT" 
+                <img src="{{ asset('images/inicio/logo.png') }}"
+             alt="Logo DITT"
 >>>>>>> ec2dda63d6f8a72019bcad0e8863e0d93e53a1ee
              class="logo-ditt-diamante">
                 REGISTRO DE PROYECTO</h1>
@@ -780,12 +907,13 @@
 
                     <!-- Lista de integrantes -->
                     <div class="integrantes-lista" id="listaIntegrantes">
-                        <div class="empty-state" id="emptyState">
-                            <i class="fas fa-users"></i>
-                            <h4>No hay integrantes agregados</h4>
-                            <p>Utiliza el formulario de arriba para agregar integrantes al proyecto.</p>
-                        </div>
-                    </div>
+    <!-- Aquí van las tarjetas de integrantes -->
+</div>
+<div class="empty-state" id="emptyState">
+    <i class="fas fa-users"></i>
+    <h4>No hay integrantes agregados</h4>
+    <p>Utiliza el formulario de arriba para agregar integrantes al proyecto.</p>
+</div>
                 </div>
 
                 <div class="form-section card-info">
@@ -805,7 +933,7 @@
                         <div class="form-group">
                             <label for="presupuesto">Presupuesto Estimado (S/.)</label>
                             <input type="number" id="presupuesto" name="presupuesto" class="form-control input-lg" value="{{ old('presupuesto') }}" min="0" step="0.01" placeholder="0.00">
-                            <div class="form-help">Opcional - Presupuesto en soles peruanos</div>
+                            <div class="form-help">Opcional - Presupuesto en soles</div>
                         </div>
                     </div>
                 </div>
@@ -815,36 +943,48 @@
                         <i class="fas fa-file-alt"></i> Descripción del Proyecto
                     </div>
                     <div class="form-group">
-                        <label for="problema">Problema <span class="required">*</span></label>
-                        <textarea id="problema" name="problema" class="form-control input-lg" rows="2" required placeholder="1) El problema que busca resolver" maxlength="500">{{ old('problema') }}</textarea>
-                        <div class="form-help">
-                            <span>Incluya problema de manera clara y concisa</span>
-                            <span class="char-count"><span id="problema_count">0</span> caracteres</span>
-                        </div>
+                        <label for="problema">Problema <span class="required">*</span>
+    <a tabindex="0" role="button" data-toggle="popover" data-trigger="focus" title="Problema" data-content="Describe de manera clara y precisa el problema real y concreto que busca resolver el proyecto. Evita generalidades y asegúrate de que esté alineado con los desafíos del entorno o sector al que se dirige.">
+        <i class="fas fa-question-circle text-info" style="cursor:pointer;"></i>
+    </a>
+</label>
+                        <textarea id="problema" name="problema" class="form-control" rows="2" maxlength="600" required placeholder="1) El problema que busca resolver">{{ old('problema') }}</textarea>
+                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Incluya problema de manera clara y concisa</span>
+    <span class="char-count" id="problema_count">  </span>
+</div>
                     </div>
                     <div class="form-group">
-                        <label for="beneficiario">Beneficiario Directo <span class="required">*</span></label>
-                        <textarea id="beneficiario" name="beneficiario" class="form-control input-lg" rows="2" required placeholder="2) Quiénes serán los beneficiarios directos" maxlength="500">{{ old('beneficiario') }}</textarea>
-                        <div class="form-help">
-                            <span>Incluya beneficiarios de manera clara y concisa</span>
-                            <span class="char-count"><span id="beneficiario_count">0</span> caracteres</span>
-                        </div>
+                        <label for="beneficiario">Beneficiario Directo <span class="required">*</span>
+    <a tabindex="0" role="button" data-toggle="popover" data-trigger="focus" title="Beneficiario Directo" data-content="Indica quiénes serán las personas, grupos u organizaciones que se beneficiarán directamente con la implementación del proyecto. Sé específico y cuantificable si es posible (por ejemplo: estudiantes de tal facultad, agricultores de determinada zona, etc.).">
+        <i class="fas fa-question-circle text-info" style="cursor:pointer;"></i>
+    </a>
+</label>
+                        <textarea id="beneficiario" name="beneficiario" class="form-control" rows="2" maxlength="600" required placeholder="2) ¿Quiénes serán los beneficiarios directos">{{ old('beneficiario') }}</textarea>
+                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Incluya beneficiarios de manera clara y concisa</span>
+    <span class="char-count" id="beneficiario_count">  </span>
+</div>
                     </div>
                     <div class="form-group">
-                        <label for="solucion">Solución Propuesta <span class="required">*</span></label>
-                        <textarea id="solucion" name="solucion" class="form-control input-lg" rows="2" required placeholder="3) Cuál es la solución que propone..." maxlength="500">{{ old('solucion') }}</textarea>
-                        <div class="form-help">
-                            <span>Incluya solución propuesta de manera clara y concisa</span>
-                            <span class="char-count"><span id="solucion_count">0</span> caracteres</span>
-                        </div>
+                        <label for="solucion">Solución Propuesta <span class="required">*</span>
+    <a tabindex="0" role="button" data-toggle="popover" data-trigger="focus" title="Solución Propuesta" data-content="Explica de forma concisa y comprensible cuál es la propuesta de solución que plantea el proyecto frente al problema identificado. Menciona si se trata de una innovación tecnológica, de proceso, de producto o de servicio.">
+        <i class="fas fa-question-circle text-info" style="cursor:pointer;"></i>
+    </a>
+</label>
+                        <textarea id="solucion" name="solucion" class="form-control" rows="2" maxlength="600" required placeholder="3) ¿Cuál es la solución que propone...">{{ old('solucion') }}</textarea>
+                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Incluya solución propuesta de manera clara y concisa</span>
+    <span class="char-count" id="solucion_count"></span>
+</div>
                     </div>
                     <div class="form-group">
                         <label for="descripcion">Descripción Detallada del Proyecto <span class="required">*</span></label>
-                        <textarea id="descripcion" name="descripcion" class="form-control input-lg" rows="7" required placeholder="Describe detalladamente el proyecto, sus objetivos, metodología y alcance..." maxlength="2000">{{ old('descripcion') }}</textarea>
-                        <div class="form-help">
-                            <span>Proporcione una descripción completa del proyecto</span>
-                            <span class="char-count"><span id="descripcion_count">0</span> caracteres</span>
-                        </div>
+                        <textarea id="descripcion" name="descripcion" class="form-control" rows="7" maxlength="600" required placeholder="Describa detalladamente el proyecto, sus objetivos, metodología y alcance...">{{ old('descripcion') }}</textarea>
+                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Proporcione una descripción completa del proyecto</span>
+    <span class="char-count" id="descripcion_count"></span>
+</div>
                     </div>
                     <div class="button-group mt-4">
                         <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
@@ -1071,27 +1211,72 @@
         }
 
         eliminarIntegrante(idTemporal) {
-            this.integrantes = this.integrantes.filter(i => i.id_temporal !== idTemporal);
-            this.guardarEnLocalStorage();
-            this.actualizarUI();
-            this.mostrarMensajeExito('Integrante eliminado correctamente');
-        }
+    this.integrantes = this.integrantes.filter(i => i.id_temporal !== idTemporal);
+    this.guardarEnLocalStorage();
+    this.actualizarUI();
+    if (this.integrantes.length === 0) {
+        const emptyState = document.getElementById('emptyState');
+        const lista = document.getElementById('listaIntegrantes');
+        if (emptyState) emptyState.style.display = 'block';
+        if (lista) lista.innerHTML = '';
+    }
+    this.mostrarMensajeExito('Integrante eliminado correctamente');
+}
 
-        editarIntegrante(idTemporal) {
-            const integrante = this.integrantes.find(i => i.id_temporal === idTemporal);
-            if (integrante) {
-                document.getElementById('integrante_dni').value = integrante.dni;
-                document.getElementById('integrante_nombre').value = integrante.nombre;
-                document.getElementById('integrante_correo').value = integrante.correo || '';
-                document.getElementById('integrante_celular').value = integrante.celular || '';
-                const vinculoSelect = document.getElementById('vinculo_universidad');
-                if (vinculoSelect && integrante.vinculo_universidad) {
-                    vinculoSelect.value = integrante.vinculo_universidad;
-                }
-                this.eliminarIntegrante(idTemporal);
-                document.querySelector('.integrante-form').scrollIntoView({ behavior: 'smooth' });
-            }
+        
+
+agregarIntegrante() {
+    if (this.integrantes.length >= 5) {
+        this.mostrarError('dni', 'No se pueden agregar más de 5 integrantes al proyecto');
+        return;
+    }
+
+    const dni = document.getElementById('integrante_dni').value.trim();
+    const nombre = document.getElementById('integrante_nombre').value.trim();
+    const vinculo = document.getElementById('vinculo_universidad').value;
+    const persona_id = document.getElementById('persona_id').value;
+    const correo = document.getElementById('integrante_correo').value.trim();
+    const celular = document.getElementById('integrante_celular').value.trim();
+
+    if (!dni || !nombre || !vinculo) {
+        if (!dni) this.mostrarError('dni', 'El DNI es obligatorio');
+        if (!nombre) this.mostrarError('nombre', 'El nombre es obligatorio');
+        if (!vinculo) this.mostrarError('vinculo', 'Debe seleccionar un vínculo');
+        return;
+    }
+
+    if (this.integrantes.find(i => i.dni === dni)) {
+        this.mostrarError('dni', 'Ya existe un integrante con este DNI');
+        return;
+    }
+
+    const integrante = {
+        dni: dni,
+        nombre: nombre,
+        correo: correo,
+        celular: celular || null,
+        vinculo_universidad: vinculo,
+        persona_id: persona_id || null,
+        id_temporal: Date.now()
+    };
+
+    this.integrantes.push(integrante);
+    this.guardarEnLocalStorage();
+    this.actualizarUI();
+    this.limpiarFormulario();
+    this.mostrarMensajeExito(`Integrante ${nombre} agregado correctamente`);
+
+    const contador = document.getElementById('contadorIntegrantes');
+    if (contador) {
+        const total = this.integrantes.length;
+        contador.innerHTML = `<i class=\"fas fa-users\"></i> ${total} integrante${total !== 1 ? 's' : ''} agregado${total !== 1 ? 's' : ''}`;
+        if (total >= 3) {
+            contador.classList.add('success-count');
+        } else {
+            contador.classList.remove('success-count');
         }
+    }
+}
 
         limpiarFormulario() {
             document.getElementById('integrante_dni').value = '';
@@ -1140,13 +1325,14 @@
             const emptyState = document.getElementById('emptyState');
             if (!lista) return;
             if (this.integrantes.length === 0) {
-                if (emptyState) {
-                    emptyState.style.display = 'block';
-                    lista.innerHTML = '';
-                    lista.appendChild(emptyState);
-                }
-                return;
-            }
+    // Elimina cualquier hijo previo (tarjetas, nodos, etc)
+    while (lista.firstChild) {
+        lista.removeChild(lista.firstChild);
+    }
+    if (emptyState) emptyState.style.display = 'block';
+    return;
+}
+if (emptyState) emptyState.style.display = 'none';
             if (emptyState) {
                 emptyState.style.display = 'none';
             }
@@ -1164,9 +1350,7 @@
                         </div>
                     </div>
                     <div class="integrante-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="gestor.editarIntegrante(${integrante.id_temporal})">
-                            <i class="fas fa-edit"></i>
-                        </button>
+                        
                         <button type="button" class="btn btn-danger btn-sm" onclick="gestor.eliminarIntegrante(${integrante.id_temporal})">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -1199,9 +1383,7 @@
     window.addEventListener('sincronizar-integrantes', function(event) {
         if (event.detail && event.detail.integrantes) {
             gestor.integrantes = event.detail.integrantes;
-            gestor.actualizarLista();
-            gestor.actualizarContador();
-            gestor.actualizarCampoOculto();
+            gestor.actualizarUI(); // fuerza limpieza y recálculo total
         }
     });
 
@@ -1218,10 +1400,23 @@
         const textareas = document.querySelectorAll('textarea[maxlength]');
         textareas.forEach(textarea => {
             const countElement = document.getElementById(`${textarea.id}_count`);
+            const max = 600;
             if (countElement) {
-                countElement.textContent = textarea.value.length;
+                const actualizarColorContador = (valor) => {
+                    const restante = max - valor;
+                    countElement.classList.remove('contador-aviso', 'contador-peligro');
+                    if (restante <= max * 0.1) {
+                        countElement.classList.add('contador-peligro');
+                    } else if (restante <= max * 0.2) {
+                        countElement.classList.add('contador-aviso');
+                    }
+                };
+                 //Inicializa el contador correctamente
+                countElement.textContent = `${textarea.value.length} / ${max} caracteres`;
+                actualizarColorContador(textarea.value.length);
                 textarea.addEventListener('input', function() {
-                    countElement.textContent = this.value.length;
+                    countElement.textContent = `${this.value.length} / ${max} caracteres`;
+                    actualizarColorContador(this.value.length);
                 });
             }
         });
@@ -1414,28 +1609,29 @@
 
     // Inicializar contadores de caracteres
     document.addEventListener('DOMContentLoaded', function() {
-        const textareas = ['problema', 'beneficiario', 'solucion', 'descripcion'];
-        textareas.forEach(id => {
-            const textarea = document.getElementById(id);
-            const counter = document.getElementById(`${id}_count`);
+        const campos = [
+            { id: 'problema', max: 600 },
+            { id: 'beneficiario', max: 600 },
+            { id: 'solucion', max: 600 },
+            { id: 'descripcion', max: 600 }
+        ];
+        campos.forEach(campo => {
+            const textarea = document.getElementById(campo.id);
+            const counter = document.getElementById(`${campo.id}_count`);
             if (textarea && counter) {
-                counter.textContent = textarea.value.length;
-                textarea.addEventListener('input', function() {
-                    counter.textContent = this.value.length;
-                    const maxLength = parseInt(this.getAttribute('maxlength'));
-                    const charCount = this.value.length;
-                    const percentage = (charCount / maxLength) * 100;
-                    if (percentage > 90) {
-                        counter.parentElement.style.backgroundColor = '#fff0f0';
-                        counter.parentElement.style.color = '#e74c3c';
-                    } else if (percentage > 75) {
-                        counter.parentElement.style.backgroundColor = '#fff9e6';
-                        counter.parentElement.style.color = '#f39c12';
+                function actualizarContador() {
+                    const longitud = textarea.value.length;
+                    counter.textContent = `${longitud} / ${campo.max} caracteres`;
+                    if (longitud > campo.max * 0.9) {
+                        counter.style.color = '#e74c3c';
+                    } else if (longitud > campo.max * 0.75) {
+                        counter.style.color = '#f39c12';
                     } else {
-                        counter.parentElement.style.backgroundColor = '';
-                        counter.parentElement.style.color = '';
+                        counter.style.color = '';
                     }
-                });
+                }
+                actualizarContador();
+                textarea.addEventListener('input', actualizarContador);
             }
         });
     });
@@ -1541,8 +1737,8 @@
                 counter.style.color = '#6c757d';
             }
         }
-        textarea.addEventListener('input', updateCounter);
-        textarea.parentNode.appendChild(counter);
+        //textarea.addEventListener('input', updateCounter);
+        //textarea.parentNode.appendChild(counter);
         updateCounter();
     }
 
@@ -1745,13 +1941,36 @@
             }
         });
     }
- </script>
+
+ // Inicializar popovers de Bootstrap para los iconos de ayuda
+ $(function () {
+   $('[data-toggle="popover"]').popover({
+     container: 'body',
+     placement: 'right',
+     html: true
+   });
+ });
+</script>
 
     <!-- jQuery (si no está ya incluido) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Copia el DNI buscado al campo del modal al abrir el registro rápido
+// Asegúrate de que el botón que abre el modal tenga id="abrirModalRegistro"
+document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById('abrirModalRegistro');
+    if(btn) {
+        btn.addEventListener('click', function() {
+            var dniBuscado = document.getElementById('dni_busqueda')?.value || '';
+            var dniRegistro = document.getElementById('dni_registro');
+            if(dniRegistro) dniRegistro.value = dniBuscado;
+        });
+    }
+});
+</script>
 </body>
-<pre>{{ var_export($sublineasInvestigacion, true) }}</pre>
+
 <script>
 @if(isset($sublineasInvestigacion))
     const sublineasInvestigacion = @json($sublineasInvestigacion);
