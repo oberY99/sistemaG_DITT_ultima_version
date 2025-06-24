@@ -418,13 +418,13 @@
               <!-- Notificación de información -->
               <div class="notification notification-info mb-4" id="alertaRegistroRapido">
                 <div class="notification-icon">
-<<<<<<< HEAD
+
                   <img src="{{ asset('imagen/inicio/logo.png') }}"
              alt="Logo DITT"
-=======
+
                   <img src="{{ asset('images/inicio/logo.png') }}"
              alt="Logo DITT"
->>>>>>> ec2dda63d6f8a72019bcad0e8863e0d93e53a1ee
+
              class="logo-ditt-diamante">
                 </div>
                 <div class="notification-content">
@@ -616,13 +616,12 @@ $(document).ready(function() {
     <div class="container">
         <div class="header">
             <h1>
-<<<<<<< HEAD
-                <img src="{{ asset('imagen/inicio/logo.png') }}"
-             alt="Logo DITT"
-=======
                 <img src="{{ asset('images/inicio/logo.png') }}"
              alt="Logo DITT"
->>>>>>> ec2dda63d6f8a72019bcad0e8863e0d93e53a1ee
+
+               <img src="{{ asset('images/inicio/logo.png') }}"
+             alt="Logo DITT"
+
              class="logo-ditt-diamante">
                 REGISTRO DE PROYECTO</h1>
             <p>Datos Generales de Proyectos con Potencial de Innovación</p>
