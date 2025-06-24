@@ -64,7 +64,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="mb-1">Tipo de Persona <span class="required">*</span></label>
-                <select class="form-control" id="tipo_persona_rapido" name="id_tipo_persona" required>
+                <select class="form-control" id="tipo_persona_rapido" name="tipo_persona_rapido" required>
                   <option value="1">Estudiante</option>
                   <option value="2">Docente</option>
                   <option value="3">Administrativo</option>

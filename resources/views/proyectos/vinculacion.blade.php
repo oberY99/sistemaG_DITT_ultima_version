@@ -973,6 +973,7 @@ function eliminarOds(idx) {
 @include('components.modal_registro_rapido')
 <script>
 // Delegación robusta para campos dinámicos según tipo de persona (idéntico a registro.blade.php)
+        
 $(document).on('change', '#tipo_persona_rapido', function() {
     let tipo = $(this).val();
     $('#grupo-escuela-facultad').addClass('d-none');
@@ -996,22 +997,25 @@ $(document).on('change', '#tipo_persona_rapido', function() {
 $(document).ready(function() {
     $('#tipo_persona_rapido').trigger('change');
 });
-</script>
-<script>
+
 // === Script de guardado y validación del registro rápido (idéntico a registro.blade.php) ===
 $(document).ready(function() {
     $('#btnGuardarRapido').click(function() {
-        const form = $('#formRegistroRapido')[0];
+        // 🔧 CORRECCIÓN: Mantener como jQuery object para métodos jQuery
+        const $form = $('#formRegistroRapido');
+        const form = $form[0]; // Solo para FormData
         const formData = new FormData(form);
         let isValid = true;
         let missingFields = [];
-        // Limpiar errores previos
-        form.find('.is-invalid').removeClass('is-invalid');
-        form.find('.invalid-feedback').remove();
+        
+        // 🔧 CORRECCIÓN: Usar $form (jQuery) en lugar de form (DOM)
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
         $('#alertaRapidoError').hide();
         $('#alertaRapidoExito').hide();
+        
         // Validación dinámica según tipo de persona
-        const tipoPersona = form.find('[name="id_tipo_persona"]').val();
+        const tipoPersona = $form.find('[name="id_tipo_persona"]').val();
         const requiredFields = {
             'all': ['nro_doc', 'nombres', 'fecha_nacimiento', 'correo', 'telefono'],
             '1': ['id_escuela', 'codigo_estudiante'], // Estudiante
@@ -1021,8 +1025,10 @@ $(document).ready(function() {
         };
         let currentRequiredFields = [...requiredFields.all];
         if (requiredFields[tipoPersona]) currentRequiredFields.push(...requiredFields[tipoPersona]);
+        
         currentRequiredFields.forEach(fieldName => {
-            const $field = form.find(`[name="${fieldName}"]`);
+            // 🔧 CORRECCIÓN: Usar $form en lugar de form
+            const $field = $form.find(`[name="${fieldName}"]`);
             if ($field.length === 0) return;
             const fieldLabel = $('label[for="' + $field.attr('id') + '"]').text().replace('*', '').trim() || fieldName;
             const fieldValue = $field.val() || '';
@@ -1044,6 +1050,7 @@ $(document).ready(function() {
                 $('<div class="invalid-feedback">Ingrese un correo electrónico válido</div>').insertAfter($field);
             }
         });
+        
         if (!isValid) {
             const errorMessage = missingFields.length > 0 
                 ? 'Faltan campos obligatorios: ' + missingFields.join(', ')
@@ -1056,7 +1063,9 @@ $(document).ready(function() {
             }
             return;
         }
+        
         $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+        
         $.ajax({
             url: '/api/persona/registro-rapido',
             type: 'POST',
@@ -1098,9 +1107,11 @@ $(document).ready(function() {
             }
         });
     });
+    
     $('.notification-close').click(function() {
         $(this).closest('.notification').hide();
     });
+    
     $('#modalRegistroRapido').on('show.bs.modal', function() {
         $('#alertaRapidoError, #alertaRapidoExito').hide();
         $('#alertaRegistroRapido').show();
