@@ -193,6 +193,7 @@ h3 { font-size: 1.2rem; }
     color: #222 !important;
     background: #fff !important;
     transition: box-shadow .2s;
+    height: auto !important;
 }
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -201,6 +202,7 @@ h3 { font-size: 1.2rem; }
     line-height: 1.4 !important;
     padding-left: 2px !important;
     white-space: normal !important;
+    height: auto !important;
 }
 
 .select2-container--default .select2-selection--multiple {

@@ -54,7 +54,8 @@ class ProyectoController extends Controller
                 ->orderBy('nombre')
                 ->get();
 
-            return view('proyectos.registro', compact('escuelas', 'tiposProyecto', 'estadosProyecto', 'sublineasInvestigacion'));
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
+            return view('proyectos.registro', compact('escuelas', 'tiposProyecto', 'estadosProyecto', 'sublineasInvestigacion', 'oficinas'));
 
         } catch (\Exception $e) {
             // Si hay error, devolver vista con arrays vacíos
@@ -62,6 +63,7 @@ class ProyectoController extends Controller
                 ->where('activo', 1)
                 ->orderBy('nombre')
                 ->get();
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
             return view('proyectos.registro', [
                 'escuelas' => collect([]),
                 'tiposProyecto' => collect([]),

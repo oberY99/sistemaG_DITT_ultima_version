@@ -332,17 +332,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const idRepEl = $(`#id_persona_representante_${tipo}`);
             const cargoRepEl = $(`#cargo_representante_${tipo}`);
 
-            if (!nombreEl.val().trim()) {
-                //alert(`Por favor, ingrese el nombre de la institución ${tipo}.`);
-                return;
-            }
+            if (!nombreEl.val().trim()) return;
             if (!dniRepEl.val().trim() || !nombreRepEl.val().trim()) {
                 alert('Por favor, busque y seleccione un representante.');
                 return;
             }
-
             window.instituciones[tipo].push({
-                tipo: tipo === 'ong' ? 'sin_fines_lucro' : tipo, // Mapear 'ong' a 'sin_fines_lucro' para la BD
+                tipo: tipo === 'ong' ? 'sin_fines_lucro' : tipo,
                 nombre_institucion: nombreEl.val().trim(),
                 id_representante: idRepEl.val(),
                 dni_representante: dniRepEl.val().trim(),
@@ -376,13 +372,23 @@ document.addEventListener('DOMContentLoaded', function() {
                     $(`#nombre_representante_${tipo}`).val(data.persona.nombre_completo);
                     $(`#id_persona_representante_${tipo}`).val(data.persona.id_persona);
                     messageEl.html(`<span class="text-success">Representante encontrado: ${data.persona.nombre_completo}</span>`);
+                    $(`#btnAgregarPersona${capTipo}`).hide();
                 } else {
                     messageEl.html(`<span class="text-warning">${data.message}. Puede registrarlo usando el botón (+).</span>`);
                     $(`#btnAgregarPersona${capTipo}`).show();
+                    // Abrir modal automáticamente si así lo deseas:
+                    // showModalRegistroRapido(dni, `nombre_representante_${tipo}`, `id_persona_representante_${tipo}`);
                 }
             } catch (error) {
                 messageEl.html('<span class="text-danger">Error en la búsqueda. Intente de nuevo.</span>');
+                $(`#btnAgregarPersona${capTipo}`).show();
             }
+        });
+
+        // Botón (+) para abrir el modal de registro rápido
+        $(`#btnAgregarPersona${capTipo}`).on('click', function() {
+            const dni = $(`#dni_representante_${tipo}`).val();
+            showModalRegistroRapido(dni, `nombre_representante_${tipo}`, `id_persona_representante_${tipo}`);
         });
     });
 
@@ -964,180 +970,143 @@ function eliminarOds(idx) {
   #modalRegistroRapido .modal-body { padding: 14px 4vw 8px 4vw; }
 }
 </style>
-<div class="modal fade" id="modalRegistroRapido" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><i class="fas fa-user-plus"></i> Registro Rápido de Persona</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-            <form id="formRegistroRapido" novalidate style="padding: 0 4px 0 4px;">
-  <input type="hidden" name="_token" value="{{ csrf_token() }}">
-  <input type="hidden" id="campo_destino" value="">
-  <input type="hidden" id="campo_id_persona_destino" value="">
-  <div class="alert alert-info mb-3" style="display:none" id="alertaRegistroRapido">
-    <i class="fas fa-info-circle"></i> La persona con este DNI no está registrada. Por favor complete los datos para registrarla.
-  </div>
-  <div id="alertaRapidoError" class="alert alert-danger mb-2" style="display:none"></div>
-  <div id="alertaRapidoExito" class="alert alert-success mb-2" style="display:none"></div>
-
-  <div class="row g-3">
-    <div class="col-md-6">
-      <div class="form-group mb-3">
-        <label class="mb-1">DNI <span class="required">*</span></label>
-
-        <input type="text" class="form-control" id="dni_rapido" name="nro_doc" required readonly autocomplete="off">
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="form-group mb-3">
-        <label class="mb-1">Tipo de Persona <span class="required">*</span></label>
-
-        <select class="form-control" id="tipo_persona_rapido" name="id_tipo_persona" required>
-          @if(isset($tiposPersona) && count($tiposPersona) > 0)
-            @foreach($tiposPersona as $tipo)
-              <option value="{{ $tipo->id_tipo_persona }}" {{ $tipo->tipo == 'Externo' ? 'selected' : '' }}>
-                {{ $tipo->tipo }}
-              </option>
-            @endforeach
-          @else
-            <option value="1">Estudiante</option>
-            <option value="2">Docente</option>
-            <option value="3">Administrativo</option>
-            <option value="4" selected>Externo</option>
-          @endif
-        </select>
-      </div>
-    </div>
-    <div class="col-md-12">
-      <div class="form-group mb-3">
-        <label class="mb-1">Nombres Completos <span class="required">*</span></label>
-        <input type="text" name="nombres" autocomplete="off">
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="form-group mb-3">
-        <label class="mb-1">Fecha de Nacimiento <span class="required">*</span></label>
-        <input type="date" name="fecha_nacimiento">
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="form-group mb-3">
-        <label class="mb-1">Género</label>
-
-        <select class="form-control" name="id_genero">
-          @if(isset($generos) && count($generos) > 0)
-            @foreach($generos as $genero)
-              <option value="{{ $genero->id_genero }}">{{ $genero->nombre }}</option>
-            @endforeach
-          @else
-            <option value="1">Masculino</option>
-            <option value="2">Femenino</option>
-            <option value="3">Otro</option>
-            <option value="4">No seleccionado</option>
-          @endif
-        </select>
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="form-group mb-2">
-        <label class="mb-1">Correo</label>
-
-        <input type="email" class="form-control" name="correo" autocomplete="off">
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="form-group mb-2">
-        <label class="mb-1">Teléfono</label>
-
-        <input type="text" class="form-control" name="telefono" autocomplete="off">
-      </div>
-    </div>
-  </div>
-  <input type="hidden" name="id_tipo_doc_person" value="1"> <!-- 1 = DNI -->
-</form>
-
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-            <button type="button" class="btn btn-primary" id="btnGuardarRapido">
-  <i class="fas fa-save me-1"></i> Guardar y Seleccionar
-</button> <!-- type=button ya correcto -->
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Script para manejar el registro rápido -->
-    <script>
-    $(function() {
-        // Guardar registro rápido
-        // Oculta alertas al editar cualquier campo del registro rápido
-        $('#formRegistroRapido input, #formRegistroRapido select').on('input change', function() {
-            $('#alertaRapidoError, #alertaRapidoExito').hide();
-        });
-        $(document).on("click", "#btnGuardarRapido", function() {
-            const form = $("#formRegistroRapido");
-            const campoDestino = $("#campo_destino").val();
-            // Validación básica
-            if (!form[0].checkValidity()) {
-                form[0].reportValidity();
+@include('components.modal_registro_rapido')
+<script>
+// Delegación robusta para campos dinámicos según tipo de persona (idéntico a registro.blade.php)
+$(document).on('change', '#tipo_persona_rapido', function() {
+    let tipo = $(this).val();
+    $('#grupo-escuela-facultad').addClass('d-none');
+    $('#grupo-dependencia').addClass('d-none');
+    $('#grupo-externo').addClass('d-none');
+    $('#grupo-codigo-estudiante').hide();
+    if (tipo === '1' || tipo === '2') {
+        $('#grupo-escuela-facultad').removeClass('d-none');
+        if (tipo === '1') {
+            $('#grupo-codigo-estudiante').show();
+            $('#codigo_estudiante').prop('required', true);
+        } else {
+            $('#codigo_estudiante').prop('required', false);
+        }
+    } else if (tipo === '3') {
+        $('#grupo-dependencia').removeClass('d-none');
+    } else if (tipo === '4') {
+        $('#grupo-externo').removeClass('d-none');
+    }
+});
+$(document).ready(function() {
+    $('#tipo_persona_rapido').trigger('change');
+});
+</script>
+<script>
+// === Script de guardado y validación del registro rápido (idéntico a registro.blade.php) ===
+$(document).ready(function() {
+    $('#btnGuardarRapido').click(function() {
+        const form = $('#formRegistroRapido')[0];
+        const formData = new FormData(form);
+        let isValid = true;
+        let missingFields = [];
+        // Limpiar errores previos
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').remove();
+        $('#alertaRapidoError').hide();
+        $('#alertaRapidoExito').hide();
+        // Validación dinámica según tipo de persona
+        const tipoPersona = form.find('[name="id_tipo_persona"]').val();
+        const requiredFields = {
+            'all': ['nro_doc', 'nombres', 'fecha_nacimiento', 'correo', 'telefono'],
+            '1': ['id_escuela', 'codigo_estudiante'], // Estudiante
+            '2': ['id_escuela'], // Docente
+            '3': ['id_oficina', 'cargo'], // Administrativo
+            '4': ['institucion'] // Externo
+        };
+        let currentRequiredFields = [...requiredFields.all];
+        if (requiredFields[tipoPersona]) currentRequiredFields.push(...requiredFields[tipoPersona]);
+        currentRequiredFields.forEach(fieldName => {
+            const $field = form.find(`[name="${fieldName}"]`);
+            if ($field.length === 0) return;
+            const fieldLabel = $('label[for="' + $field.attr('id') + '"]').text().replace('*', '').trim() || fieldName;
+            const fieldValue = $field.val() || '';
+            if ($field.is(':hidden')) return;
+            if (!fieldValue.trim()) {
+                isValid = false;
+                $field.addClass('is-invalid');
+                missingFields.push(fieldLabel);
+                $('<div class="invalid-feedback">Este campo es obligatorio</div>').insertAfter($field);
                 return;
             }
-            // Deshabilitar botón para evitar doble envío
-            $("#btnGuardarRapido").prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
-            // Enviar datos para guardar
-            $.ajax({
-                url: "/api/persona/registro-rapido",
-                type: "POST",
-                data: form.serialize(),
-                success: function(response) {
-                    if (response.success) {
-                        $("#modalRegistroRapido").modal("hide");
-                        // Seleccionar la persona recién creada en el campo correspondiente
-                        if (campoDestino) {
-                            $(campoDestino).val(response.persona.nombres);
-                        }
-                        // Mostrar mensaje de éxito
-                        $("#alertaRapidoExito").text("Persona registrada exitosamente").show();
-                        $("#alertaRapidoError").hide();
-                        setTimeout(function(){
-                          $("#modalRegistroRapido").modal("hide");
-                          $("#alertaRapidoExito").hide();
-                        }, 1600);
-                    } else {
-                        $("#alertaRapidoError").text(response.message || "Error al guardar").show();
-                        $("#alertaRapidoExito").hide();
-                    }
-                },
-                error: function(xhr) {
-                    const errors = xhr.responseJSON?.errors;
-                    if (errors) {
-                        let errorMsg = "Por favor corrija los siguientes errores:\n";
-                        Object.keys(errors).forEach(key => {
-                            errorMsg += `- ${errors[key][0]}\n`;
-                        });
-                        $("#alertaRapidoError").text(errorMsg).show();
-                        $("#alertaRapidoExito").hide();
-                    } else {
-                        $("#alertaRapidoError").text("Error al guardar. Intente nuevamente.").show();
-                        $("#alertaRapidoExito").hide();
-                    }
-                },
-                complete: function() {
-                    // Rehabilitar botón
-                    $("#btnGuardarRapido").prop('disabled', false).html('<i class="fas fa-save"></i> Guardar y Seleccionar');
-                }
-            });
+            if (fieldName === 'nro_doc' && !/^\d{8}$/.test(fieldValue)) {
+                isValid = false;
+                $field.addClass('is-invalid');
+                $('<div class="invalid-feedback">El DNI debe tener 8 dígitos</div>').insertAfter($field);
+            } else if (fieldName === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fieldValue)) {
+                isValid = false;
+                $field.addClass('is-invalid');
+                $('<div class="invalid-feedback">Ingrese un correo electrónico válido</div>').insertAfter($field);
+            }
         });
-        // Limpiar formulario cuando se cierra el modal
-        $("#modalRegistroRapido").on("hidden.bs.modal", function () {
-            document.getElementById("formRegistroRapido").reset();
+        if (!isValid) {
+            const errorMessage = missingFields.length > 0 
+                ? 'Faltan campos obligatorios: ' + missingFields.join(', ')
+                : 'Por favor complete correctamente todos los campos obligatorios.';
+            const $errorAlert = $('#alertaRapidoError');
+            $errorAlert.show().find('.notification-message').html(errorMessage);
+            const $firstError = $('.is-invalid').first();
+            if ($firstError.length) {
+                $('html, body').animate({scrollTop: $firstError.offset().top - 100}, 500);
+            }
+            return;
+        }
+        $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+        $.ajax({
+            url: '/api/persona/registro-rapido',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success && response.persona) {
+                    const modalElement = $('#modalRegistroRapido');
+                    $('#alertaRapidoExito').text('Persona registrada exitosamente').show();
+                    $('#alertaRapidoError').hide();
+                    setTimeout(function() {
+                        modalElement.modal('hide');
+                        $('#alertaRapidoExito').hide();
+                    }, 1800);
+                } else {
+                    $('#alertaRapidoError').text(response.message || 'Error al guardar los datos de la persona.').show();
+                    $('#alertaRapidoExito').hide();
+                }
+            },
+            error: function(xhr) {
+                let mensaje = 'Error al guardar. Intente nuevamente.';
+                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    const errores = xhr.responseJSON.errors;
+                    mensaje = Object.values(errores)[0][0] || mensaje;
+                }
+                $('#alertaRapidoError').text(mensaje).show();
+                $('#alertaRapidoExito').hide();
+            },
+            complete: function() {
+                const btn = document.getElementById('btnGuardarRapido');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-save"></i> Guardar y Seleccionar';
+                }
+            }
         });
     });
-    </script>
+    $('.notification-close').click(function() {
+        $(this).closest('.notification').hide();
+    });
+    $('#modalRegistroRapido').on('show.bs.modal', function() {
+        $('#alertaRapidoError, #alertaRapidoExito').hide();
+        $('#alertaRegistroRapido').show();
+    });
+});
+</script>
     <!-- jQuery (primero) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Bootstrap Bundle JS (incluye Popper) -->
@@ -1219,18 +1188,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function showModalRegistroRapidoVinculacion(dni, campoNombreDestinoId, campoIdPersonaDestinoId) {
-        document.getElementById('dni_rapido').value = dni;
-        document.getElementById('campo_destino').value = campoNombreDestinoId;
-        document.getElementById('campo_id_persona_destino').value = campoIdPersonaDestinoId;
 
-        document.getElementById('alertaRegistroRapido').style.display = 'block';
-        document.getElementById('alertaRapidoError').style.display = 'none';
-        document.getElementById('alertaRapidoExito').style.display = 'none';
-        document.getElementById('formRegistroRapido').reset(); // Limpiar campos excepto los que seteamos
-        document.getElementById('dni_rapido').value = dni; // Re-establecer DNI por si el reset lo borra
-        $('#modalRegistroRapido').modal('show');
-    }
 
     // Event listener para el botón de búsqueda DNI de Instituciones Privadas
     const buscarDniBtnPrivada = document.getElementById('buscarDniBtnPrivada');
@@ -1246,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnAgregarPersonaPrivada) {
         btnAgregarPersonaPrivada.addEventListener('click', function() {
             const dni = document.getElementById('dni_representante_privada').value;
-            showModalRegistroRapidoVinculacion(dni, 'nombre_representante_privada', 'id_persona_representante_privada');
+            showModalRegistroRapido(dni, 'nombre_representante_privada', 'id_persona_representante_privada');
         });
     }
 
@@ -1255,6 +1213,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnGuardarRapido) {
         btnGuardarRapido.addEventListener('click', async function() {
             const form = document.getElementById('formRegistroRapido');
+            if (!form) {
+                console.error('No se encontró el formulario formRegistroRapido');
+                return;
+            }
             const formData = new FormData(form);
             const alertaError = document.getElementById('alertaRapidoError');
             const alertaExito = document.getElementById('alertaRapidoExito');
@@ -1363,14 +1325,18 @@ $(document).ready(function() {
         $('#formRegistroRapido input[required], #formRegistroRapido select[required]').each(function() {
             $(this).removeAttr('required');
         });
-        // Resetear formulario
-        document.getElementById('formRegistroRapido').reset();
-        // Mover foco a botón seguro
+        // Resetear formulario solo si existe
+        var form = document.getElementById('formRegistroRapido');
+        if (form && typeof form.reset === 'function') form.reset();
+        // Mover foco a botón seguro solo si existe
         const opener = document.querySelector('#buscarDniBtnPrivada, #buscarDniBtnPublica, #buscarDniBtnOng');
-        if (opener) {
+        if (opener && typeof opener.focus === 'function') {
             opener.focus();
         } else {
-            document.getElementById('vinculacionForm').focus();
+            var vincForm = document.getElementById('vinculacionForm');
+            if (vincForm && typeof vincForm.focus === 'function') {
+                vincForm.focus();
+            }
         }
     }
 
@@ -1383,23 +1349,29 @@ $(document).ready(function() {
 });
 // --- FIN GESTIÓN MODAL ---
 </script>
+<script>
+// --- FUNCIONES GLOBALES PARA REGISTRO RÁPIDO ---
+function showModalRegistroRapido(dni, campoNombreDestinoId, campoIdPersonaDestinoId) {
+    var form = document.getElementById('formRegistroRapido');
+    if (!form) return;
+    document.getElementById('dni_rapido').value = dni;
+    document.getElementById('campo_destino').value = campoNombreDestinoId;
+    document.getElementById('campo_id_persona_destino').value = campoIdPersonaDestinoId;
+    document.getElementById('alertaRegistroRapido').style.display = 'block';
+    document.getElementById('alertaRapidoError').style.display = 'none';
+    document.getElementById('alertaRapidoExito').style.display = 'none';
+    form.reset(); // Limpiar campos excepto los que seteamos
+    document.getElementById('dni_rapido').value = dni; // Re-establecer DNI por si el reset lo borra
+    $('#modalRegistroRapido').modal('show');
+}
+// --- FIN FUNCIONES GLOBALES ---
+</script>
 </body>
 <script>
 // Solución definitiva: el formulario del modal solo existe en el DOM cuando el modal está abierto
-let $formRapidoBackup = null;
-$(function() {
-    $('#modalRegistroRapido').on('show.bs.modal', function () {
-        if (!$formRapidoBackup) {
-            $formRapidoBackup = $('#formRegistroRapido').detach();
-        }
-        $(this).find('.modal-body').append($formRapidoBackup);
-    });
-    $('#modalRegistroRapido').on('hidden.bs.modal', function () {
-        if ($formRapidoBackup) {
-            $formRapidoBackup.detach();
-        }
-    });
-});
+// El formulario del modal SIEMPRE permanece en el DOM. No usar detach/append.
+// Si necesitas resetear el formulario, usa form.reset() en el evento adecuado.
+// Eliminar toda la lógica de backup y manipulación del formulario.
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

@@ -35,7 +35,8 @@ class ProyectoController extends Controller
         $escuelas = \App\Models\Escuela::where('activo', 1)->orderBy('nombre')->get();
         $tiposProyecto = \App\Models\TipoProyecto::orderBy('nombre')->get();
 
-        return view('proyectos.registro', compact('lineasInvestigacion', 'sublineasInvestigacion', 'escuelas', 'tiposProyecto'));
+        $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get(); // Ahora usa oficina_dep
+        return view('proyectos.registro', compact('lineasInvestigacion', 'sublineasInvestigacion', 'escuelas', 'tiposProyecto', 'oficinas'));
     }
 
     /**

@@ -39,4 +39,10 @@ class Persona extends Model
     {
         return $this->hasOne(Usuario::class, 'id_persona', 'id_persona');
     }
+
+    // Relación con DocenteEscuela (un docente puede estar en varias escuelas)
+    public function docenteEscuela()
+    {
+        return $this->hasMany(DocenteEscuela::class, 'id_persona', 'id_persona');
+    }
 }

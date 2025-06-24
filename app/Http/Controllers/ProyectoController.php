@@ -88,16 +88,24 @@ class ProyectoController extends Controller
     ->orderBy('nombre')
     ->get();
 
+            // Cargar oficinas desde la tabla oficina
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
+            // Cargar cargos administrativos desde la tabla cargo_administrativo
+            $cargos = \App\Models\CargoAdministrativo::orderBy('nombre')->get();
+
             return view('proyectos.registro', compact(
                 'escuelas', 
                 'tiposProyecto',
                 'lineasInvestigacion',
                 'trls',
-                'sublineasInvestigacion'
+                'sublineasInvestigacion',
+                'oficinas',
+                'cargos'
             ));
 
         } catch (\Exception $e) {
             // Si hay error, devolver vista con arrays vacíos
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get(); 
             return view('proyectos.registro', [
     'escuelas' => collect([]),
     'tiposProyecto' => collect([]),

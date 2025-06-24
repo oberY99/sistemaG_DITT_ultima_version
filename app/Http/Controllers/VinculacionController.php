@@ -19,7 +19,23 @@ class VinculacionController extends Controller
             $oers = \App\Models\Oer::orderBy('nombre')->get();
             $aers = \App\Models\Aer::orderBy('nombre')->get();
             $ods = \App\Models\Ods::orderBy('nombre')->get();
-            return view('proyectos.vinculacion', compact('proyecto', 'vinculacionExistente', 'oers', 'aers', 'ods'));
+            // === Variables para el modal de registro rápido (idéntico a registro.blade.php) ===
+            $escuelas = \App\Models\Escuela::where('activo', true)->orderBy('nombre', 'asc')->get();
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
+            $cargos = \App\Models\CargoAdministrativo::orderBy('nombre')->get();
+            $generos = collect([
+                (object)[ 'id_genero' => 1, 'nombre' => 'Masculino' ],
+                (object)[ 'id_genero' => 2, 'nombre' => 'Femenino' ],
+                (object)[ 'id_genero' => 3, 'nombre' => 'Otro' ],
+                (object)[ 'id_genero' => 4, 'nombre' => 'No seleccionado' ],
+            ]);
+            $tiposPersona = collect([
+                (object)[ 'id_tipo_persona' => 1, 'tipo' => 'Estudiante' ],
+                (object)[ 'id_tipo_persona' => 2, 'tipo' => 'Docente' ],
+                (object)[ 'id_tipo_persona' => 3, 'tipo' => 'Administrativo' ],
+                (object)[ 'id_tipo_persona' => 4, 'tipo' => 'Externo' ],
+            ]);
+            return view('proyectos.vinculacion', compact('proyecto', 'vinculacionExistente', 'oers', 'aers', 'ods', 'escuelas', 'oficinas', 'cargos', 'generos', 'tiposPersona'));
         } catch (\Exception $e) {
             return view('proyectos.vinculacion', [
                 'proyecto' => null,
