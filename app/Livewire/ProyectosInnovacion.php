@@ -17,20 +17,26 @@ class ProyectosInnovacion extends Component
     public $sortField = 'created_at';
     public $sortDirection = 'desc';
 
-    // Propiedades para modales
-    public $showCreateModal = false;
-    public $showEditModal = false;
+    // Propiedades para modales (reintroducidas)
     public $showViewModal = false;
+    public $showEditModal = false;
+    public $showCreateModal = false;
     public $selectedProyecto = null;
 
     protected $paginationTheme = 'bootstrap';
 
-    public function updatingSearch()
+    protected $listeners = [
+        'mostrarDetallesProyecto' => 'verDetalles',
+        'editarProyecto' => 'editarProyecto',
+        'eliminarProyecto' => 'eliminarProyecto'
+    ];
+
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    public function updatingPerPage()
+    public function updatedPerPage()
     {
         $this->resetPage();
     }
@@ -48,66 +54,30 @@ class ProyectosInnovacion extends Component
 
     public function render()
     {
-        try {
-            $proyectos = Proyecto::query()
-                ->with(['escuela', 'estadoProyecto', 'tipoProyecto']) 
-                ->where('id_fase', 1) // Solo proyectos de innovación
-                ->where('activo', true) // Solo proyectos activos
-                ->when($this->search, function (Builder $query) {
-                    $query->where(function ($q) {
-                        $q->where('titulo', 'like', '%' . $this->search . '%')
-                          ->orWhere('codigo', 'like', '%' . $this->search . '%')
-                          ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
-                          ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-                    });
-                })
-                ->orderBy($this->sortField, $this->sortDirection)
-                ->paginate($this->perPage);
+        $proyectos = Proyecto::query()
+            ->where('id_fase', 1) // Solo proyectos de innovación
+            ->when($this->search, function (Builder $query) {
+                $query->where(function ($q) {
+                    $q->where('titulo', 'like', '%' . $this->search . '%')
+                      ->orWhere('codigo', 'like', '%' . $this->search . '%')
+                      ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
+                      ->orWhere('descripcion', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->orderBy($this->sortField, $this->sortDirection)
+            ->paginate($this->perPage);
 
-            return view('livewire.proyectos-innovacion', [
-                'proyectos' => $proyectos,
-                'escuelas' => collect([]), 
-                'lineasInvestigacion' => collect([]),
-                'tiposProyecto' => collect([]),
-                'trls' => collect([])
-            ]);
-
-        } catch (\Exception $e) {
-            \Log::error('Error en ProyectosInnovacion: ' . $e->getMessage());
-            
-            // En caso de error, crear paginador vacío
-            $proyectosVacios = new \Illuminate\Pagination\LengthAwarePaginator(
-                [],
-                0,
-                $this->perPage,
-                1,
-                ['path' => request()->url()]
-            );
-
-            return view('livewire.proyectos-innovacion', [
-                'proyectos' => $proyectosVacios,
-                'escuelas' => collect([]),
-                'lineasInvestigacion' => collect([]),
-                'tiposProyecto' => collect([]),
-                'trls' => collect([])
-            ]);
-        }
+        return view('livewire.proyectos-innovacion', compact('proyectos'));
     }
 
-    public function verProyecto($proyectoId)
+    public function verDetalles($proyectoId)
     {
         try {
-            $this->selectedProyecto = Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-                ->findOrFail($proyectoId);
-            
+            $this->selectedProyecto = Proyecto::findOrFail($proyectoId);
             $this->showViewModal = true;
-            $this->dispatch('modal-opened'); // Disparar evento para JavaScript
-            
+            $this->dispatch('modal-opened');
         } catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'error',
-                'mensaje' => 'No se pudo cargar el proyecto.'
-            ]);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'No se pudo cargar el proyecto.']);
         }
     }
 
@@ -115,7 +85,7 @@ class ProyectosInnovacion extends Component
     {
         $this->showViewModal = false;
         $this->selectedProyecto = null;
-        $this->dispatch('modal-closed'); // Disparar evento para JavaScript
+        $this->dispatch('modal-closed');
     }
 
     public function editarProyecto($proyectoId)
@@ -124,16 +94,9 @@ class ProyectosInnovacion extends Component
             $this->selectedProyecto = Proyecto::findOrFail($proyectoId);
             $this->showEditModal = true;
             $this->dispatch('modal-opened');
-            
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'info',
-                'mensaje' => 'Funcionalidad de edición en desarrollo'
-            ]);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Funcionalidad de edición en desarrollo']);
         } catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'error',
-                'mensaje' => 'No se pudo cargar el proyecto para editar.'
-            ]);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'No se pudo cargar el proyecto para editar.']);
         }
     }
 
@@ -148,17 +111,25 @@ class ProyectosInnovacion extends Component
     {
         $this->showCreateModal = true;
         $this->dispatch('modal-opened');
-        
-        $this->dispatch('mostrar-alerta', [
-            'tipo' => 'info',
-            'mensaje' => 'Modal de creación abierto (funcionalidad en desarrollo)'
-        ]);
+        $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Modal de creación abierto (funcionalidad en desarrollo)']);
     }
 
     public function cerrarModalCrear()
     {
         $this->showCreateModal = false;
         $this->dispatch('modal-closed');
+    }
+
+    public function eliminarProyecto($proyectoId)
+    {
+        try {
+            $proyecto = Proyecto::findOrFail($proyectoId);
+            $proyecto->delete();
+            $this->dispatch('proyecto-eliminado', ['mensaje' => 'Proyecto eliminado correctamente']);
+            $this->resetPage();
+        } catch (\Exception $e) {
+            $this->dispatch('error', 'No se pudo eliminar el proyecto.');
+        }
     }
 
     public function cerrarTodosLosModales()
@@ -168,11 +139,5 @@ class ProyectosInnovacion extends Component
         $this->showViewModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
-    }
-
-    // Métodos de compatibilidad
-    public function verDetalles($proyectoId)
-    {
-        $this->verProyecto($proyectoId);
     }
 }

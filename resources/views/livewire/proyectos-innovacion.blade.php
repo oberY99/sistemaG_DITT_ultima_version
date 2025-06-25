@@ -51,160 +51,142 @@
             </div>
         </div>
     </div>
-
-    {{-- Tabla de proyectos --}}
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead class="table-light">
+<!-- Tabla de proyectos -->
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 100px;">
+                    <a href="#" wire:click.prevent="sortBy('codigo')" class="text-decoration-none text-dark">
+                        Código
+                        @if($sortField === 'codigo')
+                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                        @else
+                            <i class="fas fa-sort ms-1 text-muted"></i>
+                        @endif
+                    </a>
+                </th>
+                <th>
+                    <a href="#" wire:click.prevent="sortBy('titulo')" class="text-decoration-none text-dark">
+                        Título
+                        @if($sortField === 'titulo')
+                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                        @else
+                            <i class="fas fa-sort ms-1 text-muted"></i>
+                        @endif
+                    </a>
+                </th>
+                <th>Nombre Comercial</th>
+                <th>Escuela</th>
+                <th>
+                    <a href="#" wire:click.prevent="sortBy('fecha_inicio')" class="text-decoration-none text-dark">
+                        Fecha Inicio
+                        @if($sortField === 'fecha_inicio')
+                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                        @else
+                            <i class="fas fa-sort ms-1 text-muted"></i>
+                        @endif
+                    </a>
+                </th>
+                <th>Estado</th>
+                <th style="width: 120px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($proyectos as $proyecto)
                 <tr>
-                    <th style="width: 100px;">
-                        <a href="#" wire:click.prevent="sortBy('codigo')" class="text-decoration-none text-dark">
-                            Código
-                            @if($sortField === 'codigo')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
-                            @else
-                                <i class="fas fa-sort ms-1 text-muted"></i>
+                    <td>
+                        <span class="badge bg-primary">{{ $proyecto->codigo ?? 'N/A' }}</span>
+                    </td>
+                    <td>
+                        <div>
+                            <strong>{{ Str::limit($proyecto->titulo ?? 'Sin título', 40) }}</strong>
+                            @if($proyecto->descripcion)
+                                <br>
+                                <small class="text-muted">{{ Str::limit($proyecto->descripcion, 60) }}</small>
                             @endif
-                        </a>
-                    </th>
-                    <th>
-                        <a href="#" wire:click.prevent="sortBy('titulo')" class="text-decoration-none text-dark">
-                            Título
-                            @if($sortField === 'titulo')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
-                            @else
-                                <i class="fas fa-sort ms-1 text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th>Nombre Comercial</th>
-                    <th>Escuela</th>
-                    <th>
-                        <a href="#" wire:click.prevent="sortBy('fecha_inicio')" class="text-decoration-none text-dark">
-                            Fecha Inicio
-                            @if($sortField === 'fecha_inicio')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
-                            @else
-                                <i class="fas fa-sort ms-1 text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th>Estado</th>
-                    <th style="width: 120px;">Acciones</th>
+                        </div>
+                    </td>
+                    <td>
+                        @if($proyecto->nombre_comercial)
+                            <span class="text-success fw-bold">{{ $proyecto->nombre_comercial }}</span>
+                        @else
+                            <span class="text-muted">-</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($proyecto->escuela)
+                            <span class="badge bg-info">{{ $proyecto->escuela->abreviatura ?? $proyecto->escuela->nombre }}</span>
+                        @else
+                            <span class="text-muted">Sin escuela</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($proyecto->fecha_inicio)
+                            {{ \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') }}
+                        @else
+                            <span class="text-muted">-</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($proyecto->estadoProyecto)
+                            <span class="badge bg-{{ $proyecto->estadoProyecto->activo ? 'success' : 'secondary' }}">
+                                {{ $proyecto->estadoProyecto->nombre }}
+                            </span>
+                        @else
+                            <span class="badge bg-warning">Sin estado</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button 
+                                type="button" 
+                                class="btn btn-outline-primary" 
+                                wire:click="verProyecto({{ $proyecto->id }})"
+                                title="Ver detalles">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                class="btn btn-outline-warning" 
+                                wire:click="editarProyecto({{ $proyecto->id }})"
+                                title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                class="btn btn-outline-danger" 
+                                wire:click="eliminarProyecto({{ $proyecto->id }})"
+                                title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse($proyectos as $proyecto)
-                    <tr>
-                        <td>
-                            <span class="badge bg-primary">{{ $proyecto->codigo ?? 'N/A' }}</span>
-                        </td>
-                        <td>
-                            <div>
-                                <strong>{{ Str::limit($proyecto->titulo ?? 'Sin título', 40) }}</strong>
-                                @if($proyecto->descripcion)
-                                    <br>
-                                    <small class="text-muted">{{ Str::limit($proyecto->descripcion, 60) }}</small>
-                                @endif
-                            </div>
-                        </td>
-                        <td>
-                            @if($proyecto->nombre_comercial)
-                                <span class="text-success fw-bold">{{ $proyecto->nombre_comercial }}</span>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($proyecto->escuela)
-                                <span class="badge bg-info">{{ $proyecto->escuela->abreviatura ?? $proyecto->escuela->nombre }}</span>
-                            @else
-                                <span class="text-muted">Sin escuela</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($proyecto->fecha_inicio)
-                                {{ \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') }}
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($proyecto->estadoProyecto)
-                                <span class="badge bg-{{ $proyecto->estadoProyecto->activo ? 'success' : 'secondary' }}">
-                                    {{ $proyecto->estadoProyecto->nombre }}
-                                </span>
-                            @else
-                                <span class="badge bg-warning">Sin estado</span>
-                            @endif
-                        </td>
-                        <td>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <button 
-                                    type="button" 
-                                    class="btn btn-outline-primary" 
-                                    wire:click="verProyecto({{ $proyecto->id }})"
-                                    title="Ver detalles">
-                                    <i class="fas fa-eye"></i>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="fas fa-search fa-3x mb-3 d-block"></i>
+                            <h6>No se encontraron proyectos</h6>
+                            @if($search)
+                                <p class="mb-2">No hay resultados para: "<strong>{{ $search }}</strong>"</p>
+                                <button class="btn btn-sm btn-outline-secondary" wire:click="$set('search', '')">
+                                    Limpiar búsqueda
                                 </button>
-                                <button 
-                                    type="button" 
-                                    class="btn btn-outline-warning" 
-                                    wire:click="editarProyecto({{ $proyecto->id }})"
-                                    title="Editar">
-                                    <i class="fas fa-edit"></i>
+                            @else
+                                <p>No hay proyectos de innovación registrados</p>
+                                <button class="btn btn-primary" wire:click="abrirModalCrear">
+                                    <i class="fas fa-plus me-2"></i> Crear primer proyecto
                                 </button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="text-center py-5">
-                            <div class="text-muted">
-                                <i class="fas fa-search fa-3x mb-3 d-block"></i>
-                                <h6>No se encontraron proyectos</h6>
-                                @if($search)
-                                    <p class="mb-2">No hay resultados para: "<strong>{{ $search }}</strong>"</p>
-                                    <button class="btn btn-sm btn-outline-secondary" wire:click="$set('search', '')">
-                                        Limpiar búsqueda
-                                    </button>
-                                @else
-                                    <p>No hay proyectos de innovación registrados</p>
-                                    <button class="btn btn-primary" wire:click="abrirModalCrear">
-                                        <i class="fas fa-plus me-2"></i>
-                                        Crear primer proyecto
-                                    </button>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    
-    {{-- Paginación --}}
-    @if($proyectos->hasPages())
-        <div class="p-3 border-top bg-light">
-            <div class="d-flex justify-content-between align-items-center">
-                <div class="text-muted small">
-                    Mostrando {{ $proyectos->firstItem() }} - {{ $proyectos->lastItem() }} 
-                    de {{ $proyectos->total() }} resultados
-                </div>
-                <div>
-                    {{ $proyectos->links() }}
-                </div>
-            </div>
-        </div>
-    @endif
-
-    {{-- Loading indicator --}}
-    <div wire:loading.delay class="text-center py-3">
-        <div class="spinner-border spinner-border-sm text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-        </div>
-        <span class="ms-2 text-muted">Actualizando datos...</span>
-    </div>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 
     {{-- MODAL PARA VER PROYECTO --}}
     @if($showViewModal && $selectedProyecto)
