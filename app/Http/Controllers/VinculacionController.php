@@ -153,8 +153,8 @@ class VinculacionController extends Controller
 
                 return response()->json([
                     'success' => true,
-                    'message' => 'Vinculación registrada exitosamente para el proyecto ' . $proyecto->codigo,
-                    'redirect' => route('proyectos.index')
+                    'message' => 'Vinculación registrada con éxito.',
+                    'redirect' => route('dashboard')
                 ]);
 
             } catch (Exception $e) {
@@ -276,8 +276,8 @@ class VinculacionController extends Controller
             DB::commit();
             return response()->json([
                 'success' => true,
-                'message' => 'Vinculación actualizada exitosamente para el proyecto ' . $proyecto->codigo,
-                'redirect' => route('proyectos.index')
+                'message' => 'Vinculación actualizada con éxito.',
+                'redirect' => route('dashboard')
             ]);
         } catch (\Exception $e) {
             \DB::rollBack();
