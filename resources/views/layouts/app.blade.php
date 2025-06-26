@@ -9,7 +9,7 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/logo.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/logo.png') }}">
-    
+
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
@@ -85,22 +85,23 @@
                 </a>
 
                 <div class="nav-submenu" id="proyectos-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-configurar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-listar')">
                         <i class="fas fa-cogs"></i>
                         Listado y Consultas
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-crear')">
+                    <a href="{{ route('proyectos.create') }}" class="submenu-item">
                         <i class="fas fa-plus-circle"></i>
                         Registro  y Configuración
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-listar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('equipos-listar')">
                         <i class="fas fa-folder-open"></i>
                         Equipos y Participantes
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-configurar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-presupuesto')">
                         <i class="fas fa-cogs"></i>
                         Presupuesto y Recursos
                     </a>
+
                 </div>
             </div>
 
@@ -603,7 +604,39 @@
                             </div>
                         `;
                     });
-            } else {
+            } else if (seccion === 'equipos-listar') {
+                fetch('/proyectos/equipos')
+                    .then(response => {
+                        if (!response.ok) throw new Error('Error ' + response.status + ': ' + response.statusText);
+                        return response.text();
+                    })
+                    .then(html => {
+                        document.getElementById('main-content').innerHTML = html;
+                    })
+                    .catch(error => {
+                        document.getElementById('main-content').innerHTML = `
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
+                                        Error al cargar Equipos y Participantes
+                                    </h3>
+                                </div>
+                                <div class="card-body" style="padding: 40px; text-align: center;">
+                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
+                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar la tabla de Equipos</h4>
+                                        <p style="color: #742a2a; margin-bottom: 20px;">
+                                            <strong>Error:</strong> ${error.message}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+            }
+
+            else {
                 // Para otras secciones, mostrar página temporal
                 setTimeout(() => {
                     document.getElementById('main-content').innerHTML = `
@@ -1404,5 +1437,6 @@ function inicializarDniAsesorWizard() {
 // if (paso === 'proyecto') inicializarDniAsesorWizard();
 </script>
 @livewireScripts
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc65e5pGIeG1e4l6Y9gIYdih/6owf7RAU3w5l9gX+" crossorigin="anonymous"></script>
 </body>
 </html>

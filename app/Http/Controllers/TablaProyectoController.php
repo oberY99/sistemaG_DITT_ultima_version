@@ -15,23 +15,51 @@ class TablaProyectoController extends Controller
     /**
      * Mostrar dashboard principal con tabla y estadísticas
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $proyectos = Proyecto::with(['escuela', 'tipoProyecto', 'estadoProyecto'])
-                                ->activos()
-                                ->orderBy('created_at', 'desc')
-                                ->paginate(15);
+            // Filtros
+            $query = Proyecto::with(['escuela', 'tipoProyecto', 'estadoProyecto'])
+                ->where('activo', true);
 
-            // Estadísticas para los cards
+            if ($request->filled('escuela')) {
+                $query->where('id_escuela', $request->input('escuela'));
+            }
+            if ($request->filled('estado')) {
+                $query->where('id_estado_proyecto', $request->input('estado'));
+            }
+            if ($request->filled('busqueda')) {
+                $busqueda = $request->input('busqueda');
+                $query->where(function($q) use ($busqueda) {
+                    $q->where('titulo', 'like', "%$busqueda%")
+                      ->orWhere('codigo', 'like', "%$busqueda%")
+                      ->orWhereHas('escuela', function($sq) use ($busqueda) {
+                          $sq->where('nombre', 'like', "%$busqueda%")
+                             ->orWhere('abreviatura', 'like', "%$busqueda%") ;
+                      })
+                      ->orWhereHas('tipoProyecto', function($sq) use ($busqueda) {
+                          $sq->where('nombre', 'like', "%$busqueda%") ;
+                      });
+                });
+            }
+
+            $proyectos = $query->orderBy('created_at', 'desc')
+                ->paginate(10)
+                ->appends($request->except('page'));
+
+            // Listas para filtros
+            $escuelas = Escuela::where('activo', true)->orderBy('nombre')->get();
+            $estados = EstadoProyecto::orderBy('nombre')->get();
+
+            // Estadísticas para los cards (opcional)
             $stats = [
-                'total' => Proyecto::activos()->count(),
+                'total' => Proyecto::where('activo', true)->count(),
                 'en_proceso' => $this->contarProyectosPorEstado(['proceso', 'desarrollo']),
                 'finalizados' => $this->contarProyectosPorEstado(['finalizado', 'completado']),
-                'presupuesto_total' => Proyecto::activos()->sum('presupuesto')
+                'presupuesto_total' => Proyecto::where('activo', true)->sum('presupuesto')
             ];
 
-            return view('tabla-proyectos.index', compact('proyectos', 'stats'));
+            return view('tabla-proyectos.index', compact('proyectos', 'escuelas', 'estados', 'stats'));
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Error al cargar dashboard: ' . $e->getMessage()]);
         }

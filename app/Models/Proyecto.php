@@ -49,6 +49,10 @@ class Proyecto extends Model
     ];
 
     // ========== RELACIONES PRINCIPALES (SEGURAS) ==========
+    public function integrantes()
+    {
+        return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
+    }
     
     public function sublineaInvestigacion()
     {
@@ -128,11 +132,6 @@ class Proyecto extends Model
     }
 
     // ========== RELACIONES CON INTEGRANTES ==========
-
-    public function integrantes()
-    {
-        return $this->hasMany(Integrante::class, 'proyecto_id', 'id_proyecto');
-    }
 
     public function integrantesActivos()
     {

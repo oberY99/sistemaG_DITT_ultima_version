@@ -4,11 +4,11 @@
         <div>
             <h3 class="card-title">
                 <i class="fas fa-project-diagram" style="color: #3182ce;"></i>
-                Proyectos con Potencial de Innovación
+                Proyectos con Potencial de Innovación  aqui
             </h3>
             <p class="card-subtitle">Últimos proyectos registrados en el sistema</p>
         </div>
-        
+
         <button onclick="nuevoProyecto()" class="btn btn-primary">
             <i class="fas fa-plus"></i>
             Nuevo Proyecto
@@ -121,7 +121,24 @@
     </div>
 </div>
 
+<!-- Modal Integrantes Proyecto -->
+<div class="modal fade" id="modalIntegrantesProyecto" tabindex="-1" aria-labelledby="modalIntegrantesProyectoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #f7fafc; border-bottom: 1px solid #e2e8f0;">
+                <h4 class="modal-title" id="modalIntegrantesProyectoLabel" style="font-weight: bold; color: #2d3748;">Detalles de Integrantes</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalIntegrantesProyectoBody" style="padding: 32px 32px 16px 32px; min-height: 180px;"></div>
+            <div class="modal-footer" style="background: #f7fafc; border-top: 1px solid #e2e8f0; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+
 function nuevoProyecto() {
     const formulario = `
         <form id="formProyecto" onsubmit="guardarProyecto(event)">
@@ -173,7 +190,7 @@ function nuevoProyecto() {
                 <button type="button" onclick="cerrarModal()" class="btn btn-secondary">
                     Cancelar
                 </button>
-                
+
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i>
                     Guardar Proyecto
@@ -181,7 +198,7 @@ function nuevoProyecto() {
             </div>
         </form>
     `;
-    
+
     abrirModal('Nuevo Proyecto', formulario);
 }
 
@@ -194,9 +211,9 @@ function verProyecto(id) {
             </div>
         </div>
     `;
-    
+
     abrirModal('Detalles del Proyecto', detalles);
-    
+
     // Simular carga de detalles
     setTimeout(() => {
         document.getElementById('modalBody').innerHTML = `
@@ -207,7 +224,7 @@ function verProyecto(id) {
                     <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
                     <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
                 </div>
-                
+
                 <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
                     <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
                 </div>
@@ -223,7 +240,7 @@ function editarProyecto(id) {
             <p>Cargando formulario de edición...</p>
         </div>
     `);
-    
+
     setTimeout(() => {
         nuevoProyecto();
         document.getElementById('modalTitle').textContent = 'Editar Proyecto';
@@ -232,14 +249,14 @@ function editarProyecto(id) {
 
 function guardarProyecto(event) {
     event.preventDefault();
-    
+
     document.getElementById('modalBody').innerHTML = `
         <div class="loading">
             <i class="fas fa-spinner"></i>
             <p>Guardando proyecto...</p>
         </div>
     `;
-    
+
     setTimeout(() => {
         document.getElementById('modalBody').innerHTML = `
             <div style="text-align: center; padding: 40px; color: #22543d;">

@@ -46,7 +46,7 @@ class ProyectoController extends Controller
             $escuelas = Escuela::where('activo', true)
                             ->orderBy('nombre', 'asc')
                             ->get();
-            
+
             // Si no hay escuelas, crear algunas básicas
             if ($escuelas->isEmpty()) {
                 $this->crearEscuelasBasicas();
@@ -94,7 +94,7 @@ class ProyectoController extends Controller
             $cargos = \App\Models\CargoAdministrativo::orderBy('nombre')->get();
 
             return view('proyectos.registro', compact(
-                'escuelas', 
+                'escuelas',
                 'tiposProyecto',
                 'lineasInvestigacion',
                 'trls',
@@ -105,7 +105,7 @@ class ProyectoController extends Controller
 
         } catch (\Exception $e) {
             // Si hay error, devolver vista con arrays vacíos
-            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get(); 
+            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
             return view('proyectos.registro', [
     'escuelas' => collect([]),
     'tiposProyecto' => collect([]),
@@ -127,7 +127,7 @@ class ProyectoController extends Controller
             'nombre_comercial' => 'nullable|string|max:255',
             'descripcion' => 'required|string',
             'problema' => 'required|string',
-            'beneficiario' => 'required|string', 
+            'beneficiario' => 'required|string',
             'solucion' => 'required|string',
             'fecha_inicio' => 'required|date',
             'fecha_fin' => 'nullable|date|after:fecha_inicio',
@@ -169,13 +169,13 @@ class ProyectoController extends Controller
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
             $proyecto->descripcion = $validated['descripcion'];
-            
+
             // Combinar problema, beneficiario y solución en resumen_ejecutivo
             $resumen_ejecutivo = "PROBLEMA:\n" . $validated['problema'] . "\n\n";
             $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . $validated['beneficiario'] . "\n\n";
             $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . $validated['solucion'];
             $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
-            
+
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'];
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
@@ -183,14 +183,14 @@ class ProyectoController extends Controller
             $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'];
             $proyecto->id_trl = $validated['id_trl'] ?? null;
             $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
-            
+
             // Campo ID_ASESOR - NULL por defecto
             $proyecto->id_asesor = null;
-            
+
             // Campos adicionales que existen en BD
             $proyecto->nro_celular = null;
             $proyecto->correo = null;
-            
+
             // Estado por defecto
             try {
                 $estadoInicial = EstadoProyecto::where('activo', true)->first();
@@ -198,7 +198,7 @@ class ProyectoController extends Controller
             } catch (\Exception $e) {
                 $proyecto->id_estado_proyecto = 1; // Estado por defecto
             }
-            
+
             $proyecto->activo = true;
             $proyecto->save();
 
@@ -220,7 +220,7 @@ class ProyectoController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             return back()
                 ->withErrors(['error' => 'Error al registrar el proyecto: ' . $e->getMessage()])
                 ->withInput();
@@ -255,7 +255,7 @@ class ProyectoController extends Controller
 
             // Obtener escuelas activas
             $escuelas = Escuela::where('activo', true)->orderBy('nombre', 'asc')->get();
-            
+
             // Obtener tipos de proyecto
             $tiposProyecto = collect([]);
             try {
@@ -288,7 +288,7 @@ class ProyectoController extends Controller
 
             return view('proyectos.edit', compact(
                 'proyecto',
-                'escuelas', 
+                'escuelas',
                 'tiposProyecto',
                 'lineasInvestigacion',
                 'trls'
@@ -314,7 +314,7 @@ class ProyectoController extends Controller
                 'nombre_comercial' => 'nullable|string|max:255',
                 'descripcion' => 'required|string',
                 'problema' => 'required|string',
-                'beneficiario' => 'required|string', 
+                'beneficiario' => 'required|string',
                 'solucion' => 'required|string',
                 'fecha_inicio' => 'required|date',
                 'fecha_fin' => 'nullable|date|after:fecha_inicio',
@@ -331,13 +331,13 @@ class ProyectoController extends Controller
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
             $proyecto->descripcion = $validated['descripcion'];
-            
+
             // Combinar problema, beneficiario y solución en resumen_ejecutivo
             $resumen_ejecutivo = "PROBLEMA:\n" . $validated['problema'] . "\n\n";
             $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . $validated['beneficiario'] . "\n\n";
             $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . $validated['solucion'];
             $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
-            
+
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'];
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
@@ -345,7 +345,7 @@ class ProyectoController extends Controller
             $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'];
             $proyecto->id_trl = $validated['id_trl'];
             $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
-            
+
             $proyecto->save();
 
             DB::commit();
@@ -355,7 +355,7 @@ class ProyectoController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             return back()
                 ->withErrors(['error' => 'Error al actualizar el proyecto: ' . $e->getMessage()])
                 ->withInput();
@@ -369,18 +369,18 @@ class ProyectoController extends Controller
     {
         try {
             $proyecto = Proyecto::where('id_proyecto', $id)->firstOrFail();
-            
+
             DB::beginTransaction();
-            
+
             // Desactivar el proyecto en lugar de eliminarlo
             $proyecto->activo = false;
             $proyecto->save();
-            
+
             // También desactivar sus integrantes
             if ($proyecto->integrantesActivos) {
                 $proyecto->integrantesActivos()->update(['activo' => false]);
             }
-            
+
             DB::commit();
 
             return redirect()->route('inicio')
@@ -388,7 +388,7 @@ class ProyectoController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             return back()->withErrors(['error' => 'Error al desactivar el proyecto: ' . $e->getMessage()]);
         }
     }
@@ -494,7 +494,7 @@ class ProyectoController extends Controller
 
         foreach ($escuelasBasicas as $escuela) {
             Escuela::firstOrCreate(
-                ['codigo' => $escuela['codigo']], 
+                ['codigo' => $escuela['codigo']],
                 $escuela
             );
         }

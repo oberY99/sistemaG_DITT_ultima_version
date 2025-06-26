@@ -12,16 +12,44 @@ class ProyectoController extends Controller
      */
     public function index(Request $request)
     {
-        // Preparar consulta base con relaciones
+        // Consulta base
         $query = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc');
+            ->where('activo', true);
 
-        // Paginación (10 por página)
-        $proyectos = $query->paginate(10);
+        // Filtro por escuela
+        if ($request->filled('escuela')) {
+            $query->where('id_escuela', $request->input('escuela'));
+        }
 
-        // Retornar vista con proyectos
-        return view('dashboard', compact('proyectos'));
+        // Filtro por estado
+        if ($request->filled('estado')) {
+            $query->where('id_estado_proyecto', $request->input('estado'));
+        }
+
+        // Filtro por búsqueda general (título, código, docente)
+        if ($request->filled('busqueda')) {
+            $busqueda = $request->input('busqueda');
+            $query->where(function($q) use ($busqueda) {
+                $q->where('titulo', 'like', "%$busqueda%")
+                  ->orWhere('codigo', 'like', "%$busqueda%")
+                  ->orWhereHas('escuela', function($sq) use ($busqueda) {
+                      $sq->where('nombre', 'like', "%$busqueda%")
+                         ->orWhere('abreviatura', 'like', "%$busqueda%") ;
+                  })
+                  ->orWhereHas('docenteEscuela.persona', function($sq) use ($busqueda) {
+                      $sq->where('nombres', 'like', "%$busqueda%")
+                         ->orWhere('apellidos', 'like', "%$busqueda%") ;
+                  });
+            });
+        }
+
+        $proyectos = $query->orderBy('created_at', 'desc')->paginate(10)->appends($request->except('page'));
+
+        // Listado de escuelas y estados para los filtros
+        $escuelas = \App\Models\Escuela::where('activo', true)->orderBy('nombre')->get();
+        $estados = \App\Models\EstadoProyecto::orderBy('nombre')->get();
+
+        return view('proyectos.listado', compact('proyectos', 'escuelas', 'estados'));
     }
 
     /**
