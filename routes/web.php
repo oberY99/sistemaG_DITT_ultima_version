@@ -55,8 +55,19 @@ Route::post('/logout', function (Illuminate\Http\Request $request) {
 
 // Rutas de gestión de proyectos
 Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
+
 Route::get('/registro-proyecto', [ProyectoController::class, 'create'])->name('proyecto.registro');
 Route::post('/registro-proyecto', [ProyectoController::class, 'store'])->name('proyecto.store');
+
+// Ruta requerida por las vistas
+Route::get('/proyectos/innovacion', function () {
+    return view('proyectos.innovacion');
+})->name('proyectos.innovacion');
+
+// Ruta requerida por las vistas
+Route::get('/reportes/analytics', function () {
+    return view('reportes.analytics');
+})->name('reportes.analytics');
 
 // Rutas públicas de vinculación
 Route::get('/proyecto/{id}/vinculacion', [VinculacionController::class, 'create'])->name('vinculacion.create');
@@ -79,7 +90,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/inicio', function () {
         // Obtener datos necesarios para la vista
         $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
             ->where('activo', true)
             ->orderBy('created_at', 'desc')
             ->limit(10)
@@ -240,6 +251,18 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS AJAX PARA CONTENIDO
     // ===============================
+
+    // Contenido de equipos-tabla
+    Route::get('/equipos-tabla', function () {
+        $proyectos = \App\Models\Proyecto::with('integrantes')->get();
+        return view('components.equipos-tabla', compact('proyectos'))->render();
+    });
+
+    // Contenido de presupuesto-tabla
+    Route::get('/presupuesto-tabla', function () {
+        $proyectos = \App\Models\Proyecto::all();
+        return view('components.presupuesto-tabla', compact('proyectos'))->render();
+    });
 
     // Contenido de inicio
     Route::get('/inicio-content', function () {

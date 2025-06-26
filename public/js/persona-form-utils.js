@@ -83,15 +83,15 @@ document.addEventListener('DOMContentLoaded', function() {
         // Mostrar el grupo correspondiente
         if (tipo === '1' || tipo === '2') {
             // Estudiante o Docente
-            grupoEscuela.classList.remove('d-none');
+            fadeIn(grupoEscuela);
             setRequiredGroup(grupoEscuela, true);
         } else if (tipo === '3') {
             // Administrativo
-            grupoDependencia.classList.remove('d-none');
+            fadeIn(grupoDependencia);
             setRequiredGroup(grupoDependencia, true);
         } else if (tipo === '4') {
             // Externo
-            grupoExterno.classList.remove('d-none');
+            fadeIn(grupoExterno);
             setRequiredGroup(grupoExterno, true);
         }
     });
@@ -145,47 +145,4 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-}
-        if (tipo === '1' || tipo === '2') {
-            fadeIn(grupoEscuela); setRequiredGroup(grupoEscuela, true);
-        } else if (tipo === '3') {
-            fadeIn(grupoDependencia); setRequiredGroup(grupoDependencia, true);
-        } else if (tipo === '4') {
-            fadeIn(grupoExterno); setRequiredGroup(grupoExterno, true);
-        }
-    });
-    // Trigger on load
-    document.getElementById('tipo_persona_rapido').dispatchEvent(new Event('change'));
-
-    // Validación visual al guardar
-    const form = document.getElementById('formRegistroRapido');
-    if(form) {
-        form.addEventListener('submit', function(e) {
-            limpiarErroresCampos();
-            let tipo = document.getElementById('tipo_persona_rapido').value;
-            let error = false;
-            if ((tipo === '1' || tipo === '2')) {
-                ['id_facultad_rapido','id_escuela_rapido'].forEach(function(id) {
-                    let el = document.getElementById(id);
-                    if (el && !el.value) { el.classList.add('is-invalid'); error = true; }
-                });
-            }
-            if (tipo === '3') {
-                ['id_oficina_rapido','id_cargo_rapido'].forEach(function(id) {
-                    let el = document.getElementById(id);
-                    if (el && !el.value) { el.classList.add('is-invalid'); error = true; }
-                });
-            }
-            if (tipo === '4') {
-                ['institucion_rapido','cargo_rapido'].forEach(function(id) {
-                    let el = document.getElementById(id);
-                    if (el && !el.value) { el.classList.add('is-invalid'); error = true; }
-                });
-            }
-            if(error) {
-                e.preventDefault();
-                alert('Por favor complete todos los campos obligatorios para este tipo de persona.');
-            }
-        });
-    }
-}
+});

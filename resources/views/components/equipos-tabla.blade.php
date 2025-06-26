@@ -10,42 +10,32 @@
         </div>
     </div>
     <div class="card-body">
+        {{-- Debug temporal --}}
+        {{-- {{ dd($integrantes) }} --}}
         @if(isset($proyectos) && $proyectos->count() > 0)
-            <table class="table">
-                <thead>
+            <table class="table table-bordered table-hover table-sm">
+                <thead class="thead-light">
                     <tr>
-                        <th>Código</th>
-                        <th>Proyecto</th>
-                        <th>Asesor</th>
-                        <th>Acciones</th>
+                        <th>ID Proyecto</th>
+                        <th>Nombre Proyecto</th>
+                        <th>Integrantes</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($proyectos as $proyecto)
                         <tr>
+                            <td>{{ $proyecto->id_proyecto }}</td>
                             <td>
-                                <span class="project-code">{{ $proyecto->codigo ?? 'PROJ-'.str_pad($loop->iteration, 4, '0', STR_PAD_LEFT) }}</span>
+                                <span class="badge badge-primary" style="font-size: 15px;">{{ $proyecto->titulo }}</span>
                             </td>
                             <td>
-                                <div class="project-info">
-                                    <h4>{{ Str::limit($proyecto->titulo ?? 'Proyecto sin título', 50) }}</h4>
-                                    @if($proyecto->nombre_comercial)
-                                        <p>{{ Str::limit($proyecto->nombre_comercial, 30) }}</p>
-                                    @endif
-                                </div>
-                            </td>
-                            <td>
-                                <span style="color: #718096; font-size: 14px;">
-                                    {{ $proyecto->asesor ?? 'Sin asignar' }}
-                                </span>
-                            </td>
-                            <td>
-                                <button class="btn btn-outline-secondary btn-sm" onclick="verIntegrantes({{ $¿proyecto->id ?? 0}})" title="Ver integrantes">
-                                    <i class="fas fa-users"></i>
-                                </button>
-
-
-
+                                @if($proyecto->integrantes && count($proyecto->integrantes) > 0)
+                                    @foreach($proyecto->integrantes as $integrante)
+                                        <span class="badge badge-info" style="margin-right:2px;">{{ $integrante->nombre }}</span>
+                                    @endforeach
+                                @else
+                                    <span class="text-muted">Sin integrantes</span>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -126,10 +116,10 @@
 
     // Funciones de compatibilidad
     function cargarEquipos() {
-        navegarA('equipos-listar');
+        navegarA('equipos-tabla');
     }
 
     function cargarTablaEquipos() {
-        navegarA('equipos-listar');
+        navegarA('equipos-tabla');
     }
 </script>

@@ -12,12 +12,11 @@ class EquipoProyectoController extends Controller
      */
     public function index(Request $request)
     {
-        // Puedes agregar filtros si lo deseas
-        $proyectos = Proyecto::with(['integrantes'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc')
+        // Obtener todos los integrantes con su proyecto asociado
+        $integrantes = \App\Models\Integrante::with('proyecto')
+            ->orderByDesc('id_integrante')
             ->get();
-        return view('components.equipos-tabla', compact('proyectos'));
+        return view('components.equipos-tabla', compact('integrantes'));
     }
 
     public function verIntegrantes($id_integrante)

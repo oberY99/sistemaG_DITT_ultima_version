@@ -1117,8 +1117,8 @@ $(document).ready(function() {
         }
 
         agregarIntegrante() {
-            if (this.integrantes.length >= 5) {
-                this.mostrarError('dni', 'No se pueden agregar más de 5 integrantes al proyecto');
+            if (this.integrantes.length >= 15) {
+                this.mostrarError('dni', 'No se pueden agregar más de 15 integrantes al proyecto');
                 return;
             }
 
@@ -1185,8 +1185,8 @@ $(document).ready(function() {
         
 
 agregarIntegrante() {
-    if (this.integrantes.length >= 5) {
-        this.mostrarError('dni', 'No se pueden agregar más de 5 integrantes al proyecto');
+    if (this.integrantes.length >= 15) {
+        this.mostrarError('dni', 'No se pueden agregar más de 15 integrantes al proyecto');
         return;
     }
 
@@ -1332,7 +1332,7 @@ if (emptyState) emptyState.style.display = 'none';
         }
 
         validarIntegrantes() {
-            return this.integrantes.length >= 3;
+            return this.integrantes.length >= 1;
         }
     }
 
@@ -1731,7 +1731,7 @@ if (emptyState) emptyState.style.display = 'none';
                     }
                 }
             });
-            if (gestor.integrantes.length < 3) {
+            if (gestor.integrantes.length < 1) {
                 formValido = false;
                 const mensajeError = document.createElement('div');
                 mensajeError.className = 'notification notification-error';
@@ -1739,7 +1739,7 @@ if (emptyState) emptyState.style.display = 'none';
                     <div class="notification-icon"><i class="fas fa-exclamation-circle"></i></div>
                     <div class="notification-content">
                         <div class="notification-title">Error</div>
-                        <div class="notification-message">El proyecto debe tener al menos 3 integrantes</div>
+                        <div class="notification-message">El proyecto debe tener al menos 1 integrante</div>
                     </div>
                     <button type="button" class="notification-close" onclick="this.parentElement.remove()">
                         <i class="fas fa-times"></i>

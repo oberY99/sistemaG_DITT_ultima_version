@@ -74,8 +74,8 @@
                 </div>
             </div>
 
-            <!-- 🚀 GESTIÓN DE PROYECTOS -->
-            <div class="nav-item has-submenu">
+             <!-- 🚀 GESTIÓN DE PROYECTOS -->
+             <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'proyectos-submenu')">
                     <div class="nav-link-content">
                         <i class="fas fa-project-diagram nav-icon"></i>
@@ -85,7 +85,7 @@
                 </a>
 
                 <div class="nav-submenu" id="proyectos-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-configurar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-listar')">
                         <i class="fas fa-cogs"></i>
                         Listado y Consultas
                     </a>
@@ -93,18 +93,17 @@
                         <i class="fas fa-plus-circle"></i>
                         Registro y Configuración
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-listar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('equipos-listar')">
                         <i class="fas fa-folder-open"></i>
                         Equipos y Participantes
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-configurar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('presupuesto-tabla')">
                         <i class="fas fa-cogs"></i>
                         Presupuesto y Recursos
                     </a>
 
                 </div>
             </div>
-
             <!-- 💡 INNOVACIÓN -->
             <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
@@ -570,17 +569,95 @@
                             </div>
                         `;
                     });
+            } else if (seccion === 'equipos-listar') {
+                // Cargar el componente equipos-tabla.blade.php
+                fetch('/equipos-tabla')
+                    .then(response => {
+                        console.log('Respuesta del servidor para equipos-listar:', response.status);
+                        if (!response.ok) {
+                            throw new Error('Error ' + response.status + ': ' + response.statusText);
+                        }
+                        return response.text();
+                    })
+                    .then(html => {
+                        console.log('Componente equipos-tabla.blade.php cargado exitosamente');
+                        document.getElementById('main-content').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error cargando equipos-listar:', error);
+                        document.getElementById('main-content').innerHTML = `
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
+                                        Error al cargar equipos-tabla.blade.php
+                                    </h3>
+                                </div>
+                                <div class="card-body" style="padding: 40px; text-align: center;">
+                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
+                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar equipos-tabla.blade.php</h4>
+                                        <p style="color: #742a2a; margin-bottom: 20px;">
+                                            <strong>Error:</strong> ${error.message}
+                                            <br><br>
+                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
+                                            <br>
+                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
+                                                Route::get('/equipos-tabla', function () { $proyectos = \App\Models\Proyecto::with('integrantes')->get(); return view('components.equipos-tabla', compact('proyectos'))->render(); });
+                                            </code>
+                                        </p>
+                                        <button class="btn btn-primary" onclick="navegarA('equipos-tabla')">
+                                            <i class="fas fa-redo"></i>
+                                            Reintentar Carga
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .catch(error => {
+                        console.error('Error cargando proyectos-tabla:', error);
+                        document.getElementById('main-content').innerHTML = `
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
+                                        Error al cargar proyectos-tabla.blade.php
+                                    </h3>
+                                </div>
+                                <div class="card-body" style="padding: 40px; text-align: center;">
+                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
+                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar proyectos-tabla.blade.php</h4>
+                                        <p style="color: #742a2a; margin-bottom: 20px;">
+                                            <strong>Error:</strong> ${error.message}
+                                            <br><br>
+                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
+                                            <br>
+                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
+                                                Route::get('/proyectos-content', function () { return view('components.proyectos-tabla'); });
+                                            </code>
+                                        </p>
+                                        <button class="btn btn-primary" onclick="navegarA('proyectos-listar')">
+                                            <i class="fas fa-redo"></i>
+                                            Reintentar Carga
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
             } else {
-                // Para otras secciones, mostrar página temporal
+             /*   // Para otras secciones, mostrar página temporal
                 setTimeout(() => {
                     document.getElementById('main-content').innerHTML = `
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">
                                     <i class="fas fa-cog" style="color: #3182ce;"></i>
-                                    ${info.titulo}
+                                 ${info.titulo}
                                 </h3>
-                                <p class="card-subtitle">${info.subtitulo}</p>
+                             <p class="card-subtitle">${info.subtitulo}</p>
                             </div>
                             <div class="card-body" style="padding: 40px; text-align: center;">
                                 <div style="background: linear-gradient(135deg, #edf2f7, #f7fafc); border-radius: 12px; padding: 30px; margin: 20px 0;">
@@ -599,7 +676,7 @@
                         </div>
                     `;
                 }, 1000);
-            }
+            */}
 
             currentSection = seccion;
         }
@@ -682,5 +759,33 @@ function inicializarDniAsesorWizard() {
 // if (paso === 'proyecto') inicializarDniAsesorWizard();
 </script>
 @livewireScripts
+<script>
+function verProyecto(id) {
+    const detalles = `
+        <div style="padding: 20px;">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Cargando detalles del proyecto...</p>
+            </div>
+        </div>
+    `;
+    abrirModal('Detalles del Proyecto', detalles);
+    setTimeout(() => {
+        document.getElementById('modalBody').innerHTML = `
+            <div style="padding: 20px;">
+                <h4 style="color: #2d3748; margin-bottom: 16px;">Información del Proyecto</h4>
+                <div style="display: grid; gap: 12px;">
+                    <div><strong>Código:</strong> PROJ-000${id}</div>
+                    <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
+                    <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
+                </div>
+                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
+                    <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
+                </div>
+            </div>
+        `;
+    }, 1500);
+}
+</script>
 </body>
 </html>
