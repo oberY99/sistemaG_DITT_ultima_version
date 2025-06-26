@@ -24,7 +24,7 @@
                 <tbody>
                     @foreach($proyectos as $proyecto)
                         <tr>
-                            <td>{{ $proyecto->id_proyecto }}</td>
+                            <td  ><span class="project-code">{{ $proyecto->codigo }}</span></td>
                             <td>
                                 <span class="badge badge-primary" style="font-size: 15px;">{{ $proyecto->titulo }}</span>
                             </td>

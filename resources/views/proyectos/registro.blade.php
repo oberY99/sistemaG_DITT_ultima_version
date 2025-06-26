@@ -543,7 +543,7 @@ $(document).on('change', '#tipo_persona_rapido', function() {
     $('#grupo-dependencia').addClass('d-none');
     $('#grupo-externo').addClass('d-none');
     $('#grupo-codigo-estudiante').hide();
-    
+
     if (tipo === '1' || tipo === '2') {
         $('#grupo-escuela-facultad').removeClass('d-none');
         // Mostrar campo de código solo para estudiantes (tipo 1)
@@ -947,7 +947,7 @@ $(document).ready(function() {
                     </div>
                     <div class="button-group mt-4">
                         <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
-                            <i class="fas fa-rocket"></i> <span class="btn-text">Guardar Proyecto</span>
+                            <i class="fas fa-rocket"></i> <span class="btn-text">Continuar</span>
                             <i class="fas fa-spinner fa-spin loading" id="loadingIcon"></i>
                         </button>
                         <a href="{{ route('login') }}" class="btn btn-secondary btn-lg ml-3">
@@ -1182,7 +1182,7 @@ $(document).ready(function() {
     this.mostrarMensajeExito('Integrante eliminado correctamente');
 }
 
-        
+
 
 agregarIntegrante() {
     if (this.integrantes.length >= 15) {
@@ -1309,7 +1309,7 @@ if (emptyState) emptyState.style.display = 'none';
                         </div>
                     </div>
                     <div class="integrante-actions">
-                        
+
                         <button type="button" class="btn btn-danger btn-sm" onclick="gestor.eliminarIntegrante(${integrante.id_temporal})">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -1788,14 +1788,14 @@ if (emptyState) emptyState.style.display = 'none';
                 const formData = new FormData(form[0]);
                 let isValid = true;
                 let missingFields = [];
-                
+
                 // Reset all error states
                 form.find('.is-invalid').removeClass('is-invalid');
                 form.find('.invalid-feedback').remove();
-                
+
                 // Get selected persona type
                 const tipoPersona = $('#tipo_persona_rapido').val();
-                
+
                 // Define required fields based on persona type
                 const requiredFields = {
                     // Common required fields for all types
@@ -1804,24 +1804,24 @@ if (emptyState) emptyState.style.display = 'none';
                     '1': ['id_escuela'],
                     '2': ['id_escuela']
                 };
-                
+
                 // Get all required fields for current persona type
                 const currentRequiredFields = [...requiredFields.all];
                 if (tipoPersona === '1' || tipoPersona === '2') {
                     currentRequiredFields.push(...requiredFields[tipoPersona]);
                 }
-                
+
                 // Validate each field
                 currentRequiredFields.forEach(fieldName => {
                     const $field = form.find(`[name="${fieldName}"]`);
                     if ($field.length === 0) return; // Skip if field not found
-                    
+
                     const fieldLabel = $('label[for="' + $field.attr('id') + '"]').text().replace('*', '').trim() || fieldName;
                     const fieldValue = $field.val() || '';
-                    
+
                     // Skip validation for hidden fields
                     if ($field.is(':hidden')) return;
-                    
+
                     if (!fieldValue.trim()) {
                         isValid = false;
                         $field.addClass('is-invalid');
@@ -1829,7 +1829,7 @@ if (emptyState) emptyState.style.display = 'none';
                         $('<div class="invalid-feedback">Este campo es obligatorio</div>').insertAfter($field);
                         return;
                     }
-                    
+
                     // Field-specific validations
                     if (fieldName === 'nro_doc' && !/^\d{8}$/.test(fieldValue)) {
                         isValid = false;
@@ -1845,15 +1845,15 @@ if (emptyState) emptyState.style.display = 'none';
                         $('<div class="invalid-feedback">Ingrese un número de celular válido (9 dígitos)</div>').insertAfter($field);
                     }
                 });
-                
+
                 if (!isValid) {
-                    const errorMessage = missingFields.length > 0 
+                    const errorMessage = missingFields.length > 0
                         ? 'Faltan campos obligatorios: ' + missingFields.join(', ')
                         : 'Por favor complete correctamente todos los campos obligatorios.';
-                        
+
                     const $errorAlert = $('#alertaRapidoError');
                     $errorAlert.show().find('.notification-message').html(errorMessage);
-                    
+
                     // Scroll to first error
                     const $firstError = $('.is-invalid').first();
                     if ($firstError.length) {
@@ -1926,13 +1926,13 @@ if (emptyState) emptyState.style.display = 'none';
                         console.error('=== ERROR AL GUARDAR PERSONA ===');
                         console.error('Estado:', xhr.status);
                         console.error('Respuesta:', xhr.responseText);
-                        
+
                         // Mostrar más detalles del error en la consola
                         if (xhr.responseJSON) {
                             console.error('Datos de la respuesta JSON:', xhr.responseJSON);
                             if (xhr.responseJSON.errors) {
                                 console.error('Errores de validación:', xhr.responseJSON.errors);
-                                
+
                                 // Mostrar el valor de cada campo que tiene error
                                 const formElement = document.getElementById('formRegistroRapido');
                                 if (formElement) {
@@ -1941,12 +1941,12 @@ if (emptyState) emptyState.style.display = 'none';
                                     for (let pair of formData.entries()) {
                                         console.log(pair[0] + ': ', pair[1]);
                                     }
-                                    
+
                                     // Mostrar valores específicos de interés
                                     console.log('Tipo de persona seleccionada:', formData.get('id_tipo_persona'));
                                     console.log('Valor de cargo:', formData.get('cargo'));
                                     console.log('Valor de id_cargo_rapido:', formData.get('id_cargo_rapido'));
-                                    
+
                                     // Mostrar el valor de cada campo con error
                                     Object.keys(xhr.responseJSON.errors).forEach(field => {
                                         console.error(`Error en campo ${field}:`, xhr.responseJSON.errors[field]);
@@ -1957,19 +1957,19 @@ if (emptyState) emptyState.style.display = 'none';
                                 }
                             }
                         }
-                        
+
                         let mensaje = 'Error al guardar. Intente nuevamente.';
                         if (xhr.responseJSON && xhr.responseJSON.errors) {
                             const errores = xhr.responseJSON.errors;
                             console.error('Errores de validación:', errores);
                             mensaje = Object.values(errores)[0][0] || mensaje;
-                            
+
                             // Mostrar todos los errores en la consola
                             Object.entries(errores).forEach(([field, errors]) => {
                                 console.error(`Error en campo ${field}:`, errors);
                                 console.error(`Valor enviado para ${field}:`, formData.get(field));
                             });
-                            
+
                             // Mostrar el tipo de persona seleccionado
                             console.error('Tipo de persona seleccionado:', formData.get('id_tipo_persona'));
                         }

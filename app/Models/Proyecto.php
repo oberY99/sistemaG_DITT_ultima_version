@@ -53,6 +53,14 @@ class Proyecto extends Model
     {
         return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
     }
+
+    /**
+     * Relación: Un proyecto tiene muchos presupuestos.
+     */
+    public function presupuestos()
+    {
+        return $this->hasMany(\App\Models\Presupuesto::class, 'proyecto_id', 'id_proyecto');
+    }
     
     public function sublineaInvestigacion()
     {

@@ -85,7 +85,7 @@
                 </a>
 
                 <div class="nav-submenu" id="proyectos-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-listar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-tabla')">
                         <i class="fas fa-cogs"></i>
                         Listado y Consultas
                     </a>
@@ -93,11 +93,11 @@
                         <i class="fas fa-plus-circle"></i>
                         Registro y Configuración
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('equipos-listar')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('equipos-tabla')">
                         <i class="fas fa-folder-open"></i>
                         Equipos y Participantes
                     </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('presupuesto-tabla')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('presupuestos-tabla')">
                         <i class="fas fa-cogs"></i>
                         Presupuesto y Recursos
                     </a>
@@ -476,10 +476,10 @@
             `;
 
             // 🚀 CARGAR ESPECÍFICO PARA PROYECTOS DE INNOVACIÓN
-            if (seccion === 'proyectos-innovacion') {
-                fetch('/proyectos-innovacion-content')
+            if (seccion === 'proyectos-tabla') {
+                fetch('/proyectos-tabla')
                     .then(response => {
-                        console.log('Respuesta del servidor para proyectos-innovacion:', response.status);
+                        console.log('Respuesta del servidor para proyectos-tabla:', response.status);
                         if (!response.ok) {
                             throw new Error('Error ' + response.status + ': ' + response.statusText);
                         }
@@ -523,9 +523,9 @@
                             </div>
                         `;
                     });
-            } else if (seccion === 'proyectos-listar') {
+            } else if (seccion === 'proyectos-tabla') {
                 // Cargar el componente proyectos-tabla.blade.php
-                fetch('/proyectos-content')
+                fetch('/proyectos-tabla')
                     .then(response => {
                         console.log('Respuesta del servidor para proyectos-tabla:', response.status);
                         if (!response.ok) {
@@ -560,7 +560,7 @@
                                                 Route::get('/proyectos-content', function () { return view('components.proyectos-tabla'); });
                                             </code>
                                         </p>
-                                        <button class="btn btn-primary" onclick="navegarA('proyectos-listar')">
+                                        <button class="btn btn-primary" onclick="navegarA('proyectos-tabla')">
                                             <i class="fas fa-redo"></i>
                                             Reintentar Carga
                                         </button>
@@ -569,11 +569,57 @@
                             </div>
                         `;
                     });
-            } else if (seccion === 'equipos-listar') {
+            } else if (seccion === 'presupuestos-tabla') {
+                // Cargar el componente presupuestos-tabla.blade.php
+                fetch('/presupuestos-tabla')
+                    .then(response => {
+                        console.log('Respuesta del servidor para presupuestos-tabla:', response.status);
+                        if (!response.ok) {
+                            throw new Error('Error ' + response.status + ': ' + response.statusText);
+                        }
+                        return response.text();
+                    })
+                    .then(html => {
+                        console.log('Componente presupuestos-tabla.blade.php cargado exitosamente');
+                        document.getElementById('main-content').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error cargando presupuestos-tabla:', error);
+                        document.getElementById('main-content').innerHTML = `
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
+                                        Error al cargar presupuestos-tabla.blade.php
+                                    </h3>
+                                </div>
+                                <div class="card-body" style="padding: 40px; text-align: center;">
+                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
+                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar presupuestos-tabla.blade.php</h4>
+                                        <p style="color: #742a2a; margin-bottom: 20px;">
+                                            <strong>Error:</strong> ${error.message}
+                                            <br><br>
+                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
+                                            <br>
+                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
+                                                Route::get('/presupuestos-tabla', function () { $proyectos = \App\Models\Proyecto::all(); return view('components.presupuestos-tabla', compact('proyectos'))->render(); });
+                                            </code>
+                                        </p>
+                                        <button class="btn btn-primary" onclick="navegarA('presupuestos-tabla')">
+                                            <i class="fas fa-redo"></i>
+                                            Reintentar Carga
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+            } else if (seccion === 'equipos-tabla') {
                 // Cargar el componente equipos-tabla.blade.php
                 fetch('/equipos-tabla')
                     .then(response => {
-                        console.log('Respuesta del servidor para equipos-listar:', response.status);
+                        console.log('Respuesta del servidor para equipos-tabla:', response.status);
                         if (!response.ok) {
                             throw new Error('Error ' + response.status + ': ' + response.statusText);
                         }
@@ -584,7 +630,7 @@
                         document.getElementById('main-content').innerHTML = html;
                     })
                     .catch(error => {
-                        console.error('Error cargando equipos-listar:', error);
+                        console.error('Error cargando equipos-tabla:', error);
                         document.getElementById('main-content').innerHTML = `
                             <div class="card">
                                 <div class="card-header">
@@ -616,13 +662,13 @@
                         `;
                     })
                     .catch(error => {
-                        console.error('Error cargando proyectos-tabla:', error);
+                        console.error('Error cargando equipos-tabla:', error);
                         document.getElementById('main-content').innerHTML = `
                             <div class="card">
                                 <div class="card-header">
                                     <h3 class="card-title">
                                         <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar proyectos-tabla.blade.php
+                                        Error al cargar equipos-tabla.blade.php
                                     </h3>
                                 </div>
                                 <div class="card-body" style="padding: 40px; text-align: center;">
@@ -635,10 +681,10 @@
                                             <strong>Verifica que tengas esta ruta en web.php:</strong>
                                             <br>
                                             <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
-                                                Route::get('/proyectos-content', function () { return view('components.proyectos-tabla'); });
+                                                Route::get('/equipos-tabla', function () { return view('components.equipos-tabla'); });
                                             </code>
                                         </p>
-                                        <button class="btn btn-primary" onclick="navegarA('proyectos-listar')">
+                                        <button class="btn btn-primary" onclick="navegarA('equipos-tabla')">
                                             <i class="fas fa-redo"></i>
                                             Reintentar Carga
                                         </button>

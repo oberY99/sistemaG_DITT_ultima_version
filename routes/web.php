@@ -251,6 +251,10 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS AJAX PARA CONTENIDO
     // ===============================
+    Route::get('proyectos-tabla', function(Illuminate\Http\Request $request){
+        $proyectos = \App\Models\Proyecto::with('integrantes')->get();
+        return view('components.proyectos-tabla', compact('proyectos'))->render();
+    });
 
     // Contenido de equipos-tabla
     Route::get('/equipos-tabla', function () {
@@ -258,10 +262,10 @@ Route::middleware(['auth'])->group(function () {
         return view('components.equipos-tabla', compact('proyectos'))->render();
     });
 
-    // Contenido de presupuesto-tabla
-    Route::get('/presupuesto-tabla', function () {
+    // Contenido de presupuestos-tabla
+    Route::get('/presupuestos-tabla', function () {
         $proyectos = \App\Models\Proyecto::all();
-        return view('components.presupuesto-tabla', compact('proyectos'))->render();
+        return view('components.presupuestos-tabla', compact('proyectos'))->render();
     });
 
     // Contenido de inicio
@@ -302,6 +306,10 @@ Route::middleware(['auth'])->group(function () {
 // ============================================================================
 // RUTAS ADICIONALES FUERA DE AUTH
 // ============================================================================
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
+});
 
 // Ruta de prueba para vinculación
 Route::get('/probar-vinculacion', function () {

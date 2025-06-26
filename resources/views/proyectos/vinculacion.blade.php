@@ -498,63 +498,77 @@ document.addEventListener('DOMContentLoaded', function() {
   .institucion-form-block .form-label { font-size: 0.9em; }
 }
 </style>
-<!-- Instituciones Privadas -->
-                <div class="form-section">
-                    <div class="section-title" style="margin-bottom: 28px;">
-                        <i class="fas fa-building"></i> Instituciones Privadas Colaboradoras
-                    </div>
 
-                    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
-    <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;letter-spacing:-0.5px;"><i class="fas fa-plus-circle"></i> Agregar Institución Privada Colaboradora</h4>
-    <div class="row" style="gap: 0;">
-    <div class="col-12 mb-2">
-        <input type="text" id="institucion_privada" class="form-control input-lg" placeholder="Nombre de la institución" style="width:100%;max-width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);"/>
-<div id="errorNombreInstitucionPrivada" class="invalid-feedback" style="display:none;color:#ef4444;font-size:0.97em;margin-top:4px;"></div>
+<!-- Instituciones Públicas -->
+<div class="form-section">
+    <div class="section-title" style="margin-bottom: 28px;">
+        <i class="fas fa-university"></i> Instituciones Públicas Colaboradoras
     </div>
-    <div class="col-12 mb-4">
-        <label for="dni_representante_privada" class="form-label">DNI del representante <span class="text-danger">*</span></label>
-        <div class="input-group" style="width: fit-content;">
-  <input type="text"
-         class="form-control"
-         style="width: 120px; height: 38px; text-align: center; font-size: 1.08em; border-radius: 12px 0 0 12px;"
-         maxlength="8"
-         placeholder="DNI"
-         id="dni_representante_privada"
-         name="dni_representante_privada"
-         aria-label="DNI del representante"
-         aria-describedby="buscarDniBtnPrivada">
-  <button class="btn btn-light"
-          type="button"
-          id="buscarDniBtnPrivada"
-          style="height: 38px; width: 38px; border-radius: 0 12px 12px 0; display: flex; align-items: center; justify-content: center; padding: 0; border-color: #d1d5db;">
-    <i class="fas fa-search"></i>
-  </button>
-  <button class="btn btn-outline-success ms-2" type="button" id="btnAgregarPersonaPrivada" title="Registrar persona" style="height:38px;width:38px;display:none;align-items:center;justify-content:center;padding:0;border-radius:50%;"><i class="fas fa-user-plus"></i></button>
-</div>
-<div id="dniMessagePrivada" style="width: 100%; font-size: 0.85em; margin-top: 4px; margin-bottom: -10px;"></div>
-
-    </div>
-        <div class="col-12 mb-2" style="margin-top: 16px;">
-        <input type="text" id="nombre_representante_privada" class="form-control input-lg" placeholder="Nombre del representante" readonly style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);background:#f8fafc;" />
-        <input type="hidden" id="id_persona_representante_privada" name="id_persona_representante_privada">
-    </div>
-    <div class="col-12 mb-3">
-        <label for="cargo_representante_privada" class="form-label" style="font-weight: 500; color: #4a5568;">Cargo del representante</label>
-        <input type="text" id="cargo_representante_privada" name="cargo_representante_privada" class="form-control input-lg" placeholder="Ej: Gerente General, Director, etc." style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);"/>
-    </div>
-</div>
-<div class="row mt-2">
-    <div class="col-12">
-        <div class="d-flex justify-content-center">
-            <button type="button" class="btn btn-primary btn-lg institucion-form-block-button" id="agregarInstitucionPrivada">
-                <i class="fas fa-plus"></i> Agregar Institución
-            </button>
+    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
+        <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;letter-spacing:-0.5px;"><i class="fas fa-plus-circle"></i> Agregar Institución Pública Colaboradora</h4>
+        <div class="row" style="gap: 0;">
+            <div class="col-12 mb-2">
+                <input type="text" id="institucion_publica" class="form-control input-lg" placeholder="Nombre de la institución pública" required style="width:100%;max-width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+                <div id="errorNombreInstitucionPublica" class="invalid-feedback" style="display:none;color:#ef4444;font-size:0.97em;margin-top:4px;"></div>
+            </div>
+            <div class="col-12 mb-2">
+                <input type="text" id="nombre_representante_publica" class="form-control input-lg" placeholder="Nombre del representante (opcional)" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);background:#f8fafc;" />
+            </div>
+            <div class="col-12 mb-2">
+                <input type="text" id="dni_representante_publica" class="form-control input-lg" placeholder="DNI del representante (opcional)" maxlength="12" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+            </div>
+            <div class="col-12 mb-3">
+                <input type="text" id="cargo_representante_publica" class="form-control input-lg" placeholder="Cargo del representante (opcional)" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+            </div>
         </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="d-flex justify-content-center">
+                    <button type="button" class="btn btn-primary btn-lg institucion-form-block-button" id="agregarInstitucionPublica">
+                        <i class="fas fa-plus"></i> Agregar Institución
+                    </button>
+                </div>
+            </div>
+        </div>
+        <small class="form-text text-muted mt-3" style="color:#64748b;font-size:0.97em;">Agrega una o varias instituciones públicas colaboradoras. Solo el nombre de la institución es obligatorio. Los demás campos son opcionales.</small>
     </div>
 </div>
-    <small class="form-text text-muted mt-3" style="color:#64748b;font-size:0.97em;">Agrega una o varias instituciones privadas colaboradoras. Busca el DNI del representante antes de agregar.</small>
+
+<!-- Instituciones Sin Fines de Lucro / ONG -->
+<div class="form-section">
+    <div class="section-title" style="margin-bottom: 28px;">
+        <i class="fas fa-hands-helping"></i> Instituciones Sin Fines de Lucro / ONG aqui
+    </div>
+    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
+        <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;letter-spacing:-0.5px;"><i class="fas fa-plus-circle"></i> Agregar Institución Sin Fines de Lucro / ONG</h4>
+        <div class="row" style="gap: 0;">
+            <div class="col-12 mb-2">
+                <input type="text" id="institucion_ong" class="form-control input-lg" placeholder="Nombre de la institución sin fines de lucro / ONG" required style="width:100%;max-width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+                <div id="errorNombreInstitucionOng" class="invalid-feedback" style="display:none;color:#ef4444;font-size:0.97em;margin-top:4px;"></div>
+            </div>
+            <div class="col-12 mb-2">
+                <input type="text" id="nombre_representante_ong" class="form-control input-lg" placeholder="Nombre del representante (opcional)" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);background:#f8fafc;" />
+            </div>
+            <div class="col-12 mb-2">
+                <input type="text" id="dni_representante_ong" class="form-control input-lg" placeholder="DNI del representante (opcional)" maxlength="12" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+            </div>
+            <div class="col-12 mb-3">
+                <input type="text" id="cargo_representante_ong" class="form-control input-lg" placeholder="Cargo del representante (opcional)" style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);" />
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="d-flex justify-content-center">
+                    <button type="button" class="btn btn-primary btn-lg institucion-form-block-button" id="agregarInstitucionOng">
+                        <i class="fas fa-plus"></i> Agregar Institución
+                    </button>
+                </div>
+            </div>
+        </div>
+        <small class="form-text text-muted mt-3" style="color:#64748b;font-size:0.97em;">Agrega una o varias instituciones sin fines de lucro u ONG colaboradoras. Solo el nombre de la institución es obligatorio. Los demás campos son opcionales.</small>
+    </div>
 </div>
-                    <hr style="margin: 36px 0 24px 0; border: none; border-top: 2px solid #e3e7ef;">
+    <hr style="margin: 36px 0 24px 0; border: none; border-top: 2px solid #e3e7ef;">
                     <h5 style="font-weight:600;color:#2563eb;margin-bottom:18px;"><i class="fas fa-list"></i> Instituciones Agregadas</h5>
                     <div id="listaInstitucionesPrivada" style="margin-bottom:16px;">
                         <!-- Aquí se agregan dinámicamente las tarjetas de instituciones -->
@@ -563,25 +577,53 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div id="hiddenInputsInstitucionesPrivada"></div>
                 </div>
 
-                <!-- Instituciones Públicas -->
-
-                <!-- Instituciones Públicas -->
                 <div class="form-section">
-                    <div class="section-title" style="margin-bottom: 28px;">
-                        <i class="fas fa-university"></i> Instituciones Públicas Colaboradoras
-                    </div>
-
-                    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
-    <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;letter-spacing:-0.5px;"><i class="fas fa-plus-circle"></i> Agregar Institución Pública Colaboradora</h4>
-    <div class="row" style="gap: 0;">
-    <div class="col-12 mb-2">
-    <input type="text" id="institucion_publica" class="form-control input-lg" placeholder="Nombre de la institución" style="width:100%;max-width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);"/>
-<div id="errorNombreInstitucionPublica" class="invalid-feedback" style="display:none;color:#ef4444;font-size:0.97em;margin-top:4px;"></div>
+    <div class="section-title" style="margin-bottom: 28px;">
+        <i class="fas fa-building"></i> Instituciones Colaboradoras
+    </div>
+    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
+        <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;"><i class="fas fa-plus-circle"></i> Agregar Institución Colaboradora</h4>
+        <div class="row" style="gap: 0;">
+            <div class="col-12 mb-2">
+                <label for="tipo_institucion" class="form-label">Tipo de Institución <span class="text-danger">*</span></label>
+                <select id="tipo_institucion" class="form-control" style="border-radius: .75rem;">
+                    <option value="">Seleccione un tipo</option>
+                    <option value="publica">Pública</option>
+                    <option value="privada">Privada</option>
+                    <option value="sin_fines_lucro">Sin Fines de Lucro</option>
+                </select>
+            </div>
+            <div class="col-12 mb-2">
+                <label for="institucion_nombre" class="form-label">Nombre de la Institución <span class="text-danger">*</span></label>
+                <input type="text" id="institucion_nombre" class="form-control" placeholder="Nombre de la institución" style="border-radius: .75rem;">
+            </div>
+            <div class="col-12 mb-2">
+                <label for="nombre_representante" class="form-label">Nombre del Representante <span class="text-danger">*</span></label>
+                <input type="text" id="nombre_representante" class="form-control" placeholder="Nombre del representante" style="border-radius: .75rem;">
+            </div>
+            <div class="col-12 mb-3">
+                <label for="cargo_representante" class="form-label">Cargo del Representante (opcional)</label>
+                <input type="text" id="cargo_representante" class="form-control" placeholder="Ej: Director, Coordinador, etc." style="border-radius: .75rem;">
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <button type="button" class="btn btn-primary" id="agregarInstitucion">
+                    <i class="fas fa-plus"></i> Agregar Institución
+                </button>
+            </div>
+        </div>
+        <small class="form-text text-muted mt-3" style="color:#64748b;font-size:0.97em;">Agrega una o varias instituciones colaboradoras. El tipo, nombre de la institución y nombre del representante son obligatorios.</small>
+    </div>
+    <hr style="margin: 36px 0 24px 0; border: none; border-top: 2px solid #e3e7ef;">
+    <h5 style="font-weight:600;color:#2563eb;margin-bottom:18px;"><i class="fas fa-list"></i> Instituciones Agregadas</h5>
+    <div id="listaInstituciones" style="margin-bottom:16px;"></div>
 </div>
-<div class="col-12 mb-4">
-    <label for="dni_representante_publica" class="form-label">DNI del representante <span class="text-danger">*</span></label>
-    <div class="input-group" style="width: fit-content;">
-        <input type="text"
+<!-- FIN BLOQUE UNIFICADO DE INSTITUCIONES -->
+
+<!-- (Eliminado: bloques antiguos de privada, pública, ONG) -->
+
+<!-- CONTINÚA EL RESTO DEL FORMULARIO -->
             class="form-control"
             style="width: 120px; height: 38px; text-align: center; font-size: 1.08em; border-radius: 12px 0 0 12px;"
             maxlength="8"
@@ -630,67 +672,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <!-- ONG: bloque independiente, igual que privadas y públicas -->
-<div class="form-section">
-    <div class="section-title" style="margin-bottom: 28px;">
-        <i class="fas fa-hands-helping"></i> Organizaciones Sin Fines de Lucro Colaboradoras
-    </div>
 
-    <div class="institucion-form-block" style="max-width: 650px; margin: 0 auto 32px auto; background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(37, 99, 235, 0.13); padding: 32px 36px 24px 36px; border: 1.5px solid #e0e7ff;">
-        <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;letter-spacing:-0.5px;"><i class="fas fa-plus-circle"></i> Agregar Organización</h4>
-        <div class="row" style="gap: 0;">
-            <div class="col-12 mb-2">
-                <input type="text" id="institucion_ong" class="form-control input-lg" placeholder="Nombre de la organización" style="width:100%;max-width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);"/>
-            </div>
-            <div class="col-12 mb-4">
-                <label for="dni_representante_ong" class="form-label">DNI del representante <span class="text-danger">*</span></label>
-                <div class="input-group" style="width: fit-content;">
-                    <input type="text"
-                        class="form-control"
-                        style="width: 120px; height: 38px; text-align: center; font-size: 1.08em; border-radius: 12px 0 0 12px;"
-                        maxlength="8"
-                        placeholder="DNI"
-                        id="dni_representante_ong"
-                        name="dni_representante_ong"
-                        aria-label="DNI del representante"
-                        aria-describedby="buscarDniBtnOng">
-                    <button class="btn btn-light"
-                        type="button"
-                        id="buscarDniBtnOng"
-                        style="height: 38px; width: 38px; border-radius: 0 12px 12px 0; display: flex; align-items: center; justify-content: center; padding: 0; border-color: #d1d5db;">
-                        <i class="fas fa-search"></i>
-                    </button>
-                    <button class="btn btn-outline-success ms-2" type="button" id="btnAgregarPersonaOng" title="Registrar persona" style="height:38px;width:38px;display:none;align-items:center;justify-content:center;padding:0;border-radius:50%;"><i class="fas fa-user-plus"></i></button>
-                </div>
-            </div>
-            <div class="col-12 mb-2" style="margin-top: 16px;">
-                <input type="text" id="nombre_representante_ong" class="form-control input-lg" placeholder="Nombre del representante" readonly style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);background:#f8fafc;" />
-                <input type="hidden" id="id_persona_representante_ong" name="id_persona_representante_ong">
-            </div>
-            <div class="col-12 mb-3">
-                <label for="cargo_representante_ong" class="form-label" style="font-weight: 500; color: #4a5568;">Cargo del representante</label>
-                <input type="text" id="cargo_representante_ong" name="cargo_representante_ong" class="form-control input-lg" placeholder="Ej: Presidente, Coordinador, etc." style="width:100%;border-radius:12px;font-size:1.08em;padding:12px 16px;box-shadow:0 1px 6px rgba(37, 99, 235, 0.13);"/>
-            </div>
-        </div>
-        <div class="row mt-2">
-            <div class="col-12">
-                <div class="d-flex justify-content-center">
-                    <button type="button" class="btn btn-primary btn-lg institucion-form-block-button" id="agregarInstitucionOng">
-                        <i class="fas fa-plus"></i> Agregar Institución
-                    </button>
-                </div>
-            </div>
-        </div>
-        <small class="form-text text-muted mt-3" style="color:#64748b;font-size:0.97em;">Agrega una o varias instituciones sin fines de lucro colaboradoras. Busca el DNI del representante antes de agregar.</small>
-    </div>
-
-    <hr style="margin: 36px 0 24px 0; border: none; border-top: 2px solid #e3e7ef;">
-    <h5 style="font-weight:600;color:#2563eb;margin-bottom:18px;"><i class="fas fa-list"></i> Organizaciones Agregadas</h5>
-    <div id="listaInstitucionesOng" style="margin-bottom:16px;">
-        <!-- Aquí se agregan dinámicamente las tarjetas de ONGs -->
-    </div>
-    <!-- Campos ocultos para enviar al backend -->
-    <div id="hiddenInputsInstitucionesOng"></div>
-</div>
 
 <!-- Resumen de lo que se va a guardar -->
 <!--
@@ -973,28 +955,28 @@ function eliminarOds(idx) {
 window.abrirModalEmergencia = function(dni, campoNombreDestinoId, campoIdPersonaDestinoId) {
     // 1. Limpiar backdrops vivos
     document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-    
+
     // 2. Mostrar el modal forzadamente
     const modal = document.getElementById('modalRegistroRapidoVinc');
     if (modal) {
         // Resetear formulario
         const form = document.getElementById('formRegistroRapidoVinc');
         if (form) form.reset();
-        
+
         // Establecer DNI si se proporciona
         const dniInput = document.getElementById('dni_rapido_vinc');
         if (dniInput && dni) dniInput.value = dni;
-        
+
         // Mostrar el modal
         modal.style.display = 'block';
         modal.classList.add('show');
         document.body.classList.add('modal-open');
-        
+
         // Añadir backdrop
         const backdrop = document.createElement('div');
         backdrop.className = 'modal-backdrop fade show';
         document.body.appendChild(backdrop);
-        
+
         console.log('[EMERGENCIA] Modal abierto forzadamente');
     } else {
         console.error('[EMERGENCIA] No se encontró el modal');
@@ -1358,6 +1340,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const idPersonaInput = document.getElementById(`id_persona_representante_${tipoInstitucion}`);
         const btnAgregarPersona = document.getElementById(`btnAgregarPersona${tipoInstitucion.charAt(0).toUpperCase() + tipoInstitucion.slice(1)}`);
         const messageDivId = `dniMessage${tipoInstitucion.charAt(0).toUpperCase() + tipoInstitucion.slice(1)}`;
+        const institucionNombreInput = document.getElementById(`institucion_${tipoInstitucion}`);
 
         showInlineMessage(messageDivId, '<i class="fas fa-spinner fa-spin"></i> Buscando DNI...', false);
         nombreInput.value = '';
@@ -1366,7 +1349,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (!dniValue || dniValue.length !== 8 || !/^[0-9]+$/.test(dniValue)) {
             showInlineMessage(messageDivId, 'DNI inválido. Debe tener 8 dígitos numéricos.', true);
-            if(btnAgregarPersona) btnAgregarPersona.style.display = 'block'; // Permitir registrar si el DNI es inválido pero se quiere intentar
+            if(btnAgregarPersona) btnAgregarPersona.style.display = 'block';
             return;
         }
 
@@ -1379,12 +1362,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 nombreInput.value = data.nombre_completo;
                 idPersonaInput.value = data.id_persona;
                 if(btnAgregarPersona) btnAgregarPersona.style.display = 'none';
+
+                // Si hay un nombre de institución, llenar el campo correspondiente
+                if (institucionNombreInput) {
+                    const tipoInstitucionMap = {
+                        'privada': 'Institución Privada',
+                        'publica': 'Institución Pública',
+                        'ong': 'ONG'
+                    };
+                    const tipoInstitucionTexto = tipoInstitucionMap[tipoInstitucion] || 'Institución';
+
+                    // Mostrar mensaje de éxito con el tipo de institución
+                    showInlineMessage(
+                        messageDivId,
+                        `<i class="fas fa-check-circle"></i> ${tipoInstitucionTexto} registrada correctamente.`,
+                        false
+                    );
+                }
             } else {
-                const errorMessage = data.message || 'No se encontró la persona. Puede registrarla.';
-                showInlineMessage(messageDivId, `<i class="fas fa-exclamation-triangle"></i> ${errorMessage}`, true);
-                if(btnAgregarPersona) btnAgregarPersona.style.display = 'block';
+                // Si no se encuentra la persona, abrir el modal de registro rápido
+                showInlineMessage(messageDivId, '<i class="fas fa-exclamation-triangle"></i> Persona no encontrada. Complete los datos para registrarla.', true);
+
+                // Abrir el modal de registro rápido con el DNI prellenado
+                if (typeof abrirModalEmergencia === 'function') {
+                    abrirModalEmergencia(dniValue, `nombre_representante_${tipoInstitucion}`, `id_persona_representante_${tipoInstitucion}`);
+                } else {
+                    console.error('La función abrirModalEmergencia no está definida');
+                }
+
+                // Limpiar campos
                 nombreInput.value = '';
                 idPersonaInput.value = '';
+                if(btnAgregarPersona) btnAgregarPersona.style.display = 'block';
             }
         } catch (error) {
             console.error('Error en búsqueda DNI:', error);
@@ -1406,14 +1415,60 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Event listener para el botón de agregar persona de Instituciones Privadas
-    const btnAgregarPersonaPrivada = document.getElementById('btnAgregarPersonaPrivada');
-    if (btnAgregarPersonaPrivada) {
-        btnAgregarPersonaPrivada.addEventListener('click', function() {
-            const dni = document.getElementById('dni_representante_privada').value;
-            safeShowModalRegistroRapidoVinc(dni, 'nombre_representante_privada', 'id_persona_representante_privada');
-        });
+    // Función para abrir el modal de registro rápido de manera segura
+    function safeShowModalRegistroRapidoVinc(dni, nombreCampo, idPersonaCampo) {
+        // Verificar si el modal existe
+        const modal = document.getElementById('modalRegistroRapidoVinc');
+        if (!modal) {
+            console.error('No se encontró el modal de registro rápido');
+            return;
+        }
+
+        // Establecer el valor del DNI en el formulario
+        const dniInput = document.querySelector('#formRegistroRapidoVinc input[name="nro_doc"]');
+        if (dniInput && dni) {
+            dniInput.value = dni;
+        }
+
+        // Establecer los campos de destino para cuando se guarde la persona
+        const campoDestino = document.createElement('input');
+        campoDestino.type = 'hidden';
+        campoDestino.id = 'campo_destino';
+        campoDestino.value = nombreCampo;
+
+        const campoIdPersona = document.createElement('input');
+        campoIdPersona.type = 'hidden';
+        campoIdPersona.id = 'campo_id_persona_destino';
+        campoIdPersona.value = idPersonaCampo;
+
+        // Limpiar campos anteriores si existen
+        const destinoAnterior = document.getElementById('campo_destino');
+        const idPersonaAnterior = document.getElementById('campo_id_persona_destino');
+        if (destinoAnterior) destinoAnterior.remove();
+        if (idPersonaAnterior) idPersonaAnterior.remove();
+
+        // Agregar los nuevos campos al formulario
+        const form = document.getElementById('formRegistroRapidoVinc');
+        if (form) {
+            form.appendChild(campoDestino);
+            form.appendChild(campoIdPersona);
+        }
+
+        // Mostrar el modal
+        $(modal).modal('show');
     }
+
+    // Event listeners para los botones de agregar persona
+    const tiposInstitucion = ['privada', 'publica', 'ong'];
+    tiposInstitucion.forEach(tipo => {
+        const btnAgregarPersona = document.getElementById(`btnAgregarPersona${tipo.charAt(0).toUpperCase() + tipo.slice(1)}`);
+        if (btnAgregarPersona) {
+            btnAgregarPersona.addEventListener('click', function() {
+                const dni = document.getElementById(`dni_representante_${tipo}`).value;
+                safeShowModalRegistroRapidoVinc(dni, `nombre_representante_${tipo}`, `id_persona_representante_${tipo}`);
+            });
+        }
+    });
 
     // Event listener para el botón Guardar del modal de registro rápido
     const btnGuardarRapido = document.getElementById('btnGuardarRapido');
