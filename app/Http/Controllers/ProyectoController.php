@@ -213,8 +213,8 @@ class ProyectoController extends Controller
 
             DB::commit();
 
-            // Redirigir con éxito y proyecto_id en sesión
-            return redirect()->route('proyecto.registro')
+            // Redirigir directamente a la página de vinculación con el ID del proyecto
+            return redirect()->route('vinculacion.create', ['id' => $proyecto->id_proyecto])
                             ->with('success', 'Proyecto registrado exitosamente. Código: ' . $proyecto->codigo)
                             ->with('proyecto_id', $proyecto->id_proyecto);
 

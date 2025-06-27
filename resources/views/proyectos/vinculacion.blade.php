@@ -357,12 +357,13 @@
 
             @php
                 $isUpdate = isset($vinculacionExistente) && $vinculacionExistente;
-                $formAction = $isUpdate ? route('vinculacion.update', $proyecto->id_proyecto) : route('vinculacion.store', $proyecto->id_proyecto);
+                // Siempre usar la ruta store, ya que update no está definida
+                $formAction = route('vinculacion.store', $proyecto->id_proyecto);
             @endphp
             <form id="vinculacionForm" method="POST" action="{{ $formAction }}">
                 @csrf
                 @if($isUpdate)
-                    @method('PUT')
+                    <input type="hidden" name="_method" value="PUT">
                 @endif
                 <input type="hidden" name="proyecto_id" value="{{ $proyecto->id_proyecto }}">
 
@@ -381,7 +382,7 @@
                             <select id="oer_vinculado" class="form-control">
                                 <option value="">Seleccione un OER</option>
                                 @foreach($oers as $oer)
-                                    <option value="{{ $oer->id_oer }}">{{ $oer->codigo ?? '' }} - {{ $oer->nombre ?? '' }}</option>
+                                    <option value="{{ $oer->id_oer }}" data-code="{{ $oer->codigo ?? '' }}" data-name="{{ $oer->nombre ?? '' }}">{{ $oer->nombre  ?? 'Sin nombre' }} ({{ $oer->descripcion ?? '' }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -412,20 +413,27 @@
                         <select id="ods_vinculado" name="ods_vinculado[]" class="form-control" multiple style="width:100%">
                             <option value=""></option>
                             @foreach($ods as $odsItem)
-                                <option value="{{ $odsItem->id_ods }}">{{ $odsItem->nombre }}@if($odsItem->descripcion) - {{ $odsItem->descripcion }}@endif</option>
+                                <option value="{{ $odsItem->id_ods }}">{{ $odsItem->nombre }}@if($odsItem->nombre) - {{ $odsItem->nombre }}@endif</option>
                             @endforeach
                         </select>
                         <small class="form-text text-muted">Puedes buscar y seleccionar varios ODS relacionados al proyecto.</small>
                     </div>
                 </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="toggleInstituciones">
+                    <label class="custom-control-label" for="toggleInstituciones">Incluir instituciones</label>
+                </div>
 
                 <!-- Instituciones Colaboradoras -->
                 <div class="form-section">
-                    <div class="section-title" style="margin-bottom: 28px;">
-                        <i class="fas fa-building"></i> Instituciones Colaboradoras
+                    <div class="section-title d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-building"></i> Instituciones Colaboradoras (Opcional)
+                        </div>
+
                     </div>
 
-                    <div class="institucion-form-block">
+                    <div class="institucion-form-block" id="seccionInstituciones">
                         <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;">
                             <i class="fas fa-plus-circle"></i> Agregar Institución Colaboradora
                         </h4>
@@ -443,19 +451,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="institucion_nombre" class="form-label">Nombre de la Institución <span class="required">*</span></label>
+                            <label for="institucion_nombre" class="form-label">Nombre de la Institución</label>
                             <input type="text" id="institucion_nombre" class="form-control" placeholder="Nombre de la institución">
                         </div>
 
                         <div class="form-group">
-                            <label for="nombre_representante" class="form-label">Nombre del Representante <span class="required">*</span></label>
+                            <label for="nombre_representante" class="form-label">Nombre del Representante</label>
                             <div class="input-group">
                                 <input type="text" id="nombre_representante" class="form-control" placeholder="Nombre del representante">
-                                <div class="input-group-append">
-                                    <button class="btn btn-outline-secondary" type="button" id="buscarRepresentante">
-                                        <i class="fas fa-search"></i> Buscar
-                                    </button>
-                                </div>
                             </div>
                         </div>
 
@@ -510,9 +513,11 @@
         // ==================================================================
         // 1. DECLARACIÓN DE VARIABLES DE ESTADO
         // ==================================================================
-        const vinculaciones = [];
-        const instituciones = [];
-        const odsSeleccionados = [];
+        let vinculaciones = [];
+        let odsSeleccionados = [];
+        let instituciones = [];
+
+        // Variables para almacenar datos
 
         // ==================================================================
         // 2. DEFINICIÓN DE FUNCIONES
@@ -632,7 +637,7 @@
             const oerId = $(this).val();
             const $aerSelect = $('#aer_vinculada');
             const $aerContainer = $aerSelect.closest('.form-group');
-            
+
             // Eliminar mensajes de error previos
             $('.alert-danger', $aerContainer).remove();
             $('#aer-loading').remove();
@@ -642,12 +647,12 @@
                 $aerSelect.append('<option value="">Primero seleccione un OER</option>');
                 return;
             }
-            
+
             // Mostrar indicador visual de carga
             $aerSelect.empty().prop('disabled', true).append('<option>Cargando AERs...</option>');
             const $loadingIndicator = $('<div class="text-center mt-2 mb-2" id="aer-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> <small>Cargando AERs relacionadas...</small></div>');
             $aerSelect.after($loadingIndicator);
-            
+
             // Solución alternativa: Cargar AERs directamente desde datos locales
             // Esta es una solución temporal mientras se resuelve el problema con la API
             const aersPorOer = {
@@ -689,20 +694,20 @@
                     { id_aer: 19, nombre: 'AER.19 - Trabajo decente' }
                 ]
             };
-            
+
             // Usar setTimeout para simular una carga real y dar tiempo a que se muestre el indicador
             setTimeout(function() {
                 try {
                     $('#aer-loading').remove();
                     $aerSelect.empty().prop('disabled', false);
-                    
+
                     const aerData = aersPorOer[oerId] || [];
-                    
+
                     if (aerData.length > 0) {
                         aerData.forEach(aer => {
                             $aerSelect.append(new Option(aer.nombre, aer.id_aer));
                         });
-                        
+
                         // Reinicializar select2
                         $aerSelect.select2({
                             placeholder: 'Seleccione una o más AER relacionadas',
@@ -716,7 +721,7 @@
                     mostrarErrorAer($aerSelect, 'Error al procesar los datos de AER');
                 }
             }, 800);
-            
+
             // Mantener el código AJAX comentado para referencia futura
             /*
             $.ajax({
@@ -726,7 +731,7 @@
                 success: function(data) {
                     $('#aer-loading').remove();
                     $aerSelect.empty().prop('disabled', false);
-                    
+
                     if (Array.isArray(data) && data.length > 0) {
                         data.forEach(aer => {
                             $aerSelect.append(new Option(aer.nombre, aer.id_aer));
@@ -748,17 +753,17 @@
             });
             */
         });
-        
+
         // Función auxiliar para mostrar errores de AER
         function mostrarErrorAer($select, mensaje) {
             $select.empty().prop('disabled', false);
             $select.append('<option value="">Error al cargar AERs</option>');
-            
+
             // Mostrar mensaje de error
             const $container = $select.closest('.form-group');
             const errorMsg = $('<div class="alert alert-danger mt-2" role="alert"><i class="fas fa-exclamation-triangle"></i> ' + mensaje + '. Por favor, intente nuevamente.</div>');
             $container.append(errorMsg);
-            
+
             // Eliminar mensaje después de 5 segundos
             setTimeout(() => {
                 errorMsg.fadeOut('slow', function() {
@@ -808,8 +813,8 @@
 
         $('#vinculacionForm').on('submit', function(e) {
             e.preventDefault();
-            if (vinculaciones.length === 0 || odsSeleccionados.length === 0 || instituciones.length === 0) {
-                Swal.fire('Datos incompletos', 'Debe agregar al menos una vinculación OER-AER, un ODS y una institución.', 'warning');
+            if (vinculaciones.length === 0 || odsSeleccionados.length === 0 ) {
+                Swal.fire('Datos incompletos', 'Debe agregar al menos una vinculación OER-AER y un ODS.', 'warning');
                 return;
             }
             agregarDatosAlFormulario();
@@ -991,16 +996,7 @@
                 return;
             }
 
-            // Validar que se hayan agregado instituciones
-            if (instituciones.length === 0) {
-                e.preventDefault();
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Instituciones requeridas',
-                    text: 'Debe agregar al menos una institución colaboradora.'
-                });
-                return;
-            }
+            // Las instituciones son opcionales, no se requiere validación
 
             // Agregar datos al formulario
             agregarDatosAlFormulario();
@@ -1041,6 +1037,17 @@
 
                 $card.append($cardBody);
                 $container.append($card);
+            });
+
+            // Agregar inputs ocultos para el envío del formulario
+            const $hiddenInputs = $('#hiddenInputsOerAer');
+            $hiddenInputs.empty();
+
+            vinculaciones.forEach((vinculacion, index) => {
+                $hiddenInputs.append(`<input type="hidden" name="oer[${index}][id]" value="${vinculacion.oerId}">`);
+                vinculacion.aerIds.forEach((aerId, aerIndex) => {
+                    $hiddenInputs.append(`<input type="hidden" name="oer[${index}][aer][${aerIndex}]" value="${aerId}">`);
+                });
             });
         }
 
@@ -1121,35 +1128,58 @@
                 });
 
                 // Agregar instituciones
-                instituciones.forEach((institucion, index) => {
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: `instituciones[${index}][nombre_institucion]`,
-                        value: institucion.nombre
-                    }).appendTo('#vinculacionForm');
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: `instituciones[${index}][tipo]`,
-                        value: institucion.tipo
-                    }).appendTo('#vinculacionForm');
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: `instituciones[${index}][nombre_representante]`,
-                        value: institucion.representante
-                    }).appendTo('#vinculacionForm');
-                    if (institucion.cargo) {
+                if (instituciones.length > 0) {
+                    instituciones.forEach((institucion, index) => {
                         $('<input>').attr({
                             type: 'hidden',
-                            name: `instituciones[${index}][cargo_representante]`,
-                            value: institucion.cargo
+                            name: `instituciones[${index}][nombre_institucion]`,
+                            value: institucion.nombre
                         }).appendTo('#vinculacionForm');
-                    }
-                });
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `instituciones[${index}][tipo]`,
+                            value: institucion.tipo
+                        }).appendTo('#vinculacionForm');
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `instituciones[${index}][nombre_representante]`,
+                            value: institucion.representante
+                        }).appendTo('#vinculacionForm');
+                        if (institucion.cargo) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: `instituciones[${index}][cargo_representante]`,
+                                value: institucion.cargo
+                            }).appendTo('#vinculacionForm');
+                        }
+                    });
+                } else {
+                    // Agregar un campo instituciones como array vacío para que el backend lo procese correctamente
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 'instituciones[]',
+                        value: ''
+                    }).appendTo('#vinculacionForm');
+                }
             }
 
         // Inicializar vistas
         renderVinculaciones();
         renderInstituciones();
+
+        // Controlar la visibilidad de la sección de instituciones con el toggle
+        $('#toggleInstituciones').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#seccionInstituciones').slideDown(300);
+                $('#listaInstituciones').parent().slideDown(300);
+            } else {
+                $('#seccionInstituciones').slideUp(300);
+                $('#listaInstituciones').parent().slideUp(300);
+            }
+        });
+
+        // Inicializar el estado del toggle (por defecto ocultar)
+        $('#toggleInstituciones').trigger('change');
     });
     </script>
 </body>

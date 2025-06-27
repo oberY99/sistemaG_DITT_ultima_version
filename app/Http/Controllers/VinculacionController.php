@@ -64,6 +64,7 @@ class VinculacionController extends Controller
 
         try {
             \Log::info('ANTES VALIDACION', $request->all());
+            // Validar primero los campos obligatorios
             $validated = $request->validate([
                 'oer' => 'required|array|min:1',
                 'oer.*.id_oer' => 'required|integer|exists:oer,id_oer',
@@ -71,14 +72,26 @@ class VinculacionController extends Controller
                 'oer.*.aer.*' => 'required|integer|exists:aer,id_aer',
                 'ods' => 'required|array|min:1',
                 'ods.*' => 'required|integer|exists:ods,id_ods',
-                'instituciones' => 'required|array|min:1',
-                'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
-                'instituciones.*.nombre_institucion' => 'required|string|max:255',
-                'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
-                'instituciones.*.nombre_representante' => 'nullable|string|max:255',
-                'instituciones.*.dni_representante' => 'nullable|string|max:15',
-                'instituciones.*.cargo_representante' => 'nullable|string|max:255',
             ]);
+            
+            // Validar instituciones solo si existen y no están vacías
+            if ($request->has('instituciones') && !empty(array_filter($request->instituciones))) {
+                $institucionesValidation = $request->validate([
+                    'instituciones' => 'array',
+                    'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
+                    'instituciones.*.nombre_institucion' => 'required|string|max:255',
+                    'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
+                    'instituciones.*.nombre_representante' => 'nullable|string|max:255',
+                    'instituciones.*.dni_representante' => 'nullable|string|max:15',
+                    'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+                ]);
+                
+                // Combinar las validaciones
+                $validated = array_merge($validated, $institucionesValidation);
+            } else {
+                // Si no hay instituciones, establecer como array vacío
+                $validated['instituciones'] = [];
+            }
 
             \Log::info('VALIDADO: OER', $validated['oer'] ?? []);
             \Log::info('VALIDADO: ODS', $validated['ods'] ?? []);
@@ -117,7 +130,8 @@ class VinculacionController extends Controller
                 }
 
                 \Log::info('ANTES DE GUARDAR INSTITUCIONES');
-                // Instituciones colaboradoras
+            // Instituciones colaboradoras (opcional)
+            if (isset($validated['instituciones']) && is_array($validated['instituciones']) && count($validated['instituciones']) > 0) {
                 foreach ($validated['instituciones'] as $inst) {
                     \Log::info('GUARDANDO INSTITUCION', $inst);
                     $vinculacion->instituciones()->create([
@@ -129,6 +143,9 @@ class VinculacionController extends Controller
                         'cargo_representante' => $inst['cargo_representante'] ?? null,
                     ]);
                 }
+            } else {
+                \Log::info('NO HAY INSTITUCIONES PARA GUARDAR');
+            }    
 
                 \Log::info('ANTES DEL COMMIT');
                 DB::commit();
@@ -211,6 +228,7 @@ class VinculacionController extends Controller
 
     public function update(Request $request, $proyecto_id)
     {
+        // Validar primero los campos obligatorios
         $validated = $request->validate([
             'oer' => 'required|array|min:1',
             'oer.*.id_oer' => 'required|integer|exists:oer,id_oer',
@@ -218,14 +236,27 @@ class VinculacionController extends Controller
             'oer.*.aer.*' => 'required|integer|exists:aer,id_aer',
             'ods' => 'required|array|min:1',
             'ods.*' => 'required|integer|exists:ods,id_ods',
-            'instituciones' => 'required|array|min:1',
-            'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
-            'instituciones.*.nombre_institucion' => 'required|string|max:255',
-            'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
-            'instituciones.*.nombre_representante' => 'nullable|string|max:255',
-            'instituciones.*.dni_representante' => 'nullable|string|max:15',
-            'instituciones.*.cargo_representante' => 'nullable|string|max:255',
         ]);
+        
+        // Validar instituciones solo si existen y no están vacías
+        if ($request->has('instituciones') && !empty(array_filter($request->instituciones))) {
+            $institucionesValidation = $request->validate([
+                'instituciones' => 'array',
+                'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
+                'instituciones.*.nombre_institucion' => 'required|string|max:255',
+                'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
+                'instituciones.*.nombre_representante' => 'nullable|string|max:255',
+                'instituciones.*.dni_representante' => 'nullable|string|max:15',
+                'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+            ]);
+            
+            // Combinar las validaciones
+            $validated = array_merge($validated, $institucionesValidation);
+        } else {
+            // Si no hay instituciones, establecer como array vacío
+            $validated['instituciones'] = [];
+        }
+        
         try {
             DB::beginTransaction();
             $proyecto = Proyecto::findOrFail($proyecto_id);
