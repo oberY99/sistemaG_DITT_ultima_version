@@ -13,7 +13,7 @@ class Usuario extends Authenticatable
     protected $table = 'usuario';
     protected $primaryKey = 'id_usuario';
     
-    // 🔧 SOLUCIÓN: Desactivar timestamps automáticos
+    // Desactivar timestamps automáticos (ya que los manejas manualmente)
     public $timestamps = false;
     
     protected $fillable = [
@@ -44,7 +44,7 @@ class Usuario extends Authenticatable
         'intentos_fallidos' => 'integer',
     ];
 
-    // 🔧 SOLUCIÓN: Mapear correctamente el campo password
+    // Mapear correctamente el campo password
     public function getAuthPassword()
     {
         return $this->password_hash;
@@ -55,23 +55,22 @@ class Usuario extends Authenticatable
         return 'username';
     }
 
-    // 🔧 SOLUCIÓN CRÍTICA: Interceptar intentos de actualización de password
+    // Interceptar intentos de actualización de password
     public function setAttribute($key, $value)
     {
-        // Si Laravel intenta setear 'password', convertirlo a 'password_hash'
         if ($key === 'password') {
             $key = 'password_hash';
+            $value = bcrypt($value); // Asegúrate de hashear la contraseña
         }
         
         return parent::setAttribute($key, $value);
     }
 
-    // 🔧 SOLUCIÓN: Prevenir actualizaciones automáticas problemáticas
+    // Prevenir actualizaciones automáticas problemáticas
     public function save(array $options = [])
     {
-        // Remover 'password' si existe en los datos
         if (isset($this->attributes['password'])) {
-            $this->attributes['password_hash'] = $this->attributes['password'];
+            $this->attributes['password_hash'] = bcrypt($this->attributes['password']);
             unset($this->attributes['password']);
         }
         
@@ -86,10 +85,7 @@ class Usuario extends Authenticatable
 
     public function getNombreCompletoAttribute()
     {
-        if ($this->persona) {
-            return $this->persona->nombres . ' ' . $this->persona->apellidos;
-        }
-        return 'Sin nombre';
+        return $this->persona ? $this->persona->nombres . ' ' . $this->persona->apellidos : 'Sin nombre';
     }
 
     public function getEmailAttribute()

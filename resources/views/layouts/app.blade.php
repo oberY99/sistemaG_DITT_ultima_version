@@ -40,313 +40,342 @@
         </div>
 
         <nav class="nav-menu">
-            <!-- Dashboard -->
-            <div class="nav-item">
-                <a href="{{ route('inicio') }}" class="nav-link {{ request()->routeIs('inicio') || request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <div class="nav-link-content">
-                        <i class="fas fa-tachometer-alt nav-icon"></i>
-                        Dashboard
+            @auth
+                @php
+                    $userRole = Auth::user()->id_rol_usuario;
+                    $allowedSections = [
+                        1 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'propiedad', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
+                        2 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
+                        3 => ['personas', 'proyectos', 'indicadores'],
+                    ];
+                @endphp
+
+                <!-- Dashboard -->
+                @if (in_array('dashboard', $allowedSections[$userRole]))
+                    <div class="nav-item">
+                        <a href="{{ route('inicio') }}" class="nav-link {{ request()->routeIs('inicio') || request()->routeIs('dashboard') ? 'active' : '' }}">
+                            <div class="nav-link-content">
+                                <i class="fas fa-tachometer-alt nav-icon"></i>
+                                Dashboard
+                            </div>
+                        </a>
                     </div>
-                </a>
-            </div>
+                @endif
 
-            <!-- 👥 GESTIÓN DE PERSONAS/USUARIOS -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'usuarios-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-users-cog nav-icon"></i>
-                        Gestión de Personas
+                <!-- Gestión de Personas -->
+                @if (in_array('personas', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'usuarios-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-users-cog nav-icon"></i>
+                                Gestión de Personas
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="usuarios-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-crear')">
+                                <i class="fas fa-user-shield"></i>
+                                Usuarios
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-listar')">
+                                <i class="fas fa-address-book"></i>
+                                Personas
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-permisos')">
+                                <i class="fas fa-graduation-cap"></i>
+                                Estudiantes
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-docentes')">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                Docentes
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="usuarios-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-crear')">
-                        <i class="fas fa-user-shield"></i>
-                        Usuarios
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-listar')">
-                        <i class="fas fa-address-book"></i>
-                        Personas
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-permisos')">
-                        <i class="fas fa-graduation-cap"></i>
-                        Estudiantes
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-docentes')">
-                        <i class="fas fa-chalkboard-teacher"></i>
-                        Docentes
-                    </a>
-                </div>
-            </div>
-
-            <!-- 🚀 GESTIÓN DE PROYECTOS -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'proyectos-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-project-diagram nav-icon"></i>
-                        Gestión de Proyectos
+                <!-- Gestión de Proyectos -->
+                @if (in_array('proyectos', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'proyectos-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-project-diagram nav-icon"></i>
+                                Gestión de Proyectos
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="proyectos-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-tabla')">
+                                <i class="fas fa-cogs"></i>
+                                Listado y Consultas
+                            </a>
+                            <a href="{{ route('proyectos.create') }}" class="submenu-item">
+                                <i class="fas fa-plus-circle"></i>
+                                Registro y Configuración
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('equipos-tabla')">
+                                <i class="fas fa-folder-open"></i>
+                                Equipos y Participantes
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('presupuestos-tabla')">
+                                <i class="fas fa-cogs"></i>
+                                Presupuesto y Recursos
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="proyectos-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-tabla')">
-                        <i class="fas fa-cogs"></i>
-                        Listado y Consultas
-                    </a>
-                    <a href="{{ route('proyectos.create') }}" class="submenu-item">
-                        <i class="fas fa-plus-circle"></i>
-                        Registro y Configuración
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('equipos-tabla')">
-                        <i class="fas fa-folder-open"></i>
-                        Equipos y Participantes
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('presupuestos-tabla')">
-                        <i class="fas fa-cogs"></i>
-                        Presupuesto y Recursos
-                    </a>
-                </div>
-            </div>
-
-            <!-- 💡 INNOVACIÓN -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-lightbulb nav-icon"></i>
-                        Innovación
+                <!-- Innovación -->
+                @if (in_array('innovacion', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-lightbulb nav-icon"></i>
+                                Innovación
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="innovacion-submenu">
+                            <a href="{{ route('proyectos.innovacion') }}" class="submenu-item">
+                                <i class="fas fa-rocket"></i>
+                                Proyectos de Innovación
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('semilleros-innovacion')">
+                                <i class="fas fa-seedling"></i>
+                                Proyectos Subvencionados
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('concursos-postulaciones')">
+                                <i class="fas fa-trophy"></i>
+                                Cumplimiento de Proyectos
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('concursos-postulaciones')">
+                                <i class="fas fa-trophy"></i>
+                                Informes de Proyecto
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos-innovacion')">
+                                <i class="fas fa-calendar-alt"></i>
+                                Semilleros de Innovación
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-ihub')">
+                                <i class="fas fa-flask"></i>
+                                Proyectos iHub
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
+                                <i class="fas fa-user-tie"></i>
+                                iHub Asesorías
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="innovacion-submenu">
-                    <a href="{{ route('proyectos.innovacion') }}" class="submenu-item">
-                        <i class="fas fa-rocket"></i>
-                        Proyectos de Innovación
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('semilleros-innovacion')">
-                        <i class="fas fa-seedling"></i>
-                        Semilleros de Innovación
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('concursos-postulaciones')">
-                        <i class="fas fa-trophy"></i>
-                        Concursos y Postulaciones
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos-innovacion')">
-                        <i class="fas fa-calendar-alt"></i>
-                        Eventos
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-ihub')">
-                        <i class="fas fa-flask"></i>
-                        Proyectos iHub
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
-                        <i class="fas fa-user-tie"></i>
-                        iHub Asesorías
-                    </a>
-                </div>
-            </div>
-
-            <!-- 📜 PROPIEDAD INTELECTUAL -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'propiedad-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-copyright nav-icon"></i>
-                        Propiedad Intelectual
+                <!-- Propiedad Intelectual -->
+                @if (in_array('propiedad', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'propiedad-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-copyright nav-icon"></i>
+                                Propiedad Intelectual
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="propiedad-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('registros-indecopi')">
+                                <i class="fas fa-stamp"></i>
+                                Solicitudes y Registro de Patentes
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
+                                <i class="fas fa-file-signature"></i>
+                                Seguimiento de Pagos INDECOPI
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
+                                <i class="fas fa-file-signature"></i>
+                                Seguimiento y Acciones
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('alertas-vencimientos')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Alertas y Vencimientos
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="propiedad-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('registros-indecopi')">
-                        <i class="fas fa-stamp"></i>
-                        Solicitudes y Registro de Patentes
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
-                        <i class="fas fa-file-signature"></i>
-                        Seguimiento de Pagos INDECOPI
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
-                        <i class="fas fa-file-signature"></i>
-                        Seguimiento y Acciones
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('alertas-vencimientos')">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        Alertas y Vencimientos
-                    </a>
-                </div>
-            </div>
-
-            <!-- 🔄 TRANSFERENCIA -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-exchange-alt nav-icon"></i>
-                        Transferencia
+                <!-- Transferencia -->
+                @if (in_array('transferencia', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-exchange-alt nav-icon"></i>
+                                Transferencia
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="transferencia-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('transferencia-tecnologica')">
+                                <i class="fas fa-share-alt"></i>
+                                Transferencia Tecnológica
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('spin-offs')">
+                                <i class="fas fa-industry"></i>
+                                Spin-offs
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('nivel-trl')">
+                                <i class="fas fa-chart-line"></i>
+                                Nivel TRL
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="transferencia-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('transferencia-tecnologica')">
-                        <i class="fas fa-share-alt"></i>
-                        Transferencia Tecnológica
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('spin-offs')">
-                        <i class="fas fa-industry"></i>
-                        Spin-offs
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('nivel-trl')">
-                        <i class="fas fa-chart-line"></i>
-                        Nivel TRL
-                    </a>
-                </div>
-            </div>
-
-            <!-- 🏛️ GESTIÓN DE EVENTOS -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'eventos-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-handshake nav-icon"></i>
-                        Gestión de Eventos
+                <!-- Gestión de Eventos -->
+                @if (in_array('eventos', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'eventos-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-handshake nav-icon"></i>
+                                Gestión de Eventos
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="eventos-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos')">
+                                <i class="fas fa-university"></i>
+                                Eventos
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-eventos')">
+                                <i class="fas fa-file-contract"></i>
+                                Proyectos Eventos
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('participantes-eventos')">
+                                <i class="fas fa-users"></i>
+                                Participantes
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="eventos-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos')">
-                        <i class="fas fa-university"></i>
-                        Eventos
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-eventos')">
-                        <i class="fas fa-file-contract"></i>
-                        Proyectos Eventos
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('participantes-eventos')">
-                        <i class="fas fa-users"></i>
-                        Participantes
-                    </a>
-                </div>
-            </div>
-
-            <!-- 🏛️ GESTIÓN ADMINISTRATIVA -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-cogs nav-icon"></i>
-                        Gestión Administrativa
+                <!-- Gestión Administrativa -->
+                @if (in_array('gestion-administrativa', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-cogs nav-icon"></i>
+                                Gestión Administrativa
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="gestion-administrativa-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('gestiones-administrativas')">
+                                <i class="fas fa-university"></i>
+                                Gestiones Administrativas
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('oficinas')">
+                                <i class="fas fa-building"></i>
+                                Oficinas
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('unidades-academicas')">
+                                <i class="fas fa-graduation-cap"></i>
+                                Unidades Académicas
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="gestion-administrativa-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('gestiones-administrativas')">
-                        <i class="fas fa-university"></i>
-                        Gestiones Administrativas
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('oficinas')">
-                        <i class="fas fa-building"></i>
-                        Oficinas
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('unidades-academicas')">
-                        <i class="fas fa-graduation-cap"></i>
-                        Unidades Académicas
-                    </a>
-                </div>
-            </div>
-
-            <!-- 🏛️ VINCULACIÓN Y COLABORACIONES -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'vinculacion-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-handshake nav-icon"></i>
-                        Seguimiento, Vinculación y Colaboraciones
+                <!-- Vinculación y Colaboraciones -->
+                @if (in_array('vinculacion', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'vinculacion-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-handshake nav-icon"></i>
+                                Seguimiento, Vinculación y Colaboraciones
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="vinculacion-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('instituciones')">
+                                <i class="fas fa-university"></i>
+                                Instituciones
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('convenios')">
+                                <i class="fas fa-file-contract"></i>
+                                Convenios
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('colaboraciones')">
+                                <i class="fas fa-users"></i>
+                                Colaboraciones
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="vinculacion-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('instituciones')">
-                        <i class="fas fa-university"></i>
-                        Instituciones
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('convenios')">
-                        <i class="fas fa-file-contract"></i>
-                        Convenios
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('colaboraciones')">
-                        <i class="fas fa-users"></i>
-                        Colaboraciones
-                    </a>
-                </div>
-            </div>
-
-            <!-- 📋 GESTIÓN DE EVALUACIÓN -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'evaluacion-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-clipboard-check nav-icon"></i>
-                        Concursos y Evaluación
+                <!-- Gestión de Evaluación -->
+                @if (in_array('evaluacion', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'evaluacion-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-clipboard-check nav-icon"></i>
+                                Concursos y Evaluación
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="evaluacion-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-evaluacion')">
+                                <i class="fas fa-clipboard-list"></i>
+                                Crear Evaluación
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ver-resultados')">
+                                <i class="fas fa-chart-pie"></i>
+                                Ver Resultados
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('criterios-evaluacion')">
+                                <i class="fas fa-poll"></i>
+                                Criterios de Evaluación
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="evaluacion-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-evaluacion')">
-                        <i class="fas fa-clipboard-list"></i>
-                        Crear Evaluación
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ver-resultados')">
-                        <i class="fas fa-chart-pie"></i>
-                        Ver Resultados
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('criterios-evaluacion')">
-                        <i class="fas fa-poll"></i>
-                        Criterios de Evaluación
-                    </a>
-                </div>
-            </div>
-
-            <!-- 📊 GESTIÓN DE INDICADORES Y KPIs -->
-            <div class="nav-item has-submenu">
-                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
-                    <div class="nav-link-content">
-                        <i class="fas fa-chart-bar nav-icon"></i>
-                        Indicadores y KPIs
+                <!-- Indicadores y KPIs -->
+                @if (in_array('indicadores', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-chart-bar nav-icon"></i>
+                                Indicadores y KPIs
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="indicadores-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-indicadores')">
+                                <i class="fas fa-plus-square"></i>
+                                Crear Indicadores
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('metas-anuales')">
+                                <i class="fas fa-bullseye"></i>
+                                Metas Anuales
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('frecuencia-medicion')">
+                                <i class="fas fa-clock"></i>
+                                Frecuencia de Medición
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('cumplimiento-metas')">
+                                <i class="fas fa-percentage"></i>
+                                Cumplimiento de Metas
+                            </a>
+                        </div>
                     </div>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </a>
+                @endif
 
-                <div class="nav-submenu" id="indicadores-submenu">
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-indicadores')">
-                        <i class="fas fa-plus-square"></i>
-                        Crear Indicadores
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('metas-anuales')">
-                        <i class="fas fa-bullseye"></i>
-                        Metas Anuales
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('frecuencia-medicion')">
-                        <i class="fas fa-clock"></i>
-                        Frecuencia de Medición
-                    </a>
-                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('cumplimiento-metas')">
-                        <i class="fas fa-percentage"></i>
-                        Cumplimiento de Metas
-                    </a>
-                </div>
-            </div>
-
-            <!-- 📈 REPORTES Y ANALYTICS -->
-            <div class="nav-item">
-                <a href="{{ route('reportes.analytics') }}" class="nav-link">
-                    <div class="nav-link-content">
-                        <i class="fas fa-chart-area nav-icon"></i>
-                        Reportes y Analytics
+                <!-- Reportes y Analytics -->
+                @if (in_array('reportes', $allowedSections[$userRole]))
+                    <div class="nav-item">
+                        <a href="{{ route('reportes.analytics') }}" class="nav-link">
+                            <div class="nav-link-content">
+                                <i class="fas fa-chart-area nav-icon"></i>
+                                Reportes y Analytics
+                            </div>
+                        </a>
                     </div>
-                </a>
-            </div>
+                @endif
+            @endauth
         </nav>
     </div>
 

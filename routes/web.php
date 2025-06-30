@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Middleware\CheckRole; // Añadido
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\DashboardController;
@@ -64,6 +65,15 @@ Route::get('/proyectos/innovacion', function () {
     return view('proyectos.innovacion');
 })->name('proyectos.innovacion');
 
+// Nueva ruta para Proyectos de Innovación
+Route::get('/proyectos-innovacion-content', function () {
+    $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        ->where('activo', true)
+        ->orderBy('created_at', 'desc')
+        ->get();
+    return view('proyectos-innovacion-page', compact('proyectos'))->render();
+})->name('proyectos.innovacion.content');
+
 // Ruta requerida por las vistas
 Route::get('/reportes/analytics', function () {
     return view('reportes.analytics');
@@ -80,25 +90,19 @@ Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registro
 // RUTAS PROTEGIDAS (Requieren autenticación)
 // ============================================================================
 
-Route::middleware(['auth'])->group(function () {
+// Fuera del grupo middleware
+Route::get('/inicio', function () {
+    $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+    $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        ->where('activo', true)
+        ->orderBy('created_at', 'desc')
+        ->limit(10)
+        ->get();
+    return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+})->name('inicio');
 
-    // ===============================
-    // PÁGINA DE INICIO (Dashboard)
-    // ===============================
-
-    // Ruta principal de inicio - SIMPLIFICADA
-    Route::get('/inicio', function () {
-        // Obtener datos necesarios para la vista
-        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
-
-        return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
-    })->name('inicio');
-
+// Resto del grupo con middleware
+Route::middleware(['auth', 'role'])->group(function () {
     // Ruta de compatibilidad para dashboard
     Route::get('/dashboard', function () {
         return redirect('/inicio');
@@ -149,7 +153,6 @@ Route::middleware(['auth'])->group(function () {
 
     // API de proyectos
     Route::prefix('api/proyectos')->group(function () {
-
         // Obtener todos los proyectos
         Route::get('/', function() {
             try {
@@ -277,7 +280,7 @@ Route::middleware(['auth'])->group(function () {
             ->limit(10)
             ->get();
 
-        return view('inicio', compact('proyectosCount', 'proyectosRecientes'))->render();
+        return view('inicio', compact('proyectosCount', 'proyectos'))->render(); // Corregido 'proyectosRecientes' a 'proyectos'
     });
 
     // Contenido de proyectos
@@ -307,7 +310,7 @@ Route::middleware(['auth'])->group(function () {
 // RUTAS ADICIONALES FUERA DE AUTH
 // ============================================================================
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'role'])->group(function () { // Añadido 'role' middleware
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 });
 
