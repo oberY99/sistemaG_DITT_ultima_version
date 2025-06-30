@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') - Sistema DITT</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-     <!--- favicon-->
+    <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('images/inicio/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/logo.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/logo.png') }}">
-
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
@@ -18,7 +17,7 @@
     <!-- Bootstrap 4 solo para paginación y componentes -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
 
-   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     @livewireStyles
     @stack('styles')
@@ -27,9 +26,16 @@
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div class="logo">
-                <i class="fas fa-lightbulb"></i>
-                Sistema DITT
+            <div class="logo logo-premium">
+                <div class="logo-container">
+                    <div class="logo-image-wrapper">
+                        <img src="{{ asset('images/inicio/logo.png') }}" 
+                             alt="Logo DITT" 
+                             class="logo-image">
+                        <div class="logo-indicator"></div>
+                    </div>
+                </div>
+                <span class="logo-text">GESTIÓN DITT</span>
             </div>
         </div>
 
@@ -74,8 +80,8 @@
                 </div>
             </div>
 
-             <!-- 🚀 GESTIÓN DE PROYECTOS -->
-             <div class="nav-item has-submenu">
+            <!-- 🚀 GESTIÓN DE PROYECTOS -->
+            <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'proyectos-submenu')">
                     <div class="nav-link-content">
                         <i class="fas fa-project-diagram nav-icon"></i>
@@ -101,9 +107,9 @@
                         <i class="fas fa-cogs"></i>
                         Presupuesto y Recursos
                     </a>
-
                 </div>
             </div>
+
             <!-- 💡 INNOVACIÓN -->
             <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
@@ -155,13 +161,13 @@
                 <div class="nav-submenu" id="propiedad-submenu">
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('registros-indecopi')">
                         <i class="fas fa-stamp"></i>
-                        Solicitudes y Registro de patentes
+                        Solicitudes y Registro de Patentes
                     </a>
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
                         <i class="fas fa-file-signature"></i>
-                        Seguimiento de pagos indicopi
+                        Seguimiento de Pagos INDECOPI
                     </a>
-                      <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
+                    <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('solicitudes-patentes')">
                         <i class="fas fa-file-signature"></i>
                         Seguimiento y Acciones
                     </a>
@@ -198,12 +204,12 @@
                 </div>
             </div>
 
-            <!-- 🏛️ EVENTOS -->
+            <!-- 🏛️ GESTIÓN DE EVENTOS -->
             <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'eventos-submenu')">
                     <div class="nav-link-content">
                         <i class="fas fa-handshake nav-icon"></i>
-                        Gestión de eventos
+                        Gestión de Eventos
                     </div>
                     <i class="fas fa-chevron-down chevron"></i>
                 </a>
@@ -215,7 +221,7 @@
                     </a>
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-eventos')">
                         <i class="fas fa-file-contract"></i>
-                        Proyectos eventos
+                        Proyectos Eventos
                     </a>
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('participantes-eventos')">
                         <i class="fas fa-users"></i>
@@ -224,12 +230,12 @@
                 </div>
             </div>
 
-             <!-- 🏛️ GESTIÓN ADMINISTRATIVA -->
+            <!-- 🏛️ GESTIÓN ADMINISTRATIVA -->
             <div class="nav-item has-submenu">
                 <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
                     <div class="nav-link-content">
                         <i class="fas fa-cogs nav-icon"></i>
-                        Gestión administrativa
+                        Gestión Administrativa
                     </div>
                     <i class="fas fa-chevron-down chevron"></i>
                 </a>
@@ -237,7 +243,7 @@
                 <div class="nav-submenu" id="gestion-administrativa-submenu">
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('gestiones-administrativas')">
                         <i class="fas fa-university"></i>
-                        Gestiones administrativa
+                        Gestiones Administrativas
                     </a>
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('oficinas')">
                         <i class="fas fa-building"></i>
@@ -245,7 +251,7 @@
                     </a>
                     <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('unidades-academicas')">
                         <i class="fas fa-graduation-cap"></i>
-                        Unidades Academicas
+                        Unidades Académicas
                     </a>
                 </div>
             </div>
@@ -346,8 +352,13 @@
 
     <!-- Main Content -->
     <div class="main-content">
-        <!-- Header LIMPIO - Solo menú de usuario en la esquina superior derecha -->
+        <!-- Header -->
         <header class="header">
+            <!-- Botón del Menú Hamburguesa -->
+            <div class="hamburger-menu" id="hamburgerBtn">
+                <i class="fas fa-bars"></i>
+            </div>
+
             <!-- USER MENU EN LA ESQUINA SUPERIOR DERECHA -->
             <div class="user-menu-container" style="margin-left: auto;">
                 <button class="user-menu" onclick="toggleUserMenu()">
@@ -396,7 +407,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 class="modal-title" id="modalTitle">Modal</h3>
-                <button class="modal-close" onclick="cerrarModal()">&times;</button>
+                <button class="modal-close" onclick="cerrarModal()">×</button>
             </div>
             <div class="modal-body" id="modalBody">
                 <!-- Contenido dinámico -->
@@ -408,6 +419,21 @@
         // Variables globales
         let currentSection = 'dashboard';
         let wizardProyectoId = null;
+
+        // Toggle Menú Hamburguesa
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sidebar = document.getElementById('sidebar');
+
+        hamburgerBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Cerrar sidebar al hacer clic fuera
+        document.addEventListener('click', (event) => {
+            if (!sidebar.contains(event.target) && !hamburgerBtn.contains(event.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
 
         // TOGGLE USER MENU
         function toggleUserMenu() {
@@ -660,50 +686,17 @@
                                 </div>
                             </div>
                         `;
-                    })
-                    .catch(error => {
-                        console.error('Error cargando equipos-tabla:', error);
-                        document.getElementById('main-content').innerHTML = `
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">
-                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar equipos-tabla.blade.php
-                                    </h3>
-                                </div>
-                                <div class="card-body" style="padding: 40px; text-align: center;">
-                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
-                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar proyectos-tabla.blade.php</h4>
-                                        <p style="color: #742a2a; margin-bottom: 20px;">
-                                            <strong>Error:</strong> ${error.message}
-                                            <br><br>
-                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
-                                            <br>
-                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
-                                                Route::get('/equipos-tabla', function () { return view('components.equipos-tabla'); });
-                                            </code>
-                                        </p>
-                                        <button class="btn btn-primary" onclick="navegarA('equipos-tabla')">
-                                            <i class="fas fa-redo"></i>
-                                            Reintentar Carga
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
                     });
             } else {
-             /*   // Para otras secciones, mostrar página temporal
+                // Para otras secciones, mostrar página temporal
                 setTimeout(() => {
                     document.getElementById('main-content').innerHTML = `
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">
                                     <i class="fas fa-cog" style="color: #3182ce;"></i>
-                                 ${info.titulo}
+                                    ${seccion.charAt(0).toUpperCase() + seccion.slice(1)}
                                 </h3>
-                             <p class="card-subtitle">${info.subtitulo}</p>
                             </div>
                             <div class="card-body" style="padding: 40px; text-align: center;">
                                 <div style="background: linear-gradient(135deg, #edf2f7, #f7fafc); border-radius: 12px; padding: 30px; margin: 20px 0;">
@@ -711,7 +704,7 @@
                                     <h4 style="color: #2d3748; margin-bottom: 10px;">Sección en Desarrollo</h4>
                                     <p style="color: #718096; margin-bottom: 20px;">
                                         Esta funcionalidad está siendo desarrollada.
-                                        <br>La sección <strong>"${info.titulo}"</strong> estará disponible próximamente.
+                                        <br>La sección <strong>"${seccion.charAt(0).toUpperCase() + seccion.slice(1)}"</strong> estará disponible próximamente.
                                     </p>
                                     <button class="btn btn-primary" onclick="navegarA('proyectos-innovacion')">
                                         <i class="fas fa-lightbulb"></i>
@@ -722,7 +715,7 @@
                         </div>
                     `;
                 }, 1000);
-            */}
+            }
 
             currentSection = seccion;
         }
@@ -750,88 +743,88 @@
             console.log('✅ Sistema DITT cargado correctamente - Layout limpio');
         });
     </script>
-<script src="{{ asset('js/persona-form-utils.js') }}"></script>
-<script>
-// Función global reutilizable para autocompletar persona por DNI
-function autoCompletarPersonaPorDNI(dniInputId, nombreInputId, estadoId) {
-    const dniInput = document.getElementById(dniInputId);
-    const nombreInput = document.getElementById(nombreInputId);
-    const estado = document.getElementById(estadoId);
-    if (!dniInput || !nombreInput || !estado) {
-        console.warn('[DNI-AUTO] No se encontraron los campos para IDs:', dniInputId, nombreInputId, estadoId);
-        return;
-    }
-    console.log('[DNI-AUTO] Listener adjuntado a', dniInputId);
-    dniInput.addEventListener('input', function() {
-        console.log('[DNI-AUTO] Input cambiado:', dniInput.value);
-        const dni = dniInput.value.trim();
-        if (dni.length === 8 && /^\d{8}$/.test(dni)) {
-            console.log('[DNI-AUTO] Lanzando fetch a /api/persona/' + dni);
-            estado.textContent = 'Buscando...';
-            fetch(`/api/persona/${dni}`)
-                .then(r => r.ok ? r.json() : null)
-                .then(data => {
-                    if (data && data.nombre) {
-                        nombreInput.value = data.nombre;
-                        nombreInput.readOnly = true;
-                        estado.textContent = 'Persona encontrada';
-                        estado.className = 'form-text text-success';
-                    } else {
-                        nombreInput.value = '';
-                        nombreInput.readOnly = false;
-                        estado.textContent = 'DNI no encontrado, ingrese nombre manualmente';
-                        estado.className = 'form-text text-warning';
-                    }
-                })
-                .catch(() => {
-                    estado.textContent = 'Error consultando DNI';
-                    estado.className = 'form-text text-danger';
+    <script src="{{ asset('js/persona-form-utils.js') }}"></script>
+    <script>
+        // Función global reutilizable para autocompletar persona por DNI
+        function autoCompletarPersonaPorDNI(dniInputId, nombreInputId, estadoId) {
+            const dniInput = document.getElementById(dniInputId);
+            const nombreInput = document.getElementById(nombreInputId);
+            const estado = document.getElementById(estadoId);
+            if (!dniInput || !nombreInput || !estado) {
+                console.warn('[DNI-AUTO] No se encontraron los campos para IDs:', dniInputId, nombreInputId, estadoId);
+                return;
+            }
+            console.log('[DNI-AUTO] Listener adjuntado a', dniInputId);
+            dniInput.addEventListener('input', function() {
+                console.log('[DNI-AUTO] Input cambiado:', dniInput.value);
+                const dni = dniInput.value.trim();
+                if (dni.length === 8 && /^\d{8}$/.test(dni)) {
+                    console.log('[DNI-AUTO] Lanzando fetch a /api/persona/' + dni);
+                    estado.textContent = 'Buscando...';
+                    fetch(`/api/persona/${dni}`)
+                        .then(r => r.ok ? r.json() : null)
+                        .then(data => {
+                            if (data && data.nombre) {
+                                nombreInput.value = data.nombre;
+                                nombreInput.readOnly = true;
+                                estado.textContent = 'Persona encontrada';
+                                estado.className = 'form-text text-success';
+                            } else {
+                                nombreInput.value = '';
+                                nombreInput.readOnly = false;
+                                estado.textContent = 'DNI no encontrado, ingrese nombre manualmente';
+                                estado.className = 'form-text text-warning';
+                            }
+                        })
+                        .catch(() => {
+                            estado.textContent = 'Error consultando DNI';
+                            estado.className = 'form-text text-danger';
+                            nombreInput.value = '';
+                            nombreInput.readOnly = false;
+                        });
+                } else {
                     nombreInput.value = '';
-                    nombreInput.readOnly = false;
-                });
-        } else {
-            nombreInput.value = '';
-            nombreInput.readOnly = true;
-            estado.textContent = '';
+                    nombreInput.readOnly = true;
+                    estado.textContent = '';
+                }
+            });
         }
-    });
-}
-// Inicialización dinámica para Asesor en Proyecto
-function inicializarDniAsesorWizard() {
-    autoCompletarPersonaPorDNI('dni_asesor_proyecto', 'nombre_asesor_proyecto', 'estado_dni_asesor_proyecto');
-}
-// Llama a inicializarDniAsesorWizard() cada vez que muestres el paso Proyecto en el wizard (por ejemplo, en wizardMostrarPaso('proyecto'));
-// Ejemplo:
-// if (paso === 'proyecto') inicializarDniAsesorWizard();
-</script>
-@livewireScripts
-<script>
-function verProyecto(id) {
-    const detalles = `
-        <div style="padding: 20px;">
-            <div class="loading">
-                <i class="fas fa-spinner"></i>
-                <p>Cargando detalles del proyecto...</p>
-            </div>
-        </div>
-    `;
-    abrirModal('Detalles del Proyecto', detalles);
-    setTimeout(() => {
-        document.getElementById('modalBody').innerHTML = `
-            <div style="padding: 20px;">
-                <h4 style="color: #2d3748; margin-bottom: 16px;">Información del Proyecto</h4>
-                <div style="display: grid; gap: 12px;">
-                    <div><strong>Código:</strong> PROJ-000${id}</div>
-                    <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
-                    <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
+        // Inicialización dinámica para Asesor en Proyecto
+        function inicializarDniAsesorWizard() {
+            autoCompletarPersonaPorDNI('dni_asesor_proyecto', 'nombre_asesor_proyecto', 'estado_dni_asesor_proyecto');
+        }
+        // Llama a inicializarDniAsesorWizard() cada vez que muestres el paso Proyecto en el wizard (por ejemplo, en wizardMostrarPaso('proyecto'));
+        // Ejemplo:
+        // if (paso === 'proyecto') inicializarDniAsesorWizard();
+    </script>
+    @livewireScripts
+    <script>
+        function verProyecto(id) {
+            const detalles = `
+                <div style="padding: 20px;">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <p>Cargando detalles del proyecto...</p>
+                    </div>
                 </div>
-                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
-                    <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
-                </div>
-            </div>
-        `;
-    }, 1500);
-}
-</script>
+            `;
+            abrirModal('Detalles del Proyecto', detalles);
+            setTimeout(() => {
+                document.getElementById('modalBody').innerHTML = `
+                    <div style="padding: 20px;">
+                        <h4 style="color: #2d3748; margin-bottom: 16px;">Información del Proyecto</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div><strong>Código:</strong> PROJ-000${id}</div>
+                            <div><strong>Estado:</strong> <span class="status-badge status-active"><i class="fas fa-check"></i> Activo</span></div>
+                            <div><strong>Fecha de registro:</strong> ${new Date().toLocaleDateString()}</div>
+                        </div>
+                        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: right;">
+                            <button onclick="cerrarModal()" class="btn btn-primary">Cerrar</button>
+                        </div>
+                    </div>
+                `;
+            }, 1500);
+        }
+    </script>
 </body>
 </html>

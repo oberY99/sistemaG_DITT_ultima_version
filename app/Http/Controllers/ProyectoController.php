@@ -384,7 +384,7 @@ class ProyectoController extends Controller
             DB::commit();
 
             return redirect()->route('inicio')
-                            ->with('success', 'Proyecto desactivado exitosamente.');
+                            ->with('success', 'Proyecto Eliminado exitosamente.');
 
         } catch (Exception $e) {
             DB::rollBack();

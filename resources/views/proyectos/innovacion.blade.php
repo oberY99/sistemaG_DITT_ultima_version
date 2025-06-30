@@ -4,26 +4,27 @@
 
 @push('styles')
 <style>
-    /* ===== VARIABLES CSS ===== */
-    :root {
-        --primary-color: #4f46e5;
-        --secondary-color: #6366f1;
-        --success-color: #10b981;
-        --warning-color: #f59e0b;
-        --danger-color: #ef4444;
-        --info-color: #06b6d4;
-        --dark-color: #1f2937;
-        --light-color: #f8fafc;
-        --border-color: #e5e7eb;
-        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        --border-radius: 12px;
-        --transition: all 0.3s ease;
-    }
-
+/* ===== VARIABLES CSS ===== */
+:root {
+    /* ===== COLORES SUAVES Y MODERNOS PARA PLANTILLAS 2025 ===== */
+    --primary-color: #6366f1;    /* Azul suave y moderno (antes #4f46e5) */
+    --secondary-color: #a855f7;  /* Púrpura suave (antes #6366f1) */
+    --success-color: #22c55e;    /* Verde menta suave (antes #10b981) */
+    --warning-color: #f59e0b;    /* Amarillo suave (mantiene buen contraste) */
+    --danger-color: #f87171;     /* Rojo coral suave (antes #ef4444) */
+    --info-color: #0ea5e9;       /* Azul cielo suave (antes #06b6d4) */
+    --dark-color: #374151;       /* Gris carbón suave (antes #1f2937) */
+    --light-color: #f8fafc;      /* Mantiene - es perfecto */
+    --border-color: #e5e7eb;     /* Mantiene - es perfecto */
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+    --transition: all 0.2s ease;
+    --modal-transition: all 0.15s ease;
+}
     /* ===== CONTROLES SUPERIORES MEJORADOS ===== */
     .controls-section {
-        padding: 2rem 2.5rem; /* Menos padding vertical */
+        padding: 2rem 2.5rem;
         background: var(--light-color);
         border-bottom: 1px solid var(--border-color);
     }
@@ -31,16 +32,16 @@
     .controls-row {
         display: flex;
         justify-content: space-between;
-        align-items: center; /* Alineación central para que estén al mismo nivel */
+        align-items: center;
         flex-wrap: wrap;
         gap: 1.5rem;
-        margin-bottom: 1.5rem; /* Menos margen */
+        margin-bottom: 1.5rem;
     }
 
     /* ===== BUSCADOR EN SU PROPIA SECCIÓN ===== */
     .search-section-solo {
-        width: 60%; /* Buscador ocupa 60% del ancho */
-        margin: 0 auto; /* Centrado */
+        width: 60%;
+        margin: 0 auto;
     }
 
     .btn-new-project {
@@ -92,8 +93,8 @@
     /* ===== BUSCADOR MÁS CORTO ===== */
     .search-section {
         display: grid;
-        grid-template-columns: 0.6fr auto; /* Buscador más corto - solo 60% del ancho */
-        gap: 1.5rem; /* Menos gap para que esté más cerca */
+        grid-template-columns: 0.6fr auto;
+        gap: 1.5rem;
         align-items: start;
     }
 
@@ -158,14 +159,14 @@
     .stats-card {
         background: linear-gradient(135deg, var(--info-color), #0891b2);
         color: white;
-        padding: 1.5rem 2rem; /* Padding balanceado */
+        padding: 1.5rem 2rem;
         border-radius: var(--border-radius);
         box-shadow: var(--shadow-lg);
         text-align: center;
-        min-width: 200px; /* Ancho mínimo */
+        min-width: 200px;
         position: relative;
         overflow: hidden;
-        align-self: center; /* Alineación central */
+        align-self: center;
     }
 
     .stats-card::before {
@@ -180,8 +181,8 @@
     }
 
     .stats-number {
-        font-size: 2.8rem; /* Número grande pero proporcionado */
-        font-weight: 800; /* Más bold */
+        font-size: 2.8rem;
+        font-weight: 800;
         margin-bottom: 0.3rem;
         position: relative;
         z-index: 2;
@@ -189,27 +190,27 @@
     }
 
     .stats-label {
-        font-size: 0.9rem; /* Texto proporcionado */
+        font-size: 0.9rem;
         opacity: 0.95;
-        font-weight: 600; /* Más bold */
+        font-weight: 600;
         position: relative;
         z-index: 2;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
 
-    /* ===== TABLA CON ESPACIOS CORREGIDOS ===== */
+    /* ===== TABLA CON ESPACIOS CORREGIDOS - MEJORADA ===== */
     .table-section {
         background: white;
         margin: 0;
-        padding: 1rem 2.5rem 0; /* Agregar padding lateral y quitar padding inferior */
+        padding: 1rem 2.5rem 0;
     }
 
     .table-responsive {
-        border-radius: var(--border-radius); /* Agregar border radius */
+        border-radius: var(--border-radius);
         overflow: hidden;
-        box-shadow: var(--shadow-lg); /* Sombra más prominente */
-        margin-bottom: 1.5rem; /* Espacio antes de paginación */
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 1.5rem;
     }
 
     .table {
@@ -220,7 +221,7 @@
     .table th {
         background: linear-gradient(135deg, #f8fafc, #f1f5f9);
         border: none;
-        padding: 1.8rem 1.5rem; /* Menos padding vertical */
+        padding: 1.8rem 1.5rem;
         font-weight: 700;
         color: var(--dark-color);
         text-transform: uppercase;
@@ -250,7 +251,7 @@
     }
 
     .table td {
-        padding: 1.8rem 1.5rem; /* Menos padding vertical */
+        padding: 1.8rem 1.5rem;
         border-bottom: 1px solid #f8fafc;
         vertical-align: middle;
         transition: var(--transition);
@@ -262,39 +263,179 @@
     }
 
     .table tbody tr:hover {
-        background: linear-gradient(135deg, rgba(79, 70, 229, 0.03), rgba(99, 102, 241, 0.03));
-        transform: translateX(8px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-        border-left-color: var(--primary-color);
+        background: rgba(248, 250, 252, 0.4);
+        transform: translateX(3px);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        border-left-color: rgba(99, 102, 241, 0.4);
     }
 
-    /* ===== BADGES SÚPER MODERNOS ===== */
-    .badge {
-        padding: 0.6rem 1.2rem;
-        border-radius: 50px;
+    /* ===== CELDAS CON DISEÑO PROFESIONAL Y SUTIL ===== */
+
+    /* Celda de código (primera columna) - Diseño profesional */
+    .table tbody tr td:first-child {
+        background: rgba(248, 250, 252, 0.4) !important;
+        border-left: 2px solid rgba(99, 102, 241, 0.3);
         font-weight: 600;
-        font-size: 0.8rem;
+        position: relative;
+    }
+
+    .table tbody tr td:first-child::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.6), rgba(99, 102, 241, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* Celda de nombre comercial (tercera columna) */
+    .table tbody tr td:nth-child(3) {
+        background: rgba(240, 253, 244, 0.3) !important;
+        border-left: 2px solid rgba(34, 197, 94, 0.2);
+        position: relative;
+    }
+
+    .table tbody tr td:nth-child(3)::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(34, 197, 94, 0.5), rgba(34, 197, 94, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* Celda de escuela (cuarta columna) */
+    .table tbody tr td:nth-child(4) {
+        background: rgba(240, 249, 255, 0.3) !important;
+        border-left: 2px solid rgba(14, 165, 233, 0.2);
+        position: relative;
+    }
+
+    .table tbody tr td:nth-child(4)::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(14, 165, 233, 0.5), rgba(14, 165, 233, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* Celda de estado (sexta columna) */
+    .table tbody tr td:nth-child(6) {
+        background: rgba(236, 253, 245, 0.3) !important;
+        border-left: 2px solid rgba(16, 185, 129, 0.2);
+        position: relative;
+    }
+
+    .table tbody tr td:nth-child(6)::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.5), rgba(16, 185, 129, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* ===== EFECTOS HOVER PROFESIONALES Y SUTILES ===== */
+    .table tbody tr:hover td:first-child {
+        background: rgba(238, 242, 255, 0.6) !important;
+        border-left-color: rgba(99, 102, 241, 0.6) !important;
+    }
+
+    .table tbody tr:hover td:first-child::before {
+        opacity: 1;
+    }
+
+    .table tbody tr:hover td:nth-child(3) {
+        background: rgba(220, 252, 231, 0.6) !important;
+        border-left-color: rgba(34, 197, 94, 0.6) !important;
+    }
+
+    .table tbody tr:hover td:nth-child(3)::before {
+        opacity: 1;
+    }
+
+    .table tbody tr:hover td:nth-child(4) {
+        background: rgba(224, 242, 254, 0.6) !important;
+        border-left-color: rgba(14, 165, 233, 0.6) !important;
+    }
+
+    .table tbody tr:hover td:nth-child(4)::before {
+        opacity: 1;
+    }
+
+    .table tbody tr:hover td:nth-child(6) {
+        background: rgba(209, 250, 229, 0.6) !important;
+        border-left-color: rgba(16, 185, 129, 0.6) !important;
+    }
+
+    .table tbody tr:hover td:nth-child(6)::before {
+        opacity: 1;
+    }
+
+    /* ===== BADGES PROFESIONALES - COLORES SUTILES ===== */
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.75rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        box-shadow: var(--shadow);
-        border: none;
+        border: 1px solid;
+        color: white !important;
+        text-shadow: none;
+        transition: all 0.2s ease;
     }
 
     .badge.bg-primary {
-        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+        background: #6366f1 !important;
+        border-color: #4f46e5 !important;
+        color: white !important;
     }
 
     .badge.bg-success {
-        background: linear-gradient(135deg, var(--success-color), #059669) !important;
+        background: #22c55e !important;
+        border-color: #16a34a !important;
+        color: white !important;
     }
 
     .badge.bg-info {
-        background: linear-gradient(135deg, var(--info-color), #0891b2) !important;
+        background: #0ea5e9 !important;
+        border-color: #0284c7 !important;
+        color: white !important;
     }
 
     .badge.bg-warning {
-        background: linear-gradient(135deg, var(--warning-color), #d97706) !important;
+        background: #f59e0b !important;
+        border-color: #d97706 !important;
         color: white !important;
+    }
+
+    /* Estados específicos con colores profesionales */
+    .badge:contains("INICIADO"),
+    .badge:contains("ACTIVO") {
+        background: #10b981 !important;
+        border-color: #059669 !important;
+        color: white !important;
+    }
+
+    /* Efecto hover sutil para badges */
+    .badge:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        opacity: 0.9;
     }
 
     /* ===== BOTONES DE ACCIÓN MEJORADOS ===== */
@@ -391,24 +532,23 @@
 
     /* ===== PAGINACIÓN AL FINAL DE TABLA ===== */
     .pagination-section {
-        background: white; /* Fondo blanco en lugar de gradiente */
-        padding: 1.5rem 2.5rem; /* Menos padding */
+        background: white;
+        padding: 1.5rem 2.5rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-top: 2px solid var(--border-color); /* Border más grueso */
-        margin: 0 2.5rem; /* Margen lateral para alinear con tabla */
-        border-radius: 0 0 var(--border-radius) var(--border-radius); /* Solo bordes inferiores redondeados */
-        box-shadow: var(--shadow); /* Sombra sutil */
+        border-top: 2px solid var(--border-color);
+        margin: 0 2.5rem;
+        border-radius: 0 0 var(--border-radius) var(--border-radius);
+        box-shadow: var(--shadow);
     }
 
     .pagination-info {
         color: #6b7280;
         font-weight: 600;
-        font-size: 0.9rem; /* Texto más pequeño */
+        font-size: 0.9rem;
     }
 
-    /* Estilos para los enlaces de paginación de Laravel */
     .pagination {
         margin: 0;
     }
@@ -442,7 +582,7 @@
         border-color: #dee2e6;
     }
 
-    /* ===== MODALES SÚPER MEJORADOS ===== */
+    /* ===== MODALES SÚPER RÁPIDOS - OPTIMIZADOS ===== */
     .livewire-modal-overlay {
         position: fixed !important;
         top: 0 !important;
@@ -457,10 +597,11 @@
         justify-content: center !important;
         overflow-y: auto !important;
         padding: 20px !important;
-        animation: fadeIn 0.4s ease-out !important;
+        animation: fadeInModalFast 0.15s ease-out !important; /* REDUCIDO de 0.4s a 0.15s */
     }
 
-    @keyframes fadeIn {
+    /* ANIMACIONES MÁS RÁPIDAS */
+    @keyframes fadeInModalFast {
         from { 
             opacity: 0;
             backdrop-filter: blur(0px);
@@ -477,13 +618,13 @@
         overflow-y: auto !important;
         width: 100% !important;
         max-width: 900px !important;
-        animation: slideUp 0.4s ease-out !important;
+        animation: slideUpModalFast 0.15s ease-out !important; /* REDUCIDO de 0.4s a 0.15s */
     }
 
-    @keyframes slideUp {
+    @keyframes slideUpModalFast {
         from { 
             opacity: 0;
-            transform: translateY(50px) scale(0.9);
+            transform: translateY(30px) scale(0.95); /* Reducido el desplazamiento */
         }
         to { 
             opacity: 1;
@@ -491,69 +632,258 @@
         }
     }
 
-    .modal-content {
+    /* ANIMACIÓN DE SALIDA MÁS RÁPIDA */
+    .livewire-modal-overlay.closing {
+        animation: fadeOutModalFast 0.1s ease-in !important; /* NUEVA animación de salida */
+    }
+
+    .livewire-modal-overlay.closing .modal-dialog {
+        animation: slideDownModalFast 0.1s ease-in !important; /* NUEVA animación de salida */
+    }
+
+    @keyframes fadeOutModalFast {
+        from { 
+            opacity: 1;
+            backdrop-filter: blur(8px);
+        }
+        to { 
+            opacity: 0;
+            backdrop-filter: blur(0px);
+        }
+    }
+
+    @keyframes slideDownModalFast {
+        from { 
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        to { 
+            opacity: 0;
+            transform: translateY(-20px) scale(0.98);
+        }
+    }
+
+    .livewire-modal-overlay .modal-content {
         border: none !important;
         border-radius: var(--border-radius) !important;
         box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25) !important;
         overflow: hidden !important;
     }
 
-    .modal-header {
-        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+    .livewire-modal-overlay .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
         color: white !important;
         border: none !important;
-        padding: 2.5rem !important;
+        padding: 2rem !important;
+        position: relative;
     }
 
-    .modal-title {
+    .livewire-modal-overlay .modal-title {
         font-weight: 700 !important;
         font-size: 1.6rem !important;
         margin: 0 !important;
+        color: white !important;
+        display: flex;
+        align-items: center;
     }
 
-    .btn-close {
+    .livewire-modal-overlay .modal-title i {
+        font-size: 1.3rem;
+        margin-right: 0.75rem;
+        opacity: 0.9;
+    }
+
+    /* Botón de cerrar SÚPER RÁPIDO */
+    .btn-close-custom {
+        position: absolute !important;
+        top: 1.5rem !important;
+        right: 1.5rem !important;
         background: rgba(255, 255, 255, 0.2) !important;
+        border: none !important;
         border-radius: 50% !important;
-        padding: 1rem !important;
-        opacity: 1 !important;
         width: 50px !important;
         height: 50px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        color: white !important;
+        font-size: 1.3rem !important;
+        cursor: pointer !important;
+        transition: var(--modal-transition) !important; /* Transición más rápida */
+        backdrop-filter: blur(10px) !important;
+        opacity: 1 !important;
     }
 
-    .btn-close:hover {
+    .btn-close-custom:hover {
         background: rgba(255, 255, 255, 0.3) !important;
-        transform: scale(1.1) !important;
+        transform: scale(1.05) !important; /* Efecto más sutil */
+        color: white !important;
     }
 
-    .modal-body {
+    .btn-close-custom:focus {
+        outline: none !important;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .btn-close-custom:active {
+        transform: scale(0.98) !important; /* Efecto más sutil */
+    }
+
+    .livewire-modal-overlay .modal-body {
         padding: 2.5rem !important;
-        background: white !important;
+        background: #f8fafc !important;
     }
 
-    .modal-footer {
+    .livewire-modal-overlay .modal-footer {
         padding: 2rem 2.5rem !important;
-        background: var(--light-color) !important;
+        background: white !important;
         border-top: 1px solid var(--border-color) !important;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    /* Alertas personalizadas para modales */
+    .alert-custom {
+        border: none;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        border-left: 4px solid #2196f3;
+    }
+
+    .alert-custom.warning {
+        background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%);
+        border-left-color: #ff9800;
+    }
+
+    .alert-custom .alert-icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: #2196f3;
+    }
+
+    .alert-custom.warning .alert-icon {
+        color: #ff9800;
+    }
+
+    .alert-custom .alert-heading {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1565c0;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert-custom.warning .alert-heading {
+        color: #e65100;
+    }
+
+    /* Sección de desarrollo */
+    .development-section {
+        text-align: center;
+        padding: 2rem 1rem;
+        background: white;
+        border-radius: 12px;
+        margin-top: 1rem;
+    }
+
+    .development-icon {
+        font-size: 3.5rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+        animation: pulseIconFast 1.5s infinite; /* Animación más rápida */
+    }
+
+    @keyframes pulseIconFast {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.6; }
+    }
+
+    .development-text {
+        color: #64748b;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Botones personalizados para modales - MÁS RÁPIDOS */
+    .btn-custom {
+        padding: 0.75rem 2rem;
+        border-radius: 10px;
+        font-weight: 500;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--modal-transition) !important; /* Transición más rápida */
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-secondary-custom {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .btn-secondary-custom:hover {
+        background: #cbd5e1;
+        color: #475569;
+        transform: translateY(-1px); /* Efecto más sutil */
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Sombra más sutil */
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-1px); /* Efecto más sutil */
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); /* Sombra más sutil */
+        color: white;
+    }
+
+    /* Información del proyecto */
+    .project-info {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+        margin-top: 1rem;
+    }
+
+    .project-info .project-icon {
+        color: #667eea;
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+
+    .project-info h6 {
+        color: #475569;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .project-info strong {
+        color: #1e293b;
+        font-size: 1.1rem;
     }
 
     /* ===== RESPONSIVE CORREGIDO ===== */
     @media (max-width: 768px) {
         .controls-section {
-            padding: 1.5rem; /* Menos padding en móvil */
+            padding: 1.5rem;
         }
 
         .controls-row {
             flex-direction: column;
             align-items: stretch;
-            gap: 1.2rem; /* Menos gap */
-            margin-bottom: 1rem; /* Menos margen */
+            gap: 1.2rem;
+            margin-bottom: 1rem;
         }
 
         .search-section-solo {
-            width: 100%; /* Ancho completo en móvil */
+            width: 100%;
         }
 
         .btn-new-project {
@@ -562,15 +892,15 @@
         }
 
         .table-section {
-            padding: 1rem 1.5rem 0; /* Menos padding lateral */
+            padding: 1rem 1.5rem 0;
         }
 
         .table th {
-            padding: 1.2rem 0.8rem; /* Menos padding */
+            padding: 1.2rem 0.8rem;
         }
 
         .table td {
-            padding: 1.2rem 0.8rem; /* Menos padding */
+            padding: 1.2rem 0.8rem;
         }
 
         .btn-group-sm {
@@ -581,51 +911,220 @@
         .btn-group-sm .btn {
             width: 100%;
             border-radius: 8px;
-            height: 35px; /* Más pequeño */
+            height: 35px;
         }
 
         .pagination-section {
-            margin: 0 1.5rem; /* Ajustar margen en móvil */
-            padding: 1.2rem 1.5rem; /* Menos padding */
+            margin: 0 1.5rem;
+            padding: 1.2rem 1.5rem;
         }
 
         .pagination-info {
-            font-size: 0.8rem; /* Texto más pequeño en móvil */
+            font-size: 0.8rem;
         }
 
         .stats-card {
-            min-width: auto; /* Quitar ancho mínimo en móvil */
-            width: 100%; /* Ancho completo en móvil */
-            margin-top: 1rem; /* Espacio arriba en móvil */
+            min-width: auto;
+            width: 100%;
+            margin-top: 1rem;
         }
 
         .stats-number {
-            font-size: 2.2rem; /* Número más pequeño en móvil */
+            font-size: 2.2rem;
         }
 
         .stats-label {
-            font-size: 0.85rem; /* Texto más pequeño en móvil */
+            font-size: 0.85rem;
+        }
+
+        /* Responsive para modales - TAMBIÉN MÁS RÁPIDOS */
+        .livewire-modal-overlay .modal-dialog {
+            width: 95% !important;
+            margin: 1rem !important;
+        }
+        
+        .livewire-modal-overlay .modal-header {
+            padding: 1.5rem !important;
+        }
+        
+        .btn-close-custom {
+            top: 1rem !important;
+            right: 1rem !important;
+            width: 40px !important;
+            height: 40px !important;
+            font-size: 1.1rem !important;
+        }
+        
+        .livewire-modal-overlay .modal-body {
+            padding: 1.5rem !important;
+        }
+        
+        .livewire-modal-overlay .modal-footer {
+            padding: 1.5rem !important;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .btn-custom {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .livewire-modal-overlay .modal-title {
+            font-size: 1.3rem !important;
+        }
+
+        /* Responsive para celdas específicas */
+        .table tbody tr td:first-child,
+        .table tbody tr td:nth-child(3),
+        .table tbody tr td:nth-child(4),
+        .table tbody tr td:nth-child(6) {
+            border-left-width: 2px;
+            border-radius: 4px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.4rem 0.8rem;
+        }
+
+        .table tbody tr:hover {
+            transform: translateX(4px);
         }
     }
 
-    /* ===== ANIMACIONES ADICIONALES ===== */
-    @keyframes pulse {
+    /* ===== ANIMACIONES ADICIONALES MÁS RÁPIDAS ===== */
+    @keyframes pulseFast {
         0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
+        50% { transform: scale(1.02); } /* Efecto más sutil */
     }
 
     .stats-card:hover {
-        animation: pulse 2s infinite;
+        animation: pulseFast 1s infinite; /* Más rápido */
     }
 
-    @keyframes float {
+    @keyframes floatFast {
         0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-10px); }
+        50% { transform: translateY(-5px); } /* Movimiento más sutil */
     }
 
     .btn-new-project:hover {
-        animation: float 1s ease-in-out infinite;
+        animation: floatFast 0.8s ease-in-out infinite; /* Más rápido */
     }
+
+    /* Prevenir scroll del body cuando el modal está abierto */
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    /* CLASE PARA ACELERAR EL CIERRE */
+    .modal-closing {
+        pointer-events: none;
+        animation: fadeOutModalFast 0.1s ease-in forwards !important;
+    }
+
+    .modal-closing .modal-dialog {
+        animation: slideDownModalFast 0.1s ease-in forwards !important;
+    }
+
+    /* ===== ESTILOS ADICIONALES PARA TABLA MEJORADA ===== */
+
+    /* Indicador de estado activo */
+    .estado-activo {
+        position: relative;
+    }
+
+    .estado-activo::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulso 2s infinite;
+    }
+
+    @keyframes pulso {
+        0%, 100% { 
+            opacity: 1; 
+            transform: translateY(-50%) scale(1);
+        }
+        50% { 
+            opacity: 0.5; 
+            transform: translateY(-50%) scale(1.2);
+        }
+    }
+
+    /* Efecto de brillo para badges */
+    .badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Separador visual entre columnas */
+    .table td:not(:last-child) {
+        border-right: 1px solid rgba(229, 231, 235, 0.3);
+    }
+
+    /* Estilo para filas alternadas más sutil */
+    .table tbody tr:nth-child(even) {
+        background-color: rgba(248, 250, 252, 0.3);
+    }
+
+    /* Mejora en la transición de hover para toda la fila */
+    .table tbody tr:hover td {
+        color: #374151;
+        font-weight: 500;
+    }
+
+    /* Estilo especial para la primera fila (encabezado de datos) */
+    .table tbody tr:first-child td {
+        border-top: 2px solid var(--primary-color);
+    }
+
+    /* Efecto de sombra para el contenedor de la tabla */
+    .table-responsive:hover {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* Estilos para tooltips en badges (si los usas) */
+    .badge[title]:hover {
+        position: relative;
+        cursor: help;
+    }
+
+    /* Mejora en el espaciado de elementos dentro de celdas */
+    .table td > * {
+        margin-bottom: 0;
+    }
+
+    .table td .badge + .badge {
+        margin-left: 0.5rem;
+    }
+
+    /* Estilo para indicadores de ordenamiento */
+    .table th a i {
+        opacity: 0.5;
+        transition: opacity 0.2s ease;
+    }
+
+    .table th a:hover i {
+        opacity: 1;
+    }
+
+    /* Mejora en el contraste de texto para accesibilidad */
+    .table td {
+        color: #374151;
+    }
+
+    .table thead th {
+        color: #1f2937;
+    }
+
 </style>
 @endpush
 

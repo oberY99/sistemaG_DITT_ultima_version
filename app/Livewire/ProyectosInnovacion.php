@@ -20,6 +20,7 @@ class ProyectosInnovacion extends Component
     public $showViewModal = false;
     public $showEditModal = false;
     public $showCreateModal = false;
+    public $showDeleteModal = false; // ✅ AGREGAR ESTA VARIABLE QUE FALTABA
     public $selectedProyecto = null;
 
     protected $paginationTheme = 'bootstrap';
@@ -101,11 +102,7 @@ class ProyectosInnovacion extends Component
             }
             
             $this->showViewModal = true;
-            
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'success',
-                'mensaje' => 'Proyecto cargado: ' . $this->selectedProyecto->titulo
-            ]);
+            $this->dispatch('modal-opened');
             
             logger('Proyecto cargado exitosamente: ' . $this->selectedProyecto->titulo);
             
@@ -145,11 +142,7 @@ class ProyectosInnovacion extends Component
             }
             
             $this->showEditModal = true;
-            
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'success',
-                'mensaje' => 'Modo edición activado para: ' . $this->selectedProyecto->titulo
-            ]);
+            $this->dispatch('modal-opened');
             
         } catch (\Exception $e) {
             logger('Error en editarProyecto: ' . $e->getMessage());
@@ -161,16 +154,16 @@ class ProyectosInnovacion extends Component
         }
     }
 
-    // ✅ MÉTODO: eliminarProyecto
-    public function eliminarProyecto($proyectoId)
+    // ✅ NUEVO MÉTODO: confirmarEliminar
+    public function confirmarEliminar($proyectoId, $titulo = '')
     {
-        logger('eliminarProyecto called with ID: ' . $proyectoId);
+        logger('confirmarEliminar called with ID: ' . $proyectoId);
         
         try {
-            $proyecto = Proyecto::where('id_proyecto', $proyectoId)
+            $this->selectedProyecto = Proyecto::where('id_proyecto', $proyectoId)
                 ->first();
             
-            if (!$proyecto) {
+            if (!$this->selectedProyecto) {
                 $this->dispatch('mostrar-alerta', [
                     'tipo' => 'error',
                     'mensaje' => 'Proyecto no encontrado'
@@ -178,17 +171,50 @@ class ProyectosInnovacion extends Component
                 return;
             }
             
+            $this->showDeleteModal = true;
+            $this->dispatch('modal-opened');
+            
+            logger('Modal de confirmación abierto para: ' . $this->selectedProyecto->titulo);
+            
+        } catch (\Exception $e) {
+            logger('Error en confirmarEliminar: ' . $e->getMessage());
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    // ✅ MÉTODO MODIFICADO: eliminarProyecto (sin parámetros)
+    public function eliminarProyecto()
+    {
+        logger('eliminarProyecto called');
+        
+        try {
+            if (!$this->selectedProyecto) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'No hay proyecto seleccionado para eliminar'
+                ]);
+                return;
+            }
+            
+            $tituloProyecto = $this->selectedProyecto->titulo;
+            
             // Desactivar en lugar de eliminar
-            $proyecto->activo = false;
-            $proyecto->save();
+            $this->selectedProyecto->activo = false;
+            $this->selectedProyecto->save();
+            
+            // Cerrar modal primero
+            $this->cerrarModalEliminar();
             
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
-                'mensaje' => 'Proyecto desactivado: ' . $proyecto->titulo
+                'mensaje' => 'Proyecto eliminado: ' . $tituloProyecto
             ]);
             
-            // Refrescar la vista
-            $this->render();
+            logger('Proyecto eliminado exitosamente: ' . $tituloProyecto);
             
         } catch (\Exception $e) {
             logger('Error en eliminarProyecto: ' . $e->getMessage());
@@ -229,6 +255,15 @@ class ProyectosInnovacion extends Component
     {
         logger('cerrarModalEditar called');
         $this->showEditModal = false;
+        $this->selectedProyecto = null;
+        $this->dispatch('modal-closed');
+    }
+
+    // ✅ NUEVO MÉTODO: cerrarModalEliminar
+    public function cerrarModalEliminar()
+    {
+        logger('cerrarModalEliminar called');
+        $this->showDeleteModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
     }

@@ -10,13 +10,25 @@
                     Nuevo Proyecto
                 </button>
                 
-                {{-- Selector de elementos por página con mejor diseño --}}
-                <select wire:model.live="perPage" class="perpage-selector">
-                    <option value="5">5 por página</option>
-                    <option value="10">10 por página</option>
-                    <option value="25">25 por página</option>
-                    <option value="50">50 por página</option>
-                </select>
+               
+            </div>
+             {{-- Buscador en su propia sección --}}
+            <div class="search-section-solo">
+                <div class="search-container">
+                    <div class="search-input-group">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            class="search-input" 
+                            placeholder="Buscar por título, código, nombre comercial o descripción..." 
+                            wire:model.live.debounce.300ms="search">
+                        @if($search)
+                            <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda" title="Limpiar búsqueda">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        @endif
+                    </div>
+                </div>
             </div>
             
             {{-- Estadísticas al mismo nivel que los botones --}}
@@ -32,24 +44,7 @@
             </div>
         </div>
 
-        {{-- Buscador en su propia sección --}}
-        <div class="search-section-solo">
-            <div class="search-container">
-                <div class="search-input-group">
-                    <i class="fas fa-search search-icon"></i>
-                    <input 
-                        type="text" 
-                        class="search-input" 
-                        placeholder="Buscar por título, código, nombre comercial o descripción..." 
-                        wire:model.live.debounce.300ms="search">
-                    @if($search)
-                        <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda" title="Limpiar búsqueda">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    @endif
-                </div>
-            </div>
-        </div>
+       
     </div>
 
     {{-- Tabla de proyectos con mejor diseño --}}
@@ -165,9 +160,8 @@
                                     <button 
                                         type="button" 
                                         class="btn btn-outline-danger" 
-                                        wire:click="eliminarProyecto({{ $proyecto->id_proyecto }})"
-                                        title="Desactivar proyecto"
-                                        onclick="if(!confirm('¿Desactivar el proyecto: {{ Str::limit($proyecto->titulo, 30) }}?')) event.stopImmediatePropagation()">
+                                        wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
+                                        title="Eliminar proyecto">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -200,8 +194,11 @@
                     @endforelse
                 </tbody>
             </table>
+            
         </div>
+          
     </div>
+  
 
     {{-- Paginación mejorada --}}
     @if($proyectos->hasPages())
@@ -217,136 +214,43 @@
         </div>
     @endif
 
-    {{-- MODAL PARA VER PROYECTO --}}
-    @if($showViewModal && $selectedProyecto)
+    {{-- MODAL PARA CONFIRMAR ELIMINACIÓN --}}
+    @if($showDeleteModal && $selectedProyecto)
         <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
+            <div class="modal-dialog modal-md">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-eye me-3"></i>
-                            Detalles del Proyecto
+                    <div class="modal-header bg-danger">
+                        <h5 class="modal-title text-white">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Confirmar Eliminación
                         </h5>
-                        <button type="button" class="btn-close" wire:click="cerrarModalVer"></button>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
                     <div class="modal-body">
-                        {{-- Información principal --}}
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <div class="mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Código del Proyecto</label>
-                                    <div class="mt-1">
-                                        <span class="badge bg-primary fs-6 px-3 py-2">{{ $selectedProyecto->codigo }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Estado Actual</label>
-                                    <div class="mt-1">
-                                        @if($selectedProyecto->estadoProyecto)
-                                            <span class="badge bg-success fs-6 px-3 py-2">
-                                                {{ $selectedProyecto->estadoProyecto->nombre }}
-                                            </span>
-                                        @else
-                                            <span class="badge bg-warning fs-6 px-3 py-2">Sin estado</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <hr class="my-4">
-                        
-                        {{-- Título del proyecto --}}
-                        <div class="mb-4">
-                            <label class="form-label fw-bold text-muted small text-uppercase">Título del Proyecto</label>
-                            <div class="mt-2">
-                                <h5 class="text-dark fw-bold">{{ $selectedProyecto->titulo }}</h5>
-                            </div>
-                        </div>
-
-                        {{-- Nombre comercial --}}
-                        @if($selectedProyecto->nombre_comercial)
+                        <div class="text-center py-3">
                             <div class="mb-4">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Nombre Comercial</label>
-                                <div class="mt-2">
-                                    <span class="badge bg-success fs-6 px-3 py-2">{{ $selectedProyecto->nombre_comercial }}</span>
-                                </div>
+                                <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                             </div>
-                        @endif
-
-                        {{-- Descripción --}}
-                        @if($selectedProyecto->descripcion)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Descripción</label>
-                                <div class="mt-2">
-                                    <div class="bg-light p-3 rounded" style="border-left: 4px solid var(--primary-color);">
-                                        {{ $selectedProyecto->descripcion }}
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-
-                        {{-- Información adicional en grid --}}
-                        <div class="row">
-                            @if($selectedProyecto->escuela)
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Escuela</label>
-                                    <div class="mt-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-university text-info me-2"></i>
-                                            <span class="fw-medium">{{ $selectedProyecto->escuela->nombre }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-
-                            @if($selectedProyecto->fecha_inicio)
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Fecha de Inicio</label>
-                                    <div class="mt-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-calendar-alt text-primary me-2"></i>
-                                            <span class="fw-medium">{{ \Carbon\Carbon::parse($selectedProyecto->fecha_inicio)->format('d/m/Y') }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-
-                            @if($selectedProyecto->fecha_fin)
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Fecha de Fin</label>
-                                    <div class="mt-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-calendar-check text-success me-2"></i>
-                                            <span class="fw-medium">{{ \Carbon\Carbon::parse($selectedProyecto->fecha_fin)->format('d/m/Y') }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-
-                            @if($selectedProyecto->presupuesto)
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-bold text-muted small text-uppercase">Presupuesto</label>
-                                    <div class="mt-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-dollar-sign text-warning me-2"></i>
-                                            <span class="fw-bold text-success fs-5">S/. {{ number_format($selectedProyecto->presupuesto, 2) }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
+                            
+                            <h5 class="mb-3 text-dark">¿Eliminar este proyecto?</h5>
+                            
+                          
+                            
+                            <p class="text-muted mb-0">
+                                Esta acción no se puede deshacer. El proyecto será eliminado permanentemente.
+                            </p>
                         </div>
                     </div>
                     <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-secondary btn-lg px-4" wire:click="cerrarModalVer">
+                        <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalEliminar">
                             <i class="fas fa-times me-2"></i>
-                            Cerrar
+                            Cancelar
                         </button>
-                        <button type="button" class="btn btn-primary btn-lg px-4" wire:click="editarProyecto({{ $selectedProyecto->id_proyecto }})">
-                            <i class="fas fa-edit me-2"></i>
-                            Editar Proyecto
+                        <button type="button" class="btn-custom btn-danger-custom" wire:click="eliminarProyecto">
+                            <i class="fas fa-trash me-2"></i>
+                            Sí, Eliminar
                         </button>
                     </div>
                 </div>
@@ -354,85 +258,232 @@
         </div>
     @endif
 
-    {{-- MODAL PARA CREAR --}}
-    @if($showCreateModal)
-        <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-plus me-3"></i>
-                            Nuevo Proyecto de Innovación
-                        </h5>
-                        <button type="button" class="btn-close" wire:click="cerrarModalCrear"></button>
+   {{-- MODAL PARA VER PROYECTO --}}
+@if($showViewModal && $selectedProyecto)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-eye"></i>
+                        Detalles del Proyecto
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalVer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {{-- Información principal --}}
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Código del Proyecto</label>
+                                <div class="mt-1">
+                                    <span class="badge bg-primary fs-6 px-3 py-2">{{ $selectedProyecto->codigo }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Estado Actual</label>
+                                <div class="mt-1">
+                                    @if($selectedProyecto->estadoProyecto)
+                                        <span class="badge bg-success fs-6 px-3 py-2">
+                                            {{ $selectedProyecto->estadoProyecto->nombre }}
+                                        </span>
+                                    @else
+                                        <span class="badge bg-warning fs-6 px-3 py-2">Sin estado</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="modal-body">
-                        <div class="alert alert-info d-flex align-items-center" style="border-left: 4px solid var(--info-color);">
-                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                    
+                    <hr class="my-4">
+                    
+                    {{-- Título del proyecto --}}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Título del Proyecto</label>
+                        <div class="mt-2">
+                            <h5 class="text-dark fw-bold">{{ $selectedProyecto->titulo }}</h5>
+                        </div>
+                    </div>
+
+                    {{-- Nombre comercial --}}
+                    @if($selectedProyecto->nombre_comercial)
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Nombre Comercial</label>
+                            <div class="mt-2">
+                                <span class="badge bg-success fs-6 px-3 py-2">{{ $selectedProyecto->nombre_comercial }}</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Descripción --}}
+                    @if($selectedProyecto->descripcion)
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Descripción</label>
+                            <div class="mt-2">
+                                <div class="bg-light p-3 rounded" style="border-left: 4px solid #667eea;">
+                                    {{ $selectedProyecto->descripcion }}
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Información adicional en grid --}}
+                    <div class="row">
+                        @if($selectedProyecto->escuela)
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Escuela</label>
+                                <div class="mt-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-university text-info me-2"></i>
+                                        <span class="fw-medium">{{ $selectedProyecto->escuela->nombre }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($selectedProyecto->fecha_inicio)
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Fecha de Inicio</label>
+                                <div class="mt-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                        <span class="fw-medium">{{ \Carbon\Carbon::parse($selectedProyecto->fecha_inicio)->format('d/m/Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($selectedProyecto->fecha_fin)
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Fecha de Fin</label>
+                                <div class="mt-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calendar-check text-success me-2"></i>
+                                        <span class="fw-medium">{{ \Carbon\Carbon::parse($selectedProyecto->fecha_fin)->format('d/m/Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($selectedProyecto->presupuesto)
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Presupuesto</label>
+                                <div class="mt-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-dollar-sign text-warning me-2"></i>
+                                        <span class="fw-bold text-success fs-5">S/. {{ number_format($selectedProyecto->presupuesto, 2) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalVer">
+                        <i class="fas fa-times me-2"></i>
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn-custom btn-primary-custom" wire:click="editarProyecto({{ $selectedProyecto->id_proyecto }})">
+                        <i class="fas fa-edit me-2"></i>
+                        Editar Proyecto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+{{-- MODAL PARA CREAR --}}
+@if($showCreateModal)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i>
+                        Nuevo Proyecto de Innovación
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert-custom">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle alert-icon"></i>
                             <div>
-                                <h6 class="alert-heading mb-1">Funcionalidad en desarrollo</h6>
+                                <h6 class="alert-heading">Funcionalidad en desarrollo</h6>
                                 <p class="mb-0">El formulario para crear nuevos proyectos estará disponible próximamente.</p>
                             </div>
                         </div>
-                        
-                        <div class="text-center py-4">
-                            <i class="fas fa-cogs text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
-                            <h6 class="mt-3 text-muted">Formulario de creación próximamente</h6>
-                        </div>
                     </div>
-                    <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-secondary btn-lg px-4" wire:click="cerrarModalCrear">
-                            <i class="fas fa-times me-2"></i>
-                            Cerrar
-                        </button>
+                    
+                    <div class="development-section">
+                        <i class="fas fa-cogs development-icon"></i>
+                        <h6 class="development-text">Formulario de creación próximamente</h6>
                     </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalCrear">
+                        <i class="fas fa-times me-2"></i>
+                        Cerrar
+                    </button>
                 </div>
             </div>
         </div>
-    @endif
+    </div>
+@endif
 
-    {{-- MODAL PARA EDITAR --}}
-    @if($showEditModal && $selectedProyecto)
-        <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-edit me-3"></i>
-                            Editar Proyecto
-                        </h5>
-                        <button type="button" class="btn-close" wire:click="cerrarModalEditar"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="alert alert-warning d-flex align-items-center" style="border-left: 4px solid var(--warning-color);">
-                            <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+{{-- MODAL PARA EDITAR --}}
+@if($showEditModal && $selectedProyecto)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit"></i>
+                        Editar Proyecto
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert-custom warning">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-exclamation-triangle alert-icon"></i>
                             <div>
-                                <h6 class="alert-heading mb-1">Funcionalidad en desarrollo</h6>
+                                <h6 class="alert-heading">Funcionalidad en desarrollo</h6>
                                 <p class="mb-0">El formulario para editar proyectos estará disponible próximamente.</p>
                             </div>
                         </div>
-                        
-                        <div class="bg-light p-4 rounded">
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-project-diagram text-primary me-3 fs-4"></i>
-                                <div>
-                                    <h6 class="mb-1">Proyecto seleccionado:</h6>
-                                    <strong class="text-dark">{{ $selectedProyecto->titulo }}</strong>
-                                </div>
+                    </div>
+                    
+                    <div class="project-info">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-project-diagram project-icon"></i>
+                            <div>
+                                <h6>Proyecto seleccionado:</h6>
+                                <strong>{{ $selectedProyecto->titulo }}</strong>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-secondary btn-lg px-4" wire:click="cerrarModalEditar">
-                            <i class="fas fa-times me-2"></i>
-                            Cerrar
-                        </button>
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalEditar">
+                        <i class="fas fa-times me-2"></i>
+                        Cerrar
+                    </button>
                 </div>
             </div>
         </div>
-    @endif
-</div>
+    </div>
+@endif
+
 
 {{-- Scripts para el componente --}}
 @script
