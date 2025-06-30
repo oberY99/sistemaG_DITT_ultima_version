@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Middleware\CheckRole; // Añadido
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\DashboardController;
@@ -60,25 +59,6 @@ Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->na
 Route::get('/registro-proyecto', [ProyectoController::class, 'create'])->name('proyecto.registro');
 Route::post('/registro-proyecto', [ProyectoController::class, 'store'])->name('proyecto.store');
 
-// Ruta requerida por las vistas
-Route::get('/proyectos/innovacion', function () {
-    return view('proyectos.innovacion');
-})->name('proyectos.innovacion');
-
-// Nueva ruta para Proyectos de Innovación
-Route::get('/proyectos-innovacion-content', function () {
-    $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-        ->where('activo', true)
-        ->orderBy('created_at', 'desc')
-        ->get();
-    return view('proyectos-innovacion-page', compact('proyectos'))->render();
-})->name('proyectos.innovacion.content');
-
-// Ruta requerida por las vistas
-Route::get('/reportes/analytics', function () {
-    return view('reportes.analytics');
-})->name('reportes.analytics');
-
 // Rutas públicas de vinculación
 Route::get('/proyecto/{id}/vinculacion', [VinculacionController::class, 'create'])->name('vinculacion.create');
 Route::post('/proyecto/{id}/vinculacion', [VinculacionController::class, 'store'])->name('vinculacion.store');
@@ -90,7 +70,7 @@ Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registro
 // RUTAS PROTEGIDAS (Requieren autenticación)
 // ============================================================================
 
-// Fuera del grupo middleware
+// Ruta de inicio (solo requiere autenticación)
 Route::get('/inicio', function () {
     $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
     $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
@@ -99,10 +79,49 @@ Route::get('/inicio', function () {
         ->limit(10)
         ->get();
     return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
-})->name('inicio');
+})->name('inicio')->middleware('auth');
 
-// Resto del grupo con middleware
-Route::middleware(['auth', 'role'])->group(function () {
+// ✅ RUTAS PRINCIPALES SOLO CON AUTH (SIN ROLE) ✅
+Route::middleware(['auth'])->group(function () {
+    
+    // Ruta requerida por las vistas - PROYECTOS INNOVACIÓN
+    Route::get('/proyectos/innovacion', function () {
+        return view('proyectos.innovacion');
+    })->name('proyectos.innovacion');
+
+    // ✅ RUTA PARA SUBVENCIONES DE PROYECTOS ✅
+    Route::get('/proyectos/subvenciones', function () {
+        return view('proyectos.subvenciones');
+    })->name('proyectos.subvenciones');
+
+    // Nueva ruta para Proyectos de Innovación
+    Route::get('/proyectos-innovacion-content', function () {
+        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+            ->where('activo', true)
+            ->orderBy('created_at', 'desc')
+            ->get();
+        return view('proyectos-innovacion-page', compact('proyectos'))->render();
+    })->name('proyectos.innovacion.content');
+
+    // ✅ RUTA PARA CONTENIDO DE SUBVENCIONES ✅
+    Route::get('/subvenciones-content', function () {
+        try {
+            $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
+                ->where('activo', true)
+                ->orderBy('created_at', 'desc')
+                ->get();
+            return view('proyectos.subvenciones', compact('subvenciones'))->render();
+        } catch (\Exception $e) {
+            // Si no existe el modelo aún, devolver vista vacía
+            return view('proyectos.subvenciones')->render();
+        }
+    })->name('proyectos.subvenciones.content');
+
+    // Ruta requerida por las vistas
+    Route::get('/reportes/analytics', function () {
+        return view('reportes.analytics');
+    })->name('reportes.analytics');
+
     // Ruta de compatibilidad para dashboard
     Route::get('/dashboard', function () {
         return redirect('/inicio');
@@ -251,6 +270,45 @@ Route::middleware(['auth', 'role'])->group(function () {
         });
     });
 
+    // ✅ API PARA SUBVENCIONES ✅
+    Route::prefix('api/subvenciones')->group(function () {
+        // Obtener todas las subvenciones
+        Route::get('/', function() {
+            try {
+                $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
+                    ->where('activo', true)
+                    ->orderBy('created_at', 'desc')
+                    ->paginate(10);
+
+                return response()->json([
+                    'success' => true,
+                    'subvenciones' => $subvenciones
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener subvenciones'
+                ], 500);
+            }
+        });
+
+        // Estadísticas de subvenciones
+        Route::get('/estadisticas', function() {
+            try {
+                $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
+                return response()->json([
+                    'success' => true,
+                    'estadisticas' => $estadisticas
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener estadísticas'
+                ], 500);
+            }
+        });
+    });
+
     // ===============================
     // RUTAS AJAX PARA CONTENIDO
     // ===============================
@@ -271,6 +329,16 @@ Route::middleware(['auth', 'role'])->group(function () {
         return view('components.presupuestos-tabla', compact('proyectos'))->render();
     });
 
+    // ✅ CONTENIDO DE SUBVENCIONES-TABLA ✅
+    Route::get('/subvenciones-tabla', function () {
+        try {
+            $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])->where('activo', true)->get();
+            return view('components.subvenciones-tabla', compact('subvenciones'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar subvenciones'], 500);
+        }
+    });
+
     // Contenido de inicio
     Route::get('/inicio-content', function () {
         $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
@@ -280,7 +348,7 @@ Route::middleware(['auth', 'role'])->group(function () {
             ->limit(10)
             ->get();
 
-        return view('inicio', compact('proyectosCount', 'proyectos'))->render(); // Corregido 'proyectosRecientes' a 'proyectos'
+        return view('inicio', compact('proyectosCount', 'proyectos'))->render();
     });
 
     // Contenido de proyectos
@@ -304,18 +372,29 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/dashboard-form-vinculacion', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'create']);
     Route::get('/dashboard-form-vinculacion/{proyecto_id}', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'edit']);
     Route::patch('/dashboard-vinculacion/{proyecto_id}', [\App\Http\Controllers\VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
-});
 
-// ============================================================================
-// RUTAS ADICIONALES FUERA DE AUTH
-// ============================================================================
-
-Route::middleware(['auth', 'role'])->group(function () { // Añadido 'role' middleware
+    // ===============================
+    // RUTAS ADICIONALES PROTEGIDAS
+    // ===============================
+    
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
-});
 
-// Ruta de prueba para vinculación
-Route::get('/probar-vinculacion', function () {
-    $proyecto = \App\Models\Proyecto::first();
-    return view('proyectos.test-vinculacion', compact('proyecto'));
+    // ✅ RUTAS DE PRUEBA ✅
+    Route::get('/probar-vinculacion', function () {
+        $proyecto = \App\Models\Proyecto::first();
+        return view('proyectos.test-vinculacion', compact('proyecto'));
+    });
+
+    Route::get('/probar-subvenciones', function () {
+        try {
+            $subvenciones = \App\Models\Subvenciones::with('proyecto')->take(5)->get();
+            $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
+            return view('proyectos.test-subvenciones', compact('subvenciones', 'estadisticas'));
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Error al probar subvenciones: ' . $e->getMessage(),
+                'message' => 'Posiblemente el modelo Subvenciones no existe aún.'
+            ]);
+        }
+    });
 });

@@ -139,7 +139,7 @@
                                 <i class="fas fa-rocket"></i>
                                 Proyectos de Innovación
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('semilleros-innovacion')">
+                            <a href="{{ route('proyectos.subvenciones') }}" class="submenu-item">
                                 <i class="fas fa-seedling"></i>
                                 Proyectos Subvencionados
                             </a>
