@@ -209,14 +209,16 @@
 
 .table-responsive {
     border-radius: var(--border-radius);
-    overflow: hidden;
+    overflow-x: auto; /* Agrega scroll horizontal cuando sea necesario */
     box-shadow: var(--shadow-lg);
     margin-bottom: 1.5rem;
+    -webkit-overflow-scrolling: touch; /* Mejora el scroll en dispositivos móviles */
 }
 
 .table {
     margin: 0;
     font-size: 0.95rem;
+    min-width: 100%; /* Asegura que la tabla ocupe el ancho completo */
 }
 
 .table th {
