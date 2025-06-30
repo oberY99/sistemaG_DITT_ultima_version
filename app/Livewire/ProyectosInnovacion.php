@@ -11,13 +11,12 @@ class ProyectosInnovacion extends Component
 {
     use WithPagination;
 
-    // Propiedades de búsqueda y filtrado
     public $search = '';
     public $perPage = 10;
     public $sortField = 'created_at';
     public $sortDirection = 'desc';
-
-    // Propiedades para modales (reintroducidas)
+    
+    // Propiedades para modales
     public $showViewModal = false;
     public $showEditModal = false;
     public $showCreateModal = false;
@@ -25,18 +24,21 @@ class ProyectosInnovacion extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    protected $listeners = [
-        'mostrarDetallesProyecto' => 'verDetalles',
-        'editarProyecto' => 'editarProyecto',
-        'eliminarProyecto' => 'eliminarProyecto'
-    ];
-
-    public function updatedSearch()
+    // ✅ AGREGAR MÉTODOS DISPONIBLES PARA DEBUG
+    public function getListeners()
     {
-        $this->resetPage();
+        return [
+            'refreshComponent' => '$refresh',
+        ];
     }
 
-    public function updatedPerPage()
+    public function mount()
+    {
+        // Debug: verificar que el componente se carga
+        logger('ProyectosInnovacion mounted successfully');
+    }
+
+    public function updatingSearch()
     {
         $this->resetPage();
     }
@@ -49,95 +51,224 @@ class ProyectosInnovacion extends Component
             $this->sortDirection = 'asc';
         }
         $this->sortField = $field;
-        $this->resetPage();
     }
 
     public function render()
     {
-        $proyectos = Proyecto::query()
-            ->where('id_fase', 1) // Solo proyectos de innovación
-            ->when($this->search, function (Builder $query) {
-                $query->where(function ($q) {
-                    $q->where('titulo', 'like', '%' . $this->search . '%')
-                      ->orWhere('codigo', 'like', '%' . $this->search . '%')
-                      ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
-                      ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-                });
-            })
-            ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate($this->perPage);
+        try {
+            $proyectos = Proyecto::query()
+                ->with(['escuela', 'estadoProyecto'])
+                ->where('activo', true) // Proyectos activos primero
+                ->when($this->search, function (Builder $query) {
+                    $query->where(function ($q) {
+                        $q->where('titulo', 'like', '%' . $this->search . '%')
+                          ->orWhere('codigo', 'like', '%' . $this->search . '%')
+                          ->orWhere('nombre_comercial', 'like', '%' . $this->search . '%')
+                          ->orWhere('descripcion', 'like', '%' . $this->search . '%');
+                    });
+                })
+                ->orderBy($this->sortField, $this->sortDirection)
+                ->paginate($this->perPage);
 
-        return view('livewire.proyectos-innovacion', compact('proyectos'));
+            logger('Proyectos cargados: ' . $proyectos->count());
+            
+            return view('livewire.proyectos-innovacion', compact('proyectos'));
+        } catch (\Exception $e) {
+            logger('Error en render: ' . $e->getMessage());
+            
+            // Retornar vista con datos vacíos en caso de error
+            $proyectos = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $this->perPage);
+            return view('livewire.proyectos-innovacion', compact('proyectos'));
+        }
     }
 
-    public function verDetalles($proyectoId)
+    // ✅ MÉTODO PRINCIPAL: verProyecto
+    public function verProyecto($proyectoId)
     {
+        logger('verProyecto called with ID: ' . $proyectoId);
+        
         try {
-            $this->selectedProyecto = Proyecto::findOrFail($proyectoId);
+            $this->selectedProyecto = Proyecto::with(['escuela', 'estadoProyecto'])
+                ->where('id_proyecto', $proyectoId)
+                ->first();
+            
+            if (!$this->selectedProyecto) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Proyecto no encontrado con ID: ' . $proyectoId
+                ]);
+                return;
+            }
+            
             $this->showViewModal = true;
-            $this->dispatch('modal-opened');
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Proyecto cargado: ' . $this->selectedProyecto->titulo
+            ]);
+            
+            logger('Proyecto cargado exitosamente: ' . $this->selectedProyecto->titulo);
+            
         } catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'No se pudo cargar el proyecto.']);
+            logger('Error en verProyecto: ' . $e->getMessage());
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al cargar el proyecto: ' . $e->getMessage()
+            ]);
         }
+    }
+
+    // ✅ MÉTODO: editarProyecto
+    public function editarProyecto($proyectoId = null)
+    {
+        logger('editarProyecto called with ID: ' . $proyectoId);
+        
+        if (!$proyectoId) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'ID de proyecto no válido'
+            ]);
+            return;
+        }
+
+        try {
+            $this->selectedProyecto = Proyecto::where('id_proyecto', $proyectoId)
+                ->first();
+            
+            if (!$this->selectedProyecto) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Proyecto no encontrado'
+                ]);
+                return;
+            }
+            
+            $this->showEditModal = true;
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Modo edición activado para: ' . $this->selectedProyecto->titulo
+            ]);
+            
+        } catch (\Exception $e) {
+            logger('Error en editarProyecto: ' . $e->getMessage());
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    // ✅ MÉTODO: eliminarProyecto
+    public function eliminarProyecto($proyectoId)
+    {
+        logger('eliminarProyecto called with ID: ' . $proyectoId);
+        
+        try {
+            $proyecto = Proyecto::where('id_proyecto', $proyectoId)
+                ->first();
+            
+            if (!$proyecto) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Proyecto no encontrado'
+                ]);
+                return;
+            }
+            
+            // Desactivar en lugar de eliminar
+            $proyecto->activo = false;
+            $proyecto->save();
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Proyecto desactivado: ' . $proyecto->titulo
+            ]);
+            
+            // Refrescar la vista
+            $this->render();
+            
+        } catch (\Exception $e) {
+            logger('Error en eliminarProyecto: ' . $e->getMessage());
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al eliminar: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    // ✅ MÉTODOS DE MODALES
+    public function abrirModalCrear()
+    {
+        logger('abrirModalCrear called');
+        $this->showCreateModal = true;
+        $this->selectedProyecto = null;
+        $this->dispatch('modal-opened');
     }
 
     public function cerrarModalVer()
     {
+        logger('cerrarModalVer called');
         $this->showViewModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
-    }
-
-    public function editarProyecto($proyectoId)
-    {
-        try {
-            $this->selectedProyecto = Proyecto::findOrFail($proyectoId);
-            $this->showEditModal = true;
-            $this->dispatch('modal-opened');
-            $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Funcionalidad de edición en desarrollo']);
-        } catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'No se pudo cargar el proyecto para editar.']);
-        }
-    }
-
-    public function cerrarModalEditar()
-    {
-        $this->showEditModal = false;
-        $this->selectedProyecto = null;
-        $this->dispatch('modal-closed');
-    }
-
-    public function abrirModalCrear()
-    {
-        $this->showCreateModal = true;
-        $this->dispatch('modal-opened');
-        $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Modal de creación abierto (funcionalidad en desarrollo)']);
     }
 
     public function cerrarModalCrear()
     {
+        logger('cerrarModalCrear called');
         $this->showCreateModal = false;
-        $this->dispatch('modal-closed');
-    }
-
-    public function eliminarProyecto($proyectoId)
-    {
-        try {
-            $proyecto = Proyecto::findOrFail($proyectoId);
-            $proyecto->delete();
-            $this->dispatch('proyecto-eliminado', ['mensaje' => 'Proyecto eliminado correctamente']);
-            $this->resetPage();
-        } catch (\Exception $e) {
-            $this->dispatch('error', 'No se pudo eliminar el proyecto.');
-        }
-    }
-
-    public function cerrarTodosLosModales()
-    {
-        $this->showCreateModal = false;
-        $this->showEditModal = false;
-        $this->showViewModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
+    }
+
+    public function cerrarModalEditar()
+    {
+        logger('cerrarModalEditar called');
+        $this->showEditModal = false;
+        $this->selectedProyecto = null;
+        $this->dispatch('modal-closed');
+    }
+
+    public function limpiarBusqueda()
+    {
+        $this->search = '';
+        $this->resetPage();
+    }
+
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
+    // ✅ MÉTODO DE PRUEBA
+    public function testMethod()
+    {
+        logger('testMethod called - Component is working!');
+        
+        $this->dispatch('mostrar-alerta', [
+            'tipo' => 'success',
+            'mensaje' => 'Componente funcionando correctamente!'
+        ]);
+    }
+
+    // ✅ VERIFICAR QUE LOS MÉTODOS ESTÉN DISPONIBLES
+    public function getMethods()
+    {
+        $reflection = new \ReflectionClass($this);
+        $methods = [];
+        
+        foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            if ($method->class === static::class && !str_starts_with($method->name, '__')) {
+                $methods[] = $method->name;
+            }
+        }
+        
+        logger('Métodos disponibles: ' . implode(', ', $methods));
+        
+        return $methods;
     }
 }
