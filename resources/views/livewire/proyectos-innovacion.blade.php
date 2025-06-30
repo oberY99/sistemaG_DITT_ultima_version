@@ -48,7 +48,7 @@
     </div>
 
     {{-- Tabla de proyectos con mejor diseño --}}
-    <div class="table-section">
+    <!--<div class="table-section">-->
         <div class="table-responsive">
             <table class="table mb-0">
                 <thead>
@@ -197,7 +197,7 @@
             
         </div>
           
-    </div>
+    <!--</div>-->
   
 
     {{-- Paginación mejorada --}}
