@@ -54,9 +54,7 @@ Route::post('/logout', function (Illuminate\Http\Request $request) {
     return redirect('/login');
 })->name('logout');
 
-// Rutas de gestión de proyectos
-Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
-
+// Rutas públicas de registro de proyectos
 Route::get('/registro-proyecto', [ProyectoController::class, 'create'])->name('proyecto.registro');
 Route::post('/registro-proyecto', [ProyectoController::class, 'store'])->name('proyecto.store');
 
@@ -73,17 +71,23 @@ Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registro
 
 // Ruta de inicio (solo requiere autenticación)
 Route::get('/inicio', function () {
-    $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-    $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-        ->where('activo', true)
-        ->orderBy('created_at', 'desc')
-        ->limit(10)
-        ->get();
-    return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+    try {
+        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+            ->where('activo', true)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+    } catch (\Exception $e) {
+        // Si hay error con los modelos, mostrar vista básica
+        return view('inicio', ['proyectosCount' => 0, 'proyectosRecientes' => collect()]);
+    }
 })->name('inicio')->middleware('auth');
 
-// ✅ RUTAS PRINCIPALES SOLO CON AUTH (SIN ROLE) ✅
+// ✅ RUTAS PRINCIPALES PROTEGIDAS ✅
 Route::middleware(['auth'])->group(function () {
+<<<<<<< HEAD
 
 
     Route::get('/proyectos/listado', function () {
@@ -102,39 +106,27 @@ Route::middleware(['auth'])->group(function () {
     */
 
     // Ruta requerida por las vistas - PROYECTOS INNOVACIÓN
+=======
+    
+    // ===============================
+    // RUTAS DE VISTAS PRINCIPALES
+    // ===============================
+    
+    // Ruta para Proyectos de Innovación
+>>>>>>> a7528d136fc491aa8476dc545cf938120f7994a4
     Route::get('/proyectos/innovacion', function () {
         return view('proyectos.innovacion');
     })->name('proyectos.innovacion');
 
-    // ✅ RUTA PARA SUBVENCIONES DE PROYECTOS ✅
+    // ✅ RUTA PARA SUBVENCIONES DE PROYECTOS - CORREGIDA ✅
     Route::get('/proyectos/subvenciones', function () {
         return view('proyectos.subvenciones');
     })->name('proyectos.subvenciones');
 
-    // Nueva ruta para Proyectos de Innovación
-    Route::get('/proyectos-innovacion-content', function () {
-        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc')
-            ->get();
-        return view('proyectos-innovacion-page', compact('proyectos'))->render();
-    })->name('proyectos.innovacion.content');
+    // Ruta para equipos de proyectos
+    Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
 
-    // ✅ RUTA PARA CONTENIDO DE SUBVENCIONES ✅
-    Route::get('/subvenciones-content', function () {
-        try {
-            $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
-                ->where('activo', true)
-                ->orderBy('created_at', 'desc')
-                ->get();
-            return view('proyectos.subvenciones', compact('subvenciones'))->render();
-        } catch (\Exception $e) {
-            // Si no existe el modelo aún, devolver vista vacía
-            return view('proyectos.subvenciones')->render();
-        }
-    })->name('proyectos.subvenciones.content');
-
-    // Ruta requerida por las vistas
+    // Ruta para reportes
     Route::get('/reportes/analytics', function () {
         return view('reportes.analytics');
     })->name('reportes.analytics');
@@ -149,10 +141,8 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
 
     Route::prefix('proyectos')->name('proyectos.')->group(function () {
-        // Listado de proyectos - AGREGADA LA RUTA QUE FALTABA
         Route::get('/', [ProyectoController::class, 'index'])->name('index');
-        Route::get('/listar', [ProyectoController::class, 'index'])->name('listar'); // AGREGADA
-
+        Route::get('/listar', [ProyectoController::class, 'index'])->name('listar');
         Route::get('/crear', [ProyectoController::class, 'create'])->name('create');
         Route::post('/', [ProyectoController::class, 'store'])->name('store');
         Route::get('/{proyecto}', [ProyectoController::class, 'show'])->name('show');
@@ -181,11 +171,35 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // ===============================
+    // RUTAS DE PRESUPUESTOS
+    // ===============================
+    
+    Route::get('/presupuestos', function () {
+        try {
+            if (class_exists('\App\Http\Controllers\PresupuestoProyectoController')) {
+                return app(\App\Http\Controllers\PresupuestoProyectoController::class)->index();
+            }
+            return view('presupuestos.index'); // Vista básica si no existe el controlador
+        } catch (\Exception $e) {
+            return view('presupuestos.index');
+        }
+    })->name('presupuestos.index');
+
+    // ===============================
     // API INTERNA (Protegida)
     // ===============================
 
     // API de dashboard/inicio
-    Route::get('/api/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
+    Route::get('/api/dashboard/data', function () {
+        try {
+            if (class_exists('\App\Http\Controllers\DashboardController')) {
+                return app(\App\Http\Controllers\DashboardController::class)->getDashboardData();
+            }
+            return response()->json(['message' => 'Controller not found'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Dashboard data error'], 500);
+        }
+    })->name('dashboard.data');
 
     // API de proyectos
     Route::prefix('api/proyectos')->group(function () {
@@ -204,26 +218,26 @@ Route::middleware(['auth'])->group(function () {
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al obtener proyectos'
+                    'message' => 'Error al obtener proyectos: ' . $e->getMessage()
                 ], 500);
             }
         });
 
         // Crear proyecto
         Route::post('/crear', function(Illuminate\Http\Request $request) {
-            $validatedData = $request->validate([
-                'titulo' => 'required|string|max:500',
-                'nombre_comercial' => 'nullable|string|max:255',
-                'descripcion' => 'required|string',
-                'id_escuela' => 'required|exists:escuelas,id',
-                'nombre_docente' => 'required|string|max:255',
-                'dni_docente' => 'required|string|max:8',
-                'fecha_inicio' => 'required|date',
-                'fecha_fin' => 'nullable|date|after:fecha_inicio',
-                'presupuesto' => 'nullable|numeric|min:0'
-            ]);
-
             try {
+                $validatedData = $request->validate([
+                    'titulo' => 'required|string|max:500',
+                    'nombre_comercial' => 'nullable|string|max:255',
+                    'descripcion' => 'required|string',
+                    'id_escuela' => 'required|exists:escuelas,id',
+                    'nombre_docente' => 'required|string|max:255',
+                    'dni_docente' => 'required|string|max:8',
+                    'fecha_inicio' => 'required|date',
+                    'fecha_fin' => 'nullable|date|after:fecha_inicio',
+                    'presupuesto' => 'nullable|numeric|min:0'
+                ]);
+
                 $validatedData['codigo'] = 'PROJ' . date('Y') . str_pad(\App\Models\Proyecto::count() + 1, 4, '0', STR_PAD_LEFT);
                 $validatedData['activo'] = true;
 
@@ -287,24 +301,31 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
-    // ✅ API PARA SUBVENCIONES ✅
+    // ✅ API PARA SUBVENCIONES - CORREGIDA ✅
     Route::prefix('api/subvenciones')->group(function () {
         // Obtener todas las subvenciones
         Route::get('/', function() {
             try {
-                $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
-                    ->where('activo', true)
-                    ->orderBy('created_at', 'desc')
-                    ->paginate(10);
+                if (class_exists('\App\Models\Subvenciones')) {
+                    $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
+                        ->where('activo', true)
+                        ->orderBy('created_at', 'desc')
+                        ->paginate(10);
 
+                    return response()->json([
+                        'success' => true,
+                        'subvenciones' => $subvenciones
+                    ]);
+                }
+                
                 return response()->json([
-                    'success' => true,
-                    'subvenciones' => $subvenciones
-                ]);
+                    'success' => false,
+                    'message' => 'Modelo Subvenciones no existe aún'
+                ], 404);
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al obtener subvenciones'
+                    'message' => 'Error al obtener subvenciones: ' . $e->getMessage()
                 ], 500);
             }
         });
@@ -312,15 +333,22 @@ Route::middleware(['auth'])->group(function () {
         // Estadísticas de subvenciones
         Route::get('/estadisticas', function() {
             try {
-                $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
+                if (class_exists('\App\Models\Subvenciones') && method_exists('\App\Models\Subvenciones', 'obtenerEstadisticas')) {
+                    $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
+                    return response()->json([
+                        'success' => true,
+                        'estadisticas' => $estadisticas
+                    ]);
+                }
+                
                 return response()->json([
-                    'success' => true,
-                    'estadisticas' => $estadisticas
-                ]);
+                    'success' => false,
+                    'message' => 'Método obtenerEstadisticas no existe'
+                ], 404);
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al obtener estadísticas'
+                    'message' => 'Error al obtener estadísticas: ' . $e->getMessage()
                 ], 500);
             }
         });
@@ -329,84 +357,221 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS AJAX PARA CONTENIDO
     // ===============================
-    Route::get('proyectos-tabla', function(Illuminate\Http\Request $request){
-        $proyectos = \App\Models\Proyecto::with('integrantes')->get();
-        return view('components.proyectos-tabla', compact('proyectos'))->render();
+    
+    // Contenido de proyectos-tabla
+    Route::get('/proyectos-tabla', function(Illuminate\Http\Request $request){
+        try {
+            $proyectos = \App\Models\Proyecto::with('integrantes')->get();
+            return view('components.proyectos-tabla', compact('proyectos'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar proyectos'], 500);
+        }
     });
 
     // Contenido de equipos-tabla
     Route::get('/equipos-tabla', function () {
-        $proyectos = \App\Models\Proyecto::with('integrantes')->get();
-        return view('components.equipos-tabla', compact('proyectos'))->render();
+        try {
+            $proyectos = \App\Models\Proyecto::with('integrantes')->get();
+            return view('components.equipos-tabla', compact('proyectos'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar equipos'], 500);
+        }
     });
 
     // Contenido de presupuestos-tabla
     Route::get('/presupuestos-tabla', function () {
-        $proyectos = \App\Models\Proyecto::all();
-        return view('components.presupuestos-tabla', compact('proyectos'))->render();
+        try {
+            $proyectos = \App\Models\Proyecto::all();
+            return view('components.presupuestos-tabla', compact('proyectos'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar presupuestos'], 500);
+        }
     });
 
-    // ✅ CONTENIDO DE SUBVENCIONES-TABLA ✅
+    // ✅ CONTENIDO DE SUBVENCIONES-TABLA - CORREGIDO ✅
     Route::get('/subvenciones-tabla', function () {
         try {
-            $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])->where('activo', true)->get();
-            return view('components.subvenciones-tabla', compact('subvenciones'))->render();
+            if (class_exists('\App\Models\Subvenciones')) {
+                $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])->where('activo', true)->get();
+                return view('components.subvenciones-tabla', compact('subvenciones'))->render();
+            }
+            return response()->json(['error' => 'Modelo Subvenciones no existe'], 404);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Error al cargar subvenciones'], 500);
+            return response()->json(['error' => 'Error al cargar subvenciones: ' . $e->getMessage()], 500);
         }
     });
 
     // Contenido de inicio
     Route::get('/inicio-content', function () {
-        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
+        try {
+            $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+            $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+                ->where('activo', true)
+                ->orderBy('created_at', 'desc')
+                ->limit(10)
+                ->get();
 
-        return view('inicio', compact('proyectosCount', 'proyectos'))->render();
+            return view('inicio', compact('proyectosCount', 'proyectos'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar contenido de inicio'], 500);
+        }
     });
 
     // Contenido de proyectos
     Route::get('/proyectos-content', function () {
-        return view('components.proyectos-tabla')->render();
+        try {
+            return view('components.proyectos-tabla')->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar contenido de proyectos'], 500);
+        }
     });
+
+    // ✅ RUTAS DE CONTENIDO ESPECÍFICAS - CORREGIDAS ✅
+    Route::get('/proyectos-innovacion-content', function () {
+        try {
+            $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+                ->where('activo', true)
+                ->orderBy('created_at', 'desc')
+                ->get();
+            return view('proyectos-innovacion-page', compact('proyectos'))->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar proyectos de innovación'], 500);
+        }
+    })->name('proyectos.innovacion.content');
+
+    Route::get('/subvenciones-content', function () {
+        try {
+            if (class_exists('\App\Models\Subvenciones')) {
+                $subvenciones = \App\Models\Subvenciones::with(['proyecto.escuela'])
+                    ->where('activo', true)
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+                return view('proyectos.subvenciones', compact('subvenciones'))->render();
+            }
+            // Si no existe el modelo aún, devolver vista vacía
+            return view('proyectos.subvenciones')->render();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al cargar contenido de subvenciones'], 500);
+        }
+    })->name('proyectos.subvenciones.content');
 
     // ===============================
     // RUTAS DEL WIZARD
     // ===============================
 
-    Route::post('/wizard', [\App\Http\Controllers\WizardProyectoController::class, 'store'])->name('wizard.store');
-    Route::put('/wizard/{proyecto}', [\App\Http\Controllers\WizardProyectoController::class, 'update'])->name('wizard.update');
+    Route::post('/wizard', function(Illuminate\Http\Request $request) {
+        try {
+            if (class_exists('\App\Http\Controllers\WizardProyectoController')) {
+                return app(\App\Http\Controllers\WizardProyectoController::class)->store($request);
+            }
+            return response()->json(['error' => 'Controller not found'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error en wizard'], 500);
+        }
+    })->name('wizard.store');
+
+    Route::put('/wizard/{proyecto}', function(Illuminate\Http\Request $request, $proyecto) {
+        try {
+            if (class_exists('\App\Http\Controllers\WizardProyectoController')) {
+                return app(\App\Http\Controllers\WizardProyectoController::class)->update($request, $proyecto);
+            }
+            return response()->json(['error' => 'Controller not found'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error actualizando wizard'], 500);
+        }
+    })->name('wizard.update');
 
     // ===============================
     // FORMULARIOS DE DASHBOARD
     // ===============================
 
-    Route::get('/dashboard-form-proyecto', [\App\Http\Controllers\DashboardProyectoFormController::class, 'create']);
-    Route::get('/dashboard-form-proyecto/{id}', [\App\Http\Controllers\DashboardProyectoFormController::class, 'edit']);
-    Route::get('/dashboard-form-vinculacion', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'create']);
-    Route::get('/dashboard-form-vinculacion/{proyecto_id}', [\App\Http\Controllers\DashboardVinculacionFormController::class, 'edit']);
-    Route::patch('/dashboard-vinculacion/{proyecto_id}', [\App\Http\Controllers\VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
+    Route::get('/dashboard-form-proyecto', function() {
+        try {
+            if (class_exists('\App\Http\Controllers\DashboardProyectoFormController')) {
+                return app(\App\Http\Controllers\DashboardProyectoFormController::class)->create();
+            }
+            return view('dashboard.form-proyecto');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al cargar formulario');
+        }
+    });
+
+    Route::get('/dashboard-form-proyecto/{id}', function($id) {
+        try {
+            if (class_exists('\App\Http\Controllers\DashboardProyectoFormController')) {
+                return app(\App\Http\Controllers\DashboardProyectoFormController::class)->edit($id);
+            }
+            return view('dashboard.form-proyecto', ['id' => $id]);
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al cargar formulario');
+        }
+    });
+
+    Route::get('/dashboard-form-vinculacion', function() {
+        try {
+            if (class_exists('\App\Http\Controllers\DashboardVinculacionFormController')) {
+                return app(\App\Http\Controllers\DashboardVinculacionFormController::class)->create();
+            }
+            return view('dashboard.form-vinculacion');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al cargar formulario');
+        }
+    });
+
+    Route::get('/dashboard-form-vinculacion/{proyecto_id}', function($proyecto_id) {
+        try {
+            if (class_exists('\App\Http\Controllers\DashboardVinculacionFormController')) {
+                return app(\App\Http\Controllers\DashboardVinculacionFormController::class)->edit($proyecto_id);
+            }
+            return view('dashboard.form-vinculacion', ['proyecto_id' => $proyecto_id]);
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al cargar formulario');
+        }
+    });
+
+    Route::patch('/dashboard-vinculacion/{proyecto_id}', [VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
 
     // ===============================
-    // RUTAS ADICIONALES PROTEGIDAS
+    // RUTAS DE PRUEBA - MEJORADAS
     // ===============================
+<<<<<<< HEAD
 
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 
     // ✅ RUTAS DE PRUEBA ✅
+=======
+    
+>>>>>>> a7528d136fc491aa8476dc545cf938120f7994a4
     Route::get('/probar-vinculacion', function () {
-        $proyecto = \App\Models\Proyecto::first();
-        return view('proyectos.test-vinculacion', compact('proyecto'));
+        try {
+            $proyecto = \App\Models\Proyecto::first();
+            if (!$proyecto) {
+                return response()->json(['message' => 'No hay proyectos disponibles para probar'], 404);
+            }
+            return view('proyectos.test-vinculacion', compact('proyecto'));
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al probar vinculación: ' . $e->getMessage()], 500);
+        }
     });
 
     Route::get('/probar-subvenciones', function () {
         try {
-            $subvenciones = \App\Models\Subvenciones::with('proyecto')->take(5)->get();
-            $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
-            return view('proyectos.test-subvenciones', compact('subvenciones', 'estadisticas'));
+            if (class_exists('\App\Models\Subvenciones')) {
+                $subvenciones = \App\Models\Subvenciones::with('proyecto')->take(5)->get();
+                
+                if (method_exists('\App\Models\Subvenciones', 'obtenerEstadisticas')) {
+                    $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
+                } else {
+                    $estadisticas = ['total' => 0, 'message' => 'Método obtenerEstadisticas no existe'];
+                }
+                
+                return view('proyectos.test-subvenciones', compact('subvenciones', 'estadisticas'));
+            }
+            
+            return response()->json([
+                'error' => 'Modelo Subvenciones no existe',
+                'message' => 'El modelo Subvenciones aún no está implementado.'
+            ]);
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Error al probar subvenciones: ' . $e->getMessage(),

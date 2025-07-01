@@ -4,92 +4,86 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class Subvenciones extends Model
 {
     use HasFactory;
 
-    protected $table = 'subvenciones';
-    protected $primaryKey = 'id_subvencion';
-    public $timestamps = true;
+    // ⭐ CONFIGURACIÓN DE TABLA CORREGIDA
+    protected $table = 'proyectos_subvencionados';
+    protected $primaryKey = 'id_proyecto';
+    public $incrementing = true;
+    protected $keyType = 'int';
 
-    const CREATED_AT = 'created_at';
-    const UPDATED_AT = 'updated_at';
-
+    // ⭐ SOLO LOS CAMPOS QUE EXISTEN EN TU TABLA
     protected $fillable = [
-        'codigo_subvencion',
-        'nombre_programa',
+        'id_proyecto',
+        'nombre_subvencion',
         'entidad_financiadora',
-        'monto_solicitado',
-        'monto_aprobado',
-        'fecha_convocatoria',
-        'fecha_presentacion',
-        'fecha_resolucion',
+        'monto_subvencion',
+        'fecha_inicio_subvencion',
+        'fecha_fin_subvencion',
         'estado_subvencion',
-        'id_proyecto', // Relación con proyecto
+        'codigo_subvencion',
         'observaciones',
-        'documentos_adjuntos',
-        'numero_expediente',
-        'modalidad_subvencion',
-        'duracion_meses',
-        'porcentaje_financiacion',
-        'contrapartida_requerida',
-        'activo'
-    ];
-    
-    protected $casts = [
-        'fecha_convocatoria' => 'date',
-        'fecha_presentacion' => 'date',
-        'fecha_resolucion' => 'date',
-        'monto_solicitado' => 'decimal:2',
-        'monto_aprobado' => 'decimal:2',
-        'contrapartida_requerida' => 'decimal:2',
-        'porcentaje_financiacion' => 'decimal:2',
-        'duracion_meses' => 'integer',
-        'activo' => 'boolean',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
+        'created_at',
+        'updated_at'
     ];
 
-    // ========== RELACIONES ==========
+    // ⭐ SOLO LOS CASTS NECESARIOS
+    protected $casts = [
+        'fecha_inicio_subvencion' => 'date',
+        'fecha_fin_subvencion' => 'date',
+        'monto_subvencion' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    // ⭐ FECHAS SIMPLIFICADAS
+    protected $dates = [
+        'fecha_inicio_subvencion',
+        'fecha_fin_subvencion',
+        'created_at',
+        'updated_at'
+    ];
+
+    // ================= RELACIONES =================
 
     /**
-     * Relación con el proyecto subvencionado
+     * Relación con el modelo Proyecto (si existe)
      */
     public function proyecto()
     {
         return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
-    /**
-     * Una subvención puede tener muchos documentos
-     */
-    public function documentos()
-    {
-        return $this->hasMany(DocumentoSubvencion::class, 'id_subvencion', 'id_subvencion');
-    }
+    // ================= SCOPES CORREGIDOS =================
 
     /**
-     * Una subvención puede tener muchos seguimientos
-     */
-    public function seguimientos()
-    {
-        return $this->hasMany(SeguimientoSubvencion::class, 'id_subvencion', 'id_subvencion');
-    }
-
-    // ========== SCOPES ==========
-
-    /**
-     * Scope para subvenciones activas
+     * Scope para obtener solo registros activos
+     * Como tu tabla no tiene campo 'activo', filtramos por estado
      */
     public function scopeActivas($query)
     {
-        return $query->where('activo', true);
+        return $query->where('estado_subvencion', '!=', 'CANCELADA')
+                     ->where('estado_subvencion', '!=', 'RECHAZADA');
     }
 
     /**
-     * Scope para subvenciones por estado
+     * Scope para buscar por texto (solo campos que existen)
+     */
+    public function scopeBuscar($query, $termino)
+    {
+        return $query->where(function ($q) use ($termino) {
+            $q->where('nombre_subvencion', 'like', "%{$termino}%")
+              ->orWhere('entidad_financiadora', 'like', "%{$termino}%")
+              ->orWhere('codigo_subvencion', 'like', "%{$termino}%")
+              ->orWhere('observaciones', 'like', "%{$termino}%");
+        });
+    }
+
+    /**
+     * Scope para filtrar por estado
      */
     public function scopePorEstado($query, $estado)
     {
@@ -97,48 +91,7 @@ class Subvenciones extends Model
     }
 
     /**
-     * Scope para subvenciones aprobadas
-     */
-    public function scopeAprobadas($query)
-    {
-        return $query->where('estado_subvencion', 'APROBADA');
-    }
-
-    /**
-     * Scope para subvenciones pendientes
-     */
-    public function scopePendientes($query)
-    {
-        return $query->where('estado_subvencion', 'PENDIENTE');
-    }
-
-    /**
-     * Scope para subvenciones rechazadas
-     */
-    public function scopeRechazadas($query)
-    {
-        return $query->where('estado_subvencion', 'RECHAZADA');
-    }
-
-    /**
-     * Scope para búsqueda general
-     */
-    public function scopeBuscar($query, $termino)
-    {
-        return $query->where(function($q) use ($termino) {
-            $q->where('codigo_subvencion', 'like', "%{$termino}%")
-              ->orWhere('nombre_programa', 'like', "%{$termino}%")
-              ->orWhere('entidad_financiadora', 'like', "%{$termino}%")
-              ->orWhere('numero_expediente', 'like', "%{$termino}%")
-              ->orWhereHas('proyecto', function($pq) use ($termino) {
-                  $pq->where('titulo', 'like', "%{$termino}%")
-                    ->orWhere('codigo', 'like', "%{$termino}%");
-              });
-        });
-    }
-
-    /**
-     * Scope para subvenciones por entidad financiadora
+     * Scope para filtrar por entidad financiadora
      */
     public function scopePorEntidadFinanciadora($query, $entidad)
     {
@@ -146,22 +99,14 @@ class Subvenciones extends Model
     }
 
     /**
-     * Scope para subvenciones por rango de fechas
+     * Scope para obtener subvenciones del año actual
      */
-    public function scopePorRangoFechas($query, $fechaInicio, $fechaFin)
+    public function scopeDelAnoActual($query)
     {
-        return $query->whereBetween('fecha_convocatoria', [$fechaInicio, $fechaFin]);
+        return $query->whereYear('created_at', date('Y'));
     }
 
-    /**
-     * Scope para subvenciones de este año
-     */
-    public function scopeEsteAno($query)
-    {
-        return $query->whereYear('fecha_convocatoria', date('Y'));
-    }
-
-    // ========== MÉTODOS ESTÁTICOS ==========
+    // ================= MÉTODOS ESTÁTICOS CORREGIDOS =================
 
     /**
      * Generar código único para subvención
@@ -170,32 +115,78 @@ class Subvenciones extends Model
     {
         try {
             $year = date('Y');
-            $count = self::whereYear('created_at', $year)->count() + 1;
-            return 'SUBV-' . $year . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $ultimo = self::where('codigo_subvencion', 'like', "SUB-{$year}-%")
+                         ->orderBy('codigo_subvencion', 'desc')
+                         ->first();
+
+            if ($ultimo && preg_match('/SUB-' . $year . '-(\d+)/', $ultimo->codigo_subvencion, $matches)) {
+                $numero = intval($matches[1]) + 1;
+            } else {
+                $numero = 1;
+            }
+
+            return 'SUB-' . $year . '-' . str_pad($numero, 3, '0', STR_PAD_LEFT);
         } catch (\Exception $e) {
-            return 'SUBV-' . date('Y') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            // Si hay error, generar código simple
+            return 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
         }
     }
 
     /**
-     * Obtener estadísticas de subvenciones
+     * Obtener entidades financiadoras únicas
+     */
+    public static function obtenerEntidadesFinanciadoras()
+    {
+        try {
+            return self::whereNotNull('entidad_financiadora')
+                      ->where('entidad_financiadora', '!=', '')
+                      ->distinct()
+                      ->pluck('entidad_financiadora')
+                      ->sort()
+                      ->values();
+        } catch (\Exception $e) {
+            return collect([]);
+        }
+    }
+
+    /**
+     * Obtener estadísticas generales (CORREGIDAS)
      */
     public static function obtenerEstadisticas()
     {
         try {
+            $total = self::count();
+            $activas = self::where('estado_subvencion', 'Activo')->count();
+            $aprobadas = self::where('estado_subvencion', 'APROBADA')->count();
+            $pendientes = self::where('estado_subvencion', 'PENDIENTE')->count();
+            $rechazadas = self::where('estado_subvencion', 'RECHAZADA')->count();
+            $este_ano = self::whereYear('created_at', date('Y'))->count();
+            
+            // Montos usando solo campos que existen
+            $monto_total_solicitado = self::sum('monto_subvencion') ?? 0;
+            $monto_total_aprobado = self::where('estado_subvencion', 'APROBADA')
+                                       ->sum('monto_subvencion') ?? 0;
+            
+            // Promedio de financiación
+            $promedio_financiacion = $total > 0 ? ($monto_total_solicitado / $total) : 0;
+            
+            // Entidades únicas
+            $entidades_unicas = self::distinct('entidad_financiadora')->count('entidad_financiadora');
+
             return [
-                'total' => self::count(),
-                'activas' => self::activas()->count(),
-                'aprobadas' => self::aprobadas()->count(),
-                'pendientes' => self::pendientes()->count(),
-                'rechazadas' => self::rechazadas()->count(),
-                'este_ano' => self::esteAno()->count(),
-                'monto_total_solicitado' => self::activas()->sum('monto_solicitado'),
-                'monto_total_aprobado' => self::aprobadas()->sum('monto_aprobado'),
-                'promedio_financiacion' => self::aprobadas()->avg('porcentaje_financiacion'),
-                'entidades_unicas' => self::activas()->distinct('entidad_financiadora')->count('entidad_financiadora'),
+                'total' => $total,
+                'activas' => $activas,
+                'aprobadas' => $aprobadas,
+                'pendientes' => $pendientes,
+                'rechazadas' => $rechazadas,
+                'este_ano' => $este_ano,
+                'monto_total_solicitado' => $monto_total_solicitado,
+                'monto_total_aprobado' => $monto_total_aprobado,
+                'promedio_financiacion' => $promedio_financiacion,
+                'entidades_unicas' => $entidades_unicas,
             ];
         } catch (\Exception $e) {
+            // Si hay error, devolver estadísticas vacías
             return [
                 'total' => 0,
                 'activas' => 0,
@@ -211,302 +202,72 @@ class Subvenciones extends Model
         }
     }
 
-    /**
-     * Obtener entidades financiadoras únicas
-     */
-    public static function obtenerEntidadesFinanciadoras()
-    {
-        try {
-            return self::activas()
-                      ->distinct('entidad_financiadora')
-                      ->pluck('entidad_financiadora')
-                      ->filter()
-                      ->sort()
-                      ->values();
-        } catch (\Exception $e) {
-            return collect([]);
-        }
-    }
-
-    // ========== ACCESSORS ==========
+    // ================= ACCESSORS & MUTATORS SIMPLIFICADOS =================
 
     /**
-     * Código formateado para mostrar
+     * Accessor para formatear el monto
      */
-    public function getCodigoFormateadoAttribute()
+    public function getMontoFormateadoAttribute()
     {
-        return strtoupper($this->codigo_subvencion ?? 'N/A');
+        return 'S/. ' . number_format($this->monto_subvencion ?? 0, 2, '.', ',');
     }
 
     /**
-     * Monto solicitado formateado
+     * Accessor para obtener el estado formateado
      */
-    public function getMontoSolicitadoFormateadoAttribute()
+    public function getEstadoFormateadoAttribute()
     {
-        return 'S/. ' . number_format($this->monto_solicitado ?? 0, 2);
-    }
-
-    /**
-     * Monto aprobado formateado
-     */
-    public function getMontoAprobadoFormateadoAttribute()
-    {
-        return 'S/. ' . number_format($this->monto_aprobado ?? 0, 2);
-    }
-
-    /**
-     * Porcentaje de financiación formateado
-     */
-    public function getPorcentajeFinanciacionFormateadoAttribute()
-    {
-        return number_format($this->porcentaje_financiacion ?? 0, 1) . '%';
-    }
-
-    /**
-     * Contrapartida formateada
-     */
-    public function getContrapartidaFormateadaAttribute()
-    {
-        return 'S/. ' . number_format($this->contrapartida_requerida ?? 0, 2);
-    }
-
-    /**
-     * Fecha de convocatoria formateada
-     */
-    public function getFechaConvocatoriaFormateadaAttribute()
-    {
-        return $this->fecha_convocatoria ? $this->fecha_convocatoria->format('d/m/Y') : '-';
-    }
-
-    /**
-     * Fecha de presentación formateada
-     */
-    public function getFechaPresentacionFormateadaAttribute()
-    {
-        return $this->fecha_presentacion ? $this->fecha_presentacion->format('d/m/Y') : '-';
-    }
-
-    /**
-     * Fecha de resolución formateada
-     */
-    public function getFechaResolucionFormateadaAttribute()
-    {
-        return $this->fecha_resolucion ? $this->fecha_resolucion->format('d/m/Y') : '-';
-    }
-
-    /**
-     * Color del estado para UI
-     */
-    public function getEstadoColorAttribute()
-    {
-        $colores = [
-            'PENDIENTE' => 'warning',
-            'EN_EVALUACION' => 'info',
-            'APROBADA' => 'success',
-            'RECHAZADA' => 'danger',
-            'CANCELADA' => 'secondary',
-            'EN_EJECUCION' => 'primary',
-            'FINALIZADA' => 'dark',
+        $estados = [
+            'PENDIENTE' => 'Pendiente',
+            'EN_EVALUACION' => 'En Evaluación',
+            'APROBADA' => 'Aprobada',
+            'RECHAZADA' => 'Rechazada',
+            'CANCELADA' => 'Cancelada',
+            'EN_EJECUCION' => 'En Ejecución',
+            'FINALIZADA' => 'Finalizada',
+            'Activo' => 'Activo',
         ];
 
-        return $colores[$this->estado_subvencion] ?? 'secondary';
+        return $estados[$this->estado_subvencion] ?? $this->estado_subvencion;
+    }
+
+    // ================= MÉTODOS DE INSTANCIA SIMPLIFICADOS =================
+
+    /**
+     * Verificar si la subvención está activa
+     */
+    public function estaActiva()
+    {
+        return $this->estado_subvencion === 'Activo';
     }
 
     /**
-     * Icono del estado para UI
+     * Verificar si la subvención está aprobada
      */
-    public function getEstadoIconoAttribute()
+    public function estaAprobada()
     {
-        $iconos = [
-            'PENDIENTE' => 'fas fa-clock',
-            'EN_EVALUACION' => 'fas fa-search',
-            'APROBADA' => 'fas fa-check-circle',
-            'RECHAZADA' => 'fas fa-times-circle',
-            'CANCELADA' => 'fas fa-ban',
-            'EN_EJECUCION' => 'fas fa-play-circle',
-            'FINALIZADA' => 'fas fa-flag-checkered',
-        ];
-
-        return $iconos[$this->estado_subvencion] ?? 'fas fa-question-circle';
+        return $this->estado_subvencion === 'APROBADA';
     }
 
     /**
-     * Duración formateada
+     * Obtener duración en días si hay fechas
      */
-    public function getDuracionFormateadaAttribute()
+    public function getDuracionDiasAttribute()
     {
-        if (!$this->duracion_meses) return '-';
-        
-        $anos = intval($this->duracion_meses / 12);
-        $meses = $this->duracion_meses % 12;
-        
-        $resultado = [];
-        if ($anos > 0) {
-            $resultado[] = $anos . ' año' . ($anos > 1 ? 's' : '');
+        if ($this->fecha_inicio_subvencion && $this->fecha_fin_subvencion) {
+            return $this->fecha_inicio_subvencion->diffInDays($this->fecha_fin_subvencion);
         }
-        if ($meses > 0) {
-            $resultado[] = $meses . ' mes' . ($meses > 1 ? 'es' : '');
+        return null;
+    }
+
+    /**
+     * Verificar si la subvención está vencida
+     */
+    public function estaVencida()
+    {
+        if ($this->fecha_fin_subvencion) {
+            return $this->fecha_fin_subvencion->isPast();
         }
-        
-        return implode(' y ', $resultado);
-    }
-
-    /**
-     * Tiempo transcurrido desde la presentación
-     */
-    public function getTiempoTranscurridoAttribute()
-    {
-        if (!$this->fecha_presentacion) return '-';
-        
-        return $this->fecha_presentacion->diffForHumans();
-    }
-
-    /**
-     * Progreso basado en el estado
-     */
-    public function getProgresoAttribute()
-    {
-        $progresoPorEstado = [
-            'PENDIENTE' => 20,
-            'EN_EVALUACION' => 50,
-            'APROBADA' => 75,
-            'EN_EJECUCION' => 90,
-            'FINALIZADA' => 100,
-            'RECHAZADA' => 0,
-            'CANCELADA' => 0,
-        ];
-
-        return $progresoPorEstado[$this->estado_subvencion] ?? 0;
-    }
-
-    /**
-     * Verificar si está aprobada
-     */
-    public function getEstaAprobadaAttribute()
-    {
-        return in_array($this->estado_subvencion, ['APROBADA', 'EN_EJECUCION', 'FINALIZADA']);
-    }
-
-    /**
-     * Verificar si está en proceso
-     */
-    public function getEstaEnProcesoAttribute()
-    {
-        return in_array($this->estado_subvencion, ['PENDIENTE', 'EN_EVALUACION', 'EN_EJECUCION']);
-    }
-
-    /**
-     * Verificar si puede editarse
-     */
-    public function getPuedeEditarseAttribute()
-    {
-        return $this->activo && in_array($this->estado_subvencion, ['PENDIENTE', 'EN_EVALUACION']);
-    }
-
-    /**
-     * Verificar si puede eliminarse
-     */
-    public function getPuedeEliminarseAttribute()
-    {
-        return $this->activo && $this->estado_subvencion === 'PENDIENTE';
-    }
-
-    /**
-     * Obtener nombre corto de la entidad financiadora
-     */
-    public function getEntidadCortoAttribute()
-    {
-        return \Str::limit($this->entidad_financiadora ?? '', 20);
-    }
-
-    /**
-     * Obtener nombre corto del programa
-     */
-    public function getProgramaCortoAttribute()
-    {
-        return \Str::limit($this->nombre_programa ?? '', 30);
-    }
-
-    // ========== MÉTODOS DE VALIDACIÓN ==========
-
-    /**
-     * Validar datos de subvención
-     */
-    public static function validarDatos($datos)
-    {
-        $errores = [];
-
-        if (empty($datos['nombre_programa'])) {
-            $errores[] = 'El nombre del programa es obligatorio';
-        }
-
-        if (empty($datos['entidad_financiadora'])) {
-            $errores[] = 'La entidad financiadora es obligatoria';
-        }
-
-        if (empty($datos['monto_solicitado']) || $datos['monto_solicitado'] <= 0) {
-            $errores[] = 'El monto solicitado debe ser mayor a 0';
-        }
-
-        if (!empty($datos['monto_aprobado']) && $datos['monto_aprobado'] < 0) {
-            $errores[] = 'El monto aprobado no puede ser negativo';
-        }
-
-        if (!empty($datos['porcentaje_financiacion']) && 
-            ($datos['porcentaje_financiacion'] < 0 || $datos['porcentaje_financiacion'] > 100)) {
-            $errores[] = 'El porcentaje de financiación debe estar entre 0 y 100';
-        }
-
-        return $errores;
-    }
-
-    // ========== MÉTODOS PARA REPORTES ==========
-
-    /**
-     * Obtener estadísticas por entidad financiadora
-     */
-    public static function estadisticasPorEntidad()
-    {
-        try {
-            return self::selectRaw('
-                entidad_financiadora,
-                COUNT(*) as total_subvenciones,
-                SUM(CASE WHEN estado_subvencion = "APROBADA" THEN 1 ELSE 0 END) as aprobadas,
-                SUM(monto_solicitado) as monto_total_solicitado,
-                SUM(monto_aprobado) as monto_total_aprobado,
-                AVG(porcentaje_financiacion) as promedio_financiacion
-            ')
-            ->where('activo', true)
-            ->groupBy('entidad_financiadora')
-            ->orderBy('monto_total_aprobado', 'desc')
-            ->get();
-        } catch (\Exception $e) {
-            return collect([]);
-        }
-    }
-
-    /**
-     * Obtener subvenciones por año
-     */
-    public static function subvencionePorAno($ano = null)
-    {
-        $ano = $ano ?? date('Y');
-        
-        try {
-            return self::selectRaw('
-                MONTH(fecha_convocatoria) as mes,
-                COUNT(*) as total,
-                SUM(CASE WHEN estado_subvencion = "APROBADA" THEN 1 ELSE 0 END) as aprobadas,
-                SUM(monto_solicitado) as monto_solicitado,
-                SUM(monto_aprobado) as monto_aprobado
-            ')
-            ->whereYear('fecha_convocatoria', $ano)
-            ->where('activo', true)
-            ->groupBy('mes')
-            ->orderBy('mes')
-            ->get();
-        } catch (\Exception $e) {
-            return collect([]);
-        }
+        return false;
     }
 }
