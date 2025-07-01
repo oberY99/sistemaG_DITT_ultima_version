@@ -29,8 +29,8 @@
             <div class="logo logo-premium">
                 <div class="logo-container">
                     <div class="logo-image-wrapper">
-                        <img src="{{ asset('images/inicio/logo.png') }}" 
-                             alt="Logo DITT" 
+                        <img src="{{ asset('images/inicio/logo.png') }}"
+                             alt="Logo DITT"
                              class="logo-image">
                         <div class="logo-indicator"></div>
                     </div>
@@ -47,6 +47,7 @@
                         1 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'propiedad', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                         2 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                         3 => ['personas', 'proyectos', 'indicadores'],
+                        4 => ['dashboard', 'personas', 'proyectos'],
                     ];
                 @endphp
 
@@ -119,6 +120,14 @@
                             <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('presupuestos-tabla')">
                                 <i class="fas fa-cogs"></i>
                                 Presupuesto y Recursos
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('proyectos-tabla')">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                PRUEBA de Proyectos
+                            </a>
+                            <a href="{{ route('proyectos.listado') }}" class="submenu-item">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                Listado de Proyectos
                             </a>
                         </div>
                     </div>

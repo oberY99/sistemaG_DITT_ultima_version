@@ -9,18 +9,18 @@
                     <i class="fas fa-plus"></i>
                     Nuevo Proyecto
                 </button>
-                
-               
+
+
             </div>
              {{-- Buscador en su propia sección --}}
             <div class="search-section-solo">
                 <div class="search-container">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
-                        <input 
-                            type="text" 
-                            class="search-input" 
-                            placeholder="Buscar por título, código, nombre comercial o descripción..." 
+                        <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Buscar por título, código, nombre comercial o descripción..."
                             wire:model.live.debounce.300ms="search">
                         @if($search)
                             <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda" title="Limpiar búsqueda">
@@ -30,7 +30,7 @@
                     </div>
                 </div>
             </div>
-            
+
             {{-- Estadísticas al mismo nivel que los botones --}}
             <div class="stats-card">
                 <div class="stats-number">{{ $proyectos->total() }}</div>
@@ -43,8 +43,6 @@
                 </div>
             </div>
         </div>
-
-       
     </div>
 
     {{-- Tabla de proyectos con mejor diseño --}}
@@ -143,23 +141,23 @@
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <button 
-                                        type="button" 
-                                        class="btn btn-outline-primary" 
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-primary"
                                         wire:click="verProyecto({{ $proyecto->id_proyecto }})"
                                         title="Ver detalles del proyecto">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    <button 
-                                        type="button" 
-                                        class="btn btn-outline-warning" 
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-warning"
                                         wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
                                         title="Editar proyecto">
                                         <i class="fas fa-edit"></i>
                                     </button>
-                                    <button 
-                                        type="button" 
-                                        class="btn btn-outline-danger" 
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger"
                                         wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
                                         title="Eliminar proyecto">
                                         <i class="fas fa-trash"></i>
@@ -194,18 +192,18 @@
                     @endforelse
                 </tbody>
             </table>
-            
+
         </div>
-          
+
     <!--</div>-->
-  
+
 
     {{-- Paginación mejorada --}}
     @if($proyectos->hasPages())
         <div class="pagination-section">
             <div class="pagination-info">
                 <i class="fas fa-info-circle me-2"></i>
-                Mostrando {{ $proyectos->firstItem() ?? 0 }} al {{ $proyectos->lastItem() ?? 0 }} 
+                Mostrando {{ $proyectos->firstItem() ?? 0 }} al {{ $proyectos->lastItem() ?? 0 }}
                 de {{ $proyectos->total() }} proyectos
             </div>
             <div>
@@ -233,11 +231,11 @@
                             <div class="mb-4">
                                 <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                             </div>
-                            
+
                             <h5 class="mb-3 text-dark">¿Eliminar este proyecto?</h5>
-                            
-                          
-                            
+
+
+
                             <p class="text-muted mb-0">
                                 Esta acción no se puede deshacer. El proyecto será eliminado permanentemente.
                             </p>
@@ -298,9 +296,9 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <hr class="my-4">
-                    
+
                     {{-- Título del proyecto --}}
                     <div class="mb-4">
                         <label class="form-label fw-bold text-muted small text-uppercase">Título del Proyecto</label>
@@ -421,7 +419,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="development-section">
                         <i class="fas fa-cogs development-icon"></i>
                         <h6 class="development-text">Formulario de creación próximamente</h6>
@@ -462,7 +460,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="project-info">
                         <div class="d-flex align-items-center">
                             <i class="fas fa-project-diagram project-icon"></i>
@@ -490,7 +488,7 @@
 <script>
     $wire.on('mostrar-alerta', (data) => {
         const evento = data[0];
-        
+
         // Configuración de iconos y colores
         const config = {
             success: {
@@ -500,7 +498,7 @@
                 color: 'white'
             },
             error: {
-                icon: 'error', 
+                icon: 'error',
                 title: 'Error',
                 background: 'linear-gradient(135deg, #ef4444, #dc2626)',
                 color: 'white'
@@ -551,9 +549,9 @@
                 <strong>${eventConfig.title}</strong><br>
                 ${evento.mensaje}
             `;
-            
+
             document.body.appendChild(notification);
-            
+
             setTimeout(() => {
                 notification.style.animation = 'slideOutRight 0.3s ease-in';
                 setTimeout(() => notification.remove(), 300);

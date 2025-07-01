@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\VinculacionController;
 use App\Http\Controllers\EquipoProyectoController;
+use App\Livewire\ProyectosListado;
 
 // ============================================================================
 // RUTAS PÚBLICAS (Sin autenticación)
@@ -83,7 +84,23 @@ Route::get('/inicio', function () {
 
 // ✅ RUTAS PRINCIPALES SOLO CON AUTH (SIN ROLE) ✅
 Route::middleware(['auth'])->group(function () {
-    
+
+
+    Route::get('/proyectos/listado', function () {
+        return view('proyectos.listado');
+    })->name('proyectos.listado');
+    /*// ✅ RUTA PARA LISTADO DE PROYECTOS nuevo✅
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/proyectos/listado', ProyectosListado::class)->name('proyectos.listado');
+    });
+    */
+
+    /*// ✅ RUTA PARA LISTADO DE PROYECTOS ✅
+    Route::get('/proyectos/listado', function (){
+        return view('proyectos.listado');
+    })->name('proyectos.listado');
+    */
+
     // Ruta requerida por las vistas - PROYECTOS INNOVACIÓN
     Route::get('/proyectos/innovacion', function () {
         return view('proyectos.innovacion');
@@ -376,7 +393,7 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS ADICIONALES PROTEGIDAS
     // ===============================
-    
+
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 
     // ✅ RUTAS DE PRUEBA ✅
