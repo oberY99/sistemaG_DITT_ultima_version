@@ -59,7 +59,7 @@
     </div>
 
     {{-- ===== TABLA DE SUBVENCIONES ===== --}}
-    <div class="table-section">
+    <!--<div class="table-section">-->
         @if($subvenciones && $subvenciones->count() > 0)
             <div class="table-responsive">
                 <table class="table table-hover">
@@ -234,7 +234,7 @@
                 </p>
             </div>
         @endif
-    </div>
+    <!--</div>-->
 
     {{-- ===== MODAL CREAR SUBVENCIÓN ===== --}}
     @if($showCreateModal)
