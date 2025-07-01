@@ -87,33 +87,12 @@ Route::get('/inicio', function () {
 
 // ✅ RUTAS PRINCIPALES PROTEGIDAS ✅
 Route::middleware(['auth'])->group(function () {
-<<<<<<< HEAD
-
-
+    // RUTA PARA LISTADO DE PROYECTOS
     Route::get('/proyectos/listado', function () {
         return view('proyectos.listado');
     })->name('proyectos.listado');
-    /*// ✅ RUTA PARA LISTADO DE PROYECTOS nuevo✅
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/proyectos/listado', ProyectosListado::class)->name('proyectos.listado');
-    });
-    */
-
-    /*// ✅ RUTA PARA LISTADO DE PROYECTOS ✅
-    Route::get('/proyectos/listado', function (){
-        return view('proyectos.listado');
-    })->name('proyectos.listado');
-    */
 
     // Ruta requerida por las vistas - PROYECTOS INNOVACIÓN
-=======
-    
-    // ===============================
-    // RUTAS DE VISTAS PRINCIPALES
-    // ===============================
-    
-    // Ruta para Proyectos de Innovación
->>>>>>> a7528d136fc491aa8476dc545cf938120f7994a4
     Route::get('/proyectos/innovacion', function () {
         return view('proyectos.innovacion');
     })->name('proyectos.innovacion');
@@ -156,6 +135,11 @@ Route::middleware(['auth'])->group(function () {
         })->name('wizard');
     });
 
+    // RUTAS DE VISTAS PRINCIPALES
+    // ===============================
+    // RUTA PARA LISTADO DE PROYECTOS
+
+
     // ===============================
     // RUTAS DE VINCULACIONES
     // ===============================
@@ -173,7 +157,7 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS DE PRESUPUESTOS
     // ===============================
-    
+
     Route::get('/presupuestos', function () {
         try {
             if (class_exists('\App\Http\Controllers\PresupuestoProyectoController')) {
@@ -317,7 +301,7 @@ Route::middleware(['auth'])->group(function () {
                         'subvenciones' => $subvenciones
                     ]);
                 }
-                
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Modelo Subvenciones no existe aún'
@@ -340,7 +324,7 @@ Route::middleware(['auth'])->group(function () {
                         'estadisticas' => $estadisticas
                     ]);
                 }
-                
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Método obtenerEstadisticas no existe'
@@ -357,7 +341,7 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS AJAX PARA CONTENIDO
     // ===============================
-    
+
     // Contenido de proyectos-tabla
     Route::get('/proyectos-tabla', function(Illuminate\Http\Request $request){
         try {
@@ -534,14 +518,10 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     // RUTAS DE PRUEBA - MEJORADAS
     // ===============================
-<<<<<<< HEAD
 
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 
     // ✅ RUTAS DE PRUEBA ✅
-=======
-    
->>>>>>> a7528d136fc491aa8476dc545cf938120f7994a4
     Route::get('/probar-vinculacion', function () {
         try {
             $proyecto = \App\Models\Proyecto::first();
@@ -558,16 +538,16 @@ Route::middleware(['auth'])->group(function () {
         try {
             if (class_exists('\App\Models\Subvenciones')) {
                 $subvenciones = \App\Models\Subvenciones::with('proyecto')->take(5)->get();
-                
+
                 if (method_exists('\App\Models\Subvenciones', 'obtenerEstadisticas')) {
                     $estadisticas = \App\Models\Subvenciones::obtenerEstadisticas();
                 } else {
                     $estadisticas = ['total' => 0, 'message' => 'Método obtenerEstadisticas no existe'];
                 }
-                
+
                 return view('proyectos.test-subvenciones', compact('subvenciones', 'estadisticas'));
             }
-            
+
             return response()->json([
                 'error' => 'Modelo Subvenciones no existe',
                 'message' => 'El modelo Subvenciones aún no está implementado.'
