@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Proyecto;
 use App\Models\Subvenciones;
+use App\Models\Proyecto;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +15,7 @@ class ProyectosSubvenciones extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    // Propiedades para búsqueda y filtros
+    // Propiedades públicas
     public $search = '';
     public $filtroEstado = '';
     public $filtroEntidad = '';
@@ -23,17 +23,16 @@ class ProyectosSubvenciones extends Component
     public $sortDirection = 'desc';
     public $perPage = 10;
 
-    // Propiedades para modales
+    // Estados de modales
     public $showCreateModal = false;
     public $showEditModal = false;
     public $showViewModal = false;
     public $showDeleteModal = false;
 
-    // Propiedad para la subvención seleccionada
     public $selectedSubvencion = null;
 
-    // Propiedades del formulario corregidas
-    public $codigo_subvencion;
+    // Campos del formulario
+    public $codigo_subvencion = '';
     public $nombre_subvencion = '';
     public $entidad_financiadora = '';
     public $monto_subvencion = '';
@@ -52,54 +51,56 @@ class ProyectosSubvenciones extends Component
         'sortDirection' => ['except' => 'desc'],
     ];
 
-    // Reglas de validación corregidas
-    protected $rules = [
-        'nombre_subvencion' => 'required|string|max:255',
-        'entidad_financiadora' => 'required|string|max:255',
-        'monto_subvencion' => 'required|numeric|min:0',
-        'fecha_inicio_subvencion' => 'required|date',
-        'fecha_fin_subvencion' => 'nullable|date|after_or_equal:fecha_inicio_subvencion',
-        'estado_subvencion' => 'required|in:Activo,PENDIENTE,EN_EVALUACION,APROBADA,RECHAZADA,CANCELADA,EN_EJECUCION,FINALIZADA',
-        'observaciones' => 'nullable|string|max:1000',
-        'codigo_subvencion' => 'nullable|string|max:100|unique:subvenciones,codigo_subvencion',
-    ];
+    // ⭐ REGLAS DE VALIDACIÓN CORREGIDAS
+    protected function rules()
+    {
+        $rules = [
+            'nombre_subvencion' => 'required|string|max:255',
+            'entidad_financiadora' => 'required|string|max:255',
+            'monto_subvencion' => 'required|numeric|min:0',
+            'fecha_inicio_subvencion' => 'required|date',
+            'fecha_fin_subvencion' => 'nullable|date|after_or_equal:fecha_inicio_subvencion',
+            'estado_subvencion' => 'required|in:Activo,PENDIENTE,EN_EVALUACION,APROBADA,RECHAZADA,CANCELADA,EN_EJECUCION,FINALIZADA',
+            'observaciones' => 'nullable|string|max:1000',
+            'id_proyecto_selected' => 'nullable|exists:proyectos,id_proyecto',
+        ];
+
+        // ⭐ VALIDACIÓN UNIQUE CORREGIDA
+        if ($this->selectedSubvencion) {
+            // Para editar: excluir el registro actual usando 'id'
+            $rules['codigo_subvencion'] = 'required|string|max:100|unique:proyectos_subvencionados,codigo_subvencion,' . $this->selectedSubvencion->id;
+        } else {
+            // Para crear: unique normal
+            $rules['codigo_subvencion'] = 'required|string|max:100|unique:proyectos_subvencionados,codigo_subvencion';
+        }
+
+        return $rules;
+    }
 
     protected $messages = [
         'nombre_subvencion.required' => 'El nombre de la subvención es obligatorio',
         'entidad_financiadora.required' => 'La entidad financiadora es obligatoria',
         'monto_subvencion.required' => 'El monto de la subvención es obligatorio',
         'monto_subvencion.min' => 'El monto debe ser mayor o igual a 0',
+        'monto_subvencion.numeric' => 'El monto debe ser un número válido',
         'fecha_inicio_subvencion.required' => 'La fecha de inicio es obligatoria',
         'fecha_fin_subvencion.after_or_equal' => 'La fecha de fin debe ser posterior o igual a la fecha de inicio',
         'estado_subvencion.required' => 'El estado es obligatorio',
         'estado_subvencion.in' => 'El estado seleccionado no es válido',
+        'codigo_subvencion.required' => 'El código de subvención es obligatorio',
         'codigo_subvencion.unique' => 'El código de subvención ya está en uso',
+        'id_proyecto_selected.exists' => 'El proyecto seleccionado no existe',
     ];
 
     public function mount()
     {
-        try {
-            $this->codigo_subvencion = Subvenciones::generarCodigo() ?? 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-        } catch (\Exception $e) {
-            $this->codigo_subvencion = 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-            \Log::error('Error al generar código de subvención: ' . $e->getMessage());
-        }
+        $this->codigo_subvencion = Subvenciones::generarCodigo();
     }
 
-    public function updatingSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingFiltroEstado()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingFiltroEntidad()
-    {
-        $this->resetPage();
-    }
+    // Métodos de actualización
+    public function updatingSearch() { $this->resetPage(); }
+    public function updatingFiltroEstado() { $this->resetPage(); }
+    public function updatingFiltroEntidad() { $this->resetPage(); }
 
     public function sortBy($field)
     {
@@ -127,27 +128,22 @@ class ProyectosSubvenciones extends Component
         $this->resetPage();
     }
 
+    // ⭐ PROPIEDADES COMPUTADAS
     public function getSubvencionesProperty()
     {
         try {
             $query = Subvenciones::query();
 
             if ($this->search) {
-                $query->where(function ($q) {
-                    $q->where('nombre_subvencion', 'like', '%' . $this->search . '%')
-                      ->orWhere('entidad_financiadora', 'like', '%' . $this->search . '%')
-                      ->orWhere('codigo_subvencion', 'like', '%' . $this->search . '%')
-                      ->orWhere('estado_subvencion', 'like', '%' . $this->search . '%')
-                      ->orWhere('observaciones', 'like', '%' . $this->search . '%');
-                });
+                $query->buscar($this->search);
             }
 
             if ($this->filtroEstado) {
-                $query->where('estado_subvencion', $this->filtroEstado);
+                $query->porEstado($this->filtroEstado);
             }
 
             if ($this->filtroEntidad) {
-                $query->where('entidad_financiadora', 'like', '%' . $this->filtroEntidad . '%');
+                $query->porEntidadFinanciadora($this->filtroEntidad);
             }
 
             $query->orderBy($this->sortField, $this->sortDirection);
@@ -156,11 +152,7 @@ class ProyectosSubvenciones extends Component
         } catch (\Exception $e) {
             \Log::error('Error en getSubvencionesProperty: ' . $e->getMessage());
             return new \Illuminate\Pagination\LengthAwarePaginator(
-                collect([]),
-                0,
-                $this->perPage,
-                1,
-                ['path' => request()->url()]
+                collect([]), 0, $this->perPage, 1, ['path' => request()->url()]
             );
         }
     }
@@ -168,26 +160,16 @@ class ProyectosSubvenciones extends Component
     public function getEstadosSubvencionProperty()
     {
         return [
-            'Activo' => 'Activo',
-            'PENDIENTE' => 'Pendiente',
-            'EN_EVALUACION' => 'En Evaluación',
-            'APROBADA' => 'Aprobada',
-            'RECHAZADA' => 'Rechazada',
-            'CANCELADA' => 'Cancelada',
-            'EN_EJECUCION' => 'En Ejecución',
-            'FINALIZADA' => 'Finalizada',
+            'Activo' => 'Activo', 'PENDIENTE' => 'Pendiente', 'EN_EVALUACION' => 'En Evaluación',
+            'APROBADA' => 'Aprobada', 'RECHAZADA' => 'Rechazada', 'CANCELADA' => 'Cancelada',
+            'EN_EJECUCION' => 'En Ejecución', 'FINALIZADA' => 'Finalizada',
         ];
     }
 
     public function getEntidadesFinanciadorasProperty()
     {
         try {
-            return Subvenciones::distinct('entidad_financiadora')
-                              ->whereNotNull('entidad_financiadora')
-                              ->where('entidad_financiadora', '!=', '')
-                              ->pluck('entidad_financiadora')
-                              ->filter()
-                              ->toArray();
+            return Subvenciones::obtenerEntidadesFinanciadoras()->toArray();
         } catch (\Exception $e) {
             \Log::error('Error en getEntidadesFinanciadorasProperty: ' . $e->getMessage());
             return [];
@@ -197,24 +179,18 @@ class ProyectosSubvenciones extends Component
     public function getProyectosDisponiblesProperty()
     {
         try {
-            return Proyecto::where('activo', true)
-                          ->orderBy('titulo')
-                          ->get();
+            return Proyecto::where('activo', true)->orderBy('titulo')->get();
         } catch (\Exception $e) {
             \Log::error('Error en getProyectosDisponiblesProperty: ' . $e->getMessage());
             return collect([]);
         }
     }
 
+    // ⭐ MÉTODOS DE MODAL CORREGIDOS
     public function abrirModalCrear()
     {
         $this->resetForm();
-        try {
-            $this->codigo_subvencion = Subvenciones::generarCodigo() ?? 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-        } catch (\Exception $e) {
-            $this->codigo_subvencion = 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-            \Log::error('Error al generar código en abrirModalCrear: ' . $e->getMessage());
-        }
+        $this->codigo_subvencion = Subvenciones::generarCodigo();
         $this->showCreateModal = true;
         $this->dispatch('modal-opened');
     }
@@ -229,6 +205,7 @@ class ProyectosSubvenciones extends Component
     public function abrirModalEditar($id)
     {
         try {
+            // ⭐ USAR 'id' NO 'id_proyecto'
             $this->selectedSubvencion = Subvenciones::findOrFail($id);
             $this->cargarDatosFormulario();
             $this->showEditModal = true;
@@ -253,6 +230,7 @@ class ProyectosSubvenciones extends Component
     public function verSubvencion($id)
     {
         try {
+            // ⭐ USAR 'id' NO 'id_proyecto'
             $this->selectedSubvencion = Subvenciones::findOrFail($id);
             $this->showViewModal = true;
             $this->dispatch('modal-opened');
@@ -275,6 +253,7 @@ class ProyectosSubvenciones extends Component
     public function confirmarEliminar($id)
     {
         try {
+            // ⭐ USAR 'id' NO 'id_proyecto'
             $this->selectedSubvencion = Subvenciones::findOrFail($id);
             $this->showDeleteModal = true;
             $this->dispatch('modal-opened');
@@ -294,68 +273,104 @@ class ProyectosSubvenciones extends Component
         $this->dispatch('modal-closed');
     }
 
+    // ⭐ MÉTODO GUARDAR SUBVENCIÓN CORREGIDO
     public function guardarSubvencion()
     {
-        \Log::info('Método guardarSubvencion iniciado', ['time' => now()]);
+        \Log::info('=== INICIO GUARDAR SUBVENCIÓN ===', [
+            'datos' => [
+                'codigo_subvencion' => $this->codigo_subvencion,
+                'nombre_subvencion' => $this->nombre_subvencion,
+                'entidad_financiadora' => $this->entidad_financiadora,
+                'monto_subvencion' => $this->monto_subvencion,
+                'fecha_inicio_subvencion' => $this->fecha_inicio_subvencion,
+                'fecha_fin_subvencion' => $this->fecha_fin_subvencion,
+                'estado_subvencion' => $this->estado_subvencion,
+                'observaciones' => $this->observaciones,
+                'id_proyecto_selected' => $this->id_proyecto_selected,
+            ]
+        ]);
 
         try {
-            $validated = $this->validate([
-                'nombre_subvencion' => 'required|string|max:255',
-                'entidad_financiadora' => 'required|string|max:255',
-                'monto_subvencion' => 'required|numeric|min:0',
-                'fecha_inicio_subvencion' => 'required|date',
-                'fecha_fin_subvencion' => 'nullable|date|after_or_equal:fecha_inicio_subvencion',
-                'estado_subvencion' => 'required|in:Activo,PENDIENTE,EN_EVALUACION,APROBADA,RECHAZADA,CANCELADA,EN_EJECUCION,FINALIZADA',
-                'observaciones' => 'nullable|string|max:1000',
-                'codigo_subvencion' => 'nullable|string|max:100|unique:subvenciones,codigo_subvencion',
+            // ⭐ VALIDACIÓN
+            $validated = $this->validate($this->rules(), $this->messages);
+            \Log::info('✅ Validación exitosa', $validated);
+
+            // ⭐ VALIDACIÓN ADICIONAL DEL PROYECTO
+            if ($this->id_proyecto_selected) {
+                $proyecto = Proyecto::find($this->id_proyecto_selected);
+                if (!$proyecto) {
+                    throw new \Exception('El proyecto seleccionado no existe.');
+                }
+                \Log::info('✅ Proyecto validado', ['proyecto_id' => $proyecto->id_proyecto]);
+            }
+
+            // ⭐ PREPARAR DATOS PARA INSERCIÓN
+            $subvencionData = [
+                'codigo_subvencion' => $validated['codigo_subvencion'],
+                'nombre_subvencion' => $validated['nombre_subvencion'],
+                'entidad_financiadora' => $validated['entidad_financiadora'],
+                'monto_subvencion' => (float) $validated['monto_subvencion'],
+                'fecha_inicio_subvencion' => $validated['fecha_inicio_subvencion'],
+                'fecha_fin_subvencion' => $validated['fecha_fin_subvencion'],
+                'estado_subvencion' => $validated['estado_subvencion'],
+                'observaciones' => $validated['observaciones'],
+                'id_proyecto' => $this->id_proyecto_selected, // ⭐ PUEDE SER NULL
+            ];
+
+            \Log::info('📝 Datos preparados para inserción', $subvencionData);
+
+            // ⭐ CREAR SUBVENCIÓN
+            $subvencion = Subvenciones::create($subvencionData);
+
+            if (!$subvencion) {
+                throw new \Exception('Error al crear la subvención en la base de datos.');
+            }
+
+            \Log::info('✅ Subvención creada exitosamente', [
+                'id' => $subvencion->id,  // ⭐ USAR 'id' NO 'id_proyecto'
+                'codigo' => $subvencion->codigo_subvencion
             ]);
-            \Log::info('Validación exitosa', ['validated' => $validated]);
 
-            $validated['fecha_inicio_subvencion'] = Carbon::createFromFormat('Y-m-d', $this->fecha_inicio_subvencion)->toDateString();
-            if ($this->fecha_fin_subvencion) {
-                $validated['fecha_fin_subvencion'] = Carbon::createFromFormat('Y-m-d', $this->fecha_fin_subvencion)->toDateString();
-            }
-            \Log::info('Fechas convertidas', ['inicio' => $validated['fecha_inicio_subvencion'], 'fin' => $validated['fecha_fin_subvencion'] ?? null]);
-
-            $proyectoId = $this->id_proyecto_selected;
-            if ($proyectoId && !Proyecto::where('id_proyecto', $proyectoId)->exists()) {
-                throw new \Exception('El proyecto seleccionado no existe o no es válido.');
-            }
-            \Log::info('Proyecto ID determinado', ['proyecto_id' => $proyectoId]);
-
-            \Log::info('Intentando crear subvención', ['data' => array_merge($validated, ['id_proyecto' => $proyectoId])]);
-            $subvencion = Subvenciones::create(array_merge($validated, [
-                'id_proyecto' => $proyectoId,
-            ]));
-
-            if (!$subvencion || !$subvencion->wasRecentlyCreated) {
-                throw new \Exception('Fallo al crear la subvención en la base de datos.');
-            }
-            \Log::info('Subvención creada exitosamente', ['id' => $subvencion->id]);
-
+            // ⭐ CERRAR MODAL Y MOSTRAR MENSAJE
             $this->cerrarModalCrear();
+            
+            $mensaje = 'Subvención creada exitosamente';
+            if ($this->id_proyecto_selected) {
+                $mensaje .= ' y asociada al proyecto seleccionado';
+            }
+
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
-                'mensaje' => 'Subvención creada exitosamente' . ($proyectoId ? ' y asociada al proyecto seleccionado' : ''),
+                'mensaje' => $mensaje,
                 'id' => uniqid()
             ]);
 
-            try {
-                $this->codigo_subvencion = Subvenciones::generarCodigo() ?? 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-            } catch (\Exception $e) {
-                $this->codigo_subvencion = 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
-                \Log::warning('Fallo al generar código, usando valor por defecto', ['error' => $e->getMessage()]);
-            }
+            // ⭐ LIMPIAR FORMULARIO
+            $this->resetForm();
+            $this->codigo_subvencion = Subvenciones::generarCodigo();
+
+            \Log::info('=== GUARDADO COMPLETADO CON ÉXITO ===');
 
         } catch (ValidationException $e) {
-            \Log::error('Error de validación al guardar subvención', ['errors' => $e->errors()]);
+            \Log::error('❌ Error de validación:', [
+                'errors' => $e->errors(),
+                'message' => $e->getMessage()
+            ]);
+            
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
-                'mensaje' => 'Error de validación: ' . implode(', ', $e->errors()),
+                'mensaje' => 'Error de validación: ' . collect($e->errors())->flatten()->implode(', '),
                 'id' => uniqid()
             ]);
+            
         } catch (\Exception $e) {
-            \Log::error('Error al guardar subvención: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            \Log::error('❌ Error general al guardar subvención:', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al crear la subvención: ' . $e->getMessage(),
@@ -363,27 +378,36 @@ class ProyectosSubvenciones extends Component
             ]);
         }
     }
+
+    // ⭐ MÉTODO ACTUALIZAR SUBVENCIÓN CORREGIDO
     public function actualizarSubvencion()
     {
+        \Log::info('=== INICIO ACTUALIZAR SUBVENCIÓN ===');
+        
         try {
             if (!$this->selectedSubvencion) {
                 throw new \Exception('No se ha seleccionado una subvención para actualizar');
             }
 
-            $validated = $this->validate();
+            $validated = $this->validate($this->rules(), $this->messages);
+            \Log::info('✅ Validación de actualización exitosa', $validated);
 
-            // Convertir fechas a formato compatible con la base de datos
-            $validated['fecha_inicio_subvencion'] = Carbon::parse($this->fecha_inicio_subvencion)->toDateString();
-            if ($this->fecha_fin_subvencion) {
-                $validated['fecha_fin_subvencion'] = Carbon::parse($this->fecha_fin_subvencion)->toDateString();
+            if ($this->id_proyecto_selected) {
+                $proyecto = Proyecto::find($this->id_proyecto_selected);
+                if (!$proyecto) {
+                    throw new \Exception('El proyecto seleccionado no existe.');
+                }
             }
 
-            // Determinar el ID del proyecto a asociar
-            $proyectoId = $this->id_proyecto_selected;
+            $updateData = array_merge($validated, [
+                'id_proyecto' => $this->id_proyecto_selected,
+            ]);
 
-            $this->selectedSubvencion->update(array_merge($validated, [
-                'id_proyecto' => $proyectoId,
-            ]));
+            $this->selectedSubvencion->update($updateData);
+
+            \Log::info('✅ Subvención actualizada exitosamente', [
+                'id' => $this->selectedSubvencion->id  // ⭐ USAR 'id' NO 'id_proyecto'
+            ]);
 
             $this->cerrarModalEditar();
             $this->dispatch('mostrar-alerta', [
@@ -392,12 +416,13 @@ class ProyectosSubvenciones extends Component
             ]);
 
         } catch (ValidationException $e) {
+            \Log::error('❌ Error de validación en actualización:', $e->errors());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
-                'mensaje' => 'Error de validación: ' . implode(', ', $e->errors())
+                'mensaje' => 'Error de validación: ' . collect($e->errors())->flatten()->implode(', ')
             ]);
         } catch (\Exception $e) {
-            \Log::error('Error al actualizar subvención: ' . $e->getMessage());
+            \Log::error('❌ Error al actualizar subvención: ' . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al actualizar la subvención: ' . $e->getMessage()
@@ -421,7 +446,7 @@ class ProyectosSubvenciones extends Component
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Error al eliminar subvención: ' . $e->getMessage());
+            \Log::error('❌ Error al eliminar subvención: ' . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al eliminar la subvención: ' . $e->getMessage()
@@ -429,9 +454,10 @@ class ProyectosSubvenciones extends Component
         }
     }
 
+    // ⭐ MÉTODO RESET FORM MEJORADO
     private function resetForm()
     {
-        $this->codigo_subvencion = Subvenciones::generarCodigo() ?? 'SUB-' . date('Y') . '-' . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT);
+        $this->codigo_subvencion = '';
         $this->nombre_subvencion = '';
         $this->entidad_financiadora = '';
         $this->monto_subvencion = '';
@@ -442,6 +468,7 @@ class ProyectosSubvenciones extends Component
         $this->id_proyecto_selected = null;
         $this->proyectoSeleccionado = null;
         $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     private function cargarDatosFormulario()
@@ -455,14 +482,8 @@ class ProyectosSubvenciones extends Component
             $this->fecha_fin_subvencion = $this->selectedSubvencion->fecha_fin_subvencion?->format('Y-m-d');
             $this->estado_subvencion = $this->selectedSubvencion->estado_subvencion;
             $this->observaciones = $this->selectedSubvencion->observaciones;
-
-            if ($this->selectedSubvencion->id_proyecto) {
-                $this->id_proyecto_selected = $this->selectedSubvencion->id_proyecto;
-                $this->seleccionarProyecto();
-            } else {
-                $this->id_proyecto_selected = null;
-                $this->proyectoSeleccionado = null;
-            }
+            $this->id_proyecto_selected = $this->selectedSubvencion->id_proyecto;
+            $this->seleccionarProyecto();
         }
     }
 
@@ -470,30 +491,16 @@ class ProyectosSubvenciones extends Component
     {
         try {
             return Subvenciones::obtenerEstadisticas() ?? [
-                'total' => 0,
-                'activas' => 0,
-                'aprobadas' => 0,
-                'pendientes' => 0,
-                'rechazadas' => 0,
-                'este_ano' => 0,
-                'monto_total_solicitado' => 0,
-                'monto_total_aprobado' => 0,
-                'promedio_financiacion' => 0,
-                'entidades_unicas' => 0,
+                'total' => 0, 'activas' => 0, 'aprobadas' => 0, 'pendientes' => 0,
+                'rechazadas' => 0, 'este_ano' => 0, 'monto_total_solicitado' => 0,
+                'monto_total_aprobado' => 0, 'promedio_financiacion' => 0, 'entidades_unicas' => 0,
             ];
         } catch (\Exception $e) {
             \Log::error('Error en getEstadisticasProperty: ' . $e->getMessage());
             return [
-                'total' => 0,
-                'activas' => 0,
-                'aprobadas' => 0,
-                'pendientes' => 0,
-                'rechazadas' => 0,
-                'este_ano' => 0,
-                'monto_total_solicitado' => 0,
-                'monto_total_aprobado' => 0,
-                'promedio_financiacion' => 0,
-                'entidades_unicas' => 0,
+                'total' => 0, 'activas' => 0, 'aprobadas' => 0, 'pendientes' => 0,
+                'rechazadas' => 0, 'este_ano' => 0, 'monto_total_solicitado' => 0,
+                'monto_total_aprobado' => 0, 'promedio_financiacion' => 0, 'entidades_unicas' => 0,
             ];
         }
     }
@@ -544,7 +551,9 @@ class ProyectosSubvenciones extends Component
             }
         } else {
             $this->proyectoSeleccionado = null;
-            $this->nombre_subvencion = ''; // Resetear si no hay proyecto seleccionado
+            if (!$this->selectedSubvencion) {
+                $this->nombre_subvencion = '';
+            }
         }
     }
 }

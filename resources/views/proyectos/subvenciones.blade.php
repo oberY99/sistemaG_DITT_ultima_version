@@ -1044,79 +1044,6 @@ body.modal-open {
 .table thead th {
     color: #1f2937;
 }
-
-/* ===== ESTILOS ADICIONALES PARA FORMULARIO EN MODAL ===== */
-.livewire-modal-overlay .form-control,
-.livewire-modal-overlay .form-select {
-    border-radius: var(--border-radius);
-    border: 2px solid var(--border-color);
-    background: white;
-    transition: var(--transition);
-    padding: 0.75rem 1rem;
-}
-
-.livewire-modal-overlay .form-control:focus,
-.livewire-modal-overlay .form-select:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
-    transform: translateY(-2px);
-}
-
-.livewire-modal-overlay .form-floating > label {
-    color: var(--dark-color);
-    font-weight: 500;
-    transition: var(--transition);
-}
-
-.livewire-modal-overlay .btn-custom,
-.livewire-modal-overlay .btn-secondary-custom,
-.livewire-modal-overlay .btn-primary-custom {
-    padding: 0.875rem 2rem;
-    border-radius: var(--border-radius);
-    font-weight: 600;
-    box-shadow: var(--shadow);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.livewire-modal-overlay .btn-primary-custom {
-    background: linear-gradient(135deg, var(--primary-color), #4f46e5);
-    color: white;
-}
-
-.livewire-modal-overlay .btn-primary-custom:hover {
-    background: linear-gradient(135deg, #5a6dd9, #4338ca);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-.livewire-modal-overlay .btn-secondary-custom {
-    background: var(--light-color);
-    color: var(--dark-color);
-    border: 2px solid var(--border-color);
-}
-
-.livewire-modal-overlay .btn-secondary-custom:hover {
-    background: #e2e8f0;
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-}
-
-.livewire-modal-overlay h6.text-primary {
-    position: relative;
-    padding-bottom: 0.5rem;
-}
-
-.livewire-modal-overlay h6.text-primary::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 30px;
-    height: 2px;
-    background: var(--primary-color);
-    transition: var(--transition);
-}
 </style>
 @endpush
 
@@ -1127,45 +1054,57 @@ body.modal-open {
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+console.log('🚀 Página subvenciones.blade.php cargada');
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Manejo de modales con Livewire
-    if (typeof Livewire !== 'undefined') {
-        Livewire.on('modal-opened', () => {
-            document.body.style.overflow = 'hidden';
-        });
+    console.log('📋 DOM cargado - scripts globales');
+    
+    // ⭐ EFECTOS DE HOVER (NO requiere Livewire)
+    document.addEventListener('mouseover', function(e) {
+        if (e.target.matches('.btn-group-sm .btn')) {
+            e.target.style.transform = 'translateY(-3px) scale(1.1)';
+        }
+    });
 
-        Livewire.on('modal-closed', () => {
-            document.body.style.overflow = '';
-        });
-        
-        // Eventos para el componente proyectos-innovacion
-        Livewire.on('proyecto-creado', (data) => {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Éxito!',
-                text: 'Proyecto creado correctamente',
-                toast: true,
-                position: 'top-end',
-                timer: 3000,
-                showConfirmButton: false,
-                background: 'linear-gradient(135deg, #10b981, #059669)',
-                color: 'white'
-            });
-        });
+    document.addEventListener('mouseout', function(e) {
+        if (e.target.matches('.btn-group-sm .btn')) {
+            e.target.style.transform = 'translateY(0) scale(1)';
+        }
+    });
 
-        // Efectos de hover mejorados
-        document.addEventListener('mouseover', function(e) {
-            if (e.target.matches('.btn-group-sm .btn')) {
-                e.target.style.transform = 'translateY(-3px) scale(1.1)';
+    // ⭐ CERRAR MODALES CON ESCAPE (NO requiere Livewire)
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if (document.querySelector('.livewire-modal-overlay')) {
+                const closeButtons = document.querySelectorAll('[wire\\:click*="cerrarModal"]');
+                if (closeButtons.length > 0) {
+                    closeButtons[0].click();
+                }
             }
-        });
+        }
+    });
 
-        document.addEventListener('mouseout', function(e) {
-            if (e.target.matches('.btn-group-sm .btn')) {
-                e.target.style.transform = 'translateY(0) scale(1)';
-            }
-        });
-    }
+    console.log('✅ Scripts globales configurados');
 });
+
+// ⭐ VERIFICAR SWEETALERT2
+setTimeout(() => {
+    if (typeof Swal !== 'undefined') {
+        console.log('✅ SweetAlert2 disponible globalmente');
+        
+        // Test opcional
+        // Swal.fire({
+        //     title: 'Sistema Listo',
+        //     text: 'Subvenciones cargado correctamente',
+        //     icon: 'success',
+        //     timer: 2000,
+        //     toast: true,
+        //     position: 'top-end',
+        //     showConfirmButton: false
+        // });
+    } else {
+        console.error('❌ SweetAlert2 no está disponible');
+    }
+}, 500);
 </script>
 @endpush
