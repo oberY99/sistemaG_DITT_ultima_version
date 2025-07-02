@@ -570,7 +570,7 @@ body {
     flex-direction: column;
     background: white;
     border-radius: 16px;
-    width: 90%;
+    width: 100%;
     max-width: 900px;
     max-height: 90vh;
     overflow-y: auto;
@@ -746,7 +746,7 @@ body {
 .text-right { text-align: right; }
 .mb-0 { margin-bottom: 0; }
 .mb-2 { margin-bottom: 8px; }
-.mb-4 { margin-bottom: 16px; }
+.mb-4 { margin-bottom: -15px; }
 .mt-2 { margin-top: 8px; }
 .mt-4 { margin-top: 16px; }
 

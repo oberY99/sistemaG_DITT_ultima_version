@@ -63,6 +63,91 @@ class WizardProyecto extends Component
         'rol' => '',
         'id_persona' => null,
     ];
+    // Paso 3: Vinculación OER/AER
+    public $oerSeleccionado = '';
+    public $aersSeleccionados = [];
+    public $odsSeleccionados = [];
+
+    // Lista temporal de vinculaciones agregadas
+    public $vinculaciones = [];
+
+    // Guardar todas las vinculaciones OER-AER-ODS al finalizar el wizard
+    public function guardarVinculaciones($proyecto_id)
+    {
+        // Asume que $proyecto_id está disponible (puede ser propiedad o parámetro)
+        $proyecto = \App\Models\Proyecto::findOrFail($proyecto_id);
+        // Eliminar vinculaciones previas si es necesario
+        if ($proyecto->vinculacion) {
+            $proyecto->vinculacion->vinculacionOer()->delete();
+            $proyecto->vinculacion->vinculacionOds()->delete();
+            $proyecto->vinculacion->delete();
+        }
+        // Crear nueva vinculación
+        $vinculacion = new \App\Models\Vinculacion();
+        $vinculacion->id_proyecto = $proyecto->id_proyecto;
+        $vinculacion->save();
+        // Recorrer vinculaciones temporales
+        foreach ($this->vinculaciones as $vinc) {
+            // OER
+            $oer = $vinc['oer'];
+            $vincOer = new \App\Models\VinculacionOer();
+            $vincOer->id_vinculacion = $vinculacion->id_vinculacion;
+            $vincOer->id_oer = $oer->id_oer;
+            $vincOer->save();
+            // AERs
+            foreach ($vinc['aers'] as $aer) {
+                $vincOerAer = new \App\Models\VinculacionOerAer();
+                $vincOerAer->id_vinculacion_oer = $vincOer->id_vinculacion_oer;
+                $vincOerAer->id_aer = $aer->id_aer;
+                $vincOerAer->save();
+            }
+            // ODS
+            foreach ($vinc['ods'] as $ods) {
+                $vincOds = new \App\Models\VinculacionOds();
+                $vincOds->id_vinculacion = $vinculacion->id_vinculacion;
+                $vincOds->id_ods = $ods->id_ods;
+                $vincOds->save();
+            }
+        }
+    }
+
+    // AERs filtrados según OER seleccionado
+    public $aersFiltrados = [];
+
+    public function updatedOerSeleccionado($oerId)
+    {
+        // Filtrar AERs según OER seleccionado
+        $oer = \App\Models\Oer::with('aers')->find($oerId);
+        $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
+        $this->aersSeleccionados = [];
+    }
+
+    public function agregarVinculacion()
+    {
+        $this->validate([
+            'oerSeleccionado' => 'required',
+            'aersSeleccionados' => 'required|array|min:1',
+            'odsSeleccionados' => 'required|array|min:1',
+        ]);
+        $oer = \App\Models\Oer::find($this->oerSeleccionado);
+        $aers = \App\Models\Aer::whereIn('id_aer', $this->aersSeleccionados)->get();
+        $ods = \App\Models\Ods::whereIn('id_ods', $this->odsSeleccionados)->get();
+        $this->vinculaciones[] = [
+            'oer' => $oer,
+            'aers' => $aers,
+            'ods' => $ods,
+        ];
+        $this->oerSeleccionado = '';
+        $this->aersSeleccionados = [];
+        $this->odsSeleccionados = [];
+        $this->aersFiltrados = [];
+    }
+
+    public function eliminarVinculacion($index)
+    {
+        unset($this->vinculaciones[$index]);
+        $this->vinculaciones = array_values($this->vinculaciones);
+    }
 
     public function agregarIntegrante()
     {
@@ -158,6 +243,9 @@ class WizardProyecto extends Component
             'fases' => \Illuminate\Support\Facades\DB::table('fases_ditt')->get(),
             'instituciones' => \Illuminate\Support\Facades\DB::table('institucion_colaboradora')->get(),
             'rolesProyecto' => ['Investigador Principal', 'Investigador', 'Colaborador', 'Estudiante', 'Responsable Técnico'],
+            'oers' => \App\Models\Oer::all(),
+            'aers' => \App\Models\Aer::all(),
+            'ods' => \App\Models\Ods::all(),
         ]);
     }
 }

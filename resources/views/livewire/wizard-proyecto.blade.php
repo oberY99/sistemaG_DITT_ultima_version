@@ -188,8 +188,13 @@
 
             @elseif($paso === 2)
                 <!-- Paso 2: Integrantes del Proyecto -->
-                <h4>Integrantes del Proyecto</h4>
-                <form wire:submit.prevent="agregarIntegrante" class="mb-4 px-3 py-2">
+                
+
+                <form wire:submit.prevent="agregarIntegrante" class="mb-4 px-3 py-2" >
+                    <div class="d-flex justify-content-between">
+                        <h4>Integrantes del Proyecto</h4>
+                        <button type="submit" class="btn btn-success">Agregar Integrante</button>
+                    </div>
                     <div class="form-row">
                         <div class="form-group col-md-3">
                             <label>DNI <span class="text-danger">*</span></label>
@@ -199,6 +204,7 @@
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
+
                             @if($errors->has('nuevoIntegrante.dni'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.dni') }}</div>
                             @endif
@@ -238,16 +244,14 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-success">Agregar Integrante</button>
-                    </div>
+
                 </form>
 
                 <!-- Lista de integrantes agregados -->
                 @if(count($integrantes) > 0)
                     <div class="mt-3">
                         <h5>Integrantes agregados</h5>
-                        <table class="table table-bordered table-sm w-100" style="min-width:950px;">
+                        <table class="table table-bordered table-sm w-100" style="min-width:725px;">
                             <thead>
                                 <tr>
                                     <th>DNI</th>
@@ -277,7 +281,7 @@
             @elseif($paso === 3)
                 <!-- Paso 3: Vinculación (OER, AER, ODS) -->
                 <h4>Vinculación (OER, AER, ODS)</h4>
-                <form wire:submit.prevent="agregarVinculacionOerAer" class="mb-4">
+                <form wire:submit.prevent="agregarVinculacion" class="mb-4">
                     <div class="form-row">
                         <div class="form-group col-md-4">
                             <label>OER <span class="text-danger">*</span></label>
@@ -292,23 +296,17 @@
                         <div class="form-group col-md-4">
                             <label>AER(s) <span class="text-danger">*</span></label>
                             <select class="form-control" wire:model="aersSeleccionados" multiple>
-                                @if($oerSeleccionado)
-                                    @foreach($aers->where('id_oer', $oerSeleccionado) as $aer)
-                                        <option value="{{ $aer->id_aer }}">{{ $aer->nombre }}</option>
-                                    @endforeach
-                                @endif
+                                @foreach($aersFiltrados as $aer)
+                                    <option value="{{ $aer['id_aer'] }}">{{ $aer['nombre'] }}</option>
+                                @endforeach
                             </select>
                             <small class="form-text text-muted">Mantenga presionado Ctrl (Cmd en Mac) para seleccionar múltiples opciones</small>
                         </div>
 
                         <div class="form-group col-md-4 d-flex align-items-end">
-                            <button type="submit" class="btn btn-success" @if(!$oerSeleccionado || count($aersSeleccionados) == 0) disabled @endif>Agregar Vinculación</button>
+                            <button type="submit" class="btn btn-success" @if(!$oerSeleccionado || count($aersSeleccionados) == 0 || count($odsSeleccionados) == 0) disabled @endif>Agregar Vinculación</button>
                         </div>
                     </div>
-
-                    @if($errors->has('vinculacionesOerAer'))
-                        <div class="alert alert-danger">{{ $errors->first('vinculacionesOerAer') }}</div>
-                    @endif
                 </form>
 
                 <div class="form-group">
@@ -323,6 +321,42 @@
                         <div class="invalid-feedback d-block">{{ $errors->first('odsSeleccionados') }}</div>
                     @endif
                 </div>
+
+                @if(count($vinculaciones) > 0)
+                <div class="mt-4">
+                    <h5>Vinculaciones agregadas</h5>
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>OER</th>
+                                <th>AER(s)</th>
+                                <th>ODS</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($vinculaciones as $idx => $vinc)
+                                <tr>
+                                    <td>{{ $vinc['oer'] ? $vinc['oer']->nombre : '' }}</td>
+                                    <td>
+                                        @foreach($vinc['aers'] as $aer)
+                                            <span class="badge bg-primary">{{ $aer->nombre }}</span>
+                                        @endforeach
+                                    </td>
+                                    <td>
+                                        @foreach($vinc['ods'] as $ods)
+                                            <span class="badge bg-success">{{ $ods->nombre }}</span>
+                                        @endforeach
+                                    </td>
+                                    <td>
+                                        <button type="button" wire:click="eliminarVinculacion({{ $idx }})" class="btn btn-danger btn-sm">Eliminar</button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @endif
 
             @elseif($paso === 4)
                 <!-- Paso 4: Instituciones Colaboradoras -->

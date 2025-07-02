@@ -195,7 +195,7 @@
     .text-right { text-align: right; }
     .text-left { text-align: left; }
     
-    .mb-4 { margin-bottom: 1rem; }
+    .mb-4 { margin-bottom: 0rem; }
     .mb-6 { margin-bottom: 1.5rem; }
     .mt-4 { margin-top: 1rem; }
     .mt-6 { margin-top: 1.5rem; }
