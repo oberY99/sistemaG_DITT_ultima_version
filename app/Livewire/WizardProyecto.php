@@ -7,12 +7,19 @@ use Livewire\Component;
 class WizardProyecto extends Component
 {
     public $mostrarModal = false;
+    public $vinculacionExistente = null;
 
     protected $listeners = ['abrirWizardProyecto' => 'mostrarWizard'];
 
-    public function mostrarWizard()
+    public function mostrarWizard($proyecto_id = null)
     {
         $this->resetearWizard();
+
+        // Si tenemos un ID de proyecto, intentamos cargar su vinculación
+        if ($proyecto_id) {
+            $this->cargarVinculacionExistente($proyecto_id);
+        }
+
         $this->mostrarModal = true;
     }
 
@@ -114,34 +121,66 @@ class WizardProyecto extends Component
     // AERs filtrados según OER seleccionado
     public $aersFiltrados = [];
 
-    public function updatedOerSeleccionado($oerId)
-    {
-        // Filtrar AERs según OER seleccionado
-        $oer = \App\Models\Oer::with('aers')->find($oerId);
-        $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
+    /**
+ * Cuando cambia el OER seleccionado, filtra las AER disponibles y limpia selección previa.
+ * Mejora robustez, UX y sincronización JS.
+ */
+public function updatedOerSeleccionado($oerId)
+{
+    logger('[Livewire] INICIO updatedOerSeleccionado', ['oerId' => $oerId]);
+
+    if (!$oerId || !is_numeric($oerId)) {
+        logger('[Livewire] OER inválido', ['oerId' => $oerId]);
+        $this->aersFiltrados = [];
         $this->aersSeleccionados = [];
+        $this->resetErrorBag('aersSeleccionados');
+        $this->dispatchBrowserEvent('reinicializar-select2-aer');
+        return;
     }
 
-    public function agregarVinculacion()
-    {
-        $this->validate([
-            'oerSeleccionado' => 'required',
-            'aersSeleccionados' => 'required|array|min:1',
-            'odsSeleccionados' => 'required|array|min:1',
-        ]);
-        $oer = \App\Models\Oer::find($this->oerSeleccionado);
-        $aers = \App\Models\Aer::whereIn('id_aer', $this->aersSeleccionados)->get();
-        $ods = \App\Models\Ods::whereIn('id_ods', $this->odsSeleccionados)->get();
-        $this->vinculaciones[] = [
-            'oer' => $oer,
-            'aers' => $aers,
-            'ods' => $ods,
-        ];
-        $this->oerSeleccionado = '';
-        $this->aersSeleccionados = [];
-        $this->odsSeleccionados = [];
-        $this->aersFiltrados = [];
-    }
+    $oer = \App\Models\Oer::with('aers')->find($oerId);
+    logger('[Livewire] OER encontrado', ['oer' => $oer]);
+    $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
+    logger('[Livewire] AER filtrados', ['aersFiltrados' => $this->aersFiltrados]);
+    $this->aersSeleccionados = [];
+    $this->resetErrorBag('aersSeleccionados');
+    $this->dispatchBrowserEvent('reinicializar-select2-aer');
+}
+
+
+    /**
+ * Agrega una nueva vinculación OER-AER-ODS al array temporal y limpia selects.
+ * Emite evento para reinicializar Select2 tras render Livewire.
+ */
+public function agregarVinculacion()
+{
+    $this->validate([
+        'oerSeleccionado' => 'required',
+        'aersSeleccionados' => 'required|array|min:1',
+        'odsSeleccionados' => 'required|array|min:1',
+    ]);
+    // Limpiar errores previos
+    $this->resetErrorBag();
+
+    // Guardar vinculación en el array
+    $oer = \App\Models\Oer::find($this->oerSeleccionado);
+    $aers = \App\Models\Aer::whereIn('id_aer', $this->aersSeleccionados)->get();
+    $ods = \App\Models\Ods::whereIn('id_ods', $this->odsSeleccionados)->get();
+    $this->vinculaciones[] = [
+        'oer' => $oer,
+        'aers' => $aers,
+        'ods' => $ods,
+    ];
+
+    // Limpiar selects y arrays
+    $this->oerSeleccionado = '';
+    $this->aersSeleccionados = [];
+    $this->odsSeleccionados = [];
+    $this->aersFiltrados = [];
+
+    // Emitir evento JS para reinicializar Select2 tras el render
+    $this->dispatchBrowserEvent('reinicializar-select2-todos');
+}
 
     public function eliminarVinculacion($index)
     {
@@ -233,6 +272,46 @@ class WizardProyecto extends Component
         // ... el resto de tus reglas
     ];
 
+    /**
+     * Carga datos de una vinculación existente para un proyecto
+     * @param int $proyecto_id ID del proyecto
+     */
+    public function cargarVinculacionExistente($proyecto_id)
+    {
+        // Buscar vinculación existente con todas sus relaciones
+        $vinculacion = \App\Models\Vinculacion::with([
+            'vinculacionOer',
+            'vinculacionOds.ods',
+            'instituciones'
+        ])->where('id_proyecto', $proyecto_id)->first();
+
+        if ($vinculacion) {
+            $this->vinculacionExistente = $vinculacion;
+
+            // Inicializar vinculaciones desde los datos existentes
+            foreach ($vinculacion->vinculacionOer as $vincOer) {
+                $oer = \App\Models\Oer::find($vincOer->id_oer);
+
+                // Obtener AERs asociados a este OER para esta vinculación
+                $aersIds = \App\Models\VinculacionOerAer::where('id_vinculacion_oer', $vincOer->id_vinculacion_oer)
+                    ->pluck('id_aer')
+                    ->toArray();
+                $aers = \App\Models\Aer::whereIn('id_aer', $aersIds)->get();
+
+                // Obtener ODS vinculados a esta vinculación
+                $odsIds = $vinculacion->vinculacionOds->pluck('id_ods')->toArray();
+                $odsRelacionados = \App\Models\Ods::whereIn('id_ods', $odsIds)->get();
+
+                // Agregar a nuestra lista temporal de vinculaciones
+                $this->vinculaciones[] = [
+                    'oer' => $oer,
+                    'aers' => $aers,
+                    'ods' => $odsRelacionados
+                ];
+            }
+        }
+    }
+
     public function render()
     {
         return view('livewire.wizard-proyecto', [
@@ -246,6 +325,7 @@ class WizardProyecto extends Component
             'oers' => \App\Models\Oer::all(),
             'aers' => \App\Models\Aer::all(),
             'ods' => \App\Models\Ods::all(),
+            'tieneVinculacionExistente' => $this->vinculacionExistente !== null
         ]);
     }
 }

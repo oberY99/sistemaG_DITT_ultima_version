@@ -352,7 +352,6 @@
                 <p><strong>Código:</strong> {{ $proyecto->codigo ?? 'N/A' }}</p>
                 <p><strong>Título:</strong> {{ $proyecto->titulo ?? 'N/A' }}</p>
                 <p><strong>Escuela:</strong> {{ $proyecto->escuela->nombre ?? 'N/A' }}</p>
-                <p><strong>ID Proyecto:</strong> {{ $proyecto->id_proyecto }}</p>
             </div>
 
             @php
