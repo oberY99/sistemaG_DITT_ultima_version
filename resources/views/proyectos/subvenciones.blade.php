@@ -1048,63 +1048,25 @@ body.modal-open {
 @endpush
 
 @section('content')
-@livewire('proyectos-subvenciones')  <!-- ✅ CORRECTO -->
+@livewire('proyectos-subvenciones')  <!-- fdsfsfs✅ CORRECTO -->
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-console.log('🚀 Página subvenciones.blade.php cargada');
+console.log('🚀 Página principal subvenciones cargada');
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('📋 DOM cargado - scripts globales');
+    console.log('📋 DOM principal cargado');
     
-    // ⭐ EFECTOS DE HOVER (NO requiere Livewire)
-    document.addEventListener('mouseover', function(e) {
-        if (e.target.matches('.btn-group-sm .btn')) {
-            e.target.style.transform = 'translateY(-3px) scale(1.1)';
+    // Verificar SweetAlert2
+    setTimeout(() => {
+        if (typeof Swal !== 'undefined') {
+            console.log('✅ SweetAlert2 disponible');
+        } else {
+            console.error('❌ SweetAlert2 NO disponible');
         }
-    });
-
-    document.addEventListener('mouseout', function(e) {
-        if (e.target.matches('.btn-group-sm .btn')) {
-            e.target.style.transform = 'translateY(0) scale(1)';
-        }
-    });
-
-    // ⭐ CERRAR MODALES CON ESCAPE (NO requiere Livewire)
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            if (document.querySelector('.livewire-modal-overlay')) {
-                const closeButtons = document.querySelectorAll('[wire\\:click*="cerrarModal"]');
-                if (closeButtons.length > 0) {
-                    closeButtons[0].click();
-                }
-            }
-        }
-    });
-
-    console.log('✅ Scripts globales configurados');
+    }, 1000);
 });
-
-// ⭐ VERIFICAR SWEETALERT2
-setTimeout(() => {
-    if (typeof Swal !== 'undefined') {
-        console.log('✅ SweetAlert2 disponible globalmente');
-        
-        // Test opcional
-        // Swal.fire({
-        //     title: 'Sistema Listo',
-        //     text: 'Subvenciones cargado correctamente',
-        //     icon: 'success',
-        //     timer: 2000,
-        //     toast: true,
-        //     position: 'top-end',
-        //     showConfirmButton: false
-        // });
-    } else {
-        console.error('❌ SweetAlert2 no está disponible');
-    }
-}, 500);
 </script>
 @endpush
