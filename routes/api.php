@@ -17,13 +17,12 @@ Route::prefix('persona')->group(function () {
 Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
 
 // Ruta para obtener AERs relacionados con un OER específico
-Route::get('/oers/{id}/aers', function($id) {
-    $oer = Oer::find($id);
-    if (!$oer) {
-        return response()->json([], 404);
-    }
-    
-    // Obtener AERs relacionados a través de la relación many-to-many
-    $aers = $oer->aers;
-    return response()->json($aers);
+
+
+
+Route::get('/oers/{oer}/aers', function ($oerId) {
+    return Aer::where('oer_id', $oerId)
+        ->select('id_aer', 'nombre')
+        ->orderBy('nombre')
+        ->get();
 });
