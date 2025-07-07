@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Proyectos de Innovación')
+@section('title', 'Proyectos Cumplimiento')
 
 @push('styles')
 <style>
@@ -1096,7 +1096,7 @@ body.modal-open {
 @endpush
 
 @section('content')
-@livewire('proyectos-innovacion')
+@livewire('proyectos-cumplimiento')
 @endsection
 
 @push('scripts')
@@ -1113,12 +1113,12 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.style.overflow = '';
         });
         
-        // Eventos para el componente proyectos-innovacion
-        Livewire.on('proyecto-creado', (data) => {
+        // Eventos para el componente proyectos-cumplimiento
+        Livewire.on('cumplimiento-creado', (data) => {
             Swal.fire({
                 icon: 'success',
                 title: '¡Éxito!',
-                text: 'Proyecto creado correctamente',
+                text: 'Cumplimiento creado correctamente',
                 toast: true,
                 position: 'top-end',
                 timer: 3000,
