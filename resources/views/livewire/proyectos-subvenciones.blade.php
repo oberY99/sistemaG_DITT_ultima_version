@@ -59,7 +59,7 @@
     </div>
 
     {{-- ===== TABLA DE SUBVENCIONES ===== --}}
-    <div class="table-section">
+    <!--<div class="table-section">-->
         @if($subvenciones && $subvenciones->count() > 0)
             <div class="table-responsive">
                 <table class="table table-hover">
@@ -179,21 +179,21 @@
                                 <td>
                                     <div class="btn-group-sm" role="group">
                                         <button 
-                                            wire:click="verSubvencion({{ $subvencion->id_proyecto }})" 
+                                            wire:click="verSubvencion({{ $subvencion->id }})" 
                                             class="btn btn-outline-primary btn-sm" 
                                             title="Ver detalles"
                                         >
                                             <i class="fas fa-eye"></i>
                                         </button>
                                         <button 
-                                            wire:click="abrirModalEditar({{ $subvencion->id_proyecto }})" 
+                                            wire:click="abrirModalEditar({{ $subvencion->id }})" 
                                             class="btn btn-outline-warning btn-sm" 
                                             title="Editar"
                                         >
                                             <i class="fas fa-edit"></i>
                                         </button>
                                         <button 
-                                            wire:click="confirmarEliminar({{ $subvencion->id_proyecto }})" 
+                                            wire:click="confirmarEliminar({{ $subvencion->id }})" 
                                             class="btn btn-outline-danger btn-sm" 
                                             title="Eliminar"
                                         >
@@ -234,7 +234,7 @@
                 </p>
             </div>
         @endif
-    </div>
+    <!--</div>-->
 
     {{-- ===== MODAL CREAR SUBVENCIÓN ===== --}}
     @if($showCreateModal)
@@ -1000,190 +1000,66 @@
 <script>
 console.log('🚀 Componente proyectos-subvenciones.blade.php cargado');
 
-// ⭐ TU CÓDIGO QUE FUNCIONA ADAPTADO PARA SUBVENCIONES
-$wire.on('mostrar-alerta', (data) => {
-    console.log('🔔 Evento mostrar-alerta recibido:', data);
-    const evento = data[0];
-
-    // Configuración de iconos y colores
-    const config = {
-        success: {
-            icon: 'success',
-            title: '¡Éxito!',
-            background: 'linear-gradient(135deg, #10b981, #059669)',
-            color: 'white'
-        },
-        error: {
-            icon: 'error',
-            title: 'Error',
-            background: 'linear-gradient(135deg, #ef4444, #dc2626)',
-            color: 'white'
-        },
-        info: {
-            icon: 'info',
-            title: 'Información',
-            background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-            color: 'white'
-        }
-    };
-
-    const eventConfig = config[evento.tipo] || config.info;
-
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            icon: eventConfig.icon,
-            title: eventConfig.title,
-            text: evento.mensaje,
-            toast: true,
-            position: 'top-end',
-            timer: 4000,
-            showConfirmButton: false,
-            timerProgressBar: true,
-            background: eventConfig.background,
-            color: eventConfig.color,
-            customClass: {
-                popup: 'border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.2);',
-                title: 'font-weight: 700;',
-                timerProgressBar: 'background: rgba(255,255,255,0.3);'
-            }
-        });
-    } else {
-        console.warn('⚠️ SweetAlert2 no disponible, usando fallback');
-        // Fallback nativo
-        const notification = document.createElement('div');
-        notification.className = 'alert alert-' + (evento.tipo === 'success' ? 'success' : evento.tipo === 'error' ? 'danger' : 'info');
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            max-width: 300px;
-            border-radius: 12px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-            animation: slideInRight 0.3s ease-out;
-        `;
-        notification.innerHTML = `<strong>${eventConfig.title}</strong><br>${evento.mensaje}`;
-        document.body.appendChild(notification);
-        setTimeout(() => {
-            notification.style.animation = 'slideOutRight 0.3s ease-in';
-            setTimeout(() => notification.remove(), 300);
-        }, 4000);
-    }
-});
-
-// ⭐ EVENTOS ESPECÍFICOS PARA SUBVENCIONES
-$wire.on('subvencion-creada', (data) => {
-    console.log('✅ Subvención creada');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'La subvención se ha registrado exitosamente' 
-    }]);
-});
-
-$wire.on('subvencion-actualizada', (data) => {
-    console.log('✅ Subvención actualizada');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'Los cambios se han guardado correctamente' 
-    }]);
-});
-
-$wire.on('subvencion-eliminada', (data) => {
-    console.log('✅ Subvención eliminada');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'La subvención se ha eliminado correctamente' 
-    }]);
-});
-
-$wire.on('error-validacion', (data) => {
-    console.log('❌ Error de validación');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'error', 
-        mensaje: 'Por favor, revisa los campos marcados en rojo' 
-    }]);
-});
-
-// ⭐ MANEJO DE MODALES MEJORADO
-$wire.on('modal-opened', () => {
-    console.log('🔓 Modal abierto');
-    document.body.style.overflow = 'hidden';
-    document.body.style.paddingRight = '15px'; // Compensar scrollbar
-});
-
-$wire.on('modal-closed', () => {
-    console.log('🔒 Modal cerrado');
-    document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-});
-
-// ⭐ CONFIRMAR ELIMINACIÓN
-$wire.on('confirmar-eliminacion', (data) => {
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            title: '¿Estás seguro?',
-            text: "Esta acción no se puede deshacer",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#ef4444',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $wire.call('eliminarSubvencionConfirmado');
-            }
-        });
-    }
-});
-
-// ⭐ CERRAR MODALES CON ESCAPE (método específico)
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        if (document.querySelector('.livewire-modal-overlay')) {
-            // Intentar cerrar cualquier modal abierto
-            if (typeof $wire.cerrarModalCrear === 'function') $wire.cerrarModalCrear();
-            if (typeof $wire.cerrarModalEditar === 'function') $wire.cerrarModalEditar();
-            if (typeof $wire.cerrarModalVer === 'function') $wire.cerrarModalVer();
-            if (typeof $wire.cerrarModalEliminar === 'function') $wire.cerrarModalEliminar();
-        }
-    }
-});
-
-// ⭐ PREVENIR CIERRE ACCIDENTAL DEL MODAL
+// ⭐ INTERCEPTAR CLICS CON DEBUG MEJORADO
 document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('livewire-modal-overlay')) {
-        e.preventDefault();
+    if (e.target.matches('[wire\\:click="guardarSubvencion"]') || 
+        e.target.closest('[wire\\:click="guardarSubvencion"]')) {
+        
+        console.log('🎯 CLICK EN BOTÓN GUARDAR - INTENTO:', Date.now());
+        console.log('📊 Estado del botón antes del click:', {
+            disabled: e.target.disabled,
+            classList: Array.from(e.target.classList),
+            innerText: e.target.innerText.trim()
+        });
+        
+        // Verificar errores después de un momento
+        setTimeout(() => {
+            const errores = document.querySelectorAll('.invalid-feedback, .is-invalid');
+            if (errores.length > 0) {
+                console.log('❌ Errores de validación encontrados:', errores);
+            } else {
+                console.log('✅ No hay errores de validación visibles');
+            }
+            
+            // Verificar si el modal sigue abierto
+            const modal = document.querySelector('.livewire-modal-overlay');
+            if (modal) {
+                console.log('⚠️ Modal sigue abierto después de guardar');
+            } else {
+                console.log('✅ Modal cerrado correctamente');
+            }
+        }, 1000);
     }
 });
 
-// ⭐ GUARDAR CON CTRL+S
-document.addEventListener('keydown', function(e) {
-    if (e.ctrlKey && e.key === 's') {
-        e.preventDefault();
-        const saveButton = document.querySelector('[wire\\:click="guardarSubvencion"]') || 
-                          document.querySelector('[wire\\:click="actualizarSubvencion"]');
-        if (saveButton) {
-            console.log('💾 Guardando con Ctrl+S');
-            saveButton.click();
+// ⭐ DETECTAR EVENTOS DE LIVEWIRE
+if (typeof $wire !== 'undefined') {
+    $wire.on('mostrar-alerta', (data) => {
+        console.log('🔔 Alerta recibida:', data);
+        
+        const evento = data[0];
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: evento.tipo === 'success' ? 'success' : evento.tipo === 'error' ? 'error' : 'info',
+                title: evento.tipo === 'success' ? '¡Éxito!' : evento.tipo === 'error' ? 'Error' : 'Información',
+                text: evento.mensaje,
+                toast: true,
+                position: 'top-end',
+                timer: 4000,
+                showConfirmButton: false
+            });
         }
-    }
-});
+    });
+    
+    $wire.on('modal-closed', () => {
+        console.log('🔒 Modal cerrado - evento recibido');
+    });
+    
+    $wire.on('modal-opened', () => {
+        console.log('🔓 Modal abierto - evento recibido');
+    });
+}
 
-// ⭐ ANIMACIONES CSS (de tu código que funciona)
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideInRight {
-        from { transform: translateX(100%); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes slideOutRight {
-        from { transform: translateX(0); opacity: 1; }
-        to { transform: translateX(100%); opacity: 0; }
-    }
-`;
-document.head.appendChild(style);
-
-console.log('✅ Todos los eventos del componente Livewire configurados');
+console.log('✅ Debug mejorado configurado');
 </script>
 @endpush
