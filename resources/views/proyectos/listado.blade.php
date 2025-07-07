@@ -519,32 +519,27 @@
 }
 
 /* ===== MODALES SÚPER RÁPIDOS - OPTIMIZADOS ===== */
+
 .livewire-modal-overlay {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    background: rgba(0, 0, 0, 0.75) !important;
-    backdrop-filter: blur(8px) !important;
+    background: rgba(0, 0, 0, 0.6) !important; /* Fondo más sutil */
+    backdrop-filter: blur(4px) !important; /* Blur mínimo */
     z-index: 1055 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     overflow-y: auto !important;
     padding: 20px !important;
-    animation: fadeInModalFast 0.15s ease-out !important;
+    animation: fadeInSimple 0.2s ease !important;
 }
 
-@keyframes fadeInModalFast {
-    from {
-        opacity: 0;
-        backdrop-filter: blur(0px);
-    }
-    to {
-        opacity: 1;
-        backdrop-filter: blur(8px);
-    }
+@keyframes fadeInSimple {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .livewire-modal-overlay .modal-dialog {
@@ -553,68 +548,41 @@
     overflow-y: auto !important;
     width: 100% !important;
     max-width: 900px !important;
-    animation: slideUpModalFast 0.15s ease-out !important;
+    animation: slideUpSimple 0.2s ease !important;
 }
 
-@keyframes slideUpModalFast {
-    from {
+@keyframes slideUpSimple {
+    from { 
         opacity: 0;
-        transform: translateY(30px) scale(0.95);
+        transform: translateY(20px);
     }
-    to {
+    to { 
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
 }
 
-.livewire-modal-overlay.closing {
-    animation: fadeOutModalFast 0.1s ease-in !important;
-}
-
-.livewire-modal-overlay.closing .modal-dialog {
-    animation: slideDownModalFast 0.1s ease-in !important;
-}
-
-@keyframes fadeOutModalFast {
-    from {
-        opacity: 1;
-        backdrop-filter: blur(8px);
-    }
-    to {
-        opacity: 0;
-        backdrop-filter: blur(0px);
-    }
-}
-
-@keyframes slideDownModalFast {
-    from {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: translateY(-20px) scale(0.98);
-    }
-}
-
+/* ===== CONTENIDO DEL MODAL SIMPLE ===== */
 .livewire-modal-overlay .modal-content {
-    border: none !important;
-    border-radius: var(--border-radius) !important;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25) !important;
+    border: 2px solid rgba(99, 102, 241, 0.2) !important; /* Borde sutil */
+    border-radius: 16px !important; /* Menos redondeado */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important; /* Sombra simple */
     overflow: hidden !important;
+    background: #ffffff !important; /* Fondo blanco sólido */
 }
 
+/* ===== HEADER SIMPLE ===== */
 .livewire-modal-overlay .modal-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important; /* Gradiente simple */
     color: white !important;
     border: none !important;
-    padding: 2rem !important;
+    padding: 1.5rem 2rem !important; /* Menos padding */
     position: relative;
 }
 
 .livewire-modal-overlay .modal-title {
-    font-weight: 700 !important;
-    font-size: 1.6rem !important;
+    font-weight: 600 !important; /* Menos bold */
+    font-size: 1.4rem !important; /* Tamaño más moderado */
     margin: 0 !important;
     color: white !important;
     display: flex;
@@ -622,59 +590,149 @@
 }
 
 .livewire-modal-overlay .modal-title i {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     margin-right: 0.75rem;
     opacity: 0.9;
 }
 
-/* Botón de cerrar SÚPER RÁPIDO */
+/* ===== BOTÓN CERRAR SIMPLE ===== */
 .btn-close-custom {
     position: absolute !important;
-    top: 1.5rem !important;
-    right: 1.5rem !important;
-    background: rgba(255, 255, 255, 0.2) !important;
-    border: none !important;
-    border-radius: 50% !important;
-    width: 50px !important;
-    height: 50px !important;
+    top: 1rem !important;
+    right: 1rem !important;
+    background: rgba(255, 255, 255, 0.9) !important; /* Fondo blanco simple */
+    border: 1px solid rgba(0, 0, 0, 0.1) !important; /* Borde muy sutil */
+    border-radius: 8px !important; /* Menos redondeado */
+    width: 32px !important; /* Más pequeño */
+    height: 32px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: white !important;
-    font-size: 1.3rem !important;
+    color: #6b7280 !important; /* Color gris suave */
+    font-size: 1rem !important;
     cursor: pointer !important;
-    transition: var(--modal-transition) !important;
-    backdrop-filter: blur(10px) !important;
+    transition: all 0.2s ease !important;
     opacity: 1 !important;
+    z-index: 10 !important;
 }
 
 .btn-close-custom:hover {
-    background: rgba(255, 255, 255, 0.3) !important;
-    transform: scale(1.05) !important;
-    color: white !important;
-}
-
-.btn-close-custom:focus {
-    outline: none !important;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3) !important;
+    background: #f3f4f6 !important;
+    color: #374151 !important;
+    transform: none !important; /* Sin efectos raros */
 }
 
 .btn-close-custom:active {
-    transform: scale(0.98) !important;
+    transform: scale(0.95) !important;
 }
 
+/* ===== BODY SIMPLE ===== */
 .livewire-modal-overlay .modal-body {
-    padding: 2.5rem !important;
-    background: #f8fafc !important;
+    padding: 2rem !important;
+    background: #ffffff !important; /* Fondo blanco simple */
 }
 
+/* ===== FOOTER SIMPLE ===== */
 .livewire-modal-overlay .modal-footer {
-    padding: 2rem 2.5rem !important;
-    background: white !important;
-    border-top: 1px solid var(--border-color) !important;
+    padding: 1.5rem 2rem !important;
+    background: #f8fafc !important; /* Fondo gris muy claro */
+    border-top: 1px solid #e5e7eb !important;
     display: flex;
     justify-content: flex-end;
     gap: 1rem;
+}
+
+/* ===== BOTONES SIMPLES ===== */
+.btn {
+    border-radius: 8px !important; /* Menos redondeado */
+    font-weight: 500 !important; /* Menos bold */
+    font-size: 0.9rem !important;
+    padding: 0.6rem 1.5rem !important; /* Menos padding */
+    border: 1px solid transparent !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    min-width: 120px !important;
+}
+
+/* Botón Cancelar Simple */
+.btn-secondary {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    color: #6b7280 !important;
+}
+
+.btn-secondary:hover {
+    background: #f9fafb !important;
+    border-color: #9ca3af !important;
+    color: #374151 !important;
+    transform: none !important; /* Sin efectos */
+}
+
+/* Botón Principal Simple */
+.btn-primary {
+    background: #6366f1 !important; /* Color sólido */
+    border: 1px solid #6366f1 !important;
+    color: white !important;
+}
+
+.btn-primary:hover {
+    background: #5b21b6 !important;
+    border-color: #5b21b6 !important;
+    color: white !important;
+    transform: none !important; /* Sin efectos */
+}
+
+/* ===== FORMULARIOS SIMPLES ===== */
+.form-floating > .form-control,
+.form-floating > .form-select {
+    height: 3.5rem !important; /* Menos altura */
+    border: 1px solid #d1d5db !important; /* Borde simple */
+    border-radius: 8px !important; /* Menos redondeado */
+    background: #ffffff !important; /* Fondo blanco simple */
+    font-size: 0.9rem !important;
+    font-weight: 400 !important; /* Peso normal */
+    transition: all 0.2s ease !important;
+}
+
+.form-floating > .form-control:focus,
+.form-floating > .form-select:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important; /* Sombra simple */
+    outline: none !important;
+    transform: none !important; /* Sin movimiento */
+}
+
+.form-floating > label {
+    color: #6b7280 !important;
+    font-weight: 500 !important;
+    font-size: 0.85rem !important;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select:focus ~ label,
+.form-floating > .form-select:not([value=""]) ~ label {
+    color: #6366f1 !important;
+}
+
+/* ===== SECCIONES SIMPLES ===== */
+h6.text-primary {
+    color: #374151 !important; /* Color más suave */
+    font-weight: 600 !important;
+    border-bottom: 2px solid #e5e7eb !important; /* Borde simple */
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 1.5rem !important;
+    font-size: 1rem !important;
+    display: flex;
+    align-items: center;
+}
+
+h6.text-primary i {
+    color: #6366f1 !important; /* Color simple */
+    margin-right: 0.75rem;
 }
 
 /* Alertas personalizadas para modales */
@@ -803,7 +861,7 @@
     font-size: 1.1rem;
 }
 
-/* ===== RESPONSIVE CORREGIDO ===== */
+/* ===== RESPONSIVE SIMPLE ===== */
 @media (max-width: 768px) {
     .controls-section {
         padding: 1.5rem;
@@ -877,15 +935,15 @@
     }
 
     .livewire-modal-overlay .modal-header {
-        padding: 1.5rem !important;
+        padding: 1.25rem !important;
     }
 
     .btn-close-custom {
-        top: 1rem !important;
-        right: 1rem !important;
-        width: 40px !important;
-        height: 40px !important;
-        font-size: 1.1rem !important;
+        top: 0.75rem !important;
+        right: 0.75rem !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0.9rem !important;
     }
 
     .livewire-modal-overlay .modal-body {
@@ -893,18 +951,23 @@
     }
 
     .livewire-modal-overlay .modal-footer {
-        padding: 1.5rem !important;
-        flex-direction: column;
-        gap: 0.5rem;
+        padding: 1.25rem !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
     }
 
-    .btn-custom {
-        width: 100%;
-        justify-content: center;
+    .btn {
+        width: 100% !important;
+        justify-content: center !important;
     }
 
     .livewire-modal-overlay .modal-title {
-        font-size: 1.3rem !important;
+        font-size: 1.2rem !important;
+    }
+
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        height: 3rem !important;
     }
 
     .table tbody tr td:first-child,
@@ -944,6 +1007,21 @@
     animation: floatFast 0.8s ease-in-out infinite;
 }
 
+/* ===== ELIMINAR EFECTOS INNECESARIOS ===== */
+.modal-content {
+    animation: none !important; /* Sin animación de respiración */
+}
+
+/* Animaciones de cierre simples */
+.livewire-modal-overlay.closing {
+    animation: fadeOutSimple 0.15s ease !important;
+}
+
+@keyframes fadeOutSimple {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
 /* Prevenir scroll del body cuando el modal está abierto */
 body.modal-open {
     overflow: hidden;
@@ -952,11 +1030,11 @@ body.modal-open {
 /* CLASE PARA ACELERAR EL CIERRE */
 .modal-closing {
     pointer-events: none;
-    animation: fadeOutModalFast 0.1s ease-in forwards !important;
+    animation: fadeOutSimple 0.1s ease-in forwards !important;
 }
 
 .modal-closing .modal-dialog {
-    animation: slideDownModalFast 0.1s ease-in forwards !important;
+    animation: fadeOutSimple 0.1s ease-in forwards !important;
 }
 
 /* ===== ESTILOS ADICIONALES PARA TABLA MEJORADA ===== */
@@ -1044,6 +1122,8 @@ body.modal-open {
 .table thead th {
     color: #1f2937;
 }
+
+
 </style>
 @endpush
 
@@ -1087,6 +1167,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
 </script>
 @endpush
 

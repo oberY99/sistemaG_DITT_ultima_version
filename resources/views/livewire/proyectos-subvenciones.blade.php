@@ -236,9 +236,9 @@
         @endif
     <!--</div>-->
 
-    {{-- ===== MODAL CREAR SUBVENCIÓN ===== --}}
+    {{-- ===== MODAL CREAR SUBVENCIÓN MODERNIZADO ===== --}}
     @if($showCreateModal)
-        <div class="livewire-modal-overlay">
+        <div class="livewire-modal-overlay" wire:transition.opacity.duration.300ms>
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -246,17 +246,17 @@
                             <i class="fas fa-plus-circle"></i>
                             Nueva Subvención
                         </h5>
-                        <button wire:click="cerrarModalCrear" class="btn btn-secondary btn-sm btn-close-custom">
+                        <button wire:click="cerrarModalCrear" class="btn btn-close-custom" type="button" aria-label="Cerrar">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="modal-body">
-                        {{-- ⭐ FORMULARIO COMPLETO AQUÍ --}}
-                        <div class="row">
+                        {{-- FORMULARIO COMPLETO MODERNIZADO --}}
+                        <form wire:submit.prevent="guardarSubvencion">
                             <!-- SECCIÓN 1: INFORMACIÓN BÁSICA -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-info-circle me-2"></i>
+                            <div class="section-container mb-4">
+                                <h6 class="section-title">
+                                    <i class="fas fa-info-circle"></i>
                                     Información Básica
                                 </h6>
                                 <div class="row">
@@ -272,52 +272,53 @@
                                                 readonly
                                             >
                                             <label for="codigo_subvencion">
-                                                <i class="fas fa-hashtag me-1"></i>Código Subvención
+                                                <i class="fas fa-hashtag me-2"></i>Código Subvención
                                             </label>
                                         </div>
                                     </div>
 
-                                    <!-- Estado -->
+                                    <!-- Estado Modernizado -->
                                     <div class="col-md-4 mb-3">
                                         <div class="form-floating">
                                             <select 
                                                 wire:model="estado_subvencion" 
-                                                class="form-select" 
+                                                class="form-select modern-select" 
                                                 id="estado_subvencion"
                                             >
-                                                <option value="Activo">Activo</option>
-                                                <option value="PENDIENTE">Pendiente</option>
-                                                <option value="EN_EVALUACION">En Evaluación</option>
-                                                <option value="APROBADA">Aprobada</option>
-                                                <option value="RECHAZADA">Rechazada</option>
-                                                <option value="CANCELADA">Cancelada</option>
-                                                <option value="EN_EJECUCION">En Ejecución</option>
-                                                <option value="FINALIZADA">Finalizada</option>
+                                                <option value="">Seleccionar estado</option>
+                                                <option value="Activo">✅ Activo</option>
+                                                <option value="PENDIENTE">⏳ Pendiente</option>
+                                                <option value="EN_EVALUACION">📋 En Evaluación</option>
+                                                <option value="APROBADA">✅ Aprobada</option>
+                                                <option value="RECHAZADA">❌ Rechazada</option>
+                                                <option value="CANCELADA">⏹️ Cancelada</option>
+                                                <option value="EN_EJECUCION">🚀 En Ejecución</option>
+                                                <option value="FINALIZADA">🏁 Finalizada</option>
                                             </select>
                                             <label for="estado_subvencion">
-                                                <i class="fas fa-flag me-1"></i>Estado
+                                                <i class="fas fa-flag me-2"></i>Estado de la Subvención
                                             </label>
                                         </div>
                                     </div>
 
-                                    <!-- Búsqueda de Proyecto -->
+                                    <!-- Proyecto Asociado Modernizado -->
                                     <div class="col-md-4 mb-3">
                                         <div class="form-floating">
                                             <select 
                                                 wire:model="id_proyecto_selected" 
-                                                class="form-select" 
+                                                class="form-select modern-select" 
                                                 id="id_proyecto_selected"
                                                 wire:change="seleccionarProyecto"
                                             >
-                                                <option value="">Seleccionar proyecto (opcional)</option>
+                                                <option value="">🔍 Seleccionar proyecto (opcional)</option>
                                                 @foreach($proyectosDisponibles as $proyecto)
                                                     <option value="{{ $proyecto->id_proyecto }}">
-                                                        {{ $proyecto->codigo ?? 'PROY-' . $proyecto->id_proyecto }} - {{ Str::limit($proyecto->titulo, 40) }}
+                                                        📁 {{ $proyecto->codigo ?? 'PROY-' . $proyecto->id_proyecto }} - {{ Str::limit($proyecto->titulo, 40) }}
                                                     </option>
                                                 @endforeach
                                             </select>
                                             <label for="id_proyecto_selected">
-                                                <i class="fas fa-project-diagram me-1"></i>Proyecto Asociado
+                                                <i class="fas fa-project-diagram me-2"></i>Proyecto Asociado
                                             </label>
                                         </div>
                                     </div>
@@ -325,12 +326,14 @@
 
                                 {{-- Información del proyecto seleccionado --}}
                                 @if($proyectoSeleccionado)
-                                    <div class="alert alert-info mt-2">
+                                    <div class="alert alert-info modern-alert">
                                         <div class="d-flex align-items-center">
-                                            <i class="fas fa-lightbulb me-2"></i>
+                                            <i class="fas fa-lightbulb me-3 text-primary"></i>
                                             <div>
-                                                <strong>Proyecto seleccionado:</strong> {{ $proyectoSeleccionado->titulo }}<br>
-                                                <small>
+                                                <div class="fw-bold mb-1">Proyecto seleccionado:</div>
+                                                <div class="text-dark">{{ $proyectoSeleccionado->titulo }}</div>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-code me-1"></i>
                                                     <strong>Código:</strong> {{ $proyectoSeleccionado->codigo ?? 'PROY-' . $proyectoSeleccionado->id_proyecto }}
                                                 </small>
                                             </div>
@@ -340,9 +343,9 @@
                             </div>
 
                             <!-- SECCIÓN 2: DETALLES DE LA SUBVENCIÓN -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-file-alt me-2"></i>
+                            <div class="section-container mb-4">
+                                <h6 class="section-title">
+                                    <i class="fas fa-file-alt"></i>
                                     Detalles de la Subvención
                                 </h6>
                                 <div class="row">
@@ -358,10 +361,12 @@
                                                 required
                                             >
                                             <label for="nombre_subvencion">
-                                                <i class="fas fa-signature me-1"></i>Nombre de la Subvención *
+                                                <i class="fas fa-signature me-2"></i>Nombre de la Subvención *
                                             </label>
                                             @error('nombre_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                <div class="invalid-feedback">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
+                                                </div>
                                             @enderror
                                         </div>
                                     </div>
@@ -379,7 +384,7 @@
                                                 required
                                             >
                                             <label for="entidad_financiadora">
-                                                <i class="fas fa-university me-1"></i>Entidad Financiadora *
+                                                <i class="fas fa-university me-2"></i>Entidad Financiadora *
                                             </label>
                                             <datalist id="entidades_existentes">
                                                 @foreach($entidadesFinanciadoras as $entidad)
@@ -387,7 +392,9 @@
                                                 @endforeach
                                             </datalist>
                                             @error('entidad_financiadora')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                <div class="invalid-feedback">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
+                                                </div>
                                             @enderror
                                         </div>
                                     </div>
@@ -406,10 +413,12 @@
                                                 required
                                             >
                                             <label for="monto_subvencion">
-                                                <i class="fas fa-dollar-sign me-1"></i>Monto Subvención (S/.) *
+                                                <i class="fas fa-dollar-sign me-2"></i>Monto Subvención (S/.) *
                                             </label>
                                             @error('monto_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                <div class="invalid-feedback">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
+                                                </div>
                                             @enderror
                                         </div>
                                     </div>
@@ -417,9 +426,9 @@
                             </div>
 
                             <!-- SECCIÓN 3: FECHAS -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-calendar me-2"></i>
+                            <div class="section-container mb-4">
+                                <h6 class="section-title">
+                                    <i class="fas fa-calendar-alt"></i>
                                     Fechas de la Subvención
                                 </h6>
                                 <div class="row">
@@ -434,10 +443,12 @@
                                                 required
                                             >
                                             <label for="fecha_inicio_subvencion">
-                                                <i class="fas fa-play me-1"></i>Fecha de Inicio *
+                                                <i class="fas fa-play me-2"></i>Fecha de Inicio *
                                             </label>
                                             @error('fecha_inicio_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                <div class="invalid-feedback">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
+                                                </div>
                                             @enderror
                                         </div>
                                     </div>
@@ -452,10 +463,12 @@
                                                 id="fecha_fin_subvencion"
                                             >
                                             <label for="fecha_fin_subvencion">
-                                                <i class="fas fa-stop me-1"></i>Fecha de Fin
+                                                <i class="fas fa-stop me-2"></i>Fecha de Fin (opcional)
                                             </label>
                                             @error('fecha_fin_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                <div class="invalid-feedback">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
+                                                </div>
                                             @enderror
                                         </div>
                                     </div>
@@ -463,32 +476,35 @@
                             </div>
 
                             <!-- SECCIÓN 4: OBSERVACIONES -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-sticky-note me-2"></i>
+                            <div class="section-container mb-4">
+                                <h6 class="section-title">
+                                    <i class="fas fa-sticky-note"></i>
                                     Información Adicional
                                 </h6>
                                 <div class="form-floating">
                                     <textarea 
                                         wire:model="observaciones" 
-                                        class="form-control" 
+                                        class="form-control modern-textarea" 
                                         id="observaciones" 
-                                        placeholder="Observaciones adicionales..."
-                                        style="height: 100px"
+                                        placeholder="Observaciones adicionales, notas importantes, requisitos especiales..."
+                                        style="height: 120px; resize: vertical;"
                                     ></textarea>
                                     <label for="observaciones">
-                                        <i class="fas fa-comment me-1"></i>Observaciones
+                                        <i class="fas fa-comment me-2"></i>Observaciones y Notas
                                     </label>
                                 </div>
                             </div>
-                        </div>
+                        </form>
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalCrear" class="btn btn-secondary">
-                            <i class="fas fa-times me-2"></i> Cancelar
+                        <button wire:click="cerrarModalCrear" type="button" class="btn btn-secondary modern-btn-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancelar
                         </button>
-                        <button wire:click="guardarSubvencion" class="btn btn-primary">
-                            <i class="fas fa-save me-2"></i> Guardar Subvención
+                        <button wire:click="guardarSubvencion" type="button" class="btn btn-primary modern-btn-primary" wire:loading.attr="disabled">
+                            <i class="fas fa-save me-2"></i>
+                            <span wire:loading.remove>Guardar Subvención</span>
+                            <span wire:loading>Guardando...</span>
                         </button>
                     </div>
                 </div>
