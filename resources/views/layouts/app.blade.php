@@ -163,11 +163,11 @@
                                 <i class="fas fa-trophy"></i>
                                 Cumplimiento de Proyectos
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('concursos-postulaciones')">
+                            <a href="{{ route('proyectos.informes') }}" class="submenu-item">
                                 <i class="fas fa-trophy"></i>
                                 Informes de Proyecto
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos-innovacion')">
+                            <a href="{{ route('proyectos.semilleros') }}" class="submenu-item">
                                 <i class="fas fa-calendar-alt"></i>
                                 Semilleros de Innovación
                             </a>

@@ -108,6 +108,14 @@ Route::middleware(['auth'])->group(function () {
         return view('proyectos.cumplimiento');
     })->name('proyectos.cumplimiento');
 
+      Route::get('/proyectos/informes', function () {
+        return view('proyectos.informes');
+    })->name('proyectos.informes');
+    
+      Route::get('/proyectos/semilleros', function () {
+        return view('proyectos.semilleros');
+    })->name('proyectos.semilleros');
+
     // Ruta para equipos de proyectos
     Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
 

@@ -14,14 +14,14 @@ class ProyectoCumplimiento extends Model
      *
      * @var string
      */
-    protected $table = 'cumplimiento'; // ✅ CAMBIADO: cumplimientos → cumplimiento
+    protected $table = 'cumplimiento';
 
     /**
      * La clave primaria de la tabla.
      *
      * @var string
      */
-    protected $primaryKey = 'id'; // ✅ AGREGADO: según tu tabla
+    protected $primaryKey = 'id';
 
     /**
      * Los atributos que se pueden asignar masivamente.
@@ -29,40 +29,33 @@ class ProyectoCumplimiento extends Model
      * @var array
      */
     protected $fillable = [
-        'id_proyecto_subvencionado', // ✅ CAMBIADO: según tu tabla
-        'titulo',                    // ✅ CAMBIADO: según tu tabla
-        'descripcion',               // ✅ CAMBIADO: según tu tabla
-        'estado',                    // ✅ CAMBIADO: según tu tabla
-        'prioridad',                 // ✅ CAMBIADO: según tu tabla
-        'fecha_inicio',              // ✅ CAMBIADO: según tu tabla
-        'fecha_vencimiento',         // ✅ CAMBIADO: según tu tabla
-        'fecha_completado',          // ✅ CAMBIADO: según tu tabla
-        'porcentaje_avance',         // ✅ CAMBIADO: según tu tabla
-        'observaciones',             // ✅ CAMBIADO: según tu tabla
-        'riesgos_identificados',     // ✅ CAMBIADO: según tu tabla
-        'acciones_correctivas',      // ✅ CAMBIADO: según tu tabla
-    ];
-
-    /**
-     * Los atributos que deben ser convertidos a fechas.
-     *
-     * @var array
-     */
-    protected $dates = [
-        'fecha_inicio',         // ✅ CAMBIADO
-        'fecha_vencimiento',    // ✅ CAMBIADO
-        'fecha_completado',     // ✅ CAMBIADO
-        'created_at',
-        'updated_at',
+        'id_proyecto_subvencionado',
+        'titulo',
+        'descripcion',
+        'estado',
+        'prioridad',
+        'fecha_inicio',
+        'fecha_vencimiento',
+        'fecha_completado',
+        'porcentaje_avance',
+        'observaciones',
+        'riesgos_identificados',
+        'acciones_correctivas',
     ];
 
     /**
      * Los atributos que deben ser convertidos a tipos específicos.
+     * ⚠️ CORREGIDO: En Laravel 9+ se usa $casts en lugar de $dates
      *
      * @var array
      */
     protected $casts = [
-        'porcentaje_avance' => 'decimal:2', // ✅ CAMBIADO
+        'fecha_inicio' => 'date',
+        'fecha_vencimiento' => 'date',
+        'fecha_completado' => 'date',
+        'porcentaje_avance' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -72,7 +65,31 @@ class ProyectoCumplimiento extends Model
      */
     public function proyecto()
     {
-        return $this->belongsTo(Proyecto::class, 'id_proyecto_subvencionado', 'id_proyecto'); // ✅ CORREGIDO
+        return $this->belongsTo(Proyecto::class, 'id_proyecto_subvencionado', 'id_proyecto');
+    }
+
+    /**
+     * ✅ NUEVA: Relación con informes
+     */
+    public function informes()
+    {
+        return $this->hasMany(Informes::class, 'id_cumplimiento', 'id');
+    }
+
+    /**
+     * ✅ NUEVO: Scope para cumplimientos activos
+     */
+    public function scopeActivos($query)
+    {
+        return $query->whereIn('estado', ['Pendiente', 'En Progreso', 'En Revisión']);
+    }
+
+    /**
+     * ✅ NUEVO: Scope por estado
+     */
+    public function scopePorEstado($query, $estado)
+    {
+        return $query->where('estado', $estado);
     }
 
     /**
@@ -93,5 +110,55 @@ class ProyectoCumplimiento extends Model
     public function getProyectoDescripcionAttribute()
     {
         return optional($this->proyecto)->descripcion;
+    }
+
+    /**
+     * ✅ NUEVO: Obtener el nombre completo para mostrar en select
+     */
+    public function getNombreCompletoAttribute()
+    {
+        $proyecto = $this->proyecto_titulo ?? 'Sin proyecto';
+        return "{$proyecto} - Cumplimiento #{$this->id}";
+    }
+
+    /**
+     * ✅ NUEVO: Obtener color del estado para UI
+     */
+    public function getEstadoColorAttribute()
+    {
+        $colores = [
+            'Pendiente' => 'warning',
+            'En Progreso' => 'primary', 
+            'En Revisión' => 'info',
+            'Completado' => 'success',
+            'Vencido' => 'danger',
+            'Cancelado' => 'secondary',
+        ];
+
+        return $colores[$this->estado] ?? 'secondary';
+    }
+
+    /**
+     * ✅ NUEVO: Verificar si está vencido
+     */
+    public function getEstaVencidoAttribute()
+    {
+        if (!$this->fecha_vencimiento || $this->estado === 'Completado') {
+            return false;
+        }
+
+        return $this->fecha_vencimiento->isPast();
+    }
+
+    /**
+     * ✅ NUEVO: Obtener días restantes
+     */
+    public function getDiasRestantesAttribute()
+    {
+        if (!$this->fecha_vencimiento || $this->estado === 'Completado') {
+            return null;
+        }
+
+        return now()->diffInDays($this->fecha_vencimiento, false);
     }
 }

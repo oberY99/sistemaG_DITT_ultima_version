@@ -724,4 +724,9 @@ class Proyecto extends Model
         
         return $resumen;
     }
+
+    public function informes()
+    {
+        return $this->hasMany(Informes::class, 'id_proyecto', 'id_proyecto');
+    }
 }

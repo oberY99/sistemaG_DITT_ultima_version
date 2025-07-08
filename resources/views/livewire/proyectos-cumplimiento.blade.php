@@ -215,145 +215,206 @@ use Carbon\Carbon;
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="modal-body modal-form">
-                        <div class="row">
-                            <!-- Proyecto -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="id_proyecto_subvencionado" 
-                                        class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
-                                        id="id_proyecto_subvencionado"
-                                        required
-                                    >
-                                        <option value="">Seleccionar proyecto</option>
-                                        @foreach($proyectosDisponibles as $proyecto)
-                                            <option value="{{ $proyecto->id_proyecto }}">
-                                                {{ $proyecto->titulo }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label for="id_proyecto_subvencionado">Proyecto *</label>
-                                    @error('id_proyecto_subvencionado')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                    <form wire:submit.prevent="guardarCumplimiento">
+                        <div class="modal-body modal-form">
+                            <div class="row">
+                                <!-- Proyecto -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="id_proyecto_subvencionado" 
+                                            class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
+                                            id="id_proyecto_subvencionado"
+                                            required
+                                        >
+                                            <option value="">Seleccionar proyecto</option>
+                                            @foreach($proyectosDisponibles as $proyecto)
+                                                <option value="{{ $proyecto->id_proyecto }}">
+                                                    {{ $proyecto->titulo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="id_proyecto_subvencionado">Proyecto *</label>
+                                        @error('id_proyecto_subvencionado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Porcentaje de Cumplimiento -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="number" 
-                                        wire:model="porcentaje_avance" 
-                                        class="form-control @error('porcentaje_avance') is-invalid @enderror" 
-                                        id="porcentaje_avance" 
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        required
-                                    >
-                                    <label for="porcentaje_avance">Porcentaje de Cumplimiento (%)*</label>
-                                    @error('porcentaje_avance')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Porcentaje de Cumplimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="number" 
+                                            wire:model.live="porcentaje_avance" 
+                                            class="form-control @error('porcentaje_avance') is-invalid @enderror" 
+                                            id="porcentaje_avance" 
+                                            placeholder="0"
+                                            min="0"
+                                            max="100"
+                                            required
+                                        >
+                                        <label for="porcentaje_avance">Porcentaje de Cumplimiento (%)*</label>
+                                        @error('porcentaje_avance')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Fecha Vencimiento -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="date" 
-                                        wire:model="fecha_vencimiento" 
-                                        class="form-control @error('fecha_vencimiento') is-invalid @enderror" 
-                                        id="fecha_vencimiento"
-                                        required
-                                    >
-                                    <label for="fecha_vencimiento">Fecha de Vencimiento *</label>
-                                    @error('fecha_vencimiento')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Fecha Vencimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_vencimiento" 
+                                            class="form-control @error('fecha_vencimiento') is-invalid @enderror" 
+                                            id="fecha_vencimiento"
+                                            required
+                                        >
+                                        <label for="fecha_vencimiento">Fecha de Vencimiento *</label>
+                                        @error('fecha_vencimiento')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Estado -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="estado" 
-                                        class="form-select @error('estado') is-invalid @enderror" 
-                                        id="estado"
-                                        required
-                                    >
-                                        <option value="">Seleccionar estado</option>
-                                        <option value="Pendiente">Pendiente</option>
-                                        <option value="En Progreso">En Progreso</option>
-                                        <option value="Completado">Completado</option>
-                                        <option value="Retrasado">Retrasado</option>
-                                        <option value="En Riesgo">En Riesgo</option>
-                                    </select>
-                                    <label for="estado">Estado *</label>
-                                    @error('estado')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Estado -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="estado" 
+                                            class="form-select @error('estado') is-invalid @enderror" 
+                                            id="estado"
+                                            required
+                                        >
+                                            <option value="">Seleccionar estado</option>
+                                            <option value="Pendiente">Pendiente</option>
+                                            <option value="En Progreso">En Progreso</option>
+                                            <option value="Completado">Completado</option>
+                                            <option value="Retrasado">Retrasado</option>
+                                            <option value="En Riesgo">En Riesgo</option>
+                                        </select>
+                                        <label for="estado">Estado *</label>
+                                        @error('estado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Título -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="text" 
-                                        wire:model="titulo" 
-                                        class="form-control" 
-                                        id="titulo" 
-                                        placeholder="Título del cumplimiento"
-                                    >
-                                    <label for="titulo">Título del Cumplimiento</label>
+                                <!-- Prioridad -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="prioridad" 
+                                            class="form-select @error('prioridad') is-invalid @enderror" 
+                                            id="prioridad"
+                                        >
+                                            <option value="">Seleccionar prioridad</option>
+                                            <option value="Baja">Baja</option>
+                                            <option value="Media">Media</option>
+                                            <option value="Alta">Alta</option>
+                                            <option value="Crítica">Crítica</option>
+                                        </select>
+                                        <label for="prioridad">Prioridad</label>
+                                        @error('prioridad')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Descripción -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="descripcion" 
-                                        class="form-control" 
-                                        id="descripcion" 
-                                        placeholder="Descripción"
-                                        style="height: 100px"
-                                    ></textarea>
-                                    <label for="descripcion">Descripción</label>
+                                <!-- Fecha Inicio -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_inicio" 
+                                            class="form-control @error('fecha_inicio') is-invalid @enderror" 
+                                            id="fecha_inicio"
+                                        >
+                                        <label for="fecha_inicio">Fecha de Inicio</label>
+                                        @error('fecha_inicio')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Observaciones -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="observaciones" 
-                                        class="form-control @error('observaciones') is-invalid @enderror" 
-                                        id="observaciones" 
-                                        placeholder="Observaciones"
-                                        style="height: 120px"
-                                    ></textarea>
-                                    <label for="observaciones">Observaciones</label>
-                                    @error('observaciones')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Fecha Completado -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_completado" 
+                                            class="form-control @error('fecha_completado') is-invalid @enderror" 
+                                            id="fecha_completado"
+                                        >
+                                        <label for="fecha_completado">Fecha de Completado</label>
+                                        @error('fecha_completado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Título -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="text" 
+                                            wire:model.live="titulo" 
+                                            class="form-control @error('titulo') is-invalid @enderror" 
+                                            id="titulo" 
+                                            placeholder="Título del cumplimiento"
+                                        >
+                                        <label for="titulo">Título del Cumplimiento</label>
+                                        @error('titulo')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Descripción -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="descripcion" 
+                                            class="form-control @error('descripcion') is-invalid @enderror" 
+                                            id="descripcion" 
+                                            placeholder="Descripción"
+                                            style="height: 100px"
+                                        ></textarea>
+                                        <label for="descripcion">Descripción</label>
+                                        @error('descripcion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Observaciones -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="observaciones" 
+                                            class="form-control @error('observaciones') is-invalid @enderror" 
+                                            id="observaciones" 
+                                            placeholder="Observaciones"
+                                            style="height: 120px"
+                                        ></textarea>
+                                        <label for="observaciones">Observaciones</label>
+                                        @error('observaciones')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalCrear" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cancelar
-                        </button>
-                        <button wire:click="guardarCumplimiento" class="btn-save">
-                            <i class="fas fa-save me-2"></i> Guardar Cumplimiento
-                        </button>
-                    </div>
+                        <div class="modal-footer">
+                            <button type="button" wire:click="cerrarModalCrear" class="btn-cancel">
+                                <i class="fas fa-times me-2"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-save me-2"></i> Guardar Cumplimiento
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -373,145 +434,206 @@ use Carbon\Carbon;
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="modal-body modal-form">
-                        <div class="row">
-                            <!-- Proyecto -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="id_proyecto_subvencionado" 
-                                        class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
-                                        id="id_proyecto_subvencionado_edit"
-                                        required
-                                    >
-                                        <option value="">Seleccionar proyecto</option>
-                                        @foreach($proyectosDisponibles as $proyecto)
-                                            <option value="{{ $proyecto->id_proyecto }}">
-                                                {{ $proyecto->titulo }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label for="id_proyecto_subvencionado_edit">Proyecto *</label>
-                                    @error('id_proyecto_subvencionado')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                    <form wire:submit.prevent="actualizarCumplimiento">
+                        <div class="modal-body modal-form">
+                            <div class="row">
+                                <!-- Proyecto -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="id_proyecto_subvencionado" 
+                                            class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
+                                            id="id_proyecto_subvencionado_edit"
+                                            required
+                                        >
+                                            <option value="">Seleccionar proyecto</option>
+                                            @foreach($proyectosDisponibles as $proyecto)
+                                                <option value="{{ $proyecto->id_proyecto }}">
+                                                    {{ $proyecto->titulo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="id_proyecto_subvencionado_edit">Proyecto *</label>
+                                        @error('id_proyecto_subvencionado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Porcentaje de Cumplimiento -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="number" 
-                                        wire:model="porcentaje_avance" 
-                                        class="form-control @error('porcentaje_avance') is-invalid @enderror" 
-                                        id="porcentaje_avance_edit" 
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        required
-                                    >
-                                    <label for="porcentaje_avance_edit">Porcentaje de Cumplimiento (%)*</label>
-                                    @error('porcentaje_avance')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Porcentaje de Cumplimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="number" 
+                                            wire:model.live="porcentaje_avance" 
+                                            class="form-control @error('porcentaje_avance') is-invalid @enderror" 
+                                            id="porcentaje_avance_edit" 
+                                            placeholder="0"
+                                            min="0"
+                                            max="100"
+                                            required
+                                        >
+                                        <label for="porcentaje_avance_edit">Porcentaje de Cumplimiento (%)*</label>
+                                        @error('porcentaje_avance')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Fecha Vencimiento -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="date" 
-                                        wire:model="fecha_vencimiento" 
-                                        class="form-control @error('fecha_vencimiento') is-invalid @enderror" 
-                                        id="fecha_vencimiento_edit"
-                                        required
-                                    >
-                                    <label for="fecha_vencimiento_edit">Fecha de Vencimiento *</label>
-                                    @error('fecha_vencimiento')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Fecha Vencimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_vencimiento" 
+                                            class="form-control @error('fecha_vencimiento') is-invalid @enderror" 
+                                            id="fecha_vencimiento_edit"
+                                            required
+                                        >
+                                        <label for="fecha_vencimiento_edit">Fecha de Vencimiento *</label>
+                                        @error('fecha_vencimiento')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Estado -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="estado" 
-                                        class="form-select @error('estado') is-invalid @enderror" 
-                                        id="estado_edit"
-                                        required
-                                    >
-                                        <option value="">Seleccionar estado</option>
-                                        <option value="Pendiente">Pendiente</option>
-                                        <option value="En Progreso">En Progreso</option>
-                                        <option value="Completado">Completado</option>
-                                        <option value="Retrasado">Retrasado</option>
-                                        <option value="En Riesgo">En Riesgo</option>
-                                    </select>
-                                    <label for="estado_edit">Estado *</label>
-                                    @error('estado')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Estado -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="estado" 
+                                            class="form-select @error('estado') is-invalid @enderror" 
+                                            id="estado_edit"
+                                            required
+                                        >
+                                            <option value="">Seleccionar estado</option>
+                                            <option value="Pendiente">Pendiente</option>
+                                            <option value="En Progreso">En Progreso</option>
+                                            <option value="Completado">Completado</option>
+                                            <option value="Retrasado">Retrasado</option>
+                                            <option value="En Riesgo">En Riesgo</option>
+                                        </select>
+                                        <label for="estado_edit">Estado *</label>
+                                        @error('estado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Título -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="text" 
-                                        wire:model="titulo" 
-                                        class="form-control" 
-                                        id="titulo_edit" 
-                                        placeholder="Título del cumplimiento"
-                                    >
-                                    <label for="titulo_edit">Título del Cumplimiento</label>
+                                <!-- Prioridad -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="prioridad" 
+                                            class="form-select @error('prioridad') is-invalid @enderror" 
+                                            id="prioridad_edit"
+                                        >
+                                            <option value="">Seleccionar prioridad</option>
+                                            <option value="Baja">Baja</option>
+                                            <option value="Media">Media</option>
+                                            <option value="Alta">Alta</option>
+                                            <option value="Crítica">Crítica</option>
+                                        </select>
+                                        <label for="prioridad_edit">Prioridad</label>
+                                        @error('prioridad')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Descripción -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="descripcion" 
-                                        class="form-control" 
-                                        id="descripcion_edit" 
-                                        placeholder="Descripción"
-                                        style="height: 100px"
-                                    ></textarea>
-                                    <label for="descripcion_edit">Descripción</label>
+                                <!-- Fecha Inicio -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_inicio" 
+                                            class="form-control @error('fecha_inicio') is-invalid @enderror" 
+                                            id="fecha_inicio_edit"
+                                        >
+                                        <label for="fecha_inicio_edit">Fecha de Inicio</label>
+                                        @error('fecha_inicio')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Observaciones -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="observaciones" 
-                                        class="form-control @error('observaciones') is-invalid @enderror" 
-                                        id="observaciones_edit" 
-                                        placeholder="Observaciones"
-                                        style="height: 120px"
-                                    ></textarea>
-                                    <label for="observaciones_edit">Observaciones</label>
-                                    @error('observaciones')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <!-- Fecha Completado -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_completado" 
+                                            class="form-control @error('fecha_completado') is-invalid @enderror" 
+                                            id="fecha_completado_edit"
+                                        >
+                                        <label for="fecha_completado_edit">Fecha de Completado</label>
+                                        @error('fecha_completado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Título -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="text" 
+                                            wire:model.live="titulo" 
+                                            class="form-control @error('titulo') is-invalid @enderror" 
+                                            id="titulo_edit" 
+                                            placeholder="Título del cumplimiento"
+                                        >
+                                        <label for="titulo_edit">Título del Cumplimiento</label>
+                                        @error('titulo')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Descripción -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="descripcion" 
+                                            class="form-control @error('descripcion') is-invalid @enderror" 
+                                            id="descripcion_edit" 
+                                            placeholder="Descripción"
+                                            style="height: 100px"
+                                        ></textarea>
+                                        <label for="descripcion_edit">Descripción</label>
+                                        @error('descripcion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Observaciones -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="observaciones" 
+                                            class="form-control @error('observaciones') is-invalid @enderror" 
+                                            id="observaciones_edit" 
+                                            placeholder="Observaciones"
+                                            style="height: 120px"
+                                        ></textarea>
+                                        <label for="observaciones_edit">Observaciones</label>
+                                        @error('observaciones')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalEditar" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cancelar
-                        </button>
-                        <button wire:click="actualizarCumplimiento" class="btn-save">
-                            <i class="fas fa-save me-2"></i> Actualizar Cumplimiento
-                        </button>
-                    </div>
+                        <div class="modal-footer">
+                            <button type="button" wire:click="cerrarModalEditar" class="btn-cancel">
+                                <i class="fas fa-times me-2"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-save me-2"></i> Actualizar Cumplimiento
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
