@@ -46,6 +46,39 @@
                         </div>
                     </div>
 
+                    <!-- Bloque para Categorías/Etiquetas con Árbol de Checkboxes -->
+                    <div class="form-group mb-3">
+                        <label>Categorías y Subcategorías</label>
+                        <div class="border rounded p-3" style="max-height: 250px; overflow-y: auto;" x-data="{ openCategories: [] }">
+                            @forelse($todasCategorias as $index => $categoria)
+                                <div class="mb-2" wire:key="categoria-{{ $index }}">
+                                    <div @click="openCategories.includes({{ $index }}) ? openCategories = openCategories.filter(i => i !== {{ $index }}) : openCategories.push({{ $index }})" class="d-flex justify-content-between align-items-center" style="cursor: pointer; user-select: none;">
+                                        <strong class="text-primary">{{ $categoria->nombre }}</strong>
+                                        <span x-show="!openCategories.includes({{ $index }})" class="text-muted">&#9660;</span> <!-- Flecha abajo -->
+                                        <span x-show="openCategories.includes({{ $index }})" class="text-muted">&#9650;</span> <!-- Flecha arriba -->
+                                    </div>
+                                    <div class="pl-4 mt-2" x-show="openCategories.includes({{ $index }})" x-transition x-cloak>
+                                        @forelse($categoria->children as $subcategoria)
+                                            <div class="form-check" wire:key="subcategoria-{{ $subcategoria->id }}">
+                                                <input class="form-check-input" type="checkbox" value="{{ $subcategoria->id }}" id="subcat-{{ $subcategoria->id }}" wire:model.lazy="categoriasSeleccionadas">
+                                                <label class="form-check-label" for="subcat-{{ $subcategoria->id }}">
+                                                    {{ $subcategoria->nombre }}
+                                                </label>
+                                            </div>
+                                        @empty
+                                            <small class="text-muted">No hay subcategorías disponibles.</small>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-muted">No hay categorías para mostrar.</p>
+                            @endforelse
+                        </div>
+                        @error('categoriasSeleccionadas')
+                            <div class="text-danger mt-1 fst-italic">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <!-- Bloque 2: Alcance y Fechas -->
                     <div class="mb-4">
                         <div class="row g-3">
@@ -275,7 +308,7 @@
             @elseif($paso === 3)
                 <!-- Paso 3: Vinculación (OER, AER, ODS) con UI moderna -->
                 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-                <link rel="stylesheet" href="{{ asset('css/vinculacion.css') }}">
+                <!--<link rel="stylesheet" href="{{ asset('css/vinculacion.css') }}">-->
                 <style>
                     .select2-container--default .select2-selection--multiple {
                         border-radius: 8px;
@@ -295,65 +328,212 @@
                 </style>
                 <div class="form-section">
                     <div class="section-title">
-                        <i class="fas fa-target"></i> Vinculación con Objetivos de Desarrollo
+                        <i class="fas fa-link text-primary"></i> Vinculación con Objetivos de Desarrollo
                     </div>
                     <form wire:submit.prevent="agregarVinculacion" class="mb-4">
-                        <div class="row align-items-end">
-                            <div class="col-md-4">
-                                <label for="oer-select">OER vinculado <span class="text-danger">*</span>
-                                    <i class="fas fa-info-circle" title="Seleccione el OER principal. Al seleccionar, se filtrarán las AER disponibles."></i>
-                                </label>
-                                <pre>{{ json_encode($oers) }}</pre>
-                                <select id="oer-select" class="form-control select2-oer oer-select">
-                                    <option value="">Seleccione un OER</option>
-                                    @foreach($oers as $oer)
-                                        <option value="{{ $oer->id_oer }}">
-                                            {{ $oer->nombre ?? 'Sin nombre' }} ({{ $oer->descripcion ?? '' }})
-                                        </option>
-                                    @endforeach
-                                </select>
+                        <div class="row g-3">
+                            <div class="col-lg-7">
+                                <!-- Árbol de OER con checkboxes de AER anidados -->
+                                <div class="card mb-2 shadow-sm border">
+                                    <div class="card-header bg-primary bg-opacity-10">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="fas fa-sitemap me-2 text-primary"></i> <strong>Seleccione OER y AERs</strong>
+                                                <span class="text-danger">*</span>
+                                            </span>
+                                            <i class="fas fa-info-circle" title="Seleccione un OER y sus AERs relacionadas para vincular al proyecto"></i>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
+                                        <div class="p-2" x-data="{ openOER: null }">
+                                            @forelse($oers as $oer)
+                                                <div class="mb-2 border-bottom pb-1" wire:key="oer-{{ $oer->id_oer }}">
+                                                    <!-- Cabecera del OER expandible -->
+                                                    <div
+                                                        @click="openOER === {{ $oer->id_oer }} ? openOER = null : openOER = {{ $oer->id_oer }}"
+                                                        class="d-flex justify-content-between align-items-center p-1"
+                                                        style="cursor: pointer; user-select: none;"
+                                                        :class="{'bg-light rounded': openOER === {{ $oer->id_oer }}}"
+                                                    >
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="form-check me-2 mb-0">
+                                                                <input class="form-check-input text-primary"
+                                                                    type="radio"
+                                                                    id="oer-{{ $oer->id_oer }}"
+                                                                    name="oerSeleccionado"
+                                                                    wire:model.lazy="oerSeleccionado"
+                                                                    value="{{ $oer->id_oer }}"
+                                                                >
+                                                            </div>
+                                                            <label for="oer-{{ $oer->id_oer }}" class="mb-0 fw-semibold" @click.stop>
+                                                                {{ $oer->nombre ?? 'Sin nombre' }}
+                                                            </label>
+                                                        </div>
+                                                        <div>
+                                                            <span x-show="openOER !== {{ $oer->id_oer }}" class="badge bg-secondary">{{ $oer->aers ? count($oer->aers) : 0 }} AERs</span>
+                                                            <span x-show="openOER === {{ $oer->id_oer }}" class="text-primary"><i class="fas fa-chevron-up"></i></span>
+                                                            <span x-show="openOER !== {{ $oer->id_oer }}" class="text-muted"><i class="fas fa-chevron-down"></i></span>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Lista de AERs con checkboxes -->
+                                                    <div x-show="openOER === {{ $oer->id_oer }}" class="ps-4 pt-2" x-transition>
+                                                        @if($oer->aers && count($oer->aers) > 0)
+                                                            @foreach($oer->aers as $aer)
+                                                                <div class="form-check mb-2" wire:key="aer-{{ $aer->id_aer }}">
+                                                                    <input
+                                                                        class="form-check-input"
+                                                                        type="checkbox"
+                                                                        id="aer-{{ $aer->id_aer }}"
+                                                                        value="{{ $aer->id_aer }}"
+                                                                        wire:model.lazy="aersSeleccionados"
+                                                                    >
+                                                                    <label class="form-check-label" for="aer-{{ $aer->id_aer }}">
+                                                                        {{ $aer->nombre }}
+                                                                    </label>
+                                                                </div>
+                                                            @endforeach
+                                                        @else
+                                                            <div class="text-muted fst-italic small mb-2">No hay AERs disponibles para este OER.</div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @empty
+                                                <div class="p-3 text-center text-muted">No hay OERs disponibles para seleccionar.</div>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                    @if($errors->has('oerSeleccionado') || $errors->has('aersSeleccionados'))
+                                        <div class="card-footer p-2 bg-danger bg-opacity-10 text-danger">
+                                            @if($errors->has('oerSeleccionado'))
+                                                <div>{{ $errors->first('oerSeleccionado') }}</div>
+                                            @endif
+                                            @if($errors->has('aersSeleccionados'))
+                                                <div>{{ $errors->first('aersSeleccionados') }}</div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Sección de ODS con checkboxes -->
+                                <div class="card mb-2 shadow-sm border">
+                                    <div class="card-header bg-success bg-opacity-10">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="fas fa-globe me-2 text-success"></i> <strong>Objetivos de Desarrollo Sostenible</strong>
+                                                <span class="text-danger">*</span>
+                                            </span>
+                                            <i class="fas fa-info-circle" title="Seleccione uno o más ODS relacionados al proyecto"></i>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-0" style="max-height: 200px; overflow-y: auto;">
+                                        <div class="p-2 row">
+                                            @forelse($ods as $odsItem)
+                                                <div class="col-md-6 mb-2" wire:key="ods-{{ $odsItem->id_ods }}">
+                                                    <div class="form-check">
+                                                        <input
+                                                            class="form-check-input"
+                                                            type="checkbox"
+                                                            id="ods-{{ $odsItem->id_ods }}"
+                                                            value="{{ $odsItem->id_ods }}"
+                                                            wire:model.lazy="odsSeleccionados"
+                                                        >
+                                                        <label class="form-check-label" for="ods-{{ $odsItem->id_ods }}">
+                                                            {{ $odsItem->nombre }}
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            @empty
+                                                <div class="p-3 text-center text-muted">No hay ODS disponibles para seleccionar.</div>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                    @if($errors->has('odsSeleccionados'))
+                                        <div class="card-footer p-2 bg-danger bg-opacity-10 text-danger">
+                                            {{ $errors->first('odsSeleccionados') }}
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="col-md-4">
-                                <pre>{{ json_encode($aers) }}</pre>
-                                <label for="aer-select">AER(s) vinculadas <span class="text-danger">*</span>
-                                    <i class="fas fa-info-circle" title="Seleccione una o varias AER relacionadas. La lista depende del OER seleccionado."></i>
-                                </label>
-                                <select id="aer-select" class="form-control select2-aer aer-select" multiple style="width:100%" aria-describedby="error-aers">
-                                    <option value="">Primero seleccione un OER</option>
-                                </select>
-                                <small class="form-text text-muted">Puede buscar y seleccionar varias AER relacionadas al OER.</small>
-                                @if($errors->has('aersSeleccionados'))
-                                    <div class="invalid-feedback d-block" id="error-aers">{{ $errors->first('aersSeleccionados') }}</div>
-                                @endif
-                            </div>
-                            <div class="col-md-4">
-                                <label class="d-block text-white">_</label>
-                                <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center"
-                                        @if(!$oerSeleccionado || count($aersSeleccionados) == 0 || count($odsSeleccionados) == 0) disabled @endif>
-                                    <i class="fas fa-plus-circle me-2"></i> <span>Agregar Vinculación</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <label for="ods-select">ODS vinculados <span class="text-danger">*</span></label>
-                                <select id="ods-select" class="form-control select2-ods @if($errors->has('odsSeleccionados')) is-invalid @endif" wire:model="odsSeleccionados" multiple>
-                                    @foreach($ods as $odsItem)
-                                        <option value="{{ $odsItem->id_ods }}">{{ $odsItem->nombre }}</option>
-                                    @endforeach
-                                </select>
-                                <small class="form-text text-muted">Puede buscar y seleccionar varios ODS relacionados al proyecto.</small>
-                                @if($errors->has('odsSeleccionados'))
-                                    <div class="invalid-feedback d-block">{{ $errors->first('odsSeleccionados') }}</div>
-                                @endif
+
+                            <div class="col-lg-5">
+                                <!-- Tarjeta de resumen y acción -->
+                                <div class="card h-100 shadow-sm border">
+                                    <div class="card-header bg-info bg-opacity-10">
+                                        <i class="fas fa-link me-2 text-info"></i> <strong>Resumen de vinculación</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <p class="mb-2 fw-bold">OER seleccionado:</p>
+                                            @if($oerSeleccionado)
+                                                @foreach($oers as $oer)
+                                                    @if($oer->id_oer == $oerSeleccionado)
+                                                        <div class="p-2 border rounded bg-primary bg-opacity-10 mb-1">
+                                                            <strong>{{ $oer->nombre ?? 'Sin nombre' }}</strong>
+                                                        </div>
+                                                    @endif
+                                                @endforeach
+                                            @else
+                                                <div class="p-2 border-bottom text-muted fst-italic">Ninguno seleccionado</div>
+                                            @endif
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <p class="mb-2 fw-bold">AERs seleccionadas: <span class="badge bg-primary">{{ count($aersSeleccionados) }}</span></p>
+                                            <div class="border rounded p-2" style="max-height: 500px; overflow-y: auto;">
+                                                @if(count($aersSeleccionados) > 0)
+                                                    @php
+                                                        $aersNames = [];
+                                                        foreach($oers as $oer) {
+                                                            if($oer->id_oer == $oerSeleccionado && $oer->aers) {
+                                                                foreach($oer->aers as $aer) {
+                                                                    if(in_array($aer->id_aer, $aersSeleccionados)) {
+                                                                        $aersNames[] = $aer->nombre;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    @endphp
+
+                                                    @foreach($aersNames as $aerName)
+                                                        <div class="badge bg-secondary mb-1 d-inline-block me-1">{{ $aerName }}</div>
+                                                    @endforeach
+                                                @else
+                                                    <div class="text-muted fst-italic">Ninguna seleccionada</div>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <p class="mb-2 fw-bold">ODS seleccionados: <span class="badge bg-success">{{ count($odsSeleccionados) }}</span></p>
+                                            <div class="border rounded p-2" style="max-height: 100px; overflow-y: auto;">
+                                                @if(count($odsSeleccionados) > 0)
+                                                    @foreach($ods as $odsItem)
+                                                        @if(in_array($odsItem->id_ods, $odsSeleccionados))
+                                                            <div class="badge bg-success mb-1 d-inline-block me-1">{{ $odsItem->nombre }}</div>
+                                                        @endif
+                                                    @endforeach
+                                                @else
+                                                    <div class="text-muted fst-italic">Ninguno seleccionado</div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center shadow-sm"
+                                                @if(!$oerSeleccionado || count($aersSeleccionados) == 0 || count($odsSeleccionados) == 0) disabled @endif>
+                                            <i class="fas fa-plus-circle me-2"></i> <span><strong>Agregar Vinculación</strong></span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </form>
                     @if(count($vinculaciones) > 0)
                         <div class="mt-4">
-                            <h5 class="mb-3"><i class="fas fa-link"></i> Vinculaciones agregadas</h5>
+                            <h5 class="mb-3"><i class="fas fa-link text-primary me-2"></i><strong>Vinculaciones agregadas</strong></h5>
                             <div class="table-responsive">
-                                <table class="table table-striped table-hover table-bordered table-sm">
+                                <table class="table table-striped table-hover table-bordered table-sm shadow-sm">
                                     <thead class="thead-dark">
                                         <tr>
                                             <th width="25%">OER</th>
@@ -366,14 +546,17 @@
                                         @foreach($vinculaciones as $idx => $vinc)
                                             <tr>
                                                 <td>
-                                                    <span class="fw-bold">{{ $vinc['oer'] ? $vinc['oer']->codigo : '' }}</span><br>
-                                                    <small>{{ $vinc['oer'] ? $vinc['oer']->nombre : '' }}</small>
+                                                    <div class="badge bg-primary bg-opacity-75 p-2 mb-1 d-inline-block w-100 text-start">
+                                                        <i class="fas fa-sitemap me-1"></i> <strong>{{ $vinc['oer'] ? $vinc['oer']->codigo : '' }}</strong>
+                                                    </div>
+                                                    <div class="small">{{ $vinc['oer'] ? $vinc['oer']->nombre : '' }}</div>
                                                 </td>
                                                 <td>
                                                     @foreach($vinc['aers'] as $aer)
-                                                        <span class="badge bg-primary rounded-pill mb-1 d-inline-block">
-                                                            <i class="fas fa-crosshairs"></i> {{ $aer->nombre }}
+                                                        <span class="badge bg-secondary mb-1 d-inline-block me-1 p-2">
+                                                            <i class="fas fa-crosshairs"></i> {{ $aer->codigo ?? '' }}
                                                         </span>
+                                                        <div class="small mb-1">{{ $aer->nombre }}</div>
                                                     @endforeach
                                                 </td>
                                                 <td>
@@ -397,80 +580,6 @@
                         </div>
                     @endif
                 </div>
-                <!-- Scripts de Select2 y lógica para AJAX y sincronización con Livewire -->
-                <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-                <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-                <script>
-                    document.addEventListener('livewire:initialized', function () {
-                        // Inicializar Select2
-                        initSelect2();
-
-                        // Reinicializar Select2 después de actualizaciones de DOM por Livewire
-                        Livewire.on('morph.updated', () => {
-                            destroySelect2();
-                            initSelect2();
-                        });
-                    });
-
-                    function destroySelect2() {
-                        $('#oer-select').select2('destroy');
-                        $('#aer-select').select2('destroy');
-                        $('#ods-select').select2('destroy');
-                    }
-
-                    function initSelect2() {
-                        // OER Select2
-                        $('#oer-select').select2({ width: '100%' }).on('change', function() {
-                            const oerId = $(this).val();
-                            @this.set('oerSeleccionado', oerId);
-
-                            if (oerId) {
-                                $.ajax({
-                                    url: `/api/oers/${oerId}/aers`,
-                                    type: 'GET',
-                                    dataType: 'json',
-                                    success: function(data) {
-                                        const aerSelect = $('#aer-select');
-                                        aerSelect.empty();
-                                        if (data.length > 0) {
-                                            $.each(data, function(i, aer) {
-                                                aerSelect.append(new Option(aer.nombre, aer.id_aer));
-                                            });
-                                        } else {
-                                            aerSelect.append(new Option('No AERs disponibles', ''));
-                                        }
-                                        aerSelect.trigger('change');
-                                    },
-                                    error: function(xhr, status, error) {
-                                        console.error('[ERROR] Error cargando AERs:', status, error);
-                                        $('#aer-select').empty().append(new Option('Error al cargar AERs', ''));
-                                    }
-                                });
-                            } else {
-                                $('#aer-select').empty().append(new Option('Primero seleccione un OER', ''));
-                            }
-                        });
-
-                        // AER Select2 (múltiple)
-                        $('#aer-select').select2({
-                            width: '100%',
-                            placeholder: 'Seleccione AER(s)',
-                            allowClear: true
-                        }).on('change', function() {
-                            @this.set('aersSeleccionados', $(this).val());
-                        });
-
-                        // ODS Select2 (múltiple)
-                        $('#ods-select').select2({
-                            width: '100%',
-                            placeholder: 'Seleccione ODS',
-                            allowClear: true
-                        }).on('change', function() {
-                            @this.set('odsSeleccionados', $(this).val());
-                        });
-                    }
-                </script>
-
             @elseif($paso === 4)
                 <!-- Paso 4: Instituciones Colaboradoras -->
                 <h4>Instituciones Colaboradoras</h4>
@@ -555,43 +664,8 @@
 </div>
 
 @push('scripts')
-<script>
-    $(document).ready(function() {
-        // Inicializa Select2 para todos los selects
-        $('.oer-select').select2({ theme: 'bootstrap4', width: '100%' });
-        $('.aer-select').select2({ theme: 'bootstrap4', width: '100%' });
-        $('#ods-select').select2({ theme: 'bootstrap4', width: '100%' });
-
-        // Evento para cambio de OER (funciona con Select2 y normal)
-        $('.oer-select').on('change', function() {
-            const oerId = $(this).val();
-            console.log('[DEBUG] OER seleccionado:', oerId);
-            console.log('Enlazando evento a .oer-select, count:', $('.oer-select').length);
-            const $aerSelect = $(this).closest('.row').find('.aer-select').first();
-            $aerSelect.empty().prop('disabled', true).append('<option>Cargando AERs...</option>');
-
-            if (oerId) {
-                $.getJSON(`/api/oers/${oerId}/aers`)
-                    .done(function(data) {
-                        $aerSelect.empty().prop('disabled', false);
-                        if (data.length > 0) {
-                            data.forEach(a => $aerSelect.append(new Option(a.nombre, a.id_aer)));
-                        } else {
-                            $aerSelect.append('<option value="">No hay AERs disponibles para este OER</option>');
-                        }
-                        $aerSelect.select2('destroy');
-                        $aerSelect.select2({ theme: 'bootstrap4', width: '100%' });
-                        $aerSelect.trigger('change');
-                    })
-                    .fail(function(jq, s, e) {
-                        console.error('[STEP] Ajax FAIL', s, e, jq.responseText);
-                        $aerSelect.empty().prop('disabled', false).append('<option>Error al cargar AERs</option>');
-                    });
-            } else {
-                $aerSelect.empty().prop('disabled', true).append('<option value="">Primero seleccione un OER</option>');
-            }
-        });
-    });
-console.log('Script de OER/AER cargado');
-</script>
+    {{-- Scripts específicos para el wizard de proyecto --}}
+    {{-- La lógica de Select2 ha sido reemplazada por el árbol de checkboxes con Alpine.js --}}
+    <script src="{{ asset('js/wizard-oer-aer.js') }}"></script>
 @endpush
+

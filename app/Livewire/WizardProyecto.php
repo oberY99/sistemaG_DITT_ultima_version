@@ -9,7 +9,17 @@ class WizardProyecto extends Component
     public $mostrarModal = false;
     public $vinculacionExistente = null;
 
-    protected $listeners = ['abrirWizardProyecto' => 'mostrarWizard'];
+    protected $listeners = [
+        'abrirWizardProyecto' => 'mostrarWizard',
+        'setOerSeleccionado' => 'setOerSeleccionado',
+        'setAersSeleccionados' => 'setAersSeleccionados',
+        'setOdsSeleccionados' => 'setOdsSeleccionados'
+    ];
+
+    public function mount()
+    {
+        $this->cargarCategorias();
+    }
 
     public function mostrarWizard($proyecto_id = null)
     {
@@ -27,7 +37,7 @@ class WizardProyecto extends Component
     {
         $this->mostrarModal = false;
         // Emitir los integrantes al frontend JS
-        $this->dispatchBrowserEvent('sincronizar-integrantes', [
+        $this->dispatch('sincronizar-integrantes', [
             'integrantes' => $this->integrantes
         ]);
     }
@@ -63,6 +73,10 @@ class WizardProyecto extends Component
 
     // Paso 2: Integrantes
     public $integrantes = [];
+
+    // Propiedades para el multiselect de categorías
+    public $categoriasSeleccionadas = [];
+    public $todasCategorias = [];
     public $nuevoIntegrante = [
         'dni' => '',
         'nombre' => '',
@@ -77,6 +91,42 @@ class WizardProyecto extends Component
 
     // Lista temporal de vinculaciones agregadas
     public $vinculaciones = [];
+
+    /**
+     * Método público que maneja el evento emitido desde JS cuando se selecciona un OER
+     */
+    public function setOerSeleccionado($oerId)
+    {
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: setOerSeleccionado llamado', ['oerId' => $oerId]);
+        $this->oerSeleccionado = $oerId;
+        // Esto activará automáticamente el método updatedOerSeleccionado que ya existe
+    }
+
+    /**
+     * Método público que maneja el evento emitido desde JS cuando se seleccionan AERs
+     */
+    public function setAersSeleccionados($aers)
+    {
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: setAersSeleccionados llamado', ['aers' => $aers]);
+        $this->aersSeleccionados = $aers;
+        // Limpiar errores si hay selección válida
+        if (!empty($aers)) {
+            $this->resetErrorBag('aersSeleccionados');
+        }
+    }
+
+    /**
+     * Método público que maneja el evento emitido desde JS cuando se seleccionan ODS
+     */
+    public function setOdsSeleccionados($ods)
+    {
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: setOdsSeleccionados llamado', ['ods' => $ods]);
+        $this->odsSeleccionados = $ods;
+        // Limpiar errores si hay selección válida
+        if (!empty($ods)) {
+            $this->resetErrorBag('odsSeleccionados');
+        }
+    }
 
     // Guardar todas las vinculaciones OER-AER-ODS al finalizar el wizard
     public function guardarVinculaciones($proyecto_id)
@@ -122,30 +172,60 @@ class WizardProyecto extends Component
     public $aersFiltrados = [];
 
     /**
- * Cuando cambia el OER seleccionado, filtra las AER disponibles y limpia selección previa.
- * Mejora robustez, UX y sincronización JS.
- */
-public function updatedOerSeleccionado($oerId)
-{
-    logger('[Livewire] INICIO updatedOerSeleccionado', ['oerId' => $oerId]);
+     * Cuando cambia el OER seleccionado, filtra las AER disponibles y limpia selección previa.
+     * Mejora robustez, UX y sincronización JS.
+     */
+    public function updatedOerSeleccionado($oerId)
+    {
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: updatedOerSeleccionado llamado', ['oerId' => $oerId]);
+        if (!$oerId || !is_numeric($oerId)) {
+            \Illuminate\Support\Facades\Log::info('WizardProyecto: OER inválido', ['oerId' => $oerId]);
+            $this->aersFiltrados = [];
+            // No limpiamos aersSeleccionados para mantener las selecciones previas
+            $this->resetErrorBag('aersSeleccionados');
+            $this->dispatch('reinicializar-select2-aer');
+            return;
+        }
 
-    if (!$oerId || !is_numeric($oerId)) {
-        logger('[Livewire] OER inválido', ['oerId' => $oerId]);
-        $this->aersFiltrados = [];
-        $this->aersSeleccionados = [];
+        $oer = \App\Models\Oer::with('aers')->find($oerId);
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: OER encontrado', ['oer' => $oer]);
+        $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: AER filtrados', ['aersFiltrados' => $this->aersFiltrados]);
+        // No limpiamos aersSeleccionados para mantener las selecciones previas
         $this->resetErrorBag('aersSeleccionados');
-        $this->dispatchBrowserEvent('reinicializar-select2-aer');
-        return;
+        $this->dispatch('reinicializar-select2-aer');
+    }
+    
+    public function updatedAersSeleccionados($aers)
+    {
+        \Illuminate\Support\Facades\Log::info('WizardProyecto: updatedAersSeleccionados llamado', ['aers' => $aers]);
+        
+        // Si ya hay un OER seleccionado o no hay AERs seleccionados, no hacemos nada
+        if ($this->oerSeleccionado || empty($this->aersSeleccionados)) {
+            return;
+        }
+        
+        // Buscar el último AER seleccionado
+        $ultimoAerId = end($this->aersSeleccionados);
+        
+        // Buscar a qué OER pertenece este AER
+        $aer = \App\Models\Aer::with('oer')->find($ultimoAerId);
+        
+        if ($aer && $aer->oer) {
+            // Seleccionar automáticamente el OER correspondiente
+            $this->oerSeleccionado = $aer->oer->id_oer;
+            
+            // Actualizar la lista de AERs filtrados
+            $oer = \App\Models\Oer::with('aers')->find($this->oerSeleccionado);
+            $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
+            
+            \Illuminate\Support\Facades\Log::info('WizardProyecto: OER seleccionado automáticamente', [
+                'oerSeleccionado' => $this->oerSeleccionado, 
+                'porAer' => $ultimoAerId
+            ]);
+        }
     }
 
-    $oer = \App\Models\Oer::with('aers')->find($oerId);
-    logger('[Livewire] OER encontrado', ['oer' => $oer]);
-    $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
-    logger('[Livewire] AER filtrados', ['aersFiltrados' => $this->aersFiltrados]);
-    $this->aersSeleccionados = [];
-    $this->resetErrorBag('aersSeleccionados');
-    $this->dispatchBrowserEvent('reinicializar-select2-aer');
-}
 
 
     /**
@@ -179,7 +259,7 @@ public function agregarVinculacion()
     $this->aersFiltrados = [];
 
     // Emitir evento JS para reinicializar Select2 tras el render
-    $this->dispatchBrowserEvent('reinicializar-select2-todos');
+    $this->dispatch('reinicializar-select2-todos');
 }
 
     public function eliminarVinculacion($index)
@@ -310,6 +390,27 @@ public function agregarVinculacion()
                 ];
             }
         }
+    }
+
+    public function cargarCategorias()
+    {
+        $this->todasCategorias = [
+            (object)[
+                'nombre' => 'Tecnología',
+                'children' => [
+                    (object)['id' => 1, 'nombre' => 'Frontend'],
+                    (object)['id' => 2, 'nombre' => 'Backend'],
+                    (object)['id' => 3, 'nombre' => 'DevOps'],
+                ]
+            ],
+            (object)[
+                'nombre' => 'Salud',
+                'children' => [
+                    (object)['id' => 4, 'nombre' => 'Nutrición'],
+                    (object)['id' => 5, 'nombre' => 'Deporte'],
+                ]
+            ]
+        ];
     }
 
     public function render()

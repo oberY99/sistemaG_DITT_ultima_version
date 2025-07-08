@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\VinculacionController;
 use App\Http\Controllers\EquipoProyectoController;
+use App\Http\Controllers\OerController;
 use App\Livewire\ProyectosListado;
 
 // ============================================================================
@@ -145,6 +146,9 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
 
     Route::get('/vinculaciones', [VinculacionController::class, 'index'])->name('vinculacion.index');
+
+    // Ruta para obtener los AERs de un OER específico (para Select2 en el wizard)
+    Route::get('/oers/{oer}/aers', [OerController::class, 'getAers']);
 
     // ===============================
     // RUTAS DE ADMINISTRACIÓN

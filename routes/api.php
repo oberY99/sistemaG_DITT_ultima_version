@@ -16,13 +16,4 @@ Route::prefix('persona')->group(function () {
 // Ruta para obtener los AERs de un OER específico
 Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
 
-// Ruta para obtener AERs relacionados con un OER específico
 
-
-
-Route::get('/oers/{oer}/aers', function ($oerId) {
-    return Aer::where('oer_id', $oerId)
-        ->select('id_aer', 'nombre')
-        ->orderBy('nombre')
-        ->get();
-});

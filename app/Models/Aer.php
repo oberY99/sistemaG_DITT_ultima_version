@@ -15,8 +15,8 @@ class Aer extends Model
         'descripcion',
     ];
 
-    public function oers()
+    public function oer()
     {
-        return $this->belongsToMany(Oer::class, 'aer_oer', 'id_aer', 'id_oer');
+        return $this->belongsTo(Oer::class, 'oer_id', 'id_oer');
     }
 }
