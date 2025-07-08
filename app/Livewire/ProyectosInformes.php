@@ -53,8 +53,8 @@ class ProyectosInformes extends Component
         'estado' => 'required|in:Borrador,En Progreso,Listo,Enviado',
         'comentarios' => 'nullable|string',
         'fecha_informe' => 'nullable|date',
-        'enlace_drive_principal' => 'nullable|file|max:10240', // 10MB max
-        'documentos_anexos.*' => 'nullable|file|max:10240', // 10MB max por archivo
+        'enlace_drive_principal' => 'nullable|file|max:4096|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', // 4MB max
+        'documentos_anexos.*' => 'nullable|file|max:4096|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', // 4MB max por archivo
         'carpeta_drive' => 'nullable|string|max:500',
     ];
 
@@ -116,56 +116,82 @@ class ProyectosInformes extends Component
 
         // Crear rutas de carpetas
         $fecha = now()->format('Y-m-d');
-        $informeId = Informes::max('id') + 1;
+        $informeId = (Informes::max('id') ?? 0) + 1;
         
         $rutaInformes = "documentos/informes/informe_{$fecha}_{$informeId}";
         $rutaAnexos = "documentos/anexos/anexos_{$fecha}_{$informeId}";
         
-        // Crear directorios si no existen
-        if (!file_exists(public_path($rutaInformes))) {
-            mkdir(public_path($rutaInformes), 0755, true);
+        // Crear directorios en public si no existen
+        $publicInformes = public_path($rutaInformes);
+        $publicAnexos = public_path($rutaAnexos);
+        
+        if (!file_exists($publicInformes)) {
+            mkdir($publicInformes, 0755, true);
         }
-        if (!file_exists(public_path($rutaAnexos))) {
-            mkdir(public_path($rutaAnexos), 0755, true);
+        if (!file_exists($publicAnexos)) {
+            mkdir($publicAnexos, 0755, true);
         }
 
         // Procesar archivo principal
         $rutaArchivoPrincipal = null;
         if ($this->enlace_drive_principal) {
-            $nombreArchivo = time() . '_' . $this->enlace_drive_principal->getClientOriginalName();
-            $this->enlace_drive_principal->storeAs($rutaInformes, $nombreArchivo, 'public');
-            $rutaArchivoPrincipal = $rutaInformes . '/' . $nombreArchivo;
+            try {
+                $nombreArchivo = time() . '_' . $this->enlace_drive_principal->getClientOriginalName();
+                $rutaCompleta = $publicInformes . '/' . $nombreArchivo;
+                
+                // Mover archivo a public
+                move_uploaded_file($this->enlace_drive_principal->getRealPath(), $rutaCompleta);
+                $rutaArchivoPrincipal = $rutaInformes . '/' . $nombreArchivo;
+                
+                session()->flash('message', 'Archivo principal guardado: ' . $nombreArchivo);
+            } catch (\Exception $e) {
+                session()->flash('error', 'Error al guardar archivo principal: ' . $e->getMessage());
+            }
         }
 
         // Procesar documentos anexos
         $rutasAnexos = [];
-        if ($this->documentos_anexos) {
+        if ($this->documentos_anexos && is_array($this->documentos_anexos)) {
             foreach ($this->documentos_anexos as $anexo) {
-                $nombreAnexo = time() . '_' . $anexo->getClientOriginalName();
-                $anexo->storeAs($rutaAnexos, $nombreAnexo, 'public');
-                $rutasAnexos[] = $rutaAnexos . '/' . $nombreAnexo;
+                try {
+                    $nombreAnexo = time() . '_' . $anexo->getClientOriginalName();
+                    $rutaCompleta = $publicAnexos . '/' . $nombreAnexo;
+                    
+                    // Mover archivo a public
+                    move_uploaded_file($anexo->getRealPath(), $rutaCompleta);
+                    $rutasAnexos[] = $rutaAnexos . '/' . $nombreAnexo;
+                    
+                } catch (\Exception $e) {
+                    session()->flash('error', 'Error al guardar anexo: ' . $e->getMessage());
+                }
             }
         }
 
-        Informes::create([
-            'id_cumplimiento' => $this->id_cumplimiento ?: null,
-            'id_proyecto' => $this->id_proyecto,
-            'mes' => $this->mes,
-            'informes_tecnicos' => $this->informes_tecnicos,
-            'informes_financieros' => $this->informes_financieros,
-            'responsable' => $this->responsable,
-            'gasto' => $this->gasto,
-            'estado' => $this->estado,
-            'comentarios' => $this->comentarios,
-            'fecha_informe' => $this->fecha_informe,
-            'enlace_drive_principal' => $rutaArchivoPrincipal,
-            'documentos_anexos' => implode(',', $rutasAnexos),
-            'carpeta_drive' => $rutaInformes,
-        ]);
+        // Guardar en base de datos
+        try {
+            Informes::create([
+                'id_cumplimiento' => $this->id_cumplimiento ?: null,
+                'id_proyecto' => $this->id_proyecto,
+                'mes' => $this->mes,
+                'informes_tecnicos' => $this->informes_tecnicos,
+                'informes_financieros' => $this->informes_financieros,
+                'responsable' => $this->responsable,
+                'gasto' => $this->gasto,
+                'estado' => $this->estado,
+                'comentarios' => $this->comentarios,
+                'fecha_informe' => $this->fecha_informe,
+                'enlace_drive_principal' => $rutaArchivoPrincipal,
+                'documentos_anexos' => implode(',', $rutasAnexos),
+                'carpeta_drive' => $rutaInformes,
+            ]);
 
-        $this->cerrarModalCrear();
-        session()->flash('message', 'Informe creado exitosamente.');
-        $this->resetPage();
+            $this->cerrarModalCrear();
+            session()->flash('message', 'Informe creado exitosamente. Archivos guardados en: ' . $rutaInformes);
+            $this->resetPage();
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error al crear informe: ' . $e->getMessage());
+        }
     }
 
     public function verInforme($id)

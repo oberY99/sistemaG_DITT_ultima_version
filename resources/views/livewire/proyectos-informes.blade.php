@@ -3,6 +3,21 @@ use Carbon\Carbon;
 @endphp
 
 <div>
+    <!-- Mensajes Flash -->
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <!-- Controles superiores -->
     <div class="controls-section">
         <div class="controls-row">
@@ -411,7 +426,7 @@ use Carbon\Carbon;
                                             id="enlace_drive_principal" 
                                             accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
                                         >
-                                        <label for="enlace_drive_principal">Documento Principal</label>
+                                        <label for="enlace_drive_principal">Documento Principal (máx. 4MB)</label>
                                         @error('enlace_drive_principal')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -434,7 +449,7 @@ use Carbon\Carbon;
                                             accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
                                             multiple
                                         >
-                                        <label for="documentos_anexos">Documentos Anexos (múltiples)</label>
+                                        <label for="documentos_anexos">Documentos Anexos - máx. 4MB c/u (múltiples)</label>
                                         @error('documentos_anexos')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
