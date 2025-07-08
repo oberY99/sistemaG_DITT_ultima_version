@@ -1,57 +1,59 @@
-{{-- COMPONENTE LIVEWIRE MODERNO - SUBVENCIONES CORREGIDO --}}
+<!-- COMPONENTE LIVEWIRE SIMPLE - PROYECTOS INNOVACIÓN -->
 <div>
-    {{-- ===== CONTROLES SUPERIORES ===== --}}
+    <!-- Controles superiores -->
     <div class="controls-section">
         <div class="controls-row">
-            {{-- Botón Nuevo Proyecto Subvencionado --}}
-            <button wire:click="abrirModalCrear" class="btn btn-primary btn-lg">
-                <i class="fas fa-plus"></i> Nueva Subvención
-            </button>
-
-            {{-- Sección de Búsqueda --}}
+            <div class="d-flex align-items-center gap-4">
+                <!-- Botón Crear -->
+                <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus"></i>
+                    Nuevo Proyecto
+                </button>
+            </div>
+            
+            <!-- Buscador -->
             <div class="search-section-solo">
                 <div class="search-container">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
-                        <input 
-                            type="text" 
-                            wire:model.live.debounce.300ms="search" 
-                            class="search-input" 
-                            placeholder="Buscar por nombre de subvención, entidad financiadora, código..."
-                        >
+                        <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Buscar por título, código, nombre comercial..."
+                            wire:model.live.debounce.300ms="search">
                         @if($search)
-                            <button wire:click="limpiarBusqueda" class="btn btn-outline-secondary btn-sm search-clear-btn">
+                            <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda">
                                 <i class="fas fa-times"></i>
                             </button>
                         @endif
                     </div>
                 </div>
             </div>
-
-            {{-- Estadísticas --}}
+            
+            <!-- Estadísticas -->
             <div class="stats-card">
                 <div class="stats-number">{{ $estadisticas['total'] ?? 0 }}</div>
-                <div class="stats-label">Total Subvenciones</div>
+                <div class="stats-label">Proyectos Fase 1</div>
             </div>
         </div>
-
-        {{-- Filtros Activos --}}
-        @if($filtroEstado || $filtroEntidad)
+        
+        <!-- Filtros Activos -->
+        @if($filtroEstado || $filtroEscuela)
             <div class="filters-active">
                 <strong>Filtros activos:</strong>
                 @if($filtroEstado)
                     <span class="badge bg-primary me-2">
-                        Estado: {{ $estadosSubvencion[$filtroEstado] ?? $filtroEstado }}
+                        Estado: {{ $filtroEstado }}
                         <i wire:click="$set('filtroEstado', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
                     </span>
                 @endif
-                @if($filtroEntidad)
+                @if($filtroEscuela)
                     <span class="badge bg-info me-2">
-                        Entidad: {{ $filtroEntidad }}
-                        <i wire:click="$set('filtroEntidad', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
+                        Escuela: {{ $filtroEscuela }}
+                        <i wire:click="$set('filtroEscuela', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
                     </span>
                 @endif
-                <button wire:click="limpiarFiltros" class="btn btn-sm btn-outline-secondary ms-2">
+                <button wire:click="limpiarFiltros" class="btn btn-outline-secondary btn-sm ms-2">
                     <i class="fas fa-filter-circle-xmark me-1"></i>
                     Limpiar Filtros
                 </button>
@@ -59,16 +61,16 @@
         @endif
     </div>
 
-    {{-- ===== TABLA DE SUBVENCIONES ===== --}}
-    @if($subvenciones && $subvenciones->count() > 0)
+    <!-- Tabla de proyectos -->
+    @if($proyectos && $proyectos->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('codigo_subvencion')">
+                            <a href="#" wire:click.prevent="sortBy('codigo')">
                                 Código
-                                @if($sortField === 'codigo_subvencion')
+                                @if($sortField === 'codigo')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                 @else
                                     <i class="fas fa-sort"></i>
@@ -76,50 +78,22 @@
                             </a>
                         </th>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('nombre_subvencion')">
-                                Nombre Subvención
-                                @if($sortField === 'nombre_subvencion')
+                            <a href="#" wire:click.prevent="sortBy('titulo')">
+                                Título
+                                @if($sortField === 'titulo')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                 @else
                                     <i class="fas fa-sort"></i>
                                 @endif
                             </a>
                         </th>
+                        <th>Nombre Comercial</th>
+                        <th>Estado</th>
+                        <th>Escuela</th>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('entidad_financiadora')">
-                                Entidad Financiadora
-                                @if($sortField === 'entidad_financiadora')
-                                    <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
-                                @endif
-                            </a>
-                        </th>
-                        <th>
-                            <a href="#" wire:click.prevent="sortBy('monto_subvencion')">
-                                Monto Subvención
-                                @if($sortField === 'monto_subvencion')
-                                    <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
-                                @endif
-                            </a>
-                        </th>
-                        <th>
-                            <a href="#" wire:click.prevent="sortBy('estado_subvencion')">
-                                Estado
-                                @if($sortField === 'estado_subvencion')
-                                    <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
-                                @endif
-                            </a>
-                        </th>
-                        <th>Proyecto</th>
-                        <th>
-                            <a href="#" wire:click.prevent="sortBy('fecha_inicio_subvencion')">
+                            <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
                                 Fecha Inicio
-                                @if($sortField === 'fecha_inicio_subvencion')
+                                @if($sortField === 'fecha_inicio')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                 @else
                                     <i class="fas fa-sort"></i>
@@ -130,74 +104,62 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($subvenciones as $subvencion)
+                    @foreach($proyectos as $proyecto)
                         <tr>
                             <td>
-                                <strong>{{ $subvencion->codigo_subvencion ?? 'N/A' }}</strong>
+                                <span class="badge bg-primary">{{ $proyecto->codigo ?? 'PROY-' . $proyecto->id_proyecto }}</span>
                             </td>
                             <td>
-                                <div class="fw-bold text-dark">{{ $subvencion->nombre_subvencion ?? 'Sin nombre' }}</div>
-                            </td>
-                            <td>
-                                <span class="fw-medium">{{ $subvencion->entidad_financiadora ?? 'Sin entidad' }}</span>
-                            </td>
-                            <td>
-                                <span class="fw-bold text-primary">S/. {{ number_format($subvencion->monto_subvencion ?? 0, 2) }}</span>
-                            </td>
-                            <td>
-                                @php
-                                    $estadoClases = [
-                                        'PENDIENTE' => 'bg-warning',
-                                        'EN_EVALUACION' => 'bg-info',
-                                        'APROBADA' => 'bg-success',
-                                        'RECHAZADA' => 'bg-danger',
-                                        'CANCELADA' => 'bg-secondary',
-                                        'EN_EJECUCION' => 'bg-primary',
-                                        'FINALIZADA' => 'bg-success',
-                                        'Activo' => 'bg-success'
-                                    ];
-                                @endphp
-                                <span class="badge {{ $estadoClases[$subvencion->estado_subvencion] ?? 'bg-secondary' }}">
-                                    {{ $subvencion->estado_subvencion ?? 'Sin estado' }}
-                                </span>
-                            </td>
-                            <td>
-                                @if($subvencion->proyecto)
-                                    <div class="fw-medium text-success">
-                                        {{ Str::limit($subvencion->proyecto->titulo, 30) }}
-                                    </div>
-                                    <small class="text-muted">
-                                        {{ $subvencion->proyecto->codigo ?? 'PROY-' . $subvencion->proyecto->id_proyecto }}
-                                    </small>
-                                @else
-                                    <span class="text-muted fst-italic">Sin proyecto</span>
+                                <div class="fw-bold text-dark">{{ Str::limit($proyecto->titulo ?? 'Sin título', 40) }}</div>
+                                @if($proyecto->descripcion)
+                                    <small class="text-muted">{{ Str::limit($proyecto->descripcion, 60) }}</small>
                                 @endif
                             </td>
                             <td>
-                                {{ $subvencion->fecha_inicio_subvencion ? $subvencion->fecha_inicio_subvencion->format('d/m/Y') : '-' }}
+                                @if($proyecto->nombre_comercial)
+                                    <span class="badge bg-success">{{ Str::limit($proyecto->nombre_comercial, 25) }}</span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($proyecto->estadoProyecto)
+                                    <span class="badge bg-info">{{ $proyecto->estadoProyecto->nombre }}</span>
+                                @else
+                                    <span class="badge bg-warning">Sin estado</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($proyecto->escuela)
+                                    <span class="badge bg-secondary">{{ Str::limit($proyecto->escuela->nombre, 20) }}</span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                {{ $proyecto->fecha_inicio ? $proyecto->fecha_inicio->format('d/m/Y') : '-' }}
                             </td>
                             <td>
                                 <div class="btn-group-sm" role="group">
-                                    {{-- ⭐ CAMBIO CRÍTICO: USAR $subvencion->id EN LUGAR DE $subvencion->id_proyecto --}}
                                     <button 
-                                        wire:click="verSubvencion({{ $subvencion->id }})" 
-                                        class="btn btn-outline-primary btn-sm" 
-                                        title="Ver detalles"
-                                    >
+                                        type="button"
+                                        class="btn btn-outline-primary"
+                                        wire:click="verProyecto({{ $proyecto->id_proyecto }})"
+                                        title="Ver Detalles">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                     <button 
-                                        wire:click="abrirModalEditar({{ $subvencion->id }})" 
-                                        class="btn btn-outline-warning btn-sm" 
-                                        title="Editar"
-                                    >
+                                        type="button"
+                                        class="btn btn-outline-warning"
+                                        wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
+                                        title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </button>
                                     <button 
-                                        wire:click="confirmarEliminar({{ $subvencion->id }})" 
-                                        class="btn btn-outline-danger btn-sm" 
-                                        title="Eliminar"
-                                    >
+                                        type="button"
+                                        class="btn btn-outline-danger"
+                                        wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ addslashes($proyecto->titulo) }}')"
+                                        title="Eliminar">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -208,35 +170,36 @@
             </table>
         </div>
 
-        {{-- Paginación --}}
-        @if($subvenciones->hasPages())
+        <!-- Paginación -->
+        @if($proyectos->hasPages())
             <div class="pagination-section">
                 <div class="pagination-info">
-                    Mostrando {{ $subvenciones->firstItem() }} a {{ $subvenciones->lastItem() }} de {{ $subvenciones->total() }} resultados
+                    Mostrando {{ $proyectos->firstItem() ?? 0 }} al {{ $proyectos->lastItem() ?? 0 }}
+                    de {{ $proyectos->total() }} proyectos
                 </div>
-                {{ $subvenciones->links() }}
+                {{ $proyectos->links() }}
             </div>
         @endif
     @else
-        {{-- Estado vacío --}}
+        <!-- Estado vacío -->
         <div class="empty-state">
-            <i class="fas fa-coins"></i>
-            <h6>No hay subvenciones registradas</h6>
+            <i class="fas fa-lightbulb"></i>
+            <h6>No hay proyectos registrados</h6>
             <p class="text-muted">
-                @if($search || $filtroEstado || $filtroEntidad)
-                    No se encontraron subvenciones que coincidan con los criterios de búsqueda.
+                @if($search || $filtroEstado || $filtroEscuela)
+                    No se encontraron proyectos que coincidan con los criterios de búsqueda.
                     <br>
                     <button wire:click="limpiarBusqueda" class="btn btn-link p-0">
                         Limpiar búsqueda y filtros
                     </button>
                 @else
-                    Comienza agregando tu primera subvención haciendo clic en "Nueva Subvención".
+                    Comienza agregando tu primer proyecto haciendo clic en "Nuevo Proyecto".
                 @endif
             </p>
         </div>
     @endif
 
-    {{-- ===== MODAL CREAR SUBVENCIÓN ===== --}}
+    <!-- ===== MODAL CREAR PROYECTO ===== -->
     @if($showCreateModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
@@ -244,251 +207,221 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="fas fa-plus-circle"></i>
-                            Nueva Subvención
+                            Nuevo Proyecto
                         </h5>
-                        <button wire:click="cerrarModalCrear" class="btn btn-secondary btn-sm btn-close-custom">
+                        <button wire:click="cerrarModalCrear" class="btn-close-custom">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="modal-body">
-                        {{-- ⭐ FORMULARIO COMPLETO AQUÍ --}}
+                    <div class="modal-body modal-form">
                         <div class="row">
-                            <!-- SECCIÓN 1: INFORMACIÓN BÁSICA -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-info-circle me-2"></i>
-                                    Información Básica
-                                </h6>
-                                <div class="row">
-                                    <!-- Código de Subvención -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="codigo_subvencion" 
-                                                class="form-control" 
-                                                id="codigo_subvencion" 
-                                                placeholder="Código automático"
-                                                readonly
-                                            >
-                                            <label for="codigo_subvencion">
-                                                <i class="fas fa-hashtag me-1"></i>Código Subvención
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Estado -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <select 
-                                                wire:model="estado_subvencion" 
-                                                class="form-select" 
-                                                id="estado_subvencion"
-                                            >
-                                                <option value="Activo">Activo</option>
-                                                <option value="PENDIENTE">Pendiente</option>
-                                                <option value="EN_EVALUACION">En Evaluación</option>
-                                                <option value="APROBADA">Aprobada</option>
-                                                <option value="RECHAZADA">Rechazada</option>
-                                                <option value="CANCELADA">Cancelada</option>
-                                                <option value="EN_EJECUCION">En Ejecución</option>
-                                                <option value="FINALIZADA">Finalizada</option>
-                                            </select>
-                                            <label for="estado_subvencion">
-                                                <i class="fas fa-flag me-1"></i>Estado
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Búsqueda de Proyecto -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <select 
-                                                wire:model="id_proyecto_selected" 
-                                                class="form-select" 
-                                                id="id_proyecto_selected"
-                                                wire:change="seleccionarProyecto"
-                                            >
-                                                <option value="">Seleccionar proyecto (opcional)</option>
-                                                @foreach($proyectosDisponibles as $proyecto)
-                                                    <option value="{{ $proyecto->id_proyecto }}">
-                                                        {{ $proyecto->codigo ?? 'PROY-' . $proyecto->id_proyecto }} - {{ Str::limit($proyecto->titulo, 40) }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <label for="id_proyecto_selected">
-                                                <i class="fas fa-project-diagram me-1"></i>Proyecto Asociado
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Información del proyecto seleccionado --}}
-                                @if($proyectoSeleccionado)
-                                    <div class="alert alert-info mt-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-lightbulb me-2"></i>
-                                            <div>
-                                                <strong>Proyecto seleccionado:</strong> {{ $proyectoSeleccionado->titulo }}<br>
-                                                <small>
-                                                    <strong>Código:</strong> {{ $proyectoSeleccionado->codigo ?? 'PROY-' . $proyectoSeleccionado->id_proyecto }}
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <!-- SECCIÓN 2: DETALLES DE LA SUBVENCIÓN -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-file-alt me-2"></i>
-                                    Detalles de la Subvención
-                                </h6>
-                                <div class="row">
-                                    <!-- Nombre de la Subvención -->
-                                    <div class="col-12 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="nombre_subvencion" 
-                                                class="form-control @error('nombre_subvencion') is-invalid @enderror" 
-                                                id="nombre_subvencion" 
-                                                placeholder="Nombre completo de la subvención"
-                                                required
-                                            >
-                                            <label for="nombre_subvencion">
-                                                <i class="fas fa-signature me-1"></i>Nombre de la Subvención *
-                                            </label>
-                                            @error('nombre_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Entidad Financiadora -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="entidad_financiadora" 
-                                                class="form-control @error('entidad_financiadora') is-invalid @enderror" 
-                                                id="entidad_financiadora" 
-                                                placeholder="Nombre de la entidad"
-                                                list="entidades_existentes"
-                                                required
-                                            >
-                                            <label for="entidad_financiadora">
-                                                <i class="fas fa-university me-1"></i>Entidad Financiadora *
-                                            </label>
-                                            <datalist id="entidades_existentes">
-                                                @foreach($entidadesFinanciadoras as $entidad)
-                                                    <option value="{{ $entidad }}">
-                                                @endforeach
-                                            </datalist>
-                                            @error('entidad_financiadora')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Monto de la Subvención -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="number" 
-                                                wire:model="monto_subvencion" 
-                                                class="form-control @error('monto_subvencion') is-invalid @enderror" 
-                                                id="monto_subvencion" 
-                                                placeholder="0.00"
-                                                step="0.01"
-                                                min="0"
-                                                required
-                                            >
-                                            <label for="monto_subvencion">
-                                                <i class="fas fa-dollar-sign me-1"></i>Monto Subvención (S/.) *
-                                            </label>
-                                            @error('monto_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
+                            <!-- Código -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="codigo" 
+                                        class="form-control @error('codigo') is-invalid @enderror" 
+                                        id="codigo" 
+                                        placeholder="Código"
+                                        required
+                                    >
+                                    <label for="codigo">Código *</label>
+                                    @error('codigo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <!-- SECCIÓN 3: FECHAS -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-calendar me-2"></i>
-                                    Fechas de la Subvención
-                                </h6>
-                                <div class="row">
-                                    <!-- Fecha de Inicio -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="date" 
-                                                wire:model="fecha_inicio_subvencion" 
-                                                class="form-control @error('fecha_inicio_subvencion') is-invalid @enderror" 
-                                                id="fecha_inicio_subvencion"
-                                                required
-                                            >
-                                            <label for="fecha_inicio_subvencion">
-                                                <i class="fas fa-play me-1"></i>Fecha de Inicio *
-                                            </label>
-                                            @error('fecha_inicio_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Fecha de Fin -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="date" 
-                                                wire:model="fecha_fin_subvencion" 
-                                                class="form-control @error('fecha_fin_subvencion') is-invalid @enderror" 
-                                                id="fecha_fin_subvencion"
-                                            >
-                                            <label for="fecha_fin_subvencion">
-                                                <i class="fas fa-stop me-1"></i>Fecha de Fin
-                                            </label>
-                                            @error('fecha_fin_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
+                            <!-- Estado -->
+                            <div class="col-md-4 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_estado_proyecto" 
+                                        class="form-select @error('id_estado_proyecto') is-invalid @enderror" 
+                                        id="id_estado_proyecto"
+                                        required
+                                    >
+                                        <option value="">Seleccionar estado</option>
+                                        @foreach($estadosDisponibles as $estado)
+                                            <option value="{{ $estado->id_estado_proyecto }}">
+                                                {{ $estado->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_estado_proyecto">Estado *</label>
+                                    @error('id_estado_proyecto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <!-- SECCIÓN 4: OBSERVACIONES -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-sticky-note me-2"></i>
-                                    Información Adicional
-                                </h6>
+                            <!-- Tipo de Proyecto -->
+                            <div class="col-md-4 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_tipo_proyecto" 
+                                        class="form-select @error('id_tipo_proyecto') is-invalid @enderror" 
+                                        id="id_tipo_proyecto"
+                                        required
+                                    >
+                                        <option value="">Seleccionar tipo</option>
+                                        @foreach($tiposDisponibles as $tipo)
+                                            <option value="{{ $tipo->id_tipo_proyecto }}">
+                                                {{ $tipo->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_tipo_proyecto">Tipo de Proyecto *</label>
+                                    @error('id_tipo_proyecto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Título -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="titulo" 
+                                        class="form-control @error('titulo') is-invalid @enderror" 
+                                        id="titulo" 
+                                        placeholder="Título del proyecto"
+                                        required
+                                    >
+                                    <label for="titulo">Título del Proyecto *</label>
+                                    @error('titulo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Nombre Comercial -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="nombre_comercial" 
+                                        class="form-control" 
+                                        id="nombre_comercial" 
+                                        placeholder="Nombre comercial"
+                                    >
+                                    <label for="nombre_comercial">Nombre Comercial</label>
+                                </div>
+                            </div>
+
+                            <!-- Escuela -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_escuela" 
+                                        class="form-select @error('id_escuela') is-invalid @enderror" 
+                                        id="id_escuela"
+                                        required
+                                    >
+                                        <option value="">Seleccionar escuela</option>
+                                        @foreach($escuelasDisponibles as $escuela)
+                                            <option value="{{ $escuela->id_escuela }}">
+                                                {{ $escuela->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_escuela">Escuela *</label>
+                                    @error('id_escuela')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Presupuesto -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="number" 
+                                        wire:model="presupuesto" 
+                                        class="form-control" 
+                                        id="presupuesto" 
+                                        placeholder="0.00"
+                                        step="0.01"
+                                        min="0"
+                                    >
+                                    <label for="presupuesto">Presupuesto (S/.)</label>
+                                </div>
+                            </div>
+
+                            <!-- Fecha Inicio -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="date" 
+                                        wire:model="fecha_inicio" 
+                                        class="form-control @error('fecha_inicio') is-invalid @enderror" 
+                                        id="fecha_inicio"
+                                        required
+                                    >
+                                    <label for="fecha_inicio">Fecha de Inicio *</label>
+                                    @error('fecha_inicio')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Fecha Fin -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="date" 
+                                        wire:model="fecha_fin" 
+                                        class="form-control @error('fecha_fin') is-invalid @enderror" 
+                                        id="fecha_fin"
+                                    >
+                                    <label for="fecha_fin">Fecha de Fin</label>
+                                    @error('fecha_fin')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <textarea 
-                                        wire:model="observaciones" 
+                                        wire:model="descripcion" 
+                                        class="form-control @error('descripcion') is-invalid @enderror" 
+                                        id="descripcion" 
+                                        placeholder="Descripción del proyecto"
+                                        style="height: 120px"
+                                        required
+                                    ></textarea>
+                                    <label for="descripcion">Descripción *</label>
+                                    @error('descripcion')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Resumen Ejecutivo -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <textarea 
+                                        wire:model="resumen_ejecutivo" 
                                         class="form-control" 
-                                        id="observaciones" 
-                                        placeholder="Observaciones adicionales..."
+                                        id="resumen_ejecutivo" 
+                                        placeholder="Resumen ejecutivo"
                                         style="height: 100px"
                                     ></textarea>
-                                    <label for="observaciones">
-                                        <i class="fas fa-comment me-1"></i>Observaciones
-                                    </label>
+                                    <label for="resumen_ejecutivo">Resumen Ejecutivo</label>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalCrear" class="btn btn-secondary">
+                        <button wire:click="cerrarModalCrear" class="btn-cancel">
                             <i class="fas fa-times me-2"></i> Cancelar
                         </button>
-                        <button wire:click="guardarSubvencion" class="btn btn-primary">
-                            <i class="fas fa-save me-2"></i> Guardar Subvención
+                        <button wire:click="guardarProyecto" class="btn-save">
+                            <i class="fas fa-save me-2"></i> Guardar Proyecto
                         </button>
                     </div>
                 </div>
@@ -496,7 +429,7 @@
         </div>
     @endif
 
-    {{-- ===== MODAL EDITAR SUBVENCIÓN ===== --}}
+    <!-- ===== MODAL EDITAR PROYECTO ===== -->
     @if($showEditModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
@@ -504,230 +437,221 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="fas fa-edit"></i>
-                            Editar Subvención
+                            Editar Proyecto
                         </h5>
-                        <button wire:click="cerrarModalEditar" class="btn btn-secondary btn-sm btn-close-custom">
+                        <button wire:click="cerrarModalEditar" class="btn-close-custom">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="modal-body">
-                        {{-- ⭐ MISMO FORMULARIO PARA EDITAR --}}
+                    <div class="modal-body modal-form">
                         <div class="row">
-                            <!-- SECCIÓN 1: INFORMACIÓN BÁSICA -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-info-circle me-2"></i>
-                                    Información Básica
-                                </h6>
-                                <div class="row">
-                                    <!-- Código de Subvención -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="codigo_subvencion" 
-                                                class="form-control" 
-                                                id="codigo_subvencion_edit" 
-                                                placeholder="Código automático"
-                                                readonly
-                                            >
-                                            <label for="codigo_subvencion_edit">
-                                                <i class="fas fa-hashtag me-1"></i>Código Subvención
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Estado -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <select 
-                                                wire:model="estado_subvencion" 
-                                                class="form-select" 
-                                                id="estado_subvencion_edit"
-                                            >
-                                                <option value="Activo">Activo</option>
-                                                <option value="PENDIENTE">Pendiente</option>
-                                                <option value="EN_EVALUACION">En Evaluación</option>
-                                                <option value="APROBADA">Aprobada</option>
-                                                <option value="RECHAZADA">Rechazada</option>
-                                                <option value="CANCELADA">Cancelada</option>
-                                                <option value="EN_EJECUCION">En Ejecución</option>
-                                                <option value="FINALIZADA">Finalizada</option>
-                                            </select>
-                                            <label for="estado_subvencion_edit">
-                                                <i class="fas fa-flag me-1"></i>Estado
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Búsqueda de Proyecto -->
-                                    <div class="col-md-4 mb-3">
-                                        <div class="form-floating">
-                                            <select 
-                                                wire:model="id_proyecto_selected" 
-                                                class="form-select" 
-                                                id="id_proyecto_selected_edit"
-                                                wire:change="seleccionarProyecto"
-                                            >
-                                                <option value="">Seleccionar proyecto (opcional)</option>
-                                                @foreach($proyectosDisponibles as $proyecto)
-                                                    <option value="{{ $proyecto->id_proyecto }}">
-                                                        {{ $proyecto->codigo ?? 'PROY-' . $proyecto->id_proyecto }} - {{ Str::limit($proyecto->titulo, 40) }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <label for="id_proyecto_selected_edit">
-                                                <i class="fas fa-project-diagram me-1"></i>Proyecto Asociado
-                                            </label>
-                                        </div>
-                                    </div>
+                            <!-- Código -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="codigo" 
+                                        class="form-control @error('codigo') is-invalid @enderror" 
+                                        id="codigo_edit" 
+                                        placeholder="Código"
+                                        required
+                                    >
+                                    <label for="codigo_edit">Código *</label>
+                                    @error('codigo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <!-- SECCIÓN 2: DETALLES DE LA SUBVENCIÓN -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-file-alt me-2"></i>
-                                    Detalles de la Subvención
-                                </h6>
-                                <div class="row">
-                                    <!-- Nombre de la Subvención -->
-                                    <div class="col-12 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="nombre_subvencion" 
-                                                class="form-control @error('nombre_subvencion') is-invalid @enderror" 
-                                                id="nombre_subvencion_edit" 
-                                                placeholder="Nombre completo de la subvención"
-                                                required
-                                            >
-                                            <label for="nombre_subvencion_edit">
-                                                <i class="fas fa-signature me-1"></i>Nombre de la Subvención *
-                                            </label>
-                                            @error('nombre_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Entidad Financiadora -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="entidad_financiadora" 
-                                                class="form-control @error('entidad_financiadora') is-invalid @enderror" 
-                                                id="entidad_financiadora_edit" 
-                                                placeholder="Nombre de la entidad"
-                                                required
-                                            >
-                                            <label for="entidad_financiadora_edit">
-                                                <i class="fas fa-university me-1"></i>Entidad Financiadora *
-                                            </label>
-                                            @error('entidad_financiadora')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Monto de la Subvención -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="number" 
-                                                wire:model="monto_subvencion" 
-                                                class="form-control @error('monto_subvencion') is-invalid @enderror" 
-                                                id="monto_subvencion_edit" 
-                                                placeholder="0.00"
-                                                step="0.01"
-                                                min="0"
-                                                required
-                                            >
-                                            <label for="monto_subvencion_edit">
-                                                <i class="fas fa-dollar-sign me-1"></i>Monto Subvención (S/.) *
-                                            </label>
-                                            @error('monto_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
+                            <!-- Estado -->
+                            <div class="col-md-4 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_estado_proyecto" 
+                                        class="form-select @error('id_estado_proyecto') is-invalid @enderror" 
+                                        id="id_estado_proyecto_edit"
+                                        required
+                                    >
+                                        <option value="">Seleccionar estado</option>
+                                        @foreach($estadosDisponibles as $estado)
+                                            <option value="{{ $estado->id_estado_proyecto }}">
+                                                {{ $estado->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_estado_proyecto_edit">Estado *</label>
+                                    @error('id_estado_proyecto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <!-- SECCIÓN 3: FECHAS -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-calendar me-2"></i>
-                                    Fechas de la Subvención
-                                </h6>
-                                <div class="row">
-                                    <!-- Fecha de Inicio -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="date" 
-                                                wire:model="fecha_inicio_subvencion" 
-                                                class="form-control @error('fecha_inicio_subvencion') is-invalid @enderror" 
-                                                id="fecha_inicio_subvencion_edit"
-                                                required
-                                            >
-                                            <label for="fecha_inicio_subvencion_edit">
-                                                <i class="fas fa-play me-1"></i>Fecha de Inicio *
-                                            </label>
-                                            @error('fecha_inicio_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Fecha de Fin -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="date" 
-                                                wire:model="fecha_fin_subvencion" 
-                                                class="form-control @error('fecha_fin_subvencion') is-invalid @enderror" 
-                                                id="fecha_fin_subvencion_edit"
-                                            >
-                                            <label for="fecha_fin_subvencion_edit">
-                                                <i class="fas fa-stop me-1"></i>Fecha de Fin
-                                            </label>
-                                            @error('fecha_fin_subvencion')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
+                            <!-- Tipo de Proyecto -->
+                            <div class="col-md-4 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_tipo_proyecto" 
+                                        class="form-select @error('id_tipo_proyecto') is-invalid @enderror" 
+                                        id="id_tipo_proyecto_edit"
+                                        required
+                                    >
+                                        <option value="">Seleccionar tipo</option>
+                                        @foreach($tiposDisponibles as $tipo)
+                                            <option value="{{ $tipo->id_tipo_proyecto }}">
+                                                {{ $tipo->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_tipo_proyecto_edit">Tipo de Proyecto *</label>
+                                    @error('id_tipo_proyecto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <!-- SECCIÓN 4: OBSERVACIONES -->
-                            <div class="col-12 mb-4">
-                                <h6 class="text-primary mb-3">
-                                    <i class="fas fa-sticky-note me-2"></i>
-                                    Información Adicional
-                                </h6>
+                            <!-- Título -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="titulo" 
+                                        class="form-control @error('titulo') is-invalid @enderror" 
+                                        id="titulo_edit" 
+                                        placeholder="Título del proyecto"
+                                        required
+                                    >
+                                    <label for="titulo_edit">Título del Proyecto *</label>
+                                    @error('titulo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Nombre Comercial -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        wire:model="nombre_comercial" 
+                                        class="form-control" 
+                                        id="nombre_comercial_edit" 
+                                        placeholder="Nombre comercial"
+                                    >
+                                    <label for="nombre_comercial_edit">Nombre Comercial</label>
+                                </div>
+                            </div>
+
+                            <!-- Escuela -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="id_escuela" 
+                                        class="form-select @error('id_escuela') is-invalid @enderror" 
+                                        id="id_escuela_edit"
+                                        required
+                                    >
+                                        <option value="">Seleccionar escuela</option>
+                                        @foreach($escuelasDisponibles as $escuela)
+                                            <option value="{{ $escuela->id_escuela }}">
+                                                {{ $escuela->nombre }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="id_escuela_edit">Escuela *</label>
+                                    @error('id_escuela')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Presupuesto -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="number" 
+                                        wire:model="presupuesto" 
+                                        class="form-control" 
+                                        id="presupuesto_edit" 
+                                        placeholder="0.00"
+                                        step="0.01"
+                                        min="0"
+                                    >
+                                    <label for="presupuesto_edit">Presupuesto (S/.)</label>
+                                </div>
+                            </div>
+
+                            <!-- Fecha Inicio -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="date" 
+                                        wire:model="fecha_inicio" 
+                                        class="form-control @error('fecha_inicio') is-invalid @enderror" 
+                                        id="fecha_inicio_edit"
+                                        required
+                                    >
+                                    <label for="fecha_inicio_edit">Fecha de Inicio *</label>
+                                    @error('fecha_inicio')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Fecha Fin -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input 
+                                        type="date" 
+                                        wire:model="fecha_fin" 
+                                        class="form-control @error('fecha_fin') is-invalid @enderror" 
+                                        id="fecha_fin_edit"
+                                    >
+                                    <label for="fecha_fin_edit">Fecha de Fin</label>
+                                    @error('fecha_fin')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <textarea 
-                                        wire:model="observaciones" 
+                                        wire:model="descripcion" 
+                                        class="form-control @error('descripcion') is-invalid @enderror" 
+                                        id="descripcion_edit" 
+                                        placeholder="Descripción del proyecto"
+                                        style="height: 120px"
+                                        required
+                                    ></textarea>
+                                    <label for="descripcion_edit">Descripción *</label>
+                                    @error('descripcion')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- Resumen Ejecutivo -->
+                            <div class="col-12 mb-3">
+                                <div class="form-floating">
+                                    <textarea 
+                                        wire:model="resumen_ejecutivo" 
                                         class="form-control" 
-                                        id="observaciones_edit" 
-                                        placeholder="Observaciones adicionales..."
+                                        id="resumen_ejecutivo_edit" 
+                                        placeholder="Resumen ejecutivo"
                                         style="height: 100px"
                                     ></textarea>
-                                    <label for="observaciones_edit">
-                                        <i class="fas fa-comment me-1"></i>Observaciones
-                                    </label>
+                                    <label for="resumen_ejecutivo_edit">Resumen Ejecutivo</label>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalEditar" class="btn btn-secondary">
+                        <button wire:click="cerrarModalEditar" class="btn-cancel">
                             <i class="fas fa-times me-2"></i> Cancelar
                         </button>
-                        <button wire:click="actualizarSubvencion" class="btn btn-primary">
-                            <i class="fas fa-save me-2"></i> Actualizar Subvención
+                        <button wire:click="actualizarProyecto" class="btn-save">
+                            <i class="fas fa-save me-2"></i> Actualizar Proyecto
                         </button>
                     </div>
                 </div>
@@ -735,105 +659,102 @@
         </div>
     @endif
 
-    {{-- ===== MODAL VER SUBVENCIÓN ===== --}}
-    @if($showViewModal && $selectedSubvencion)
+    <!-- ===== MODAL VER PROYECTO ===== -->
+    @if($showViewModal && $selectedProyecto)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="fas fa-eye"></i>
-                            Detalles de la Subvención
+                            Detalles del Proyecto
                         </h5>
-                        <button wire:click="cerrarModalVer" class="btn btn-secondary btn-sm btn-close-custom">
+                        <button wire:click="cerrarModalVer" class="btn-close-custom">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
                                 <label class="form-label fw-bold">Código:</label>
-                                <p>{{ $selectedSubvencion->codigo_subvencion ?? 'No asignado' }}</p>
+                                <div><span class="badge bg-primary fs-6 px-3 py-2">{{ $selectedProyecto->codigo }}</span></div>
                             </div>
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-6">
                                 <label class="form-label fw-bold">Estado:</label>
-                                <p>
-                                    @php
-                                        $estadoClases = [
-                                            'PENDIENTE' => 'bg-warning',
-                                            'EN_EVALUACION' => 'bg-info',
-                                            'APROBADA' => 'bg-success',
-                                            'RECHAZADA' => 'bg-danger',
-                                            'CANCELADA' => 'bg-secondary',
-                                            'EN_EJECUCION' => 'bg-primary',
-                                            'FINALIZADA' => 'bg-success',
-                                            'Activo' => 'bg-success'
-                                        ];
-                                    @endphp
-                                    <span class="badge {{ $estadoClases[$selectedSubvencion->estado_subvencion] ?? 'bg-secondary' }}">
-                                        {{ $selectedSubvencion->estado_subvencion ?? 'Sin estado' }}
-                                    </span>
-                                </p>
+                                <div>
+                                    @if($selectedProyecto->estadoProyecto)
+                                        <span class="badge bg-success fs-6 px-3 py-2">{{ $selectedProyecto->estadoProyecto->nombre }}</span>
+                                    @else
+                                        <span class="badge bg-warning fs-6 px-3 py-2">Sin estado</span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                         
-                        <div class="row">
-                            <div class="col-12 mb-3">
-                                <label class="form-label fw-bold">Nombre:</label>
-                                <p>{{ $selectedSubvencion->nombre_subvencion ?? 'Sin nombre' }}</p>
-                            </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Título:</label>
+                            <h5 class="text-dark fw-bold">{{ $selectedProyecto->titulo }}</h5>
                         </div>
                         
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Entidad Financiadora:</label>
-                                <p>{{ $selectedSubvencion->entidad_financiadora ?? 'Sin entidad' }}</p>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Monto:</label>
-                                <p class="text-primary fw-bold">S/. {{ number_format($selectedSubvencion->monto_subvencion ?? 0, 2) }}</p>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Fecha Inicio:</label>
-                                <p>{{ $selectedSubvencion->fecha_inicio_subvencion ? $selectedSubvencion->fecha_inicio_subvencion->format('d/m/Y') : 'No definida' }}</p>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Fecha Fin:</label>
-                                <p>{{ $selectedSubvencion->fecha_fin_subvencion ? $selectedSubvencion->fecha_fin_subvencion->format('d/m/Y') : 'No definida' }}</p>
-                            </div>
-                        </div>
-
-                        @if($selectedSubvencion->proyecto)
-                            <div class="row">
-                                <div class="col-12 mb-3">
-                                    <label class="form-label fw-bold">Proyecto Asociado:</label>
-                                    <div class="alert alert-info">
-                                        <i class="fas fa-project-diagram me-2"></i>
-                                        <strong>{{ $selectedSubvencion->proyecto->titulo }}</strong><br>
-                                        <small>Código: {{ $selectedSubvencion->proyecto->codigo ?? 'PROY-' . $selectedSubvencion->proyecto->id_proyecto }}</small>
-                                    </div>
-                                </div>
+                        @if($selectedProyecto->nombre_comercial)
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Nombre Comercial:</label>
+                                <div><span class="badge bg-success fs-6 px-3 py-2">{{ $selectedProyecto->nombre_comercial }}</span></div>
                             </div>
                         @endif
 
-                        @if($selectedSubvencion->observaciones)
-                            <div class="row">
-                                <div class="col-12 mb-3">
-                                    <label class="form-label fw-bold">Observaciones:</label>
-                                    <p>{{ $selectedSubvencion->observaciones }}</p>
-                                </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Descripción:</label>
+                            <p class="text-muted">{{ $selectedProyecto->descripcion }}</p>
+                        </div>
+
+                        @if($selectedProyecto->resumen_ejecutivo)
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Resumen Ejecutivo:</label>
+                                <p class="text-muted">{{ $selectedProyecto->resumen_ejecutivo }}</p>
                             </div>
                         @endif
+
+                        <div class="row">
+                            @if($selectedProyecto->escuela)
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label fw-bold">Escuela:</label>
+                                    <div><span class="badge bg-info fs-6 px-3 py-2">{{ $selectedProyecto->escuela->nombre }}</span></div>
+                                </div>
+                            @endif
+
+                            @if($selectedProyecto->tipoProyecto)
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label fw-bold">Tipo de Proyecto:</label>
+                                    <div><span class="badge bg-warning fs-6 px-3 py-2">{{ $selectedProyecto->tipoProyecto->nombre }}</span></div>
+                                </div>
+                            @endif
+                            
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">Fecha de Inicio:</label>
+                                <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedProyecto->fecha_inicio ? $selectedProyecto->fecha_inicio->format('d/m/Y') : 'N/A' }}</span></div>
+                            </div>
+
+                            @if($selectedProyecto->fecha_fin)
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label fw-bold">Fecha de Fin:</label>
+                                    <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedProyecto->fecha_fin->format('d/m/Y') }}</span></div>
+                                </div>
+                            @endif
+
+                            @if($selectedProyecto->presupuesto)
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label fw-bold">Presupuesto:</label>
+                                    <div><span class="badge bg-success fs-6 px-3 py-2">S/. {{ number_format($selectedProyecto->presupuesto, 2) }}</span></div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalVer" class="btn btn-secondary">
+                        <button wire:click="cerrarModalVer" class="btn-cancel">
                             <i class="fas fa-times me-2"></i> Cerrar
                         </button>
-                        {{-- ⭐ CAMBIO CRÍTICO: USAR $selectedSubvencion->id --}}
-                        <button wire:click="abrirModalEditar({{ $selectedSubvencion->id }})" class="btn btn-primary">
+                        <button wire:click="editarProyecto({{ $selectedProyecto->id_proyecto }})" class="btn-save">
                             <i class="fas fa-edit me-2"></i> Editar
                         </button>
                     </div>
@@ -842,8 +763,8 @@
         </div>
     @endif
 
-    {{-- ===== MODAL CONFIRMAR ELIMINAR ===== --}}
-    @if($showDeleteModal && $selectedSubvencion)
+    <!-- ===== MODAL CONFIRMAR ELIMINAR ===== -->
+    @if($showDeleteModal && $selectedProyecto)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -852,30 +773,26 @@
                             <i class="fas fa-exclamation-triangle"></i>
                             Confirmar Eliminación
                         </h5>
-                        <button wire:click="cerrarModalEliminar" class="btn btn-secondary btn-sm btn-close-custom">
+                        <button wire:click="cerrarModalEliminar" class="btn-close-custom">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="modal-body">
-                        <div class="alert-custom warning">
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-exclamation-triangle alert-icon"></i>
-                                <div>
-                                    <div class="alert-heading">¿Estás seguro?</div>
-                                    <p class="mb-0">
-                                        Esta acción eliminará la subvención "<strong>{{ $selectedSubvencion->nombre_subvencion ?? 'Sin nombre' }}</strong>" 
-                                        de forma permanente y no se podrá deshacer.
-                                    </p>
-                                </div>
-                            </div>
+                    <div class="modal-body text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                         </div>
+                        <h5 class="mb-3 text-dark">¿Eliminar este proyecto?</h5>
+                        <p class="text-muted mb-0">
+                            Esta acción no se puede deshacer. El proyecto será eliminado permanentemente.<br>
+                            <span class="fw-bold">{{ $selectedProyecto->titulo }}</span>
+                        </p>
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalEliminar" class="btn btn-secondary">
+                        <button wire:click="cerrarModalEliminar" class="btn-cancel">
                             <i class="fas fa-times me-2"></i> Cancelar
                         </button>
-                        <button wire:click="eliminarSubvencion" class="btn btn-danger">
-                            <i class="fas fa-trash me-2"></i> Eliminar Definitivamente
+                        <button wire:click="eliminarProyecto" class="btn-save bg-danger">
+                            <i class="fas fa-trash me-2"></i> Eliminar
                         </button>
                     </div>
                 </div>
@@ -884,16 +801,14 @@
     @endif
 </div>
 
-{{-- ⭐ SCRIPTS DEL COMPONENTE CON TU CÓDIGO QUE FUNCIONA --}}
+<!-- Scripts -->
 @script
 <script>
-console.log('🚀 Componente proyectos-subvenciones cargado');
+console.log('🚀 Componente proyectos-innovacion cargado');
 
-// ⭐ TU CÓDIGO QUE FUNCIONA (alertas)
 $wire.on('mostrar-alerta', (data) => {
     const evento = data[0];
 
-    // Configuración de iconos y colores
     const config = {
         success: {
             icon: 'success',
@@ -936,7 +851,6 @@ $wire.on('mostrar-alerta', (data) => {
             }
         });
     } else {
-        // Fallback mejorado si SweetAlert no está disponible
         const notification = document.createElement('div');
         notification.className = 'alert alert-' + (evento.tipo === 'success' ? 'success' : evento.tipo === 'error' ? 'danger' : 'info');
         notification.style.cssText = `
@@ -963,83 +877,19 @@ $wire.on('mostrar-alerta', (data) => {
     }
 });
 
-// ⭐ EVENTOS ESPECÍFICOS DE SUBVENCIONES
-$wire.on('subvencion-creada', (data) => {
-    console.log('✅ Evento subvencion-creada recibido');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'La subvención se ha registrado exitosamente' 
-    }]);
-});
-
-$wire.on('subvencion-actualizada', (data) => {
-    console.log('✅ Evento subvencion-actualizada recibido');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'Los cambios se han guardado correctamente' 
-    }]);
-});
-
-$wire.on('subvencion-eliminada', (data) => {
-    console.log('✅ Evento subvencion-eliminada recibido');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'success', 
-        mensaje: 'La subvención se ha eliminado correctamente' 
-    }]);
-});
-
-$wire.on('error-validacion', (data) => {
-    console.log('❌ Evento error-validacion recibido');
-    $wire.dispatch('mostrar-alerta', [{ 
-        tipo: 'error', 
-        mensaje: 'Por favor, revisa los campos marcados en rojo' 
-    }]);
-});
-
-// ⭐ MANEJO DE MODALES (tu código)
 $wire.on('modal-opened', () => {
-    console.log('🔓 Modal abierto');
     document.body.style.overflow = 'hidden';
-    document.body.style.paddingRight = '15px'; // Compensar scrollbar
+    document.body.style.paddingRight = '15px';
 });
 
 $wire.on('modal-closed', () => {
-    console.log('🔒 Modal cerrado');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
 });
 
-// ⭐ CONFIRMAR ELIMINACIÓN
-$wire.on('confirmar-eliminacion', (data) => {
-    console.log('⚠️ Confirmando eliminación');
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            title: '¿Estás seguro?',
-            text: "Esta acción no se puede deshacer",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#ef4444',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                console.log('✅ Eliminación confirmada');
-                $wire.call('eliminarSubvencionConfirmado');
-            } else {
-                console.log('❌ Eliminación cancelada');
-            }
-        });
-    }
-});
-
-// ⭐ CERRAR MODALES CON ESCAPE
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         if (document.querySelector('.livewire-modal-overlay')) {
-            console.log('🔑 Cerrando modal con Escape');
-            // Buscar cualquier botón de cerrar modal
             const closeButtons = document.querySelectorAll('[wire\\:click*="cerrarModal"]');
             if (closeButtons.length > 0) {
                 closeButtons[0].click();
@@ -1048,36 +898,6 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// ⭐ PREVENIR CIERRE ACCIDENTAL
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('livewire-modal-overlay')) {
-        console.log('🚫 Prevenido cierre accidental del modal');
-        e.preventDefault();
-        e.stopPropagation();
-    }
-});
-
-// ⭐ GUARDAR CON CTRL+S
-document.addEventListener('keydown', function(e) {
-    if (e.ctrlKey && e.key === 's') {
-        e.preventDefault();
-        const saveButton = document.querySelector('[wire\\:click="guardarSubvencion"]') || 
-                          document.querySelector('[wire\\:click="actualizarSubvencion"]');
-        if (saveButton) {
-            console.log('💾 Guardando con Ctrl+S');
-            saveButton.click();
-        }
-    }
-});
-
-// ⭐ DEBUG: MONITOREAR CLICKS EN BOTONES (TEMPORAL)
-document.addEventListener('click', function(e) {
-    if (e.target.hasAttribute('wire:click')) {
-        console.log('🖱️ Click detectado en:', e.target.getAttribute('wire:click'));
-    }
-});
-
-// ⭐ ANIMACIONES CSS (tu código)
 const style = document.createElement('style');
 style.textContent = `
     @keyframes slideInRight {
@@ -1091,6 +911,6 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-console.log('✅ Script completo configurado para subvenciones');
+console.log('✅ Script de proyectos innovación configurado');
 </script>
 @endscript
