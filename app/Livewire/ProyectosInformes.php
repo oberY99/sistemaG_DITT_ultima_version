@@ -52,7 +52,6 @@ class ProyectosInformes extends Component
         'gasto' => 'nullable|numeric|min:0',
         'estado' => 'required|in:Borrador,En Progreso,Listo,Enviado',
         'comentarios' => 'nullable|string',
-        'observaciones' => 'nullable|string',
         'fecha_informe' => 'nullable|date',
         'enlace_drive_principal' => 'nullable|file|max:10240', // 10MB max
         'documentos_anexos.*' => 'nullable|file|max:10240', // 10MB max por archivo
@@ -95,7 +94,7 @@ class ProyectosInformes extends Component
         $this->reset([
             'id_cumplimiento', 'id_proyecto', 'mes', 'informes_tecnicos', 
             'informes_financieros', 'responsable', 'gasto', 'estado', 
-            'comentarios', 'observaciones', 'fecha_informe', 
+            'comentarios', 'fecha_informe', 
             'enlace_drive_principal', 'documentos_anexos', 'carpeta_drive'
         ]);
         $this->resetValidation();
@@ -106,6 +105,9 @@ class ProyectosInformes extends Component
     {
         $this->showCreateModal = false;
         $this->resetValidation();
+        // Limpiar archivos
+        $this->enlace_drive_principal = null;
+        $this->documentos_anexos = [];
     }
 
     public function guardarInforme()
@@ -155,7 +157,6 @@ class ProyectosInformes extends Component
             'gasto' => $this->gasto,
             'estado' => $this->estado,
             'comentarios' => $this->comentarios,
-            'observaciones' => $this->observaciones,
             'fecha_informe' => $this->fecha_informe,
             'enlace_drive_principal' => $rutaArchivoPrincipal,
             'documentos_anexos' => implode(',', $rutasAnexos),
@@ -195,10 +196,10 @@ class ProyectosInformes extends Component
         $this->gasto = $this->selectedInforme->gasto;
         $this->estado = $this->selectedInforme->estado;
         $this->comentarios = $this->selectedInforme->comentarios;
-        $this->observaciones = $this->selectedInforme->observaciones;
         $this->fecha_informe = $this->selectedInforme->fecha_informe;
-        $this->enlace_drive_principal = $this->selectedInforme->enlace_drive_principal;
-        $this->documentos_anexos = $this->selectedInforme->documentos_anexos;
+        // No cargar archivos como propiedades del componente
+        $this->enlace_drive_principal = null;
+        $this->documentos_anexos = [];
         $this->carpeta_drive = $this->selectedInforme->carpeta_drive;
         $this->showEditModal = true;
     }
@@ -208,11 +209,50 @@ class ProyectosInformes extends Component
         $this->showEditModal = false;
         $this->selectedInforme = null;
         $this->resetValidation();
+        // Limpiar archivos
+        $this->enlace_drive_principal = null;
+        $this->documentos_anexos = [];
     }
 
     public function actualizarInforme()
     {
         $this->validate();
+
+        // Procesar archivos si se subieron nuevos
+        $rutaArchivoPrincipal = $this->selectedInforme->enlace_drive_principal;
+        $rutasAnexos = explode(',', $this->selectedInforme->documentos_anexos ?? '');
+
+        if ($this->enlace_drive_principal) {
+            $fecha = now()->format('Y-m-d');
+            $informeId = $this->selectedInforme->id;
+            $rutaInformes = "documentos/informes/informe_{$fecha}_{$informeId}";
+            
+            if (!file_exists(public_path($rutaInformes))) {
+                mkdir(public_path($rutaInformes), 0755, true);
+            }
+            
+            $nombreArchivo = time() . '_' . $this->enlace_drive_principal->getClientOriginalName();
+            $this->enlace_drive_principal->storeAs($rutaInformes, $nombreArchivo, 'public');
+            $rutaArchivoPrincipal = $rutaInformes . '/' . $nombreArchivo;
+        }
+
+        if ($this->documentos_anexos) {
+            $fecha = now()->format('Y-m-d');
+            $informeId = $this->selectedInforme->id;
+            $rutaAnexos = "documentos/anexos/anexos_{$fecha}_{$informeId}";
+            
+            if (!file_exists(public_path($rutaAnexos))) {
+                mkdir(public_path($rutaAnexos), 0755, true);
+            }
+            
+            $nuevasRutasAnexos = [];
+            foreach ($this->documentos_anexos as $anexo) {
+                $nombreAnexo = time() . '_' . $anexo->getClientOriginalName();
+                $anexo->storeAs($rutaAnexos, $nombreAnexo, 'public');
+                $nuevasRutasAnexos[] = $rutaAnexos . '/' . $nombreAnexo;
+            }
+            $rutasAnexos = $nuevasRutasAnexos;
+        }
 
         $this->selectedInforme->update([
             'id_cumplimiento' => $this->id_cumplimiento ?: null,
@@ -224,10 +264,9 @@ class ProyectosInformes extends Component
             'gasto' => $this->gasto,
             'estado' => $this->estado,
             'comentarios' => $this->comentarios,
-            'observaciones' => $this->observaciones,
             'fecha_informe' => $this->fecha_informe,
-            'enlace_drive_principal' => $this->enlace_drive_principal,
-            'documentos_anexos' => $this->documentos_anexos,
+            'enlace_drive_principal' => $rutaArchivoPrincipal,
+            'documentos_anexos' => is_array($rutasAnexos) ? implode(',', $rutasAnexos) : $rutasAnexos,
             'carpeta_drive' => $this->carpeta_drive,
         ]);
 

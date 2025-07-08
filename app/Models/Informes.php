@@ -4,13 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-// use Illuminate\Database\Eloquent\SoftDeletes; // ❌ QUITAR ESTA LÍNEA
 
 class Informes extends Model
 {
-    use HasFactory; // ❌ QUITAR SoftDeletes de aquí
+    use HasFactory;
 
     protected $table = 'informes';
+    protected $primaryKey = 'id';
+    
+    // ✅ IMPORTANTE: Desactivar timestamps porque tu tabla no los tiene
+    public $timestamps = false;
 
     protected $fillable = [
         'id_cumplimiento',
@@ -27,24 +30,27 @@ class Informes extends Model
         'enlace_drive_principal',
         'documentos_anexos',
         'carpeta_drive',
-        'id_documento_drive',
+        'id_documento_drive'
     ];
 
     protected $casts = [
         'fecha_informe' => 'date',
-        'fecha_creacion' => 'datetime',
-        'fecha_modificacion' => 'datetime',
-        // 'deleted_at' => 'datetime', // ❌ QUITAR ESTA LÍNEA
         'gasto' => 'decimal:2',
     ];
 
     /**
-     * Relación con el modelo Proyecto
+     * Relación con proyecto
      */
     public function proyecto()
     {
         return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
-    // ... resto de métodos
+    /**
+     * Relación con cumplimiento
+     */
+    public function cumplimiento()
+    {
+        return $this->belongsTo(ProyectoCumplimiento::class, 'id_cumplimiento', 'id');
+    }
 }

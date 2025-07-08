@@ -415,8 +415,10 @@ use Carbon\Carbon;
                                         @error('enlace_drive_principal')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                        @if($enlace_drive_principal)
+                                        @if($enlace_drive_principal && is_object($enlace_drive_principal))
                                             <small class="text-success">Archivo seleccionado: {{ $enlace_drive_principal->getClientOriginalName() }}</small>
+                                        @elseif($enlace_drive_principal && is_string($enlace_drive_principal))
+                                            <small class="text-info">Archivo actual: {{ basename($enlace_drive_principal) }}</small>
                                         @endif
                                     </div>
                                 </div>
@@ -436,8 +438,17 @@ use Carbon\Carbon;
                                         @error('documentos_anexos')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                        @if($documentos_anexos)
-                                            <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
+                                        @if($documentos_anexos && is_array($documentos_anexos) && count($documentos_anexos) > 0)
+                                            @php
+                                                $isFileObjects = is_object($documentos_anexos[0]);
+                                            @endphp
+                                            @if($isFileObjects)
+                                                <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
+                                            @else
+                                                <small class="text-info">Archivos actuales: {{ count(explode(',', $selectedInforme->documentos_anexos ?? '')) }}</small>
+                                            @endif
+                                        @elseif($selectedInforme && $selectedInforme->documentos_anexos)
+                                            <small class="text-info">Archivos actuales: {{ count(explode(',', $selectedInforme->documentos_anexos)) }}</small>
                                         @endif
                                     </div>
                                 </div>
@@ -457,23 +468,6 @@ use Carbon\Carbon;
                                         @enderror
                                     </div>
                                 </div>
-
-                                <!-- Observaciones -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="observaciones" 
-                                            class="form-control @error('observaciones') is-invalid @enderror" 
-                                            id="observaciones" 
-                                            placeholder="Observaciones"
-                                            style="height: 80px"
-                                        ></textarea>
-                                        <label for="observaciones">Observaciones</label>
-                                        @error('observaciones')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -482,6 +476,279 @@ use Carbon\Carbon;
                             </button>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save me-2"></i> Guardar Informe
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- ===== MODAL EDITAR INFORME ===== -->
+    @if($showEditModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-edit"></i>
+                            Editar Informe
+                        </h5>
+                        <button wire:click="cerrarModalEditar" class="btn-close-custom">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form wire:submit.prevent="actualizarInforme">
+                        <div class="modal-body modal-form">
+                            <div class="row">
+                                <!-- Cumplimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="id_cumplimiento" 
+                                            class="form-select @error('id_cumplimiento') is-invalid @enderror" 
+                                            id="id_cumplimiento_edit"
+                                            required
+                                        >
+                                            <option value="">Seleccionar cumplimiento</option>
+                                            @foreach($cumplimientosDisponibles as $cumplimiento)
+                                                <option value="{{ $cumplimiento->id }}">
+                                                    {{ $cumplimiento->nombre_completo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="id_cumplimiento_edit">Cumplimiento *</label>
+                                        @error('id_cumplimiento')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Proyecto (Solo lectura) -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="id_proyecto" 
+                                            class="form-select @error('id_proyecto') is-invalid @enderror" 
+                                            id="id_proyecto_edit"
+                                            disabled
+                                        >
+                                            <option value="">Proyecto se selecciona automáticamente</option>
+                                            @foreach($proyectosDisponibles as $proyecto)
+                                                <option value="{{ $proyecto->id_proyecto }}">
+                                                    {{ $proyecto->titulo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="id_proyecto_edit">Proyecto (automático)</label>
+                                        @error('id_proyecto')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Mes -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="mes" 
+                                            class="form-select @error('mes') is-invalid @enderror" 
+                                            id="mes_edit"
+                                            required
+                                        >
+                                            <option value="">Seleccionar mes</option>
+                                            <option value="ENERO">Enero</option>
+                                            <option value="FEBRERO">Febrero</option>
+                                            <option value="MARZO">Marzo</option>
+                                            <option value="ABRIL">Abril</option>
+                                            <option value="MAYO">Mayo</option>
+                                            <option value="JUNIO">Junio</option>
+                                            <option value="JULIO">Julio</option>
+                                            <option value="AGOSTO">Agosto</option>
+                                            <option value="SEPTIEMBRE">Septiembre</option>
+                                            <option value="OCTUBRE">Octubre</option>
+                                            <option value="NOVIEMBRE">Noviembre</option>
+                                            <option value="DICIEMBRE">Diciembre</option>
+                                        </select>
+                                        <label for="mes_edit">Mes *</label>
+                                        @error('mes')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Estado -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <select 
+                                            wire:model.live="estado" 
+                                            class="form-select @error('estado') is-invalid @enderror" 
+                                            id="estado_edit"
+                                            required
+                                        >
+                                            <option value="">Seleccionar estado</option>
+                                            <option value="Borrador">Borrador</option>
+                                            <option value="En Progreso">En Progreso</option>
+                                            <option value="Listo">Listo</option>
+                                            <option value="Enviado">Enviado</option>
+                                        </select>
+                                        <label for="estado_edit">Estado *</label>
+                                        @error('estado')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Informes Técnicos -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="informes_tecnicos" 
+                                            class="form-control @error('informes_tecnicos') is-invalid @enderror" 
+                                            id="informes_tecnicos_edit" 
+                                            placeholder="Informes técnicos"
+                                            style="height: 100px"
+                                        ></textarea>
+                                        <label for="informes_tecnicos_edit">Informes Técnicos</label>
+                                        @error('informes_tecnicos')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Informes Financieros -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="informes_financieros" 
+                                            class="form-control @error('informes_financieros') is-invalid @enderror" 
+                                            id="informes_financieros_edit" 
+                                            placeholder="Informes financieros"
+                                            style="height: 100px"
+                                        ></textarea>
+                                        <label for="informes_financieros_edit">Informes Financieros</label>
+                                        @error('informes_financieros')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Responsable -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="text" 
+                                            wire:model.live="responsable" 
+                                            class="form-control @error('responsable') is-invalid @enderror" 
+                                            id="responsable_edit" 
+                                            placeholder="Responsable"
+                                        >
+                                        <label for="responsable_edit">Responsable</label>
+                                        @error('responsable')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Gasto -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="number" 
+                                            step="0.01"
+                                            wire:model.live="gasto" 
+                                            class="form-control @error('gasto') is-invalid @enderror" 
+                                            id="gasto_edit" 
+                                            placeholder="0.00"
+                                        >
+                                        <label for="gasto_edit">Gasto (S/.)</label>
+                                        @error('gasto')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Fecha Informe -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="date" 
+                                            wire:model.live="fecha_informe" 
+                                            class="form-control @error('fecha_informe') is-invalid @enderror" 
+                                            id="fecha_informe_edit"
+                                        >
+                                        <label for="fecha_informe_edit">Fecha del Informe</label>
+                                        @error('fecha_informe')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Enlace Drive Principal -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="file" 
+                                            wire:model="enlace_drive_principal" 
+                                            class="form-control @error('enlace_drive_principal') is-invalid @enderror" 
+                                            id="enlace_drive_principal_edit" 
+                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                                        >
+                                        <label for="enlace_drive_principal_edit">Documento Principal</label>
+                                        @error('enlace_drive_principal')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                        @if($enlace_drive_principal && is_object($enlace_drive_principal))
+                                            <small class="text-success">Archivo seleccionado: {{ $enlace_drive_principal->getClientOriginalName() }}</small>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Documentos Anexos -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-floating">
+                                        <input 
+                                            type="file" 
+                                            wire:model="documentos_anexos" 
+                                            class="form-control @error('documentos_anexos') is-invalid @enderror" 
+                                            id="documentos_anexos_edit" 
+                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
+                                            multiple
+                                        >
+                                        <label for="documentos_anexos_edit">Documentos Anexos (múltiples)</label>
+                                        @error('documentos_anexos')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                        @if($documentos_anexos && is_array($documentos_anexos) && count($documentos_anexos) > 0)
+                                            <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Comentarios -->
+                                <div class="col-12 mb-3">
+                                    <div class="form-floating">
+                                        <textarea 
+                                            wire:model.live="comentarios" 
+                                            class="form-control @error('comentarios') is-invalid @enderror" 
+                                            id="comentarios_edit" 
+                                            placeholder="Comentarios"
+                                            style="height: 80px"
+                                        ></textarea>
+                                        <label for="comentarios_edit">Comentarios</label>
+                                        @error('comentarios')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" wire:click="cerrarModalEditar" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-2"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Actualizar Informe
                             </button>
                         </div>
                     </form>
@@ -595,13 +862,6 @@ use Carbon\Carbon;
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Comentarios:</label>
                                 <p class="text-muted">{{ $selectedInforme->comentarios }}</p>
-                            </div>
-                        @endif
-
-                        @if($selectedInforme->observaciones)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Observaciones:</label>
-                                <p class="text-muted">{{ $selectedInforme->observaciones }}</p>
                             </div>
                         @endif
                     </div>
