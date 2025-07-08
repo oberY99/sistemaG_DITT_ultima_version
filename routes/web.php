@@ -10,6 +10,9 @@ use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\VinculacionController;
 use App\Http\Controllers\EquipoProyectoController;
 use App\Http\Controllers\OerController;
+use App\Livewire\ProyectosInnovacion;
+use App\Livewire\ProyectosSubvenciones;
+use App\Livewire\ProyectosCumplimiento;
 use App\Livewire\ProyectosListado;
 
 // ============================================================================
@@ -93,15 +96,17 @@ Route::middleware(['auth'])->group(function () {
         return view('proyectos.listado');
     })->name('proyectos.listado');
 
-    // Ruta requerida por las vistas - PROYECTOS INNOVACIÓN
     Route::get('/proyectos/innovacion', function () {
         return view('proyectos.innovacion');
     })->name('proyectos.innovacion');
 
-    // ✅ RUTA PARA SUBVENCIONES DE PROYECTOS - CORREGIDA ✅
     Route::get('/proyectos/subvenciones', function () {
         return view('proyectos.subvenciones');
     })->name('proyectos.subvenciones');
+
+      Route::get('/proyectos/cumplimiento', function () {
+        return view('proyectos.cumplimiento');
+    })->name('proyectos.cumplimiento');
 
     // Ruta para equipos de proyectos
     Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
@@ -135,10 +140,6 @@ Route::middleware(['auth'])->group(function () {
             return view('livewire.wizard-proyecto');
         })->name('wizard');
     });
-
-    // RUTAS DE VISTAS PRINCIPALES
-    // ===============================
-    // RUTA PARA LISTADO DE PROYECTOS
 
 
     // ===============================

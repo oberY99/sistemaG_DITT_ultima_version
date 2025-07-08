@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire; 
 
 use Livewire\Component;
-use App\Models\Cumplimiento;
+use App\Models\ProyectoCumplimiento;
 use App\Models\Proyecto;
 
 class ProyectosCumplimiento extends Component
@@ -11,7 +11,7 @@ class ProyectosCumplimiento extends Component
     public $search = '';
     public $filtroEstado = '';
     public $filtroProyecto = '';
-    public $sortField = 'id_cumplimiento';
+    public $sortField = 'id';
     public $sortDirection = 'asc';
     public $showCreateModal = false;
     public $showEditModal = false;
@@ -19,42 +19,46 @@ class ProyectosCumplimiento extends Component
     public $showDeleteModal = false;
     public $selectedCumplimiento = null;
 
-    public $id_proyecto, $subsidized, $description, $state, $priority, $start_date, $end_date, $completion_date, $percentage, $advance, $observations, $identified_issues, $corrective_actions;
+    // ✅ CORREGIDO: Campos según tu tabla Y vista
+    public $id_proyecto_subvencionado, $titulo, $descripcion, $estado, $prioridad, $fecha_inicio, $fecha_vencimiento, $fecha_completado, $porcentaje_avance, $observaciones, $riesgos_identificados, $acciones_correctivas;
+    
+    // ✅ AGREGADO: Campos que usa la vista
+    public $id_proyecto, $porcentaje_cumplimiento, $fecha_entrega;
 
     protected $rules = [
-        'id_proyecto' => 'required|exists:proyectos,id_proyecto',
-        'subsidized' => 'required|boolean',
-        'description' => 'nullable|string',
-        'state' => 'required|in:pending,progress,completed',
-        'priority' => 'required|in:initial,medium,high',
-        'start_date' => 'required|date',
-        'end_date' => 'nullable|date|after_or_equal:start_date',
-        'completion_date' => 'nullable|date|after_or_equal:start_date',
-        'percentage' => 'required|integer|min:0|max:100',
-        'advance' => 'nullable|string',
-        'observations' => 'nullable|string',
-        'identified_issues' => 'nullable|string',
-        'corrective_actions' => 'nullable|string',
+        'id_proyecto_subvencionado' => 'required|exists:proyectos,id_proyecto',
+        'titulo' => 'nullable|string|max:255',
+        'descripcion' => 'nullable|string',
+        'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
+        'prioridad' => 'nullable|in:Baja,Media,Alta,Crítica',
+        'fecha_inicio' => 'nullable|date',
+        'fecha_vencimiento' => 'nullable|date|after_or_equal:fecha_inicio',
+        'fecha_completado' => 'nullable|date|after_or_equal:fecha_inicio',
+        'porcentaje_avance' => 'required|numeric|min:0|max:100',
+        'observaciones' => 'nullable|string',
+        'riesgos_identificados' => 'nullable|string',
+        'acciones_correctivas' => 'nullable|string',
     ];
 
     public function mount()
     {
-        $this->subsidized = false; // Valor por defecto
+        // Valores por defecto
     }
 
     public function render()
     {
-        $cumplimientos = Cumplimiento::query()
+        $cumplimientos = ProyectoCumplimiento::query()
             ->with('proyecto')
             ->when($this->search, function ($query) {
-                $query->where('id_cumplimiento', 'like', "%{$this->search}%")
+                $query->where('id', 'like', "%{$this->search}%")
+                      ->orWhere('titulo', 'like', "%{$this->search}%")
                       ->orWhereHas('proyecto', function ($q) {
                           $q->where('titulo', 'like', "%{$this->search}%");
                       })
-                      ->orWhere('state', 'like', "%{$this->search}%");
+                      ->orWhere('estado', 'like', "%{$this->search}%");
             })
             ->when($this->filtroEstado, function ($query) {
-                $query->where('state', $this->filtroEstado);
+                $query->where('estado', $this->filtroEstado);
             })
             ->when($this->filtroProyecto, function ($query) {
                 $query->whereHas('proyecto', function ($q) {
@@ -65,10 +69,16 @@ class ProyectosCumplimiento extends Component
             ->paginate(10);
 
         $proyectosDisponibles = Proyecto::all();
+        
+        // ✅ AGREGADO: Estadísticas para la vista
+        $estadisticas = [
+            'total' => $cumplimientos->total()
+        ];
 
         return view('livewire.proyectos-cumplimiento', [
             'cumplimientos' => $cumplimientos,
             'proyectosDisponibles' => $proyectosDisponibles,
+            'estadisticas' => $estadisticas,
         ]);
     }
 
@@ -85,85 +95,101 @@ class ProyectosCumplimiento extends Component
     public function abrirModalCrear()
     {
         $this->reset([
-            'id_proyecto', 'subsidized', 'description', 'state', 'priority', 'start_date', 'end_date',
-            'completion_date', 'percentage', 'advance', 'observations', 'identified_issues', 'corrective_actions'
+            'id_proyecto_subvencionado', 'titulo', 'descripcion', 'estado', 'prioridad', 'fecha_inicio', 'fecha_vencimiento',
+            'fecha_completado', 'porcentaje_avance', 'observaciones', 'riesgos_identificados', 'acciones_correctivas',
+            'id_proyecto', 'porcentaje_cumplimiento', 'fecha_entrega'
         ]);
-        $this->subsidized = false;
         $this->showCreateModal = true;
     }
 
     public function guardarCumplimiento()
     {
-        $this->validate();
-        Cumplimiento::create([
-            'id_proyecto' => $this->id_proyecto,
-            'subsidized' => $this->subsidized,
-            'description' => $this->description,
-            'state' => $this->state,
-            'priority' => $this->priority,
-            'start_date' => $this->start_date,
-            'end_date' => $this->end_date,
-            'completion_date' => $this->completion_date,
-            'percentage' => $this->percentage,
-            'advance' => $this->advance,
-            'observations' => $this->observations,
-            'identified_issues' => $this->identified_issues,
-            'corrective_actions' => $this->corrective_actions,
+        $this->validate([
+            'id_proyecto_subvencionado' => 'required|exists:proyectos,id_proyecto',
+            'porcentaje_avance' => 'required|numeric|min:0|max:100',
+            'fecha_vencimiento' => 'required|date',
+            'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
+            'observaciones' => 'nullable|string',
         ]);
+
+        ProyectoCumplimiento::create([
+            'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
+            'titulo' => $this->titulo,
+            'descripcion' => $this->descripcion,
+            'estado' => $this->estado,
+            'prioridad' => $this->prioridad,
+            'fecha_inicio' => $this->fecha_inicio,
+            'fecha_vencimiento' => $this->fecha_vencimiento,
+            'fecha_completado' => $this->fecha_completado,
+            'porcentaje_avance' => $this->porcentaje_avance,
+            'observaciones' => $this->observaciones,
+            'riesgos_identificados' => $this->riesgos_identificados,
+            'acciones_correctivas' => $this->acciones_correctivas,
+        ]);
+        
         $this->showCreateModal = false;
         session()->flash('message', 'Cumplimiento creado exitosamente.');
     }
 
     public function abrirModalEditar($id)
     {
-        $this->selectedCumplimiento = Cumplimiento::findOrFail($id);
-        $this->id_proyecto = $this->selectedCumplimiento->id_proyecto;
-        $this->subsidized = $this->selectedCumplimiento->subsidized;
-        $this->description = $this->selectedCumplimiento->description;
-        $this->state = $this->selectedCumplimiento->state;
-        $this->priority = $this->selectedCumplimiento->priority;
-        $this->start_date = $this->selectedCumplimiento->start_date;
-        $this->end_date = $this->selectedCumplimiento->end_date;
-        $this->completion_date = $this->selectedCumplimiento->completion_date;
-        $this->percentage = $this->selectedCumplimiento->percentage;
-        $this->advance = $this->selectedCumplimiento->advance;
-        $this->observations = $this->selectedCumplimiento->observations;
-        $this->identified_issues = $this->selectedCumplimiento->identified_issues;
-        $this->corrective_actions = $this->selectedCumplimiento->corrective_actions;
+        $this->selectedCumplimiento = ProyectoCumplimiento::findOrFail($id);
+        
+        // Asignar campos según tu tabla
+        $this->id_proyecto_subvencionado = $this->selectedCumplimiento->id_proyecto_subvencionado;
+        $this->titulo = $this->selectedCumplimiento->titulo;
+        $this->descripcion = $this->selectedCumplimiento->descripcion;
+        $this->estado = $this->selectedCumplimiento->estado;
+        $this->prioridad = $this->selectedCumplimiento->prioridad;
+        $this->fecha_inicio = $this->selectedCumplimiento->fecha_inicio;
+        $this->fecha_vencimiento = $this->selectedCumplimiento->fecha_vencimiento;
+        $this->fecha_completado = $this->selectedCumplimiento->fecha_completado;
+        $this->porcentaje_avance = $this->selectedCumplimiento->porcentaje_avance;
+        $this->observaciones = $this->selectedCumplimiento->observaciones;
+        $this->riesgos_identificados = $this->selectedCumplimiento->riesgos_identificados;
+        $this->acciones_correctivas = $this->selectedCumplimiento->acciones_correctivas;
+        
         $this->showEditModal = true;
     }
 
     public function actualizarCumplimiento()
     {
-        $this->validate();
-        $this->selectedCumplimiento->update([
-            'id_proyecto' => $this->id_proyecto,
-            'subsidized' => $this->subsidized,
-            'description' => $this->description,
-            'state' => $this->state,
-            'priority' => $this->priority,
-            'start_date' => $this->start_date,
-            'end_date' => $this->end_date,
-            'completion_date' => $this->completion_date,
-            'percentage' => $this->percentage,
-            'advance' => $this->advance,
-            'observations' => $this->observations,
-            'identified_issues' => $this->identified_issues,
-            'corrective_actions' => $this->corrective_actions,
+        $this->validate([
+            'id_proyecto_subvencionado' => 'required|exists:proyectos,id_proyecto',
+            'porcentaje_avance' => 'required|numeric|min:0|max:100',
+            'fecha_vencimiento' => 'required|date',
+            'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
+            'observaciones' => 'nullable|string',
         ]);
+
+        $this->selectedCumplimiento->update([
+            'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
+            'titulo' => $this->titulo,
+            'descripcion' => $this->descripcion,
+            'estado' => $this->estado,
+            'prioridad' => $this->prioridad,
+            'fecha_inicio' => $this->fecha_inicio,
+            'fecha_vencimiento' => $this->fecha_vencimiento,
+            'fecha_completado' => $this->fecha_completado,
+            'porcentaje_avance' => $this->porcentaje_avance,
+            'observaciones' => $this->observaciones,
+            'riesgos_identificados' => $this->riesgos_identificados,
+            'acciones_correctivas' => $this->acciones_correctivas,
+        ]);
+        
         $this->showEditModal = false;
         session()->flash('message', 'Cumplimiento actualizado exitosamente.');
     }
 
     public function abrirModalVer($id)
     {
-        $this->selectedCumplimiento = Cumplimiento::with('proyecto')->findOrFail($id);
+        $this->selectedCumplimiento = ProyectoCumplimiento::with('proyecto')->findOrFail($id);
         $this->showViewModal = true;
     }
 
     public function abrirModalEliminar($id)
     {
-        $this->selectedCumplimiento = Cumplimiento::findOrFail($id);
+        $this->selectedCumplimiento = ProyectoCumplimiento::findOrFail($id);
         $this->showDeleteModal = true;
     }
 
@@ -179,8 +205,48 @@ class ProyectosCumplimiento extends Component
         $this->reset(['search', 'filtroEstado', 'filtroProyecto']);
     }
 
-    public function cerrarModalCrear() { $this->showCreateModal = false; }
-    public function cerrarModalEditar() { $this->showEditModal = false; }
-    public function cerrarModalVer() { $this->showViewModal = false; }
-    public function cerrarModalEliminar() { $this->showDeleteModal = false; }
+    public function limpiarFiltros()
+    {
+        $this->reset(['search', 'filtroEstado', 'filtroProyecto']);
+    }
+
+    // ✅ MÉTODOS QUE USA LA VISTA
+    public function verCumplimiento($id)
+    {
+        $this->abrirModalVer($id);
+    }
+
+    public function editarCumplimiento($id)
+    {
+        $this->abrirModalEditar($id);
+    }
+
+    public function confirmarEliminar($id, $titulo = null)
+    {
+        $this->abrirModalEliminar($id);
+    }
+
+    // Métodos para cerrar modales
+    public function cerrarModalCrear() { 
+        $this->showCreateModal = false; 
+        $this->reset([
+            'id_proyecto_subvencionado', 'titulo', 'descripcion', 'estado', 'prioridad', 'fecha_inicio', 'fecha_vencimiento',
+            'fecha_completado', 'porcentaje_avance', 'observaciones', 'riesgos_identificados', 'acciones_correctivas'
+        ]);
+    }
+    
+    public function cerrarModalEditar() { 
+        $this->showEditModal = false; 
+        $this->selectedCumplimiento = null;
+    }
+    
+    public function cerrarModalVer() { 
+        $this->showViewModal = false; 
+        $this->selectedCumplimiento = null;
+    }
+    
+    public function cerrarModalEliminar() { 
+        $this->showDeleteModal = false; 
+        $this->selectedCumplimiento = null;
+    }
 }

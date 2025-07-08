@@ -14,7 +14,14 @@ class ProyectoCumplimiento extends Model
      *
      * @var string
      */
-    protected $table = 'cumplimientos';
+    protected $table = 'cumplimiento'; // ✅ CAMBIADO: cumplimientos → cumplimiento
+
+    /**
+     * La clave primaria de la tabla.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id'; // ✅ AGREGADO: según tu tabla
 
     /**
      * Los atributos que se pueden asignar masivamente.
@@ -22,19 +29,18 @@ class ProyectoCumplimiento extends Model
      * @var array
      */
     protected $fillable = [
-        'id_proyecto',
-        'subsidized',
-        'description',
-        'state',
-        'priority',
-        'start_date',
-        'end_date',
-        'completion_date',
-        'percentage',
-        'advance',
-        'observations',
-        'identified_issues',
-        'corrective_actions',
+        'id_proyecto_subvencionado', // ✅ CAMBIADO: según tu tabla
+        'titulo',                    // ✅ CAMBIADO: según tu tabla
+        'descripcion',               // ✅ CAMBIADO: según tu tabla
+        'estado',                    // ✅ CAMBIADO: según tu tabla
+        'prioridad',                 // ✅ CAMBIADO: según tu tabla
+        'fecha_inicio',              // ✅ CAMBIADO: según tu tabla
+        'fecha_vencimiento',         // ✅ CAMBIADO: según tu tabla
+        'fecha_completado',          // ✅ CAMBIADO: según tu tabla
+        'porcentaje_avance',         // ✅ CAMBIADO: según tu tabla
+        'observaciones',             // ✅ CAMBIADO: según tu tabla
+        'riesgos_identificados',     // ✅ CAMBIADO: según tu tabla
+        'acciones_correctivas',      // ✅ CAMBIADO: según tu tabla
     ];
 
     /**
@@ -43,9 +49,9 @@ class ProyectoCumplimiento extends Model
      * @var array
      */
     protected $dates = [
-        'start_date',
-        'end_date',
-        'completion_date',
+        'fecha_inicio',         // ✅ CAMBIADO
+        'fecha_vencimiento',    // ✅ CAMBIADO
+        'fecha_completado',     // ✅ CAMBIADO
         'created_at',
         'updated_at',
     ];
@@ -56,8 +62,7 @@ class ProyectoCumplimiento extends Model
      * @var array
      */
     protected $casts = [
-        'subsidized' => 'boolean',
-        'percentage' => 'integer',
+        'porcentaje_avance' => 'decimal:2', // ✅ CAMBIADO
     ];
 
     /**
@@ -67,7 +72,7 @@ class ProyectoCumplimiento extends Model
      */
     public function proyecto()
     {
-        return $this->belongsTo(Proyecto::class, 'id_proyecto');
+        return $this->belongsTo(Proyecto::class, 'id_proyecto_subvencionado', 'id_proyecto'); // ✅ CORREGIDO
     }
 
     /**
