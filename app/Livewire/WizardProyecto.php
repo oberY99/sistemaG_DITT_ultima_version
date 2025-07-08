@@ -85,7 +85,8 @@ class WizardProyecto extends Component
         'id_persona' => null,
     ];
     // Paso 3: Vinculación OER/AER
-    public $oerSeleccionado = '';
+    public $oersSeleccionados = [];
+    public $oerSeleccionado = ''; // Mantenemos por compatibilidad
     public $aersSeleccionados = [];
     public $odsSeleccionados = [];
 
@@ -200,29 +201,42 @@ class WizardProyecto extends Component
     {
         \Illuminate\Support\Facades\Log::info('WizardProyecto: updatedAersSeleccionados llamado', ['aers' => $aers]);
         
-        // Si ya hay un OER seleccionado o no hay AERs seleccionados, no hacemos nada
-        if ($this->oerSeleccionado || empty($this->aersSeleccionados)) {
+        // Si no hay AERs seleccionados, no hacemos nada
+        if (empty($this->aersSeleccionados)) {
             return;
         }
         
-        // Buscar el último AER seleccionado
-        $ultimoAerId = end($this->aersSeleccionados);
+        // Verificar todos los AERs seleccionados y asegurarnos de que sus OERs estén seleccionados
+        $aers = \App\Models\Aer::with('oer')->whereIn('id_aer', $this->aersSeleccionados)->get();
+        $oersActualizados = [];
         
-        // Buscar a qué OER pertenece este AER
-        $aer = \App\Models\Aer::with('oer')->find($ultimoAerId);
+        foreach ($aers as $aer) {
+            if ($aer->oer && !in_array($aer->oer->id_oer, $this->oersSeleccionados)) {
+                $this->oersSeleccionados[] = $aer->oer->id_oer;
+                $oersActualizados[] = $aer->oer->id_oer;
+                
+                // Mantener actualizado el campo de compatibilidad con el último OER
+                $this->oerSeleccionado = $aer->oer->id_oer;
+            }
+        }
         
-        if ($aer && $aer->oer) {
-            // Seleccionar automáticamente el OER correspondiente
-            $this->oerSeleccionado = $aer->oer->id_oer;
-            
-            // Actualizar la lista de AERs filtrados
-            $oer = \App\Models\Oer::with('aers')->find($this->oerSeleccionado);
-            $this->aersFiltrados = $oer ? $oer->aers->toArray() : [];
-            
-            \Illuminate\Support\Facades\Log::info('WizardProyecto: OER seleccionado automáticamente', [
-                'oerSeleccionado' => $this->oerSeleccionado, 
-                'porAer' => $ultimoAerId
+        // Si no había OERs seleccionados antes, actualizar la lista de AERs filtrados
+        if (count($this->aersFiltrados) == 0 && !empty($oersActualizados)) {
+            $primerOerId = reset($oersActualizados);
+            $oer = \App\Models\Oer::with('aers')->find($primerOerId);
+            if ($oer) {
+                $this->aersFiltrados = $oer->aers->toArray();
+            }
+        }
+        
+        if (!empty($oersActualizados)) {
+            \Illuminate\Support\Facades\Log::info('WizardProyecto: OERs agregados automáticamente', [
+                'oersSeleccionados' => $this->oersSeleccionados,
+                'oersActualizados' => $oersActualizados
             ]);
+
+            // Forzar la actualización del DOM para reflejar los OERs seleccionados
+            $this->dispatch('oer-seleccionado-auto', oers: $this->oersSeleccionados);
         }
     }
 
@@ -235,7 +249,7 @@ class WizardProyecto extends Component
 public function agregarVinculacion()
 {
     $this->validate([
-        'oerSeleccionado' => 'required',
+        'oersSeleccionados' => 'required|array|min:1',
         'aersSeleccionados' => 'required|array|min:1',
         'odsSeleccionados' => 'required|array|min:1',
     ]);
@@ -243,17 +257,18 @@ public function agregarVinculacion()
     $this->resetErrorBag();
 
     // Guardar vinculación en el array
-    $oer = \App\Models\Oer::find($this->oerSeleccionado);
+    $oers = \App\Models\Oer::whereIn('id_oer', $this->oersSeleccionados)->get();
     $aers = \App\Models\Aer::whereIn('id_aer', $this->aersSeleccionados)->get();
     $ods = \App\Models\Ods::whereIn('id_ods', $this->odsSeleccionados)->get();
     $this->vinculaciones[] = [
-        'oer' => $oer,
+        'oers' => $oers,
         'aers' => $aers,
         'ods' => $ods,
     ];
 
     // Limpiar selects y arrays
-    $this->oerSeleccionado = '';
+    $this->oersSeleccionados = [];
+    $this->oerSeleccionado = ''; // Para compatibilidad
     $this->aersSeleccionados = [];
     $this->odsSeleccionados = [];
     $this->aersFiltrados = [];
@@ -269,44 +284,71 @@ public function agregarVinculacion()
     }
 
     public function agregarIntegrante()
-    {
-        $this->validate([
-            'nuevoIntegrante.dni' => 'required',
-            'nuevoIntegrante.nombre' => 'required',
-            'nuevoIntegrante.correo' => 'required|email',
-            'nuevoIntegrante.rol' => 'required',
-        ]);
-        $this->integrantes[] = $this->nuevoIntegrante;
-        $this->nuevoIntegrante = [
-            'dni' => '',
-            'nombre' => '',
-            'correo' => '',
-            'rol' => '',
-            'id_persona' => null,
-        ];
-    }
+{
+    $this->validate([
+        'nuevoIntegrante.dni' => 'required|digits:8',
+        'nuevoIntegrante.nombre' => 'required|string|max:255',
+        'nuevoIntegrante.correo' => 'required|email|max:255',
+        'nuevoIntegrante.rol' => 'required|string',
+    ]);
 
-    // Autocompletado solo por botón
-    public function buscarDni()
-    {
-        $dni = $this->nuevoIntegrante['dni'];
-        if(strlen($dni) === 8) {
-            $persona = \Illuminate\Support\Facades\DB::table('persona')->where('nro_doc', $dni)->first();
-            if ($persona) {
-                $this->nuevoIntegrante['nombre'] = $persona->nombres ?? ($persona->nombre ?? ($persona->nombre_completo ?? ''));
-                $this->nuevoIntegrante['correo'] = $persona->correo ?? ($persona->email ?? '');
-                $this->nuevoIntegrante['id_persona'] = $persona->id_persona ?? $persona->id ?? null;
-            } else {
-                $this->nuevoIntegrante['nombre'] = '';
-                $this->nuevoIntegrante['correo'] = '';
-                $this->nuevoIntegrante['id_persona'] = null;
-            }
-        } else {
-            $this->nuevoIntegrante['nombre'] = '';
-            $this->nuevoIntegrante['correo'] = '';
-            $this->nuevoIntegrante['id_persona'] = null;
+    // Verificar si el integrante ya fue agregado por DNI
+    foreach ($this->integrantes as $integrante) {
+        if ($integrante['dni'] === $this->nuevoIntegrante['dni']) {
+            $this->dispatch('notificar', ['tipo' => 'error', 'titulo' => 'Error', 'mensaje' => 'El integrante con DNI ' . $this->nuevoIntegrante['dni'] . ' ya ha sido agregado.']);
+            return;
         }
     }
+
+    $this->integrantes[] = $this->nuevoIntegrante;
+    $this->dispatch('notificar', ['tipo' => 'success', 'titulo' => 'Éxito', 'mensaje' => 'Integrante agregado correctamente.']);
+    
+    // Limpiar el formulario para el siguiente integrante
+    $this->nuevoIntegrante = [
+        'dni' => '',
+        'nombre' => '',
+        'correo' => '',
+        'rol' => 'Estudiante', // Restablecer al rol por defecto
+        'id_persona' => null,
+    ];
+}
+
+public function buscarDni()
+{
+    $dni = trim($this->nuevoIntegrante['dni']);
+    $this->dniBuscado = $dni;
+    $this->dniEncontrado = false;
+    $this->dniYaAgregado = false;
+
+    if (strlen($dni) !== 8 || !ctype_digit($dni)) {
+        $this->dispatch('notificar', ['tipo' => 'error', 'titulo' => 'DNI Inválido', 'mensaje' => 'El DNI debe contener exactamente 8 dígitos numéricos.']);
+        $this->reset('nuevoIntegrante');
+        return;
+    }
+
+    // Verificar si el DNI ya está en la lista de integrantes
+    foreach ($this->integrantes as $integrante) {
+        if ($integrante['dni'] === $dni) {
+            $this->dniYaAgregado = true;
+            // No es necesario continuar si ya está agregado
+        }
+    }
+
+    $persona = \Illuminate\Support\Facades\DB::table('persona')->where('nro_doc', $dni)->first();
+
+    if ($persona) {
+        // Asignar usando los nombres de columna exactos de la tabla 'persona'
+        $this->nuevoIntegrante['nombre'] = $persona->nombres;
+        $this->nuevoIntegrante['correo'] = $persona->correo;
+        $this->nuevoIntegrante['id_persona'] = $persona->id_persona;
+        $this->dniEncontrado = true;
+
+        $this->dispatch('notificar', ['tipo' => 'success', 'titulo' => 'Persona Encontrada', 'mensaje' => 'Datos de ' . $this->nuevoIntegrante['nombre'] . ' cargados.']);
+    } else {
+        $this->reset('nuevoIntegrante.nombre', 'nuevoIntegrante.correo', 'nuevoIntegrante.id_persona');
+        $this->dispatch('notificar', ['tipo' => 'info', 'titulo' => 'No Encontrado', 'mensaje' => 'No se encontró una persona con DNI ' . $dni . '. Puede registrar los datos manualmente.']);
+    }
+}
 
     public function eliminarIntegrante($index)
     {
@@ -327,6 +369,11 @@ public function agregarVinculacion()
 
     public $paso = 1;
     public $maxPaso = 5;
+
+    // Propiedades para la gestión de integrantes
+    public $dniBuscado = '';
+    public $dniEncontrado = false;
+    public $dniYaAgregado = false;
 
     // Datos de cada paso (se irán llenando en los siguientes pasos)
     public $datosGenerales = [

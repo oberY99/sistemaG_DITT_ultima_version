@@ -13,7 +13,7 @@
             </div>
         </div>
 
-        <div class="card-body" style="max-height: 80vh; overflow-y: auto;">
+        <div class="card-body" style="max-height: 55vh; overflow-y: auto;">
             @if($paso === 1)
                 <!-- Paso 1: Datos Generales del Proyecto -->
                 <form wire:submit.prevent="guardarPaso1">
@@ -46,38 +46,6 @@
                         </div>
                     </div>
 
-                    <!-- Bloque para Categorías/Etiquetas con Árbol de Checkboxes -->
-                    <div class="form-group mb-3">
-                        <label>Categorías y Subcategorías</label>
-                        <div class="border rounded p-3" style="max-height: 250px; overflow-y: auto;" x-data="{ openCategories: [] }">
-                            @forelse($todasCategorias as $index => $categoria)
-                                <div class="mb-2" wire:key="categoria-{{ $index }}">
-                                    <div @click="openCategories.includes({{ $index }}) ? openCategories = openCategories.filter(i => i !== {{ $index }}) : openCategories.push({{ $index }})" class="d-flex justify-content-between align-items-center" style="cursor: pointer; user-select: none;">
-                                        <strong class="text-primary">{{ $categoria->nombre }}</strong>
-                                        <span x-show="!openCategories.includes({{ $index }})" class="text-muted">&#9660;</span> <!-- Flecha abajo -->
-                                        <span x-show="openCategories.includes({{ $index }})" class="text-muted">&#9650;</span> <!-- Flecha arriba -->
-                                    </div>
-                                    <div class="pl-4 mt-2" x-show="openCategories.includes({{ $index }})" x-transition x-cloak>
-                                        @forelse($categoria->children as $subcategoria)
-                                            <div class="form-check" wire:key="subcategoria-{{ $subcategoria->id }}">
-                                                <input class="form-check-input" type="checkbox" value="{{ $subcategoria->id }}" id="subcat-{{ $subcategoria->id }}" wire:model.lazy="categoriasSeleccionadas">
-                                                <label class="form-check-label" for="subcat-{{ $subcategoria->id }}">
-                                                    {{ $subcategoria->nombre }}
-                                                </label>
-                                            </div>
-                                        @empty
-                                            <small class="text-muted">No hay subcategorías disponibles.</small>
-                                        @endforelse
-                                    </div>
-                                </div>
-                            @empty
-                                <p class="text-muted">No hay categorías para mostrar.</p>
-                            @endforelse
-                        </div>
-                        @error('categoriasSeleccionadas')
-                            <div class="text-danger mt-1 fst-italic">{{ $message }}</div>
-                        @enderror
-                    </div>
 
                     <!-- Bloque 2: Alcance y Fechas -->
                     <div class="mb-4">
@@ -220,90 +188,168 @@
 
             @elseif($paso === 2)
                 <!-- Paso 2: Integrantes del Proyecto -->
-                <form wire:submit.prevent="agregarIntegrante" class="mb-4 px-3 py-2">
-                    <div class="d-flex justify-content-between">
-                        <h4>Integrantes del Proyecto</h4>
-                        <button type="submit" class="btn btn-success">Agregar Integrante</button>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <label>DNI <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <input type="text" class="form-control @if($errors->has('nuevoIntegrante.dni')) is-invalid @endif" wire:model.defer="nuevoIntegrante.dni" maxlength="8">
-                                <button class="btn btn-outline-secondary" type="button" wire:click="buscarDni" title="Buscar DNI">
+                <form wire:submit.prevent="agregarIntegrante" class="mb-4 border rounded bg-white shadow-sm">
+                    <div class="card-header bg-light py-3 px-4 d-flex flex-wrap justify-content-between align-items-center">
+                        <h4 class="m-0 me-3 mb-2 mb-md-0">Agregar Nuevo Integrante</h4>
+                        <div class="d-flex align-items-center">
+                            <div class="input-group" style="width: 250px;">
+                                <input type="text" id="dni-input-top" class="form-control border-start-0"
+                                    wire:model.debounce.500ms="nuevoIntegrante.dni" maxlength="8" placeholder="Ingrese 8 dígitos">
+                                <button class="btn btn-primary px-3" type="button" wire:click="buscarDni" title="Buscar persona por DNI">
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
-                            @if($errors->has('nuevoIntegrante.dni'))
-                                <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.dni') }}</div>
-                            @endif
-                        </div>
-
-                        <div class="col-md-3">
-                            <label>Nombre <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @if($errors->has('nuevoIntegrante.nombre')) is-invalid @endif" wire:model.defer="nuevoIntegrante.nombre" @if($nuevoIntegrante['id_persona']) readonly @endif>
-                            @if($errors->has('nuevoIntegrante.nombre'))
-                                <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.nombre') }}</div>
-                            @endif
-                        </div>
-
-                        <div class="col-md-3">
-                            <label>Correo <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control @if($errors->has('nuevoIntegrante.correo')) is-invalid @endif" wire:model.defer="nuevoIntegrante.correo" @if($nuevoIntegrante['id_persona']) readonly @endif>
-                            @if($errors->has('nuevoIntegrante.correo'))
-                                <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.correo') }}</div>
-                            @endif
-                        </div>
-
-                        @if($nuevoIntegrante['dni'] && !$nuevoIntegrante['id_persona'])
-                            <div class="alert alert-warning py-1 mb-1">DNI no encontrado en la base de datos. Completa los datos manualmente.</div>
-                        @endif
-
-                        <div class="col-md-3">
-                            <label>Rol <span class="text-danger">*</span></label>
-                            <select class="form-control @if($errors->has('nuevoIntegrante.rol')) is-invalid @endif" wire:model.defer="nuevoIntegrante.rol">
-                                <option value="">Seleccione un rol</option>
-                                @foreach($rolesProyecto as $rol)
-                                    <option value="{{ $rol }}">{{ $rol }}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('nuevoIntegrante.rol'))
-                                <div class="invalid-feedback">{{ $errors->first('nuevoIntegrante.rol') }}</div>
-                            @endif
                         </div>
                     </div>
+
+                    <div class="card-body p-4">
+                        @if($errors->has('nuevoIntegrante.dni'))
+                            <div class="alert alert-danger py-2 mb-3">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                {{ $errors->first('nuevoIntegrante.dni') }}
+                            </div>
+                        @endif
+
+                        @if($dniEncontrado)
+                        <div class="row gx-4 gy-3">
+                            <div class="col-md-4">
+                                <label for="nombre-input" class="form-label fw-bold">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" id="nombre-input" class="form-control @if($errors->has('nuevoIntegrante.nombre')) is-invalid @endif" wire:model="nuevoIntegrante.nombre" readonly placeholder="Nombre completo">
+                                @if($errors->has('nuevoIntegrante.nombre'))
+                                    <div class="invalid-feedback d-block">{{ $errors->first('nuevoIntegrante.nombre') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="correo-input" class="form-label fw-bold">Correo <span class="text-danger">*</span></label>
+                                <input type="email" id="correo-input" class="form-control @if($errors->has('nuevoIntegrante.correo')) is-invalid @endif" wire:model="nuevoIntegrante.correo" readonly placeholder="ejemplo@dominio.com">
+                                @if($errors->has('nuevoIntegrante.correo'))
+                                    <div class="invalid-feedback d-block">{{ $errors->first('nuevoIntegrante.correo') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="rol-select" class="form-label fw-bold">Rol <span class="text-danger">*</span></label>
+                                <div class="position-relative">
+                                    <select id="rol-select"
+                                        class="form-select py-2 px-2 shadow-sm @if($errors->has('nuevoIntegrante.rol')) is-invalid @endif"
+                                        wire:model.defer="nuevoIntegrante.rol"
+                                        style="appearance: none; -webkit-appearance: none;">
+                                        @foreach($rolesProyecto as $rol)
+                                            <option value="{{ $rol }}" @if($rol == 'Estudiante') selected @endif>{{ $rol }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="position-absolute end-0 top-50 translate-middle-y pe-3 text-secondary" style="pointer-events:none;">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </span>
+                                    @if($errors->has('nuevoIntegrante.rol'))
+                                        <div class="invalid-feedback d-block">{{ $errors->first('nuevoIntegrante.rol') }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="button" class="btn btn-success px-4" wire:click="agregarIntegrante" @if($dniYaAgregado) disabled @endif>
+                                <i class="fas fa-user-plus me-2"></i> Agregar Integrante
+                            </button>
+                        </div>
+                        @endif
+
+                        @if($dniBuscado)
+                            @if($dniYaAgregado)
+                                <div class="alert alert-danger d-flex align-items-center py-2 mt-3 mb-0">
+                                    <i class="fas fa-ban me-2"></i>
+                                    <div><strong>Ya existe un integrante con el DNI {{ $dniBuscado }}.</strong></div>
+                                </div>
+                            @elseif($dniEncontrado)
+                                <div class="alert alert-success d-flex align-items-center py-2 mt-3 mb-0">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <div><strong>Persona encontrada: {{ $nuevoIntegrante['nombre'] }}.</strong> Puede agregarla a la lista.</div>
+                                </div>
+                            @else
+                                <div class="alert alert-warning d-flex align-items-center py-2 mt-3 mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <div><strong>DNI no encontrado.</strong> Por favor, complete los datos manualmente para agregarlo.</div>
+                                </div>
+                            @endif
+                        @endif
+                    </div> <!-- cierre de card-body -->
                 </form>
 
                 <!-- Lista de integrantes agregados -->
-                @if(count($integrantes) > 0)
-                    <div class="mt-3">
-                        <h5>Integrantes agregados</h5>
-                        <table class="table table-bordered table-sm w-100" style="min-width:725px;">
-                            <thead>
-                                <tr>
-                                    <th>DNI</th>
-                                    <th>Nombre</th>
-                                    <th>Correo</th>
-                                    <th>Rol</th>
-                                    <th style="width:90px;">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($integrantes as $i)
-                                    <tr>
-                                        <td>{{ $i['dni'] }}</td>
-                                        <td>{{ $i['nombre'] }}</td>
-                                        <td>{{ $i['correo'] }}</td>
-                                        <td>{{ $i['rol'] }}</td>
-                                        <td>
-                                            <button class="btn btn-danger btn-sm" wire:click="eliminarIntegrante({{ $loop->index }})" title="Eliminar"><i class="fa fa-trash"></i></button>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
+                <div class="mt-4">
+                    <h4 class="mb-3">Integrantes del Proyecto</h4>
+
+                    @if(count($integrantes) > 0)
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">Integrantes Registrados</span>
+                                <span class="badge bg-primary">{{ count($integrantes) }}</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="text-center" style="width: 100px;">DNI</th>
+                                            <th>Nombre</th>
+                                            <th>Correo</th>
+                                            <th class="text-center" style="width: 120px;">Rol</th>
+                                            <th class="text-center" style="width: 50px;">A</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($integrantes as $i)
+                                            <tr>
+                                                <td class="text-center fw-bold">{{ $i['dni'] }}</td>
+                                                <td>{{ $i['nombre'] }}</td>
+                                                <td>
+                                                    <a href="mailto:{{ $i['correo'] }}" class="text-decoration-none">
+                                                        <i class="fas fa-envelope text-muted me-1 small"></i>{{ $i['correo'] }}
+                                                    </a>
+                                                </td>
+                                                <td class="text-center align-middle p-1">
+                                                    @php
+                                                        $rolCompleto = $i['rol'];
+                                                        $rolAbreviado = $rolCompleto;
+                                                        $claseBadge = 'bg-secondary';
+
+                                                        switch ($rolCompleto) {
+                                                            case 'Investigador Principal':
+                                                                $rolAbreviado = 'Inv. P.';
+                                                                $claseBadge = 'bg-primary';
+                                                                break;
+                                                            case 'Responsable Técnico':
+                                                                $rolAbreviado = 'Resp. T.';
+                                                                $claseBadge = 'bg-success';
+                                                                break;
+                                                            case 'Estudiante':
+                                                                $rolAbreviado = 'Estud.';
+                                                                break;
+                                                            case 'Colaborador':
+                                                                $rolAbreviado = 'Colab.';
+                                                                break;
+                                                        }
+                                                    @endphp
+                                                    <span class="badge {{ $claseBadge }} fw-normal" title="{{ $rolCompleto }}">{{ $rolAbreviado }}</span>
+                                                </td>
+                                                <td class="text-center align-middle p-1">
+                                                    <button class="btn btn-danger btn-sm d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" wire:click="eliminarIntegrante({{ $loop->index }})" title="Eliminar integrante">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @else
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No hay integrantes registrados. Utilice el formulario superior para agregar integrantes al proyecto.
+                        </div>
+                    @endif
+                </div>
 
             @elseif($paso === 3)
                 <!-- Paso 3: Vinculación (OER, AER, ODS) con UI moderna -->
@@ -345,63 +391,53 @@
                                         </div>
                                     </div>
                                     <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
-                                        <div class="p-2" x-data="{ openOER: null }">
-                                            @forelse($oers as $oer)
-                                                <div class="mb-2 border-bottom pb-1" wire:key="oer-{{ $oer->id_oer }}">
-                                                    <!-- Cabecera del OER expandible -->
-                                                    <div
-                                                        @click="openOER === {{ $oer->id_oer }} ? openOER = null : openOER = {{ $oer->id_oer }}"
-                                                        class="d-flex justify-content-between align-items-center p-1"
-                                                        style="cursor: pointer; user-select: none;"
-                                                        :class="{'bg-light rounded': openOER === {{ $oer->id_oer }}}"
-                                                    >
-                                                        <div class="d-flex align-items-center">
-                                                            <div class="form-check me-2 mb-0">
-                                                                <input class="form-check-input text-primary"
-                                                                    type="radio"
+                                         <div class="p-2" x-data="{ openOER: null, selectedOERs: @entangle('oersSeleccionados') }" @oer-seleccionado-auto.window="selectedOERs = $event.detail.oers">
+                                             @forelse($oers as $oer)
+                                                 <div class="border-bottom" wire:key="oer-{{ $oer->id_oer }}">
+                                                     <!-- OER Row -->
+                                                     <div class="d-flex justify-content-between align-items-center py-2" style="cursor: pointer; user-select: none;" @click="openOER = (openOER === {{ $oer->id_oer }} ? null : {{ $oer->id_oer }})">
+                                                         <div class="form-check">
+                                                             <input class="form-check-input" type="checkbox"
                                                                     id="oer-{{ $oer->id_oer }}"
-                                                                    name="oerSeleccionado"
-                                                                    wire:model.lazy="oerSeleccionado"
+                                                                    name="oersSeleccionados[]"
+                                                                    wire:model.lazy="oersSeleccionados"
                                                                     value="{{ $oer->id_oer }}"
-                                                                >
-                                                            </div>
-                                                            <label for="oer-{{ $oer->id_oer }}" class="mb-0 fw-semibold" @click.stop>
-                                                                {{ $oer->nombre ?? 'Sin nombre' }}
-                                                            </label>
-                                                        </div>
-                                                        <div>
-                                                            <span x-show="openOER !== {{ $oer->id_oer }}" class="badge bg-secondary">{{ $oer->aers ? count($oer->aers) : 0 }} AERs</span>
-                                                            <span x-show="openOER === {{ $oer->id_oer }}" class="text-primary"><i class="fas fa-chevron-up"></i></span>
-                                                            <span x-show="openOER !== {{ $oer->id_oer }}" class="text-muted"><i class="fas fa-chevron-down"></i></span>
-                                                        </div>
-                                                    </div>
+                                                                    :checked="selectedOERs.includes({{ $oer->id_oer }})"
+                                                                    @click.stop
+                                                             >
+                                                             <label class="form-check-label fw-semibold" for="oer-{{ $oer->id_oer }}" @click.stop>
+                                                                 {{ $oer->descripcion }}
+                                                             </label>
+                                                         </div>
+                                                         <div class="ms-auto ps-2 text-nowrap">
+                                                             <span x-show="openOER !== {{ $oer->id_oer }}" class="badge bg-secondary">{{ $oer->aers ? count($oer->aers) : 0 }} AERs</span>
+                                                             <span x-show="openOER === {{ $oer->id_oer }}" class="text-primary"><i class="fas fa-chevron-up"></i></span>
+                                                             <span x-show="openOER !== {{ $oer->id_oer }}" class="text-muted"><i class="fas fa-chevron-down"></i></span>
+                                                         </div>
+                                                     </div>
 
-                                                    <!-- Lista de AERs con checkboxes -->
-                                                    <div x-show="openOER === {{ $oer->id_oer }}" class="ps-4 pt-2" x-transition>
-                                                        @if($oer->aers && count($oer->aers) > 0)
-                                                            @foreach($oer->aers as $aer)
-                                                                <div class="form-check mb-2" wire:key="aer-{{ $aer->id_aer }}">
-                                                                    <input
-                                                                        class="form-check-input"
-                                                                        type="checkbox"
+                                                     <!-- AERs container (collapsible) -->
+                                                     <div class="ps-4 pb-1" x-show="openOER === {{ $oer->id_oer }}" x-collapse>
+                                                         @forelse($oer->aers as $aer)
+                                                             <div class="form-check py-1" wire:key="aer-{{ $aer->id_aer }}">
+                                                                 <input class="form-check-input" type="checkbox"
                                                                         id="aer-{{ $aer->id_aer }}"
                                                                         value="{{ $aer->id_aer }}"
                                                                         wire:model.lazy="aersSeleccionados"
-                                                                    >
-                                                                    <label class="form-check-label" for="aer-{{ $aer->id_aer }}">
-                                                                        {{ $aer->nombre }}
-                                                                    </label>
-                                                                </div>
-                                                            @endforeach
-                                                        @else
-                                                            <div class="text-muted fst-italic small mb-2">No hay AERs disponibles para este OER.</div>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            @empty
-                                                <div class="p-3 text-center text-muted">No hay OERs disponibles para seleccionar.</div>
-                                            @endforelse
-                                        </div>
+                                                                 >
+                                                                 <label class="form-check-label" for="aer-{{ $aer->id_aer }}">
+                                                                     {{ $aer->descripcion }}
+                                                                 </label>
+                                                             </div>
+                                                         @empty
+                                                             <div class="text-muted fst-italic small py-1">No hay AERs disponibles.</div>
+                                                         @endforelse
+                                                     </div>
+                                                 </div>
+                                             @empty
+                                                 <div class="p-3 text-muted fst-italic">No hay OERs disponibles.</div>
+                                             @endforelse
+                                         </div>
                                     </div>
                                     @if($errors->has('oerSeleccionado') || $errors->has('aersSeleccionados'))
                                         <div class="card-footer p-2 bg-danger bg-opacity-10 text-danger">
@@ -464,18 +500,24 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="mb-3">
-                                            <p class="mb-2 fw-bold">OER seleccionado:</p>
-                                            @if($oerSeleccionado)
-                                                @foreach($oers as $oer)
-                                                    @if($oer->id_oer == $oerSeleccionado)
-                                                        <div class="p-2 border rounded bg-primary bg-opacity-10 mb-1">
-                                                            <strong>{{ $oer->nombre ?? 'Sin nombre' }}</strong>
-                                                        </div>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <div class="p-2 border-bottom text-muted fst-italic">Ninguno seleccionado</div>
-                                            @endif
+                                            <p class="mb-2 fw-bold">OERs seleccionados: <span class="badge bg-primary">{{ count($oersSeleccionados) }}</span></p>
+                                            <div class="border rounded p-2" style="max-height: 250px; overflow-y: auto;">
+                                                @if(count($oersSeleccionados) > 0)
+                                                    <div class="d-flex flex-wrap">
+                                                        @foreach($oers as $oer)
+                                                            @if(in_array($oer->id_oer, $oersSeleccionados))
+                                                                <div class="badge bg-primary me-1 mb-1 p-2">
+                                                                    <i class="fas fa-sitemap"></i>
+                                                                    <span class="fw-bold">{{ $oer->codigo ?? $oer->id_oer }}</span>
+                                                                    <div class="small">{{ $oer->nombre ?? 'Sin nombre' }}</div>
+                                                                </div>
+                                                            @endif
+                                                        @endforeach
+                                                    </div>
+                                                @else
+                                                    <div class="text-muted fst-italic">Ninguno seleccionado</div>
+                                                @endif
+                                            </div>
                                         </div>
 
                                         <div class="mb-3">
@@ -483,20 +525,31 @@
                                             <div class="border rounded p-2" style="max-height: 500px; overflow-y: auto;">
                                                 @if(count($aersSeleccionados) > 0)
                                                     @php
-                                                        $aersNames = [];
-                                                        foreach($oers as $oer) {
-                                                            if($oer->id_oer == $oerSeleccionado && $oer->aers) {
-                                                                foreach($oer->aers as $aer) {
-                                                                    if(in_array($aer->id_aer, $aersSeleccionados)) {
-                                                                        $aersNames[] = $aer->nombre;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
+                                                        $aersInfo = collect($oers)->flatMap(function ($oer) {
+                                                            return collect($oer->aers)->map(function ($aer) use ($oer) {
+                                                                return (object)['id' => $aer->id_aer, 'codigo' => $aer->codigo, 'nombre' => $aer->nombre, 'oer_codigo' => $oer->codigo];
+                                                            });
+                                                        });
+
+                                                        $aersSeleccionadosInfo = collect($aersSeleccionados)->map(function ($id) use ($aersInfo) {
+                                                            return $aersInfo->firstWhere('id', $id);
+                                                        })->filter()->groupBy('oer_codigo');
                                                     @endphp
 
-                                                    @foreach($aersNames as $aerName)
-                                                        <div class="badge bg-secondary mb-1 d-inline-block me-1">{{ $aerName }}</div>
+                                                    @foreach($aersSeleccionadosInfo as $oer_codigo => $aers)
+                                                        <div class="mb-2">
+                                                            <div class="fw-bold text-primary mb-1">{{ $oer_codigo }}</div>
+                                                            <div class="ps-2">
+                                                                @foreach($aers as $aer)
+                                                                    <div class="badge bg-secondary mb-1 d-inline-block me-1">
+                                                                        <i class="fas fa-crosshairs"></i> {{ $aer->codigo }} - {{ $aer->nombre }}
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                        @if(!$loop->last)
+                                                            <hr class="my-1">
+                                                        @endif
                                                     @endforeach
                                                 @else
                                                     <div class="text-muted fst-italic">Ninguna seleccionada</div>
@@ -506,17 +559,21 @@
 
                                         <div class="mb-3">
                                             <p class="mb-2 fw-bold">ODS seleccionados: <span class="badge bg-success">{{ count($odsSeleccionados) }}</span></p>
-                                            <div class="border rounded p-2" style="max-height: 100px; overflow-y: auto;">
-                                                @if(count($odsSeleccionados) > 0)
-                                                    @foreach($ods as $odsItem)
-                                                        @if(in_array($odsItem->id_ods, $odsSeleccionados))
-                                                            <div class="badge bg-success mb-1 d-inline-block me-1">{{ $odsItem->nombre }}</div>
-                                                        @endif
-                                                    @endforeach
-                                                @else
-                                                    <div class="text-muted fst-italic">Ninguno seleccionado</div>
-                                                @endif
-                                            </div>
+                                             <div class="border rounded p-2">
+                                                 @if(count($odsSeleccionados) > 0)
+                                                     <div class="d-flex flex-wrap gap-1">
+                                                         @foreach($ods as $odsItem)
+                                                             @if(in_array($odsItem->id_ods, $odsSeleccionados))
+                                                                 <span class="badge p-2" style="background-color: #22c55e ; color: white !important; margin: 4px !important; white-space: normal; text-align: left;">
+                                                                     <i class="{{ $odsItem->icono }}"></i> {{ $odsItem->nombre }}
+                                                                 </span>
+                                                             @endif
+                                                         @endforeach
+                                                     </div>
+                                                 @else
+                                                     <div class="text-muted fst-italic small">No hay ODS seleccionados.</div>
+                                                 @endif
+                                             </div>
                                         </div>
                                     </div>
                                     <div class="card-footer">
@@ -546,10 +603,22 @@
                                         @foreach($vinculaciones as $idx => $vinc)
                                             <tr>
                                                 <td>
-                                                    <div class="badge bg-primary bg-opacity-75 p-2 mb-1 d-inline-block w-100 text-start">
-                                                        <i class="fas fa-sitemap me-1"></i> <strong>{{ $vinc['oer'] ? $vinc['oer']->codigo : '' }}</strong>
-                                                    </div>
-                                                    <div class="small">{{ $vinc['oer'] ? $vinc['oer']->nombre : '' }}</div>
+                                                    @if(isset($vinc['oers']))
+                                                        <div style="max-height: 200px; overflow-y: auto;">
+                                                            @foreach($vinc['oers'] as $oer)
+                                                                <div class="badge bg-primary bg-opacity-75 p-2 mb-1 d-inline-block w-100 text-start">
+                                                                    <i class="fas fa-sitemap me-1"></i> <strong>{{ $oer->codigo }}</strong>
+                                                                </div>
+                                                                <div class="small mb-2">{{ $oer->nombre }}</div>
+                                                            @endforeach
+                                                        </div>
+                                                    @elseif(isset($vinc['oer']))
+                                                        <!-- Para compatibilidad con datos existentes -->
+                                                        <div class="badge bg-primary bg-opacity-75 p-2 mb-1 d-inline-block w-100 text-start">
+                                                            <i class="fas fa-sitemap me-1"></i> <strong>{{ $vinc['oer']->codigo ?? '' }}</strong>
+                                                        </div>
+                                                        <div class="small">{{ $vinc['oer']->nombre ?? '' }}</div>
+                                                    @endif
                                                 </td>
                                                 <td>
                                                     @foreach($vinc['aers'] as $aer)
@@ -665,7 +734,41 @@
 
 @push('scripts')
     {{-- Scripts específicos para el wizard de proyecto --}}
-    {{-- La lógica de Select2 ha sido reemplazada por el árbol de checkboxes con Alpine.js --}}
     <script src="{{ asset('js/wizard-oer-aer.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.Livewire) {
+                Livewire.on('notificar', data => {
+                    if (data.tipo === 'error') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: data.titulo || '¡Error!',
+                            text: data.mensaje,
+                            confirmButtonColor: '#d33'
+                        });
+                    } else {
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3500,
+                            timerProgressBar: true,
+                            didOpen: (toast) => {
+                                toast.addEventListener('mouseenter', Swal.stopTimer)
+                                toast.addEventListener('mouseleave', Swal.resumeTimer)
+                            }
+                        });
+
+                        Toast.fire({
+                            icon: data.tipo, // 'success', 'info', 'warning'
+                            title: data.titulo,
+                            text: data.mensaje
+                        });
+                    }
+                });
+            }
+        });
+    </script>
 @endpush
 
