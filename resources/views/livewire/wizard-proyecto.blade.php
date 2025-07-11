@@ -31,6 +31,18 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
+                                    <label>Nombre Comercial <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control @if($errors->has('datosGenerales.nombre_comercial')) is-invalid @endif" wire:model.defer="datosGenerales.nombre_comercial" placeholder="Nombre comercial del proyecto" aria-describedby="error-nombre-comercial">
+                                    @if($errors->has('datosGenerales.nombre_comercial'))
+                                        <div class="invalid-feedback" id="error-nombre-comercial">{{ $errors->first('datosGenerales.nombre_comercial') }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
                                     <label>Tipo de Proyecto <span class="text-danger">*</span></label>
                                     <select class="form-control @if($errors->has('datosGenerales.id_tipo_proyecto')) is-invalid @endif" wire:model.defer="datosGenerales.id_tipo_proyecto" aria-describedby="error-tipo-proyecto">
                                         <option value="">Seleccione un tipo de proyecto</option>
@@ -44,6 +56,45 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Fila para Línea y Sublínea de Investigación -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <div class="form-group mb-3">
+                                        <label for="linea_investigacion">Línea de Investigación <span class="text-danger">*</span></label>
+                                        <select id="linea_investigacion" class="form-control @if($errors->has('datosGenerales.id_linea_investigacion')) is-invalid @endif" wire:model.live="datosGenerales.id_linea_investigacion" aria-describedby="error-linea">
+                                            <option value="">Seleccione una línea</option>
+                                            @foreach($lineasInvestigacion as $linea)
+                                                <option value="{{ $linea->id_linea_investigacion }}">{{ $linea->nombre }}</option>
+                                            @endforeach
+                                        </select>
+                                        @if($errors->has('datosGenerales.id_linea_investigacion'))
+                                            <div class="invalid-feedback" id="error-linea">{{ $errors->first('datosGenerales.id_linea_investigacion') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="sublinea_investigacion">Sublínea de Investigación <span class="text-danger">*</span></label>
+                                        <select id="sublinea_investigacion" class="form-control @if($errors->has('datosGenerales.id_sublinea_investigacion')) is-invalid @endif" wire:model.defer="datosGenerales.id_sublinea_investigacion" wire:change="registrarSublinea($event.target.value)" @if(empty($subLineasInvestigacion)) disabled @endif aria-describedby="error-sublinea">
+                                            <option value="">Seleccione una sublínea</option>
+                                            @if(!empty($subLineasInvestigacion))
+                                                @foreach($subLineasInvestigacion as $sublinea)
+                                                    <option value="{{ $sublinea->id }}" title="{{ $sublinea->nombre }}">
+                                                        {{ Str::limit($sublinea->nombre, 50, '...') }}
+                                                    </option>
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                        @if($errors->has('datosGenerales.id_sublinea_investigacion'))
+                                             <div class="invalid-feedback" id="error-sublinea">{{ $errors->first('datosGenerales.id_sublinea_investigacion') }}</div>
+                                        @endif
+                                    </div>
+                            </div>
+                        </div>
                     </div>
 
 
@@ -53,7 +104,7 @@
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label>Fase/Unidad <span class="text-danger">*</span></label>
-                                    <select class="form-control @if($errors->has('datosGenerales.id_fase')) is-invalid @endif" wire:model.defer="datosGenerales.id_fase" aria-describedby="error-fase">
+                                    <select class="form-control @if($errors->has('datosGenerales.id_fase')) is-invalid @endif" wire:model="datosGenerales.id_fase" aria-describedby="error-fase">
                                         <option value="">Seleccione una fase</option>
                                         @foreach($fases as $fase)
                                             <option value="{{ $fase->id }}">{{ $fase->nombre }}</option>
@@ -69,7 +120,7 @@
                                     <label>TRL (Technology Readiness Level)
                                         <i class="fas fa-question-circle text-info ms-1" tabindex="0" data-bs-toggle="tooltip" title="Nivel de madurez tecnológica del proyecto. Consulta la guía TRL para más información."></i>
                                     </label>
-                                    <select class="form-control @if($errors->has('datosGenerales.id_trl')) is-invalid @endif" wire:model.defer="datosGenerales.id_trl" aria-describedby="error-trl">
+                                    <select class="form-control @if($errors->has('datosGenerales.id_trl')) is-invalid @endif" wire:model="datosGenerales.id_trl" aria-describedby="error-trl">
                                         <option value="">Seleccione un TRL</option>
                                         @foreach($trlNiveles as $num => $desc)
                                             <option value="{{ $num }}">{{ $num }} - {{ $desc }}</option>
@@ -88,7 +139,7 @@
                                     <label>Fecha de Inicio <span class="text-danger">*</span>
                                         <i class="fas fa-calendar-alt text-info ms-1" tabindex="0" data-bs-toggle="tooltip" title="Fecha en la que inicia oficialmente el proyecto."></i>
                                     </label>
-                                    <input type="date" class="form-control @if($errors->has('datosGenerales.fecha_inicio')) is-invalid @endif" wire:model.defer="datosGenerales.fecha_inicio" aria-describedby="error-fecha-inicio">
+                                    <input type="date" class="form-control @if($errors->has('datosGenerales.fecha_inicio')) is-invalid @endif" wire:model="datosGenerales.fecha_inicio" aria-describedby="error-fecha-inicio">
                                     @if($errors->has('datosGenerales.fecha_inicio'))
                                         <div class="invalid-feedback" id="error-fecha-inicio">{{ $errors->first('datosGenerales.fecha_inicio') }}</div>
                                     @endif
@@ -99,7 +150,7 @@
                                     <label>Fecha de Finalización
                                         <i class="fas fa-calendar-check text-info ms-1" tabindex="0" data-bs-toggle="tooltip" title="Fecha prevista de finalización."></i>
                                     </label>
-                                    <input type="date" class="form-control @if($errors->has('datosGenerales.fecha_fin')) is-invalid @endif" wire:model.defer="datosGenerales.fecha_fin" aria-describedby="error-fecha-fin">
+                                    <input type="date" class="form-control @if($errors->has('datosGenerales.fecha_fin')) is-invalid @endif" wire:model="datosGenerales.fecha_fin" aria-describedby="error-fecha-fin">
                                     @if($errors->has('datosGenerales.fecha_fin'))
                                         <div class="invalid-feedback" id="error-fecha-fin">{{ $errors->first('datosGenerales.fecha_fin') }}</div>
                                     @endif
@@ -113,7 +164,7 @@
                                     <label>Presupuesto Estimado (S/.)
                                         <i class="fas fa-question-circle text-info ms-1" tabindex="0" data-bs-toggle="tooltip" title="Monto aproximado destinado al proyecto."></i>
                                     </label>
-                                    <input type="number" class="form-control @if($errors->has('datosGenerales.presupuesto')) is-invalid @endif" wire:model.defer="datosGenerales.presupuesto" min="0" step="0.01" aria-describedby="error-presupuesto">
+                                    <input type="number" class="form-control @if($errors->has('datosGenerales.presupuesto')) is-invalid @endif" wire:model="datosGenerales.presupuesto" min="0" step="0.01" aria-describedby="error-presupuesto">
                                     @if($errors->has('datosGenerales.presupuesto'))
                                         <div class="invalid-feedback" id="error-presupuesto">{{ $errors->first('datosGenerales.presupuesto') }}</div>
                                     @endif
@@ -127,11 +178,26 @@
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <div class="form-group mb-3">
-                                    <label>Resumen Ejecutivo <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @if($errors->has('datosGenerales.resumen_ejecutivo')) is-invalid @endif" wire:model.defer="datosGenerales.resumen_ejecutivo" rows="3" aria-describedby="error-resumen-ejecutivo" placeholder="Describe brevemente el objetivo y alcance del proyecto"></textarea>
-                                    @if($errors->has('datosGenerales.resumen_ejecutivo'))
-                                        <div class="invalid-feedback" id="error-resumen-ejecutivo">{{ $errors->first('datosGenerales.resumen_ejecutivo') }}</div>
-                                    @endif
+                                    <label for="resumen_ejecutivo">Resumen ejecutivo <span class="text-danger">*</span>
+                                        <x-tooltip
+                                            title="Resumen ejecutivo"
+                                            content="Breve descripción del proyecto que capture su esencia, objetivos principales y resultados esperados. Debe ser conciso pero informativo."
+                                            position="top"
+                                        />
+                                    </label>
+                                    <div wire:ignore.self x-data="{ count: 0, maxLength: 600 }" x-init="$nextTick(() => { count = $refs.textarea.value.length });">
+    <textarea id="resumen_ejecutivo" class="form-control" rows="3" maxlength="600"
+        wire:model.defer="datosGenerales.resumen_ejecutivo"
+        placeholder="Describe brevemente el objetivo y alcance del proyecto"
+        x-ref="textarea"
+        @input="count = $el.value.length"></textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span></span>
+        <span :class="{'text-danger': count >= maxLength, 'text-warning': count > (maxLength - 100) && count < maxLength}" style="font-size: 13px;">
+            <span x-text="count"></span> / <span x-text="maxLength"></span> caracteres
+        </span>
+    </div>
+</div>
                                 </div>
                             </div>
                         </div>
@@ -139,11 +205,26 @@
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <div class="form-group mb-3">
-                                    <label>Problema <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @if($errors->has('datosGenerales.problema')) is-invalid @endif" wire:model.defer="datosGenerales.problema" rows="3" aria-describedby="error-problema" placeholder="¿Qué necesidad o problema aborda el proyecto?"></textarea>
-                                    @if($errors->has('datosGenerales.problema'))
-                                        <div class="invalid-feedback" id="error-problema">{{ $errors->first('datosGenerales.problema') }}</div>
-                                    @endif
+                                    <label for="problema">Problema <span class="text-danger">*</span>
+                                        <x-tooltip
+                                            title="Problema"
+                                            content="Describe de manera clara y precisa el problema real y concreto que busca resolver el proyecto. Evita generalidades y asegúrate de que esté alineado con los desafíos del entorno o sector al que se dirige."
+                                            position="top"
+                                        />
+                                    </label>
+                                    <div wire:ignore.self x-data="{ count: 0, maxLength: 600 }" x-init="$nextTick(() => { count = $refs.textarea.value.length });">
+    <textarea id="problema" class="form-control" rows="3" maxlength="600"
+        wire:model.defer="datosGenerales.problema"
+        placeholder="¿Qué necesidad o problema aborda el proyecto?"
+        x-ref="textarea"
+        @input="count = $el.value.length"></textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span></span>
+        <span :class="{'text-danger': count >= maxLength, 'text-warning': count > (maxLength - 100) && count < maxLength}" style="font-size: 13px;">
+            <span x-text="count"></span> / <span x-text="maxLength"></span> caracteres
+        </span>
+    </div>
+</div>
                                 </div>
                             </div>
                         </div>
@@ -154,8 +235,27 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
-                                    <label>Beneficiario Directo <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @if($errors->has('datosGenerales.beneficiario')) is-invalid @endif" wire:model.defer="datosGenerales.beneficiario" rows="2" aria-describedby="error-beneficiario" placeholder="¿Quién se beneficia directamente?"></textarea>
+                                    <label for="beneficiario">Beneficiario <span class="text-danger">*</span>
+                                        <x-tooltip
+                                            title="Beneficiario"
+                                            content="Indica quiénes serán las personas, grupos u organizaciones que se beneficiarán directamente con la implementación del proyecto. Sé específico y cuantificable si es posible."
+                                            position="top"
+                                        />
+                                    </label>
+                                    <div wire:ignore.self x-data="{ count: 0, maxLength: 600 }" x-init="$nextTick(() => { count = $refs.textarea.value.length });">
+    <textarea class="form-control @if($errors->has('datosGenerales.beneficiario')) is-invalid @endif"
+        wire:model.defer="datosGenerales.beneficiario"
+        rows="2" maxlength="600" aria-describedby="error-beneficiario"
+        placeholder="¿Quién se beneficia directamente?"
+        x-ref="textarea"
+        @input="count = $el.value.length"></textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span></span>
+        <span :class="{'text-danger': count >= maxLength, 'text-warning': count > (maxLength - 100) && count < maxLength}" style="font-size: 13px;">
+            <span x-text="count"></span> / <span x-text="maxLength"></span> caracteres
+        </span>
+    </div>
+</div>
                                     @if($errors->has('datosGenerales.beneficiario'))
                                         <div class="invalid-feedback" id="error-beneficiario">{{ $errors->first('datosGenerales.beneficiario') }}</div>
                                     @endif
@@ -163,8 +263,27 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
-                                    <label>Solución Propuesta <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @if($errors->has('datosGenerales.solucion')) is-invalid @endif" wire:model.defer="datosGenerales.solucion" rows="2" aria-describedby="error-solucion" placeholder="Describe brevemente la solución planteada"></textarea>
+                                    <label for="solucion">Solución propuesta <span class="text-danger">*</span>
+                                        <x-tooltip
+                                            title="Solución propuesta"
+                                            content="Describe cómo el proyecto abordará el problema identificado. Enfoca en la innovación, viabilidad y eficacia de la solución propuesta."
+                                            position="top"
+                                        />
+                                    </label>
+                                    <div wire:ignore.self x-data="{ count: 0, maxLength: 600 }" x-init="$nextTick(() => { count = $refs.textarea.value.length });">
+    <textarea class="form-control @if($errors->has('datosGenerales.solucion')) is-invalid @endif"
+        wire:model.defer="datosGenerales.solucion"
+        rows="2" maxlength="600" aria-describedby="error-solucion"
+        placeholder="Describe brevemente la solución planteada"
+        x-ref="textarea"
+        @input="count = $el.value.length"></textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span></span>
+        <span :class="{'text-danger': count >= maxLength, 'text-warning': count > (maxLength - 100) && count < maxLength}" style="font-size: 13px;">
+            <span x-text="count"></span> / <span x-text="maxLength"></span> caracteres
+        </span>
+    </div>
+</div>
                                     @if($errors->has('datosGenerales.solucion'))
                                         <div class="invalid-feedback" id="error-solucion">{{ $errors->first('datosGenerales.solucion') }}</div>
                                     @endif
@@ -175,11 +294,26 @@
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <div class="form-group mb-3">
-                                    <label>Descripción Detallada <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @if($errors->has('datosGenerales.descripcion')) is-invalid @endif" wire:model.defer="datosGenerales.descripcion" rows="4" aria-describedby="error-descripcion" placeholder="Agrega detalles relevantes del proyecto"></textarea>
-                                    @if($errors->has('datosGenerales.descripcion'))
-                                        <div class="invalid-feedback" id="error-descripcion">{{ $errors->first('datosGenerales.descripcion') }}</div>
-                                    @endif
+                                    <label for="descripcion">Descripción del proyecto <span class="text-danger">*</span>
+                                        <x-tooltip
+                                            title="Descripción del proyecto"
+                                            content="Detalla en qué consiste el proyecto, sus componentes principales y cómo se llevará a cabo. Esta descripción debe ser más extensa que el resumen ejecutivo."
+                                            position="top"
+                                        />
+                                    </label>
+                                    <div wire:ignore.self x-data="{ count: 0, maxLength: 600 }" x-init="$nextTick(() => { count = $refs.textarea.value.length });">
+    <textarea id="descripcion" class="form-control" rows="3" maxlength="600"
+        wire:model.defer="datosGenerales.descripcion"
+        placeholder="Agrega detalles relevantes del proyecto"
+        x-ref="textarea"
+        @input="count = $el.value.length"></textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span></span>
+        <span :class="{'text-danger': count >= maxLength, 'text-warning': count > (maxLength - 100) && count < maxLength}" style="font-size: 13px;">
+            <span x-text="count"></span> / <span x-text="maxLength"></span> caracteres
+        </span>
+    </div>
+</div>
                                 </div>
                             </div>
                         </div>
@@ -591,7 +725,7 @@
                             <h5 class="mb-3"><i class="fas fa-link text-primary me-2"></i><strong>Vinculaciones agregadas</strong></h5>
                             <div class="table-responsive">
                                 <table class="table table-striped table-hover table-bordered table-sm shadow-sm">
-                                    <thead class="thead-dark">
+                                    <thead class="thead-light">
                                         <tr>
                                             <th width="25%">OER</th>
                                             <th width="30%">AER(s)</th>
@@ -654,7 +788,7 @@
                 <h4>Instituciones Colaboradoras</h4>
                 <form wire:submit.prevent="agregarInstitucion" class="mb-4">
                     <div class="row">
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <label>Tipo <span class="text-danger">*</span></label>
                             <select class="form-control @if($errors->has('nuevaInstitucion.tipo')) is-invalid @endif" wire:model.defer="nuevaInstitucion.tipo">
                                 <option value="">Seleccione</option>
@@ -666,32 +800,31 @@
                                 <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.tipo') }}</div>
                             @endif
                         </div>
-
-                        <div class="col-md-3">
-                            <label>Nombre <span class="text-danger">*</span></label>
+                        <div class="col-md-9">
+                            <label>Nombre de la Institución <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @if($errors->has('nuevaInstitucion.nombre')) is-invalid @endif" wire:model.defer="nuevaInstitucion.nombre">
                             @if($errors->has('nuevaInstitucion.nombre'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.nombre') }}</div>
                             @endif
                         </div>
+                    </div>
 
-                        <div class="col-md-2">
-                            <label>DNI Representante <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @if($errors->has('nuevaInstitucion.dni_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.dni_representante" maxlength="8">
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <label>DNI Representante</label>
+                            <input type="text" class="form-control @if($errors->has('nuevaInstitucion.dni_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.dni_representante" maxlength="8" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                             @if($errors->has('nuevaInstitucion.dni_representante'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.dni_representante') }}</div>
                             @endif
                         </div>
-
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label>Nombre Representante <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @if($errors->has('nuevaInstitucion.nombre_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.nombre_representante">
                             @if($errors->has('nuevaInstitucion.nombre_representante'))
                                 <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.nombre_representante') }}</div>
                             @endif
                         </div>
-
-                        <div class="col-md-2">
+                        <div class="col-md-5">
                             <label>Correo Representante <span class="text-danger">*</span></label>
                             <input type="email" class="form-control @if($errors->has('nuevaInstitucion.correo_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.correo_representante">
                             @if($errors->has('nuevaInstitucion.correo_representante'))
@@ -700,18 +833,48 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Cargo Representante <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @if($errors->has('nuevaInstitucion.cargo_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.cargo_representante">
-                        @if($errors->has('nuevaInstitucion.cargo_representante'))
-                            <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.cargo_representante') }}</div>
-                        @endif
-                    </div>
-
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-success">Agregar Institución</button>
+                    <div class="row mt-3 align-items-end">
+                        <div class="col-md-9">
+                            <label>Cargo Representante <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control @if($errors->has('nuevaInstitucion.cargo_representante')) is-invalid @endif" wire:model.defer="nuevaInstitucion.cargo_representante">
+                            @if($errors->has('nuevaInstitucion.cargo_representante'))
+                                <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.cargo_representante') }}</div>
+                            @endif
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-success w-100">Agregar Institución</button>
+                        </div>
                     </div>
                 </form>
+
+                @if(count($institucionesColaboradoras) > 0)
+                    <div class="table-responsive mt-4">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Institución</th>
+                                    <th>Representante</th>
+                                    <th class="text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($institucionesColaboradoras as $index => $institucion)
+                                <tr>
+                                    <td>{{ $institucion['tipo'] }}</td>
+                                    <td>{{ $institucion['nombre'] }}</td>
+                                    <td>{{ $institucion['nombre_representante'] }}</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm" wire:click="eliminarInstitucion({{ $index }})" title="Eliminar">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
 
             @elseif($paso === 5)
                 <!-- Paso 5: Resumen y Finalización -->
@@ -722,13 +885,21 @@
     </div>
 
     <div class="card-footer d-flex justify-content-between sticky-bottom" style="position:sticky; bottom:0; z-index:20; background:#fff; border-top:1px solid #eee;">
-        <button class="btn btn-secondary" wire:click="anterior" @if($paso === 1) disabled @endif>
+        <button class="btn btn-secondary" wire:click="pasoAnterior" @if($paso === 1) disabled @endif>
             <i class="fas fa-arrow-left"></i> Anterior
         </button>
         <span class="align-self-center">Paso {{ $paso }} de 5</span>
-        <button class="btn btn-primary" wire:click="siguiente" @if($paso === 5) disabled @endif>
-            Siguiente <i class="fas fa-arrow-right"></i>
-        </button>
+
+        @if($paso === 5)
+            <button type="button" class="btn btn-success" wire:click="guardarWizardCompleto" wire:loading.attr="disabled" wire:key="guardar-btn">
+                <i class="fas fa-save"></i> Finalizar y Guardar
+                <span wire:loading wire:target="guardarWizardCompleto" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            </button>
+        @else
+            <button class="btn btn-primary" wire:click="siguientePaso">
+                Siguiente <i class="fas fa-arrow-right"></i>
+            </button>
+        @endif
     </div>
 </div>
 
@@ -737,37 +908,32 @@
     <script src="{{ asset('js/wizard-oer-aer.js') }}"></script>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (window.Livewire) {
-                Livewire.on('notificar', data => {
-                    if (data.tipo === 'error') {
-                        Swal.fire({
-                            icon: 'error',
-                            title: data.titulo || '¡Error!',
-                            text: data.mensaje,
-                            confirmButtonColor: '#d33'
-                        });
-                    } else {
-                        const Toast = Swal.mixin({
-                            toast: true,
-                            position: 'top-end',
-                            showConfirmButton: false,
-                            timer: 3500,
-                            timerProgressBar: true,
-                            didOpen: (toast) => {
-                                toast.addEventListener('mouseenter', Swal.stopTimer)
-                                toast.addEventListener('mouseleave', Swal.resumeTimer)
-                            }
-                        });
+        // Script de depuración simplificado al máximo
+        document.addEventListener('livewire:initialized', () => {
+            console.log('Livewire inicializado correctamente');
 
-                        Toast.fire({
-                            icon: data.tipo, // 'success', 'info', 'warning'
-                            title: data.titulo,
-                            text: data.mensaje
-                        });
-                    }
-                });
-            }
+            // Mostrar un mensaje cuando se cargue la página
+            console.log('Script de wizard-proyecto cargado');
+
+            // Escuchar cualquier mensaje de Livewire
+            Livewire.hook('message.processed', (message, component) => {
+                console.log('Mensaje de Livewire procesado:', message);
+            });
+
+            // Escuchar errores de Livewire
+            Livewire.hook('message.failed', (message, component) => {
+                console.error('Error en Livewire:', message);
+                alert('Error en Livewire: ' + (message.response.message || 'Error desconocido'));
+            });
+
+            // Escuchar el evento de cierre de modal
+            Livewire.on('cerrar-modal-wizard', () => {
+                console.log('Cerrando modal desde Livewire');
+                // Cerrar el modal usando jQuery (si está disponible)
+                if (window.jQuery) {
+                    $('#modalWizard').modal('hide');
+                }
+            });
         });
     </script>
 @endpush

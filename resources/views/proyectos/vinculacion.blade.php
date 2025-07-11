@@ -465,6 +465,14 @@
                             <label for="cargo_representante" class="form-label">Cargo del Representante (opcional)</label>
                             <input type="text" id="cargo_representante" class="form-control" placeholder="Ej: Director, Coordinador, etc.">
                         </div>
+                        <div class="form-group">
+                            <label for="dni_representante" class="form-label">DNI del Representante (opcional)</label>
+                            <input type="text" id="dni_representante" class="form-control" placeholder="DNI del representante">
+                        </div>
+                        <div class="form-group">
+                            <label for="correo_representante" class="form-label">Correo del Representante (opcional)</label>
+                            <input type="email" id="correo_representante" class="form-control" placeholder="correo@ejemplo.com">
+                        </div>
 
                         <button type="button" class="btn btn-primary w-100" id="agregarInstitucion">
                             <i class="fas fa-plus"></i> Agregar Institución
@@ -557,7 +565,7 @@
                 return;
             }
             instituciones.forEach((inst, index) => {
-                const $row = $(`<tr><td>${inst.nombre}</td><td>${inst.tipo}</td><td>${inst.representante}</td><td>${inst.cargo}</td><td><button type="button" class="btn btn-danger btn-sm btn-eliminar-institucion" data-index="${index}">Eliminar</button></td></tr>`);
+                const $row = $(`<tr><td>${inst.nombre}</td><td>${inst.tipo}</td><td>${inst.representante}</td><td>${inst.cargo}</td><td>${inst.dni || ''}</td><td>${inst.correo || ''}</td><td><button type="button" class="btn btn-danger btn-sm btn-eliminar-institucion" data-index="${index}">Eliminar</button></td></tr>`);
                 $tbody.append($row);
             });
         }
@@ -927,11 +935,15 @@
             }
 
             // Agregar a la lista de instituciones
+            const dni = $('#dni_representante').val().trim();
+            const correo = $('#correo_representante').val().trim();
             instituciones.push({
                 tipo: tipo,
                 nombre: nombre,
                 representante: representante,
-                cargo: cargo
+                cargo: cargo,
+                dni: dni,
+                correo: correo
             });
 
             // Actualizar vista
@@ -942,6 +954,8 @@
             $('#institucion_nombre').val('');
             $('#nombre_representante').val('');
             $('#cargo_representante').val('');
+            $('#dni_representante').val('');
+            $('#correo_representante').val('');
         });
 
         // Manejador para ODS vinculado
@@ -1149,6 +1163,20 @@
                                 type: 'hidden',
                                 name: `instituciones[${index}][cargo_representante]`,
                                 value: institucion.cargo
+                            }).appendTo('#vinculacionForm');
+                        }
+                        if (institucion.dni) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: `instituciones[${index}][dni_representante]`,
+                                value: institucion.dni
+                            }).appendTo('#vinculacionForm');
+                        }
+                        if (institucion.correo) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: `instituciones[${index}][correo_representante]`,
+                                value: institucion.correo
                             }).appendTo('#vinculacionForm');
                         }
                     });

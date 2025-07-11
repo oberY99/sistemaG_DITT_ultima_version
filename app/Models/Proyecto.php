@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
+
 class Proyecto extends Model
 {
     use HasFactory;
@@ -38,7 +39,7 @@ class Proyecto extends Model
         'correo',
         'activo'
     ];
-    
+
     protected $casts = [
         'fecha_inicio' => 'date',
         'fecha_fin' => 'date',
@@ -54,6 +55,11 @@ class Proyecto extends Model
         return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
     }
 
+    public function fase()
+    {
+        return $this->belongsTo(Fase::class, 'id_fase', 'id');
+    }
+
     /**
      * Relación: Un proyecto tiene muchos presupuestos.
      */
@@ -61,12 +67,12 @@ class Proyecto extends Model
     {
         return $this->hasMany(\App\Models\Presupuesto::class, 'proyecto_id', 'id_proyecto');
     }
-    
+
     public function sublineaInvestigacion()
     {
         return $this->belongsTo(SublineaInvestigacion::class, 'id_sublinea_investigacion', 'id');
     }
-    
+
     public function estadoProyecto()
     {
         return $this->belongsTo(EstadoProyecto::class, 'id_estado_proyecto', 'id_estado_proyecto');
@@ -91,14 +97,14 @@ class Proyecto extends Model
     {
         // Verificar si la tabla y columna existen antes de crear la relación
         try {
-            if (DB::getSchemaBuilder()->hasTable('linea_investigacion') && 
+            if (DB::getSchemaBuilder()->hasTable('linea_investigacion') &&
                 DB::getSchemaBuilder()->hasColumn('proyecto', 'id_linea_investigacion')) {
                 return $this->belongsTo(LineaInvestigacion::class, 'id_linea_investigacion', 'id_linea_investigacion');
             }
         } catch (\Exception $e) {
             // Si hay error, retornar una relación vacía
         }
-        
+
         // Retornar una relación dummy para evitar errores
         return $this->belongsTo(__CLASS__, 'id', 'id')->whereRaw('1 = 0');
     }
@@ -109,14 +115,14 @@ class Proyecto extends Model
     public function trl()
     {
         try {
-            if (DB::getSchemaBuilder()->hasTable('trl') && 
+            if (DB::getSchemaBuilder()->hasTable('trl') &&
                 DB::getSchemaBuilder()->hasColumn('proyecto', 'id_trl')) {
                 return $this->belongsTo(Trl::class, 'id_trl', 'id');
             }
         } catch (\Exception $e) {
             // Si hay error, retornar una relación vacía
         }
-        
+
         // Retornar una relación dummy para evitar errores
         return $this->belongsTo(__CLASS__, 'id', 'id')->whereRaw('1 = 0');
     }
@@ -127,14 +133,14 @@ class Proyecto extends Model
     public function asesor()
     {
         try {
-            if (DB::getSchemaBuilder()->hasTable('persona') && 
+            if (DB::getSchemaBuilder()->hasTable('persona') &&
                 DB::getSchemaBuilder()->hasColumn('proyecto', 'id_asesor')) {
                 return $this->belongsTo(Persona::class, 'id_asesor', 'id_persona');
             }
         } catch (\Exception $e) {
             // Si hay error, retornar una relación vacía
         }
-        
+
         // Retornar una relación dummy para evitar errores
         return $this->belongsTo(__CLASS__, 'id', 'id')->whereRaw('1 = 0');
     }
@@ -201,7 +207,7 @@ class Proyecto extends Model
         } catch (\Exception $e) {
             // Si no existe la columna, no filtrar por fase
         }
-        
+
         return $query;
     }
 
@@ -217,7 +223,7 @@ class Proyecto extends Model
         } catch (\Exception $e) {
             // Si no existe la columna, no filtrar
         }
-        
+
         return $query;
     }
 
@@ -329,6 +335,7 @@ class Proyecto extends Model
         $integrante->proyecto_id = $this->id_proyecto;
         $integrante->dni = $datosIntegrante['dni'];
         $integrante->nombre = $datosIntegrante['nombre'];
+        $integrante->vinculo = $datosIntegrante['vinculo_universidad'] ?? ($datosIntegrante['vinculo'] ?? 'Externo'); // Compatible con wizard y clásico
         $integrante->activo = true;
         $integrante->save();
 
@@ -494,7 +501,7 @@ class Proyecto extends Model
     {
         try {
             if (!$this->estadoProyecto) return 'secondary';
-            
+
             $colores = [
                 'En proceso' => 'warning',
                 'Completado' => 'success',
@@ -549,7 +556,7 @@ class Proyecto extends Model
             // Si no existe la columna, asumir que es de innovación si está activo
             return $this->activo;
         }
-        
+
         return false;
     }
 
@@ -572,7 +579,7 @@ class Proyecto extends Model
         } catch (\Exception $e) {
             return 'Sin definir';
         }
-        
+
         return 'Sin definir';
     }
 
@@ -584,8 +591,8 @@ class Proyecto extends Model
     public function puedeEditarse()
     {
         try {
-            return $this->activo && 
-                   (!$this->estadoProyecto || 
+            return $this->activo &&
+                   (!$this->estadoProyecto ||
                     !in_array($this->estadoProyecto->nombre, ['Completado', 'Cancelado']));
         } catch (\Exception $e) {
             return $this->activo;
@@ -610,8 +617,8 @@ class Proyecto extends Model
     public function estaEnProceso()
     {
         try {
-            return $this->activo && 
-                   $this->estadoProyecto && 
+            return $this->activo &&
+                   $this->estadoProyecto &&
                    in_array($this->estadoProyecto->nombre, ['Iniciado', 'En proceso', 'En desarrollo']);
         } catch (\Exception $e) {
             return $this->activo;
@@ -683,7 +690,7 @@ class Proyecto extends Model
     public function extraerProblema()
     {
         if (!$this->resumen_ejecutivo) return '';
-        
+
         $patron = '/PROBLEMA:\s*(.*?)\s*(?=BENEFICIARIO DIRECTO:|$)/s';
         preg_match($patron, $this->resumen_ejecutivo, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
@@ -695,7 +702,7 @@ class Proyecto extends Model
     public function extraerBeneficiario()
     {
         if (!$this->resumen_ejecutivo) return '';
-        
+
         $patron = '/BENEFICIARIO DIRECTO:\s*(.*?)\s*(?=SOLUCIÓN PROPUESTA:|$)/s';
         preg_match($patron, $this->resumen_ejecutivo, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
@@ -707,7 +714,7 @@ class Proyecto extends Model
     public function extraerSolucion()
     {
         if (!$this->resumen_ejecutivo) return '';
-        
+
         $patron = '/SOLUCIÓN PROPUESTA:\s*(.*?)$/s';
         preg_match($patron, $this->resumen_ejecutivo, $matches);
         return isset($matches[1]) ? trim($matches[1]) : '';
@@ -721,7 +728,7 @@ class Proyecto extends Model
         $resumen = "PROBLEMA:\n" . trim($problema) . "\n\n";
         $resumen .= "BENEFICIARIO DIRECTO:\n" . trim($beneficiario) . "\n\n";
         $resumen .= "SOLUCIÓN PROPUESTA:\n" . trim($solucion);
-        
+
         return $resumen;
     }
 }

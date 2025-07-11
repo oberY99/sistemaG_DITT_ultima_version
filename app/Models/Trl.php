@@ -11,11 +11,11 @@ class Trl extends Model
 
     protected $table = 'trl';
     protected $primaryKey = 'id_trl';
-    
+
     protected $fillable = [
         'nivel',
         'nombre',
-        'descripcion', 
+        'descripcion',
         'activo'
     ];
 

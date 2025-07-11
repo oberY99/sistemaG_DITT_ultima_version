@@ -17,7 +17,7 @@ class Integrante extends Model
         'proyecto_id',
         'dni',
         'nombre',
-        'vinculo_universidad',
+        'vinculo',
         'activo'
     ];
 

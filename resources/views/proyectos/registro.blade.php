@@ -507,11 +507,11 @@
                     <div class="form-group col-md-6">
                       <label>Dependencia/Oficina <span class="required">*</span></label>
                       <select class="form-control" name="id_oficina" id="id_oficina_rapido">
-    <option value="">Seleccione...</option>
-    @foreach($oficinas as $oficina)
-        <option value="{{ $oficina->id_oficina }}">{{ $oficina->nombre }}</option>
-    @endforeach
-</select>
+                        <option value="">Seleccione...</option>
+                        @foreach($oficinas as $oficina)
+                            <option value="{{ $oficina->id }}">{{ $oficina->nombre }}</option>
+                        @endforeach
+                      </select>
                     </div>
                     <div class="form-group col-md-6">
                       <label>Cargo <span class="required">*</span></label>
@@ -733,9 +733,9 @@ $(document).ready(function() {
 
                     <div class="form-group">
                         <label for="id_sublinea_investigacion">Sub-Línea de Investigación <span class="required">*</span></label>
-                        <select name="id_sublinea_investigacion" id="id_sublinea_investigacion" class="form-control input-lg" required>
-                            <option value="">Seleccione una sublínea...</option>
-                            {{-- Opciones se llenan por JS --}}
+                        <select id="id_sublinea_investigacion" name="id_sublinea_investigacion" class="form-control @error('id_sublinea_investigacion') is-invalid @enderror" required>
+                                <option value="">Seleccione una sublínea...</option>
+                            </select>{{-- Opciones se llenan por JS --}}
                         </select>
                         @error('id_sublinea_investigacion')
                             <span class="error-message"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
@@ -791,6 +791,15 @@ $(document).ready(function() {
                             @endforeach
                         </select>
                         <div class="form-help">Opcional - Selecciona el nivel de madurez tecnológica del proyecto (TRL 1 a 9)</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_fase">Fase/Unidad <span class="required">*</span></label>
+                        <select name="id_fase" id="id_fase" class="form-control" required>
+                            <option value="">Seleccione una fase...</option>
+                            @foreach($fases as $fase)
+                                <option value="{{ $fase->id }}">{{ $fase->nombre }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </div>
@@ -907,10 +916,12 @@ $(document).ready(function() {
         <i class="fas fa-question-circle text-info" style="cursor:pointer;"></i>
     </a>
 </label>
-                        <textarea id="problema" name="problema" class="form-control" rows="2" maxlength="600" required placeholder="1) El problema que busca resolver">{{ old('problema') }}</textarea>
-                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
-    <span>Incluya problema de manera clara y concisa</span>
-    <span class="char-count" id="problema_count">  </span>
+<div x-data="{ count: '{{ strlen(old('problema', '')) }}', maxLength: 600 }" x-init="$refs.textarea.addEventListener('input', () => { count = $refs.textarea.value.length })">
+    <textarea id="problema" name="problema" class="form-control" rows="2" maxlength="600" required placeholder="1) El problema que busca resolver" x-ref="textarea">{{ old('problema') }}</textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>Incluya problema de manera clara y concisa</span>
+        <span class="char-count" id="problema_count"></span>
+    </div>
 </div>
                     </div>
                     <div class="form-group">
@@ -919,10 +930,13 @@ $(document).ready(function() {
         <i class="fas fa-question-circle text-info" style="cursor:pointer;"></i>
     </a>
 </label>
-                        <textarea id="beneficiario" name="beneficiario" class="form-control" rows="2" maxlength="600" required placeholder="2) ¿Quiénes serán los beneficiarios directos">{{ old('beneficiario') }}</textarea>
-                        <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
-    <span>Incluya beneficiarios de manera clara y concisa</span>
-    <span class="char-count" id="beneficiario_count">  </span>
+                        <div x-data="{ count: '{{ strlen(old('beneficiario', '')) }}', maxLength: 600 }" x-init="$refs.textarea.addEventListener('input', () => { count = $refs.textarea.value.length })">
+    <textarea id="beneficiario" name="beneficiario" class="form-control" rows="2" maxlength="600" required placeholder="2) ¿Quiénes serán los beneficiarios directos" x-ref="textarea">{{ old('beneficiario') }}</textarea>
+    <div class="form-help" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>Incluya beneficiarios de manera clara y concisa</span>
+        <span class="char-count" id="beneficiario_count"></span>
+
+    </div>
 </div>
                     </div>
                     <div class="form-group">

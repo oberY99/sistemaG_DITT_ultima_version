@@ -2,12 +2,23 @@
 
 namespace App\Livewire;
 
+use Illuminate\Support\Facades\DB;
+
 use Livewire\Component;
 
 class WizardProyecto extends Component
 {
+    public $proyecto_id;
     public $mostrarModal = false;
+    public $paso = 1;
+    public $institucionesColaboradoras = [];
     public $vinculacionExistente = null;
+
+    // Propiedades para Línea y Sublínea de Investigación
+    public $lineasInvestigacion = [];
+    public $subLineasInvestigacion = [];
+    public $selectedLinea = null;
+    public $selectedSubLinea = null;
 
     protected $listeners = [
         'abrirWizardProyecto' => 'mostrarWizard',
@@ -19,6 +30,7 @@ class WizardProyecto extends Component
     public function mount()
     {
         $this->cargarCategorias();
+        $this->lineasInvestigacion = \App\Models\LineaInvestigacion::orderBy('nombre')->get();
     }
 
     public function mostrarWizard($proyecto_id = null)
@@ -44,6 +56,16 @@ class WizardProyecto extends Component
 
     public function resetearWizard()
     {
+        $this->reset([
+            'paso',
+            'datosGenerales',
+            'integrantes',
+            'vinculaciones',
+            'institucionesColaboradoras',
+            'selectedLinea',
+            'selectedSubLinea',
+        ]);
+        $this->subLineasInvestigacion = [];
         $this->paso = 1;
         // Resetea aquí todos los campos necesarios a sus valores por defecto
         // Ejemplo:
@@ -196,30 +218,30 @@ class WizardProyecto extends Component
         $this->resetErrorBag('aersSeleccionados');
         $this->dispatch('reinicializar-select2-aer');
     }
-    
+
     public function updatedAersSeleccionados($aers)
     {
         \Illuminate\Support\Facades\Log::info('WizardProyecto: updatedAersSeleccionados llamado', ['aers' => $aers]);
-        
+
         // Si no hay AERs seleccionados, no hacemos nada
         if (empty($this->aersSeleccionados)) {
             return;
         }
-        
+
         // Verificar todos los AERs seleccionados y asegurarnos de que sus OERs estén seleccionados
         $aers = \App\Models\Aer::with('oer')->whereIn('id_aer', $this->aersSeleccionados)->get();
         $oersActualizados = [];
-        
+
         foreach ($aers as $aer) {
             if ($aer->oer && !in_array($aer->oer->id_oer, $this->oersSeleccionados)) {
                 $this->oersSeleccionados[] = $aer->oer->id_oer;
                 $oersActualizados[] = $aer->oer->id_oer;
-                
+
                 // Mantener actualizado el campo de compatibilidad con el último OER
                 $this->oerSeleccionado = $aer->oer->id_oer;
             }
         }
-        
+
         // Si no había OERs seleccionados antes, actualizar la lista de AERs filtrados
         if (count($this->aersFiltrados) == 0 && !empty($oersActualizados)) {
             $primerOerId = reset($oersActualizados);
@@ -228,7 +250,7 @@ class WizardProyecto extends Component
                 $this->aersFiltrados = $oer->aers->toArray();
             }
         }
-        
+
         if (!empty($oersActualizados)) {
             \Illuminate\Support\Facades\Log::info('WizardProyecto: OERs agregados automáticamente', [
                 'oersSeleccionados' => $this->oersSeleccionados,
@@ -302,7 +324,7 @@ public function agregarVinculacion()
 
     $this->integrantes[] = $this->nuevoIntegrante;
     $this->dispatch('notificar', ['tipo' => 'success', 'titulo' => 'Éxito', 'mensaje' => 'Integrante agregado correctamente.']);
-    
+
     // Limpiar el formulario para el siguiente integrante
     $this->nuevoIntegrante = [
         'dni' => '',
@@ -345,7 +367,9 @@ public function buscarDni()
 
         $this->dispatch('notificar', ['tipo' => 'success', 'titulo' => 'Persona Encontrada', 'mensaje' => 'Datos de ' . $this->nuevoIntegrante['nombre'] . ' cargados.']);
     } else {
-        $this->reset('nuevoIntegrante.nombre', 'nuevoIntegrante.correo', 'nuevoIntegrante.id_persona');
+        $this->nuevoIntegrante['nombre'] = '';
+            $this->nuevoIntegrante['correo'] = '';
+            $this->nuevoIntegrante['id_persona'] = null;
         $this->dispatch('notificar', ['tipo' => 'info', 'titulo' => 'No Encontrado', 'mensaje' => 'No se encontró una persona con DNI ' . $dni . '. Puede registrar los datos manualmente.']);
     }
 }
@@ -367,18 +391,34 @@ public function buscarDni()
     }
     // ...el resto de tu lógica del wizard
 
-    public $paso = 1;
     public $maxPaso = 5;
+
+    public $tiposInstitucion = [
+        'Pública' => 'Pública',
+        'Privada' => 'Privada',
+        'Sin fines de lucro' => 'Sin fines de lucro'
+    ];
 
     // Propiedades para la gestión de integrantes
     public $dniBuscado = '';
     public $dniEncontrado = false;
     public $dniYaAgregado = false;
 
+    // Propiedades para la gestión de instituciones colaboradoras
+    public $nuevaInstitucion = [
+        'tipo' => '',
+        'nombre' => '',
+        'dni_representante' => '',
+        'nombre_representante' => '',
+        'correo_representante' => '',
+        'cargo_representante' => '',
+    ];
+
     // Datos de cada paso (se irán llenando en los siguientes pasos)
     public $datosGenerales = [
         'titulo' => '',
         'id_linea_investigacion' => '',
+        'id_sublinea_investigacion' => '',
         'nombre_comercial' => '',
         'id_escuela' => '',
         'id_tipo_proyecto' => '',
@@ -460,6 +500,456 @@ public function buscarDni()
         ];
     }
 
+    public function agregarInstitucion()
+    {
+        $this->validate([
+            'nuevaInstitucion.tipo' => 'required',
+            'nuevaInstitucion.nombre' => 'required|string|max:255',
+            'nuevaInstitucion.dni_representante' => 'nullable|digits:8',
+            'nuevaInstitucion.nombre_representante' => 'required|string|max:255',
+            'nuevaInstitucion.correo_representante' => 'required|email|max:255',
+            'nuevaInstitucion.cargo_representante' => 'required|string|max:255',
+        ]);
+
+        $this->institucionesColaboradoras[] = $this->nuevaInstitucion;
+
+        $this->reset('nuevaInstitucion');
+
+        $this->dispatch('notificar', ['tipo' => 'success', 'titulo' => 'Éxito', 'mensaje' => 'Institución agregada correctamente.']);
+    }
+
+    public function eliminarInstitucion($index)
+    {
+        if (isset($this->institucionesColaboradoras[$index])) {
+            unset($this->institucionesColaboradoras[$index]);
+            $this->institucionesColaboradoras = array_values($this->institucionesColaboradoras); // Re-indexar el array
+            $this->dispatch('notificar', ['tipo' => 'info', 'titulo' => 'Eliminado', 'mensaje' => 'Institución eliminada de la lista.']);
+        }
+    }
+
+    public function pasoAnterior()
+    {
+        if ($this->paso > 1) {
+            $this->paso--;
+        }
+    }
+
+    public function siguientePaso()
+    {
+        // Debug - Log de valores antes de validar
+        \Illuminate\Support\Facades\Log::info('Valores al intentar pasar de paso:', [
+            'id_linea_investigacion' => $this->datosGenerales['id_linea_investigacion'] ?? 'no definido',
+            'id_sublinea_investigacion' => $this->datosGenerales['id_sublinea_investigacion'] ?? 'no definido',
+        ]);
+
+        // Debug - Mostrar los valores actuales
+        $this->js("console.log('Valores actuales:',{\n    linea: '" . ($this->datosGenerales['id_linea_investigacion'] ?? 'no definido') . "',\n    sublinea: '" . ($this->datosGenerales['id_sublinea_investigacion'] ?? 'no definido') . "'\n});");
+
+        // Validaciones según el paso actual
+        if ($this->paso == 1) {
+            // Si la sublínea está seleccionada pero sigue dando error, forzamos su valor como entero
+            if (!empty($this->datosGenerales['id_sublinea_investigacion'])) {
+                $this->datosGenerales['id_sublinea_investigacion'] = (int)$this->datosGenerales['id_sublinea_investigacion'];
+            }
+            if (!empty($this->datosGenerales['id_linea_investigacion'])) {
+                $this->datosGenerales['id_linea_investigacion'] = (int)$this->datosGenerales['id_linea_investigacion'];
+            }
+
+            // Reiniciar mensajes de error manualmente
+            $this->resetErrorBag(['datosGenerales.id_sublinea_investigacion', 'datosGenerales.id_linea_investigacion']);
+
+            $this->validate([
+                'datosGenerales.titulo' => 'required|string|max:255',
+                'datosGenerales.id_tipo_proyecto' => 'required|integer',
+                'datosGenerales.fecha_inicio' => 'required|date',
+                'datosGenerales.id_linea_investigacion' => 'required|integer',
+                'datosGenerales.id_sublinea_investigacion' => 'required|integer',
+            ], [
+                'datosGenerales.id_linea_investigacion.required' => 'Debe seleccionar una línea de investigación.',
+                'datosGenerales.id_sublinea_investigacion.required' => 'Debe seleccionar una sublínea de investigación.',
+            ]);
+        } elseif ($this->paso == 2) {
+            // Validar que haya al menos un integrante
+            if (empty($this->integrantes)) {
+                $this->dispatch('notificar', [
+                    'tipo' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Debes agregar al menos un integrante al proyecto.'
+                ]);
+                return;
+            }
+        }
+        // Agregar más validaciones según sea necesario para otros pasos
+
+        // Si pasa todas las validaciones, avanzar al siguiente paso
+        if ($this->paso < 5) { // Asumiendo que hay 5 pasos en total
+            $this->paso++;
+        }
+    }
+
+    public function guardarWizardCompleto()
+    {
+        // Mostrar mensaje de inicio para debugging
+        $this->js("console.log('Iniciando proceso de guardado...')");
+
+        try {
+            // Validar datos requeridos
+            $this->validate([
+                'datosGenerales.titulo' => 'required|string|max:255',
+                'datosGenerales.id_tipo_proyecto' => 'required|exists:tipo_proyecto,id_tipo_proyecto',
+                'datosGenerales.fecha_inicio' => 'required|date',
+                'datosGenerales.id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
+                'datosGenerales.id_fase' => 'required|exists:fases_ditt,id',
+                'datosGenerales.id_trl' => 'nullable|exists:trl,id',
+            ], [
+                'datosGenerales.id_sublinea_investigacion.required' => 'La sublínea de investigación es obligatoria',
+                'datosGenerales.id_sublinea_investigacion.exists' => 'La sublínea de investigación seleccionada no es válida',
+                'datosGenerales.id_fase.required' => 'La fase/unidad es obligatoria',
+                'datosGenerales.id_fase.exists' => 'La fase/unidad seleccionada no es válida',
+                'datosGenerales.id_trl.exists' => 'El nivel TRL seleccionado no es válido',
+            ]);
+
+            // Validar que la fecha de fin sea posterior a la de inicio si ambas están presentes
+            if (!empty($this->datosGenerales['fecha_fin'])) {
+                $fechaInicio = \Carbon\Carbon::parse($this->datosGenerales['fecha_inicio']);
+                $fechaFin = \Carbon\Carbon::parse($this->datosGenerales['fecha_fin']);
+
+                if ($fechaFin->lessThan($fechaInicio)) {
+                    throw new \Exception('La fecha de finalización debe ser posterior a la fecha de inicio');
+                }
+            }
+
+            // Verificar que haya al menos un integrante
+            if (empty($this->integrantes)) {
+                throw new \Exception('Debe agregar al menos un integrante al proyecto');
+            }
+
+            // Iniciar transacción para asegurar atomicidad
+            DB::beginTransaction();
+
+            // 1. Crear el proyecto
+            $proyecto = new \App\Models\Proyecto();
+
+            // Generar código único para el proyecto
+            try {
+                $ultimoCodigo = \App\Models\Proyecto::where('codigo', 'like', 'PROY-%')
+                    ->orderByRaw('CAST(SUBSTRING(codigo, 6) AS UNSIGNED) DESC')
+                    ->first();
+
+                if ($ultimoCodigo) {
+                    $numeroActual = (int) str_replace('PROY-', '', $ultimoCodigo->codigo);
+                    $siguienteNumero = $numeroActual + 1;
+                } else {
+                    $siguienteNumero = 1;
+                }
+
+                // Asegurarse de que el código no exista
+                do {
+                    $nuevoCodigo = 'PROY-' . str_pad($siguienteNumero, 4, '0', STR_PAD_LEFT);
+                    $existe = \App\Models\Proyecto::where('codigo', $nuevoCodigo)->exists();
+                    if ($existe) {
+                        $siguienteNumero++;
+                    }
+                } while ($existe);
+
+                $proyecto->codigo = $nuevoCodigo;
+            } catch (\Exception $e) {
+                // Si hay error, generar código básico con timestamp
+                $proyecto->codigo = 'PROY-' . date('Y') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            }
+
+            // Asignar datos del proyecto principal
+            $proyecto->titulo = $this->datosGenerales['titulo'];
+            $proyecto->nombre_comercial = $this->datosGenerales['nombre_comercial'] ?? null; // Agregamos el campo nombre_comercial
+            $proyecto->id_tipo_proyecto = $this->datosGenerales['id_tipo_proyecto'];
+
+            // Asegurar que las fechas estén en el formato correcto
+            if (!empty($this->datosGenerales['fecha_inicio'])) {
+                try {
+                    // Convertir explícitamente a formato string para la base de datos
+                    $fecha_inicio = \Carbon\Carbon::parse($this->datosGenerales['fecha_inicio'])->toDateTimeString();
+                    $proyecto->fecha_inicio = $fecha_inicio;
+                } catch (\Exception $e) {
+                    \Log::warning('Error al convertir fecha_inicio: ' . $e->getMessage());
+                    $proyecto->fecha_inicio = date('Y-m-d H:i:s'); // Fecha actual como respaldo
+                }
+            } else {
+                $proyecto->fecha_inicio = date('Y-m-d H:i:s'); // Fecha actual si no hay valor
+            }
+
+            if (!empty($this->datosGenerales['fecha_fin'])) {
+                try {
+                    // Convertir explícitamente a formato string para la base de datos
+                    $proyecto->fecha_fin = \Carbon\Carbon::parse($this->datosGenerales['fecha_fin'])->toDateTimeString();
+                } catch (\Exception $e) {
+                    \Log::warning('Error al convertir fecha_fin: ' . $e->getMessage());
+                    $proyecto->fecha_fin = null; // Nulo como respaldo para fecha_fin
+                }
+            } else {
+                $proyecto->fecha_fin = null; // Es aceptable que fecha_fin sea null
+            }
+
+            $proyecto->presupuesto = $this->datosGenerales['presupuesto'] ?? 0;
+
+            // Asignar campos obligatorios sin valores por defecto
+            // La descripción es un campo obligatorio según el error SQL
+            if (isset($this->datosGenerales['descripcion']) && !empty($this->datosGenerales['descripcion'])) {
+                $proyecto->descripcion = $this->datosGenerales['descripcion'];
+            } else {
+                // Si no hay descripción específica, usar resumen ejecutivo como descripción
+                $proyecto->descripcion = $this->datosGenerales['resumen_ejecutivo'] ?? 'Descripción del proyecto: ' . $this->datosGenerales['titulo'];
+            }
+
+            // Guardar el resumen ejecutivo en la tabla de proyecto
+            // Asegurarse de que no sea nulo ni esté vacío
+            $proyecto->resumen_ejecutivo = !empty($this->datosGenerales['resumen_ejecutivo'])
+                ? $this->datosGenerales['resumen_ejecutivo']
+                : 'Resumen ejecutivo pendiente';
+
+            // Debugging
+            \Illuminate\Support\Facades\Log::debug('Datos para proyecto', [
+                'titulo' => $proyecto->titulo,
+                'resumen_ejecutivo' => $proyecto->resumen_ejecutivo,
+                'descripcion' => $proyecto->descripcion
+            ]);
+
+            // Asignar sublínea de investigación
+            //$proyecto->id_sublinea_investigacion = $this->selectedSubLinea;
+            $proyecto->id_sublinea_investigacion = $this->datosGenerales['id_sublinea_investigacion'] ?? null;
+
+
+            $proyecto->id_trl = $this->datosGenerales['id_trl'] ?? null;
+
+            $proyecto->id_fase = $this->datosGenerales['id_fase'] ?? null;
+
+            // Asignar valores por defecto a campos obligatorios
+            $proyecto->id_estado_proyecto = 1; // Estado por defecto: En proceso
+            $proyecto->activo = true;
+
+            // Usar los timestamps de Laravel (created_at, updated_at)
+            // en lugar de fecha_registro y fecha_actualizacion
+
+            // Guardar el proyecto principal
+            if (!$proyecto->save()) {
+                throw new \Exception('Error al guardar el proyecto');
+            }
+
+            // Guardar en la tabla resumen_proyecto
+            // Verificar que los valores no estén vacíos y asignar valores por defecto si es necesario
+            $resumenProyecto = new \App\Models\ResumenProyecto([
+                'id_proyecto' => $proyecto->id_proyecto,
+                'problema' => !empty($this->datosGenerales['problema'])
+                    ? $this->datosGenerales['problema']
+                    : 'Problema por definir',
+                'beneficiario' => !empty($this->datosGenerales['beneficiario'])
+                    ? $this->datosGenerales['beneficiario']
+                    : 'Beneficiario por definir',
+                'solucion_propuesta' => !empty($this->datosGenerales['solucion'])
+                    ? $this->datosGenerales['solucion']
+                    : 'Solución por definir',
+                'activo' => true,
+            ]);
+
+            // Debugging
+            \Illuminate\Support\Facades\Log::debug('Datos para resumen_proyecto', [
+                'id_proyecto' => $proyecto->id_proyecto,
+                'problema' => $this->datosGenerales['problema'] ?? 'No disponible',
+                'beneficiario' => $this->datosGenerales['beneficiario'] ?? 'No disponible',
+                'solucion_propuesta' => $this->datosGenerales['solucion'] ?? 'No disponible',
+            ]);
+
+            if (!$resumenProyecto->save()) {
+                throw new \Exception('Error al guardar el resumen del proyecto');
+            }
+
+            // 2. Guardar integrantes del proyecto
+            foreach ($this->integrantes as $integranteData) {
+                // Verificar si ya existe el integrante para evitar duplicados
+                $existeIntegrante = \App\Models\Integrante::where('dni', $integranteData['dni'])
+                    ->where('proyecto_id', $proyecto->id_proyecto)
+                    ->where('activo', true)
+                    ->exists();
+
+                if (!$existeIntegrante) {
+                    // Crear el integrante con solo los campos definidos en el modelo
+                    $integrante = new \App\Models\Integrante([
+                        'proyecto_id' => $proyecto->id_proyecto,
+                        'dni' => $integranteData['dni'],
+                        'nombre' => $integranteData['nombre'] ?? 'Sin nombre',
+                        'vinculo' => $integranteData['rol'] ?? 'Investigador',
+                        'activo' => true
+                    ]);
+
+                    if (!$integrante->save()) {
+                        throw new \Exception('Error al guardar el integrante: ' . ($integranteData['nombre'] ?? 'Desconocido'));
+                    }
+                }
+            }
+
+            // 3. Guardar instituciones colaboradoras si existen
+            if (!empty($this->institucionesColaboradoras)) {
+                // Primero, crear o obtener la vinculación
+                $vinculacion = new \App\Models\Vinculacion([
+                    'id_proyecto' => $proyecto->id_proyecto
+                ]);
+
+                if (!$vinculacion->save()) {
+                    throw new \Exception('Error al crear la vinculación del proyecto');
+                }
+
+                // Luego, guardar las instituciones con la vinculación
+                foreach ($this->institucionesColaboradoras as $institucion) {
+                    $nuevaInstitucion = new \App\Models\InstitucionColaboradora([
+                        'id_vinculacion' => $vinculacion->id_vinculacion,
+                        'tipo' => $institucion['tipo'],
+                        'nombre_institucion' => $institucion['nombre'] ?? 'Sin nombre',
+                        'dni_representante' => $institucion['dni_representante'] ?? null,
+                        'nombre_representante' => $institucion['nombre_representante'] ?? null,
+                        'correo_representante' => $institucion['correo_representante'] ?? null,
+                        'cargo_representante' => $institucion['cargo_representante'] ?? null
+                    ]);
+
+                    if (!$nuevaInstitucion->save()) {
+                        throw new \Exception('Error al guardar la institución colaboradora: ' . ($institucion['nombre'] ?? 'sin nombre'));
+                    }
+                }
+            }
+
+            // 4. Guardar vinculaciones OER-AER-ODS si existen
+if (!empty($this->vinculaciones)) {
+    \Log::debug('Iniciando guardado de vinculaciones', [
+        'cantidad' => count($this->vinculaciones),
+        'estructura' => $this->vinculaciones
+    ]);
+
+    // Si ya creamos una vinculación para las instituciones, usamos esa
+    if (!isset($vinculacion)) {
+        $vinculacion = new \App\Models\Vinculacion([
+            'id_proyecto' => $proyecto->id_proyecto
+        ]);
+
+        if (!$vinculacion->save()) {
+            throw new \Exception('Error al crear la vinculación del proyecto');
+        }
+    }
+
+    // Guardar cada vinculación OER-AER-ODS
+    foreach ($this->vinculaciones as $index => $vinc) {
+        \Log::debug("Procesando vinculación #$index", [
+            'oers' => $vinc['oers'] ?? null,
+            'aers' => $vinc['aers'] ?? null,
+            'ods' => $vinc['ods'] ?? null,
+        ]);
+
+        // Guardar cada OER de la vinculación
+        if (!empty($vinc['oers'])) {
+            foreach ($vinc['oers'] as $oer) {
+                $vinculacionOer = new \App\Models\VinculacionOer();
+                $vinculacionOer->id_vinculacion = $vinculacion->id_vinculacion;
+                $vinculacionOer->id_oer = $oer->id_oer;
+
+                if (!$vinculacionOer->save()) {
+                    throw new \Exception('Error al guardar la vinculación OER');
+                }
+
+                // Guardar todos los AER asociados a este OER
+                if (!empty($vinc['aers'])) {
+                    foreach ($vinc['aers'] as $aer) {
+                        $vinculacionAer = new \App\Models\VinculacionOerAer();
+                        $vinculacionAer->id_vinculacion_oer = $vinculacionOer->id_vinculacion_oer;
+                        $vinculacionAer->id_aer = $aer->id_aer;
+
+                        if (!$vinculacionAer->save()) {
+                            throw new \Exception('Error al guardar la relación OER-AER');
+                        }
+                    }
+                }
+            }
+        }
+
+        // Guardar todos los ODS asociados a la vinculación
+        if (!empty($vinc['ods'])) {
+            foreach ($vinc['ods'] as $ods) {
+                $vinculacionOds = new \App\Models\VinculacionOds();
+                $vinculacionOds->id_vinculacion = $vinculacion->id_vinculacion;
+                $vinculacionOds->id_ods = $ods->id_ods;
+
+                if (!$vinculacionOds->save()) {
+                    throw new \Exception('Error al guardar la vinculación ODS');
+                }
+            }
+        }
+    }
+}
+
+
+            // Ya manejamos las instituciones colaboradoras arriba
+
+            // Confirmar la transacción
+            DB::commit();
+
+            // Notificar éxito
+            $this->dispatch('notificar', [
+                'tipo' => 'success',
+                'titulo' => '¡Éxito!',
+                'mensaje' => 'El proyecto se ha guardado correctamente con código: ' . $proyecto->codigo
+            ]);
+
+            // Cerrar el modal
+            $this->mostrarModal = false;
+
+            // Resetear el wizard
+            $this->resetearWizard();
+
+            // Emitir evento para actualizar la lista de proyectos si es necesario
+            $this->dispatch('proyectoGuardado');
+
+            // Redirigir o actualizar la vista según sea necesario
+            return redirect()->route('proyectos.show', $proyecto->id_proyecto);
+
+        } catch (\Exception $e) {
+            // Revertir la transacción en caso de error
+            DB::rollBack();
+
+            // Mostrar mensaje de error detallado
+            $this->js("alert('Error al guardar el proyecto: ' + " . json_encode($e->getMessage()) . ");");
+
+            // También registrar el error en los logs
+            \Log::error('Error al guardar proyecto: ' . $e->getMessage(), [
+                'exception' => $e,
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
+    }
+
+    public function registrarSublinea($sublinea_id)
+    {
+        $this->datosGenerales['id_sublinea_investigacion'] = $sublinea_id;
+        \Illuminate\Support\Facades\Log::info('Sublínea registrada (vía wire:change):', ['id_sublinea_investigacion' => $sublinea_id]);
+    }
+
+    public function updatedDatosGeneralesIdLineaInvestigacion($linea_id)
+    {
+        if (!empty($linea_id)) {
+            // Cargar las sublíneas basadas en la línea seleccionada
+            $this->subLineasInvestigacion = \App\Models\SublineaInvestigacion::where('id_linea_investigacion', $linea_id)
+                ->orderBy('nombre')
+                ->get();
+
+            // Resetear la sublínea si no es válida para la nueva línea
+            if (!empty($this->datosGenerales['id_sublinea_investigacion'])) {
+                $sublineaValida = $this->subLineasInvestigacion->contains('id_sublinea_investigacion', $this->datosGenerales['id_sublinea_investigacion']);
+                if (!$sublineaValida) {
+                    $this->datosGenerales['id_sublinea_investigacion'] = '';
+                }
+            }
+        } else {
+            $this->subLineasInvestigacion = [];
+            $this->datosGenerales['id_sublinea_investigacion'] = '';
+        }
+    }
+
+
     public function render()
     {
         return view('livewire.wizard-proyecto', [
@@ -468,7 +958,7 @@ public function buscarDni()
             'tiposProyecto' => \App\Models\TipoProyecto::all(),
             'trlNiveles' => \App\Models\Trl::pluck('descripcion', 'id'),
             'fases' => \Illuminate\Support\Facades\DB::table('fases_ditt')->get(),
-            'instituciones' => \Illuminate\Support\Facades\DB::table('institucion_colaboradora')->get(),
+            'institucionesColaboradoras' => \Illuminate\Support\Facades\DB::table('institucion_colaboradora')->get(),
             'rolesProyecto' => ['Investigador Principal', 'Investigador', 'Colaborador', 'Estudiante', 'Responsable Técnico'],
             'oers' => \App\Models\Oer::all(),
             'aers' => \App\Models\Aer::all(),
@@ -476,4 +966,6 @@ public function buscarDni()
             'tieneVinculacionExistente' => $this->vinculacionExistente !== null
         ]);
     }
+
+
 }

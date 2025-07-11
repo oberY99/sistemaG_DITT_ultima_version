@@ -3,10 +3,13 @@
 namespace App\Http\Controllers; // ✅ CAMBIADO: Removido "Proyecto"
 
 use App\Http\Controllers\Controller;
+use App\Models\ResumenProyecto;
 use App\Models\Proyecto;
 use App\Models\Escuela;
 use App\Models\TipoProyecto;
 use App\Models\EstadoProyecto;
+
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Exception;
@@ -83,6 +86,9 @@ class ProyectoController extends Controller
                 // Si hay error, continuar con colección vacía
             }
 
+            // Cargar fases
+            $fases = \App\Models\Fase::orderBy('nombre', 'asc')->get();
+
             $sublineasInvestigacion = \App\Models\SublineaInvestigacion::select(['id as id_sublinea_investigacion', 'nombre', 'id_linea_investigacion'])
     ->where('activo', 1)
     ->orderBy('nombre')
@@ -100,19 +106,32 @@ class ProyectoController extends Controller
                 'trls',
                 'sublineasInvestigacion',
                 'oficinas',
-                'cargos'
+                'cargos',
+                'fases'
             ));
 
         } catch (\Exception $e) {
             // Si hay error, devolver vista con arrays vacíos
-            $oficinas = \App\Models\Oficina::orderBy('nombre', 'asc')->get();
-            return view('proyectos.registro', [
-    'escuelas' => collect([]),
-    'tiposProyecto' => collect([]),
-    'lineasInvestigacion' => collect([]),
-    'trls' => collect([]),
-    'sublineasInvestigacion' => collect([])
-])->withErrors(['error' => 'Error al cargar datos: ' . $e->getMessage()]);
+            $escuelas = collect();
+            $tiposProyecto = collect();
+            $lineasInvestigacion = collect();
+            $trls = collect();
+            $sublineasInvestigacion = collect();
+            $oficinas = collect();
+            $cargos = collect();
+            $fases = collect();
+
+            return view('proyectos.registro', compact(
+                'escuelas',
+                'tiposProyecto',
+                'lineasInvestigacion',
+                'trls',
+                'sublineasInvestigacion',
+                'oficinas',
+                'cargos',
+                'fases'
+            ))
+            ->withErrors(['error' => 'Error al cargar datos: ' . $e->getMessage()]);
         }
     }
 
@@ -135,8 +154,9 @@ class ProyectoController extends Controller
             'id_escuela' => 'required|exists:escuela,id_escuela',
             'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
             'id_trl' => 'nullable|exists:trl,id',
-            'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
+            'id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
             'integrantes' => 'required|json',
+            'id_fase' => 'nullable|exists:fases_ditt,id',
         ], [
             // Mensajes personalizados
             'titulo.required' => 'El título del proyecto es obligatorio',
@@ -170,11 +190,16 @@ class ProyectoController extends Controller
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
             $proyecto->descripcion = $validated['descripcion'];
 
-            // Combinar problema, beneficiario y solución en resumen_ejecutivo
-            $resumen_ejecutivo = "PROBLEMA:\n" . $validated['problema'] . "\n\n";
-            $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . $validated['beneficiario'] . "\n\n";
-            $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . $validated['solucion'];
+            // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
+            $resumen_ejecutivo = $validated['descripcion'];
+
+
             $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+
+            // Guardar en campos estructurados como en el Wizard
+
+
+
 
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'];
@@ -182,7 +207,8 @@ class ProyectoController extends Controller
             $proyecto->id_escuela = $validated['id_escuela'];
             $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'];
             $proyecto->id_trl = $validated['id_trl'] ?? null;
-            $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
+            $proyecto->id_sublinea_investigacion = $validated['id_sublinea_investigacion'];
+            $proyecto->id_fase = $validated['id_fase'] ?? null;
 
             // Campo ID_ASESOR - NULL por defecto
             $proyecto->id_asesor = null;
@@ -201,6 +227,15 @@ class ProyectoController extends Controller
 
             $proyecto->activo = true;
             $proyecto->save();
+
+            // Crear el registro en la tabla resumen_proyecto
+            ResumenProyecto::create([
+                'id_proyecto' => $proyecto->id_proyecto,
+                'problema' => $validated['problema'],
+                'beneficiario' => $validated['beneficiario'],
+                'solucion_propuesta' => $validated['solucion'],
+                'activo' => true,
+            ]);
 
             // Procesar integrantes
             if (!empty($integrantes)) {
@@ -332,11 +367,16 @@ class ProyectoController extends Controller
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
             $proyecto->descripcion = $validated['descripcion'];
 
-            // Combinar problema, beneficiario y solución en resumen_ejecutivo
+            // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
             $resumen_ejecutivo = "PROBLEMA:\n" . $validated['problema'] . "\n\n";
             $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . $validated['beneficiario'] . "\n\n";
             $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . $validated['solucion'];
             $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+
+            // Guardar en campos estructurados como en el Wizard
+
+
+
 
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'];

@@ -80,10 +80,10 @@ class VinculacionController extends Controller
                     'instituciones' => 'array',
                     'instituciones.*.tipo' => 'required|string|in:privada,publica,sin_fines_lucro',
                     'instituciones.*.nombre_institucion' => 'required|string|max:255',
-                    'instituciones.*.id_representante' => 'nullable|integer|exists:persona,id_persona',
                     'instituciones.*.nombre_representante' => 'nullable|string|max:255',
                     'instituciones.*.dni_representante' => 'nullable|string|max:15',
                     'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+'instituciones.*.correo_representante' => 'nullable|string|max:255',
                 ]);
                 
                 // Combinar las validaciones
@@ -137,10 +137,11 @@ class VinculacionController extends Controller
                     $vinculacion->instituciones()->create([
                         'tipo' => $inst['tipo'],
                         'nombre_institucion' => $inst['nombre_institucion'],
-                        'id_representante' => $inst['id_representante'] ?? null,
-                        'nombre_representante' => $inst['nombre_representante'] ?? null,
+                                                'nombre_representante' => $inst['nombre_representante'] ?? null,
                         'dni_representante' => $inst['dni_representante'] ?? null,
                         'cargo_representante' => $inst['cargo_representante'] ?? null,
+'correo_representante' => $inst['correo_representante'] ?? null,
+'correo_representante' => $inst['correo_representante'] ?? null,
                     ]);
                 }
             } else {
@@ -248,6 +249,7 @@ class VinculacionController extends Controller
                 'instituciones.*.nombre_representante' => 'nullable|string|max:255',
                 'instituciones.*.dni_representante' => 'nullable|string|max:15',
                 'instituciones.*.cargo_representante' => 'nullable|string|max:255',
+'instituciones.*.correo_representante' => 'nullable|string|max:255',
             ]);
             
             // Combinar las validaciones
