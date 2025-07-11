@@ -1096,7 +1096,7 @@ body.modal-open {
 @endpush
 
 @section('content')
-@livewire('proyectos-cumplimiento')
+@livewire('proyectos-innovacion')
 @endsection
 
 @push('scripts')
