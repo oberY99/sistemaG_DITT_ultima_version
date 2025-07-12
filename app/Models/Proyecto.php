@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Scopes\ActiveScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +11,16 @@ use Illuminate\Support\Facades\DB;
 
 class Proyecto extends Model
 {
+    /**
+     * The "booted" method of the model.
+     *
+     * @return void
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ActiveScope);
+    }
+
     use HasFactory;
 
     protected $table = 'proyecto';

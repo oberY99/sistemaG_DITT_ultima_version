@@ -11,12 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vinculacion', function (Blueprint $table) {
-            $table->bigIncrements('id_vinculacion');
-            $table->unsignedBigInteger('id_proyecto');
-            $table->timestamps();
-            $table->foreign('id_proyecto')->references('id_proyecto')->on('proyecto')->onDelete('cascade');
-        });
+        if (!Schema::hasTable('vinculacion')) {
+            Schema::create('vinculacion', function (Blueprint $table) {
+                $table->bigIncrements('id_vinculacion');
+                $table->unsignedBigInteger('id_proyecto');
+                $table->timestamps();
+            });
+            Schema::table('vinculacion', function (Blueprint $table) {
+                $table->foreign('id_proyecto')->references('id_proyecto')->on('proyecto')->onDelete('cascade');
+            });
+        }
     }
 
     /**

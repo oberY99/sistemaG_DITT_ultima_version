@@ -5,11 +5,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up() {
-        Schema::create('oficina', function (Blueprint $table) {
-            $table->increments('id_oficina');
-            $table->string('nombre', 100)->unique();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('oficina')) {
+            Schema::create('oficina', function (Blueprint $table) {
+                $table->increments('id_oficina');
+                $table->string('nombre', 100)->unique();
+                $table->timestamps();
+            });
+        }
     }
     public function down() {
         Schema::dropIfExists('oficina');

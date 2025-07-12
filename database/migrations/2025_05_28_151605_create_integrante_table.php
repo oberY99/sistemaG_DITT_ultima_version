@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('integrante', function (Blueprint $table) {
+        if (!Schema::hasTable('integrante')) {
+            Schema::create('integrante', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-        });
+            });
+        }
     }
 
     /**

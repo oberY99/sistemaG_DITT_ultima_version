@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('institucion_colaboradora', function (Blueprint $table) {
+        if (!Schema::hasTable('institucion_colaboradora')) {
+            Schema::create('institucion_colaboradora', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-        });
+            });
+        }
     }
 
     /**

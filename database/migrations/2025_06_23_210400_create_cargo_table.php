@@ -8,12 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('cargo', function (Blueprint $table) {
+        if (!Schema::hasTable('cargo')) {
+            Schema::create('cargo', function (Blueprint $table) {
             $table->id('id_cargo');
             $table->string('nombre', 100);
             $table->string('descripcion', 255)->nullable();
             $table->boolean('activo')->default(1);
         });
+        }
     }
 
     public function down(): void

@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('laravel_system_tables', function (Blueprint $table) {
+        if (!Schema::hasTable('laravel_system_tables')) {
+            Schema::create('laravel_system_tables', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-        });
+            });
+        }
     }
 
     /**

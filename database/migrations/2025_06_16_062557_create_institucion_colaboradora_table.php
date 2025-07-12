@@ -11,18 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('institucion_colaboradora', function (Blueprint $table) {
-            $table->bigIncrements('id_institucion_colaboradora');
-            $table->unsignedBigInteger('id_vinculacion');
-            $table->enum('tipo', ['privada', 'publica', 'sin_fines_lucro']);
-            $table->string('nombre_institucion');
-            $table->unsignedBigInteger('id_representante')->nullable(); // FK opcional a persona
-            $table->string('nombre_representante')->nullable();
-            $table->string('dni_representante', 15)->nullable();
-            $table->timestamps();
-            $table->foreign('id_vinculacion')->references('id_vinculacion')->on('vinculacion')->onDelete('cascade');
-            $table->foreign('id_representante')->references('id_persona')->on('persona')->onDelete('set null');
-        });
+        if (!Schema::hasTable('institucion_colaboradora')) {
+            Schema::create('institucion_colaboradora', function (Blueprint $table) {
+                $table->bigIncrements('id_institucion_colaboradora');
+                $table->unsignedBigInteger('id_vinculacion');
+                $table->enum('tipo', ['privada', 'publica', 'sin_fines_lucro']);
+                $table->string('nombre_institucion');
+                $table->unsignedBigInteger('id_representante')->nullable(); // FK opcional a persona
+                $table->string('nombre_representante')->nullable();
+                $table->string('dni_representante', 15)->nullable();
+                $table->timestamps();
+                $table->foreign('id_vinculacion')->references('id_vinculacion')->on('vinculacion')->onDelete('cascade');
+                $table->foreign('id_representante')->references('id_persona')->on('persona')->onDelete('set null');
+            });
+        }
     }
 
     /**

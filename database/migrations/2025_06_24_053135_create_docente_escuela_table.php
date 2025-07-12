@@ -11,19 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('docente_escuela', function (Blueprint $table) {
-            $table->id('id_docente_escuela');
-            $table->unsignedBigInteger('id_persona');
-            $table->unsignedBigInteger('id_escuela');
-            $table->string('cargo', 100)->nullable();
-            $table->date('fecha_inicio');
-            $table->boolean('activo')->default(true);
-            $table->timestamps();
-            
-            // Foreign keys
-            $table->foreign('id_persona')->references('id_persona')->on('persona');
-            $table->foreign('id_escuela')->references('id_escuela')->on('escuela');
-        });
+        // Migración neutralizada: la tabla ya fue creada por una migración anterior.
+        // Esta migración se deja vacía para evitar conflictos.
     }
 
     /**
@@ -31,6 +20,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('docente_escuela');
+        // No se debe eliminar la tabla aquí para evitar pérdida de datos.
+        // La migración está neutralizada.
     }
 };

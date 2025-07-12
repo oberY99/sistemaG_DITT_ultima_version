@@ -84,7 +84,7 @@
             </thead>
             <tbody>
                 @forelse($proyectos as $proyecto)
-                    <tr>
+                    <tr wire:key="proyecto-{{ $proyecto->id_proyecto }}">
                         <td>
                             <span class="badge bg-primary">{{ $proyecto->codigo ?? 'N/A' }}</span>
                         </td>

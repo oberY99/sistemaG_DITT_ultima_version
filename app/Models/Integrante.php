@@ -15,6 +15,7 @@ class Integrante extends Model
 
     protected $fillable = [
         'proyecto_id',
+        'id_persona',
         'dni',
         'nombre',
         'vinculo',
@@ -32,4 +33,12 @@ class Integrante extends Model
     {
         return $this->belongsTo(Proyecto::class, 'proyecto_id', 'id_proyecto');
     }
+
+    public function persona()
+    {
+        return $this->belongsTo(Persona::class, 'id_persona', 'id_persona');
+    }
+
+
+
 }

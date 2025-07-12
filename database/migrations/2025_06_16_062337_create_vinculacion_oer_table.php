@@ -11,15 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vinculacion_oer', function (Blueprint $table) {
-            $table->bigIncrements('id_vinculacion_oer');
-            $table->unsignedBigInteger('id_vinculacion');
-            $table->unsignedBigInteger('id_oer');
-            $table->timestamps();
-            $table->foreign('id_vinculacion')->references('id_vinculacion')->on('vinculacion')->onDelete('cascade');
-            // Asume que existe tabla 'oer' con PK 'id_oer'
-            $table->foreign('id_oer')->references('id_oer')->on('oer')->onDelete('restrict');
-        });
+        if (!Schema::hasTable('vinculacion_oer')) {
+            Schema::create('vinculacion_oer', function (Blueprint $table) {
+                $table->bigIncrements('id_vinculacion_oer');
+                $table->unsignedBigInteger('id_vinculacion');
+                $table->unsignedBigInteger('id_oer');
+                $table->timestamps();
+            });
+            Schema::table('vinculacion_oer', function (Blueprint $table) {
+                $table->foreign('id_vinculacion')->references('id_vinculacion')->on('vinculacion')->onDelete('cascade');
+                // Asume que existe tabla 'oer' con PK 'id_oer'
+                $table->foreign('id_oer')->references('id_oer')->on('oer')->onDelete('restrict');
+            });
+        }
     }
 
     /**

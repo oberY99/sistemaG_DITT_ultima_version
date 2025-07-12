@@ -115,55 +115,114 @@ class ProyectosListado extends Component
 
     public function confirmarEliminar($proyectoId, $titulo = '')
     {
+        \Illuminate\Support\Facades\Log::info("=== confirmarEliminar INICIO ===");
+        \Illuminate\Support\Facades\Log::info("ID del proyecto: {$proyectoId}");
+        \Illuminate\Support\Facades\Log::info("Título: {$titulo}");
+        \Illuminate\Support\Facades\Log::info("selectedProyecto ANTES: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
+        \Illuminate\Support\Facades\Log::info("showDeleteModal ANTES: " . ($this->showDeleteModal ? 'true' : 'false'));
+        
         try {
             $this->selectedProyecto = Proyecto::where('id_proyecto', $proyectoId)->first();
+            \Illuminate\Support\Facades\Log::info("Proyecto encontrado: " . ($this->selectedProyecto ? 'Sí' : 'No'));
 
             if (!$this->selectedProyecto) {
+                $mensajeError = 'Proyecto no encontrado con ID: ' . $proyectoId;
+                \Illuminate\Support\Facades\Log::error($mensajeError);
                 $this->dispatch('mostrar-alerta', [
                     'tipo' => 'error',
-                    'mensaje' => 'Proyecto no encontrado'
+                    'mensaje' => $mensajeError
                 ]);
                 return;
             }
 
             $this->showDeleteModal = true;
             $this->dispatch('modal-opened');
+            \Illuminate\Support\Facades\Log::info("Modal abierto. showDeleteModal = true");
+            \Illuminate\Support\Facades\Log::info("selectedProyecto DESPUÉS: " . $this->selectedProyecto->id_proyecto);
         } catch (\Exception $e) {
+            $errorMsg = 'Error en confirmarEliminar: ' . $e->getMessage();
+            \Illuminate\Support\Facades\Log::error($errorMsg);
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
-                'mensaje' => 'Error: ' . $e->getMessage()
+                'mensaje' => $errorMsg
             ]);
         }
+        \Illuminate\Support\Facades\Log::info("=== confirmarEliminar FIN ===");
     }
 
     public function cerrarModalEliminar()
     {
+        \Illuminate\Support\Facades\Log::info("=== cerrarModalEliminar INICIO ===");
+        \Illuminate\Support\Facades\Log::info("showDeleteModal ANTES: " . ($this->showDeleteModal ? 'true' : 'false'));
+        \Illuminate\Support\Facades\Log::info("selectedProyecto ANTES: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
+        
         $this->showDeleteModal = false;
+        $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
+        
+        \Illuminate\Support\Facades\Log::info("showDeleteModal DESPUÉS: " . ($this->showDeleteModal ? 'true' : 'false'));
+        \Illuminate\Support\Facades\Log::info("selectedProyecto DESPUÉS: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
+        \Illuminate\Support\Facades\Log::info("Emitiendo evento de refresco");
+        
+        // Forzar un pequeño retraso para asegurar que el modal se cierre completamente
+        $this->dispatch('$refresh');
+        \Illuminate\Support\Facades\Log::info("=== cerrarModalEliminar FIN ===");
     }
 
     public function eliminarProyecto()
     {
+        \Illuminate\Support\Facades\Log::info("=== eliminarProyecto INICIO ===");
+        \Illuminate\Support\Facades\Log::info('Proyecto seleccionado:', [
+            'id' => $this->selectedProyecto?->id_proyecto,
+            'titulo' => $this->selectedProyecto?->titulo
+        ]);
+        
+        if (!$this->selectedProyecto) {
+            $mensajeError = 'No hay proyecto seleccionado para eliminar';
+            \Illuminate\Support\Facades\Log::error($mensajeError);
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => $mensajeError
+            ]);
+            return;
+        }
+
         try {
-            if (!$this->selectedProyecto) {
-                $this->dispatch('mostrar-alerta', [
-                    'tipo' => 'error',
-                    'mensaje' => 'No hay proyecto seleccionado para eliminar'
-                ]);
-                return;
-            }
             $tituloProyecto = $this->selectedProyecto->titulo ?? '';
-            // Solo desactivar
-            $this->selectedProyecto->activo = false;
-            $this->selectedProyecto->save();
-
-            $this->cerrarModalEliminar();
-
+            $proyectoId = $this->selectedProyecto->id_proyecto;
+            
+            \Illuminate\Support\Facades\Log::info("Iniciando eliminación del proyecto ID: {$proyectoId}");
+            \Illuminate\Support\Facades\Log::info("Estado ANTES de cerrar modal - showDeleteModal: " . ($this->showDeleteModal ? 'true' : 'false'));
+            \Illuminate\Support\Facades\Log::info("Estado ANTES de cerrar modal - selectedProyecto: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
+            
+            // Cerrar el modal inmediatamente
+            $this->showDeleteModal = false;
+            $this->dispatch('modal-closed');
+            
+            \Illuminate\Support\Facades\Log::info("Modal cerrado. Actualizando estado en la base de datos...");
+            
+            // Desactivar el proyecto
+            $actualizados = Proyecto::where('id_proyecto', $proyectoId)->update(['activo' => false]);
+            \Illuminate\Support\Facades\Log::info("Registros actualizados en BD: " . $actualizados);
+            
+            // Mostrar mensaje de éxito
+            $mensajeExito = 'Proyecto eliminado: ' . $tituloProyecto;
+            \Illuminate\Support\Facades\Log::info($mensajeExito);
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
-                'mensaje' => 'Proyecto eliminado: ' . $tituloProyecto
+                'mensaje' => $mensajeExito
             ]);
+            
+            // Limpiar el estado
             $this->selectedProyecto = null;
+            
+            \Illuminate\Support\Facades\Log::info("Estado DESPUÉS de limpiar - selectedProyecto: " . ($this->selectedProyecto ? 'no-nulo' : 'null'));
+            \Illuminate\Support\Facades\Log::info("Forzando resetPage...");
+            
+            // Forzar un refresco completo del componente
+            $this->resetPage();
+            \Illuminate\Support\Facades\Log::info("resetPage() ejecutado");
+            \Illuminate\Support\Facades\Log::info("=== eliminarProyecto FIN ===");
         } catch (\Exception $e) {
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
@@ -178,9 +237,11 @@ class ProyectosListado extends Component
             ->with(['escuela', 'estadoProyecto'])
             ->where('activo', true)
             ->when($this->search, function ($q) {
-                $q->where('titulo', 'like', '%'.$this->search.'%')
-                  ->orWhere('codigo', 'like', '%'.$this->search.'%')
-                  ->orWhere('nombre_comercial', 'like', '%'.$this->search.'%');
+                $q->where(function($subQuery) {
+                    $subQuery->where('titulo', 'like', '%'.$this->search.'%')
+                             ->orWhere('codigo', 'like', '%'.$this->search.'%')
+                             ->orWhere('nombre_comercial', 'like', '%'.$this->search.'%');
+                });
             });
 
         $total = $query->count();

@@ -11,12 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('proyecto', function (Blueprint $table) {
-            $table->unsignedBigInteger('id_sublinea_investigacion')->nullable()->after('id_escuela');
-            $table->foreign('id_sublinea_investigacion')
-                  ->references('id')->on('sub_linea_investigacion')
-                  ->onDelete('set null');
-        });
+        // Lógica movida a la migración 2025_07_11_130000_create_sub_linea_investigacion_table.php
+        // para asegurar el orden de ejecución correcto.
     }
 
     /**
@@ -24,9 +20,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('proyecto', function (Blueprint $table) {
-            $table->dropForeign(['id_sublinea_investigacion']);
-            $table->dropColumn('id_sublinea_investigacion');
-        });
+        // La lógica de reversión también se ha movido.
     }
 };

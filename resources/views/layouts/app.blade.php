@@ -112,13 +112,13 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="proyectos-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-tabla')">
-                                <i class="fas fa-cogs"></i>
-                                Listado y Consultas
+                            <a href="{{ route('proyectos.listado') }}" class="submenu-item">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                Listado de Proyectos
                             </a>
                             <a href="{{ route('proyectos.create') }}" class="submenu-item">
                                 <i class="fas fa-plus-circle"></i>
-                                Registro y Configuración
+                                Registro Externo de Proyectos
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('equipos-tabla')">
                                 <i class="fas fa-folder-open"></i>
@@ -128,14 +128,7 @@
                                 <i class="fas fa-cogs"></i>
                                 Presupuesto y Recursos
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('proyectos-tabla')">
-                                <i class="fas fa-file-invoice-dollar"></i>
-                                PRUEBA de Proyectos
-                            </a>
-                            <a href="{{ route('proyectos.listado') }}" class="submenu-item">
-                                <i class="fas fa-file-invoice-dollar"></i>
-                                Listado de Proyectos
-                            </a>
+
                         </div>
                     </div>
                 @endif

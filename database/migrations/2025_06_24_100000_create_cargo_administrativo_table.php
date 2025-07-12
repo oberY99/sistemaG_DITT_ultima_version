@@ -6,10 +6,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up()
     {
-        Schema::create('cargo_administrativo', function (Blueprint $table) {
-            $table->increments('id_cargo');
-            $table->string('nombre', 100)->unique();
-        });
+        if (!Schema::hasTable('cargo_administrativo')) {
+            Schema::create('cargo_administrativo', function (Blueprint $table) {
+                $table->increments('id_cargo');
+                $table->string('nombre', 100)->unique();
+            });
+        }
     }
 
     public function down()
