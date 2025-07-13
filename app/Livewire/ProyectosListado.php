@@ -8,7 +8,15 @@ use App\Models\Proyecto;
 
 class ProyectosListado extends Component
 {
+    // Para el modal de eliminación permanente
+    public $showDeletePermanentModal = false;
+    public $proyectoIdEliminarPermanentemente = null;
     use WithPagination;
+    
+    // Lista de eventos que este componente escucha
+    protected $listeners = [
+        'proyecto-guardado' => 'handleProyectoGuardado'
+    ];
 
     public $search = '';
     public $perPage = 10;
@@ -43,18 +51,18 @@ class ProyectosListado extends Component
         try {
             $this->selectedProyecto = Proyecto::with(['escuela', 'estadoProyecto'])
                 ->where('id_proyecto', $proyectoId)
+                ->where('activo', true)
                 ->first();
 
             if (!$this->selectedProyecto) {
                 $this->dispatch('mostrar-alerta', [
                     'tipo' => 'error',
-                    'mensaje' => 'Proyecto no encontrado con ID: ' . $proyectoId
+                    'mensaje' => 'Proyecto no encontrado'
                 ]);
                 return;
             }
 
             $this->showViewModal = true;
-            $this->dispatch('modal-opened');
         } catch (\Exception $e) {
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
@@ -81,36 +89,61 @@ class ProyectosListado extends Component
         $this->dispatch('modal-closed');
     }
 
-    public function editarProyecto($proyectoId)
-    {
-        try {
-            $this->selectedProyecto = Proyecto::with(['escuela', 'estadoProyecto'])
-                ->where('id_proyecto', $proyectoId)
-                ->first();
-
-            if (!$this->selectedProyecto) {
-                $this->dispatch('mostrar-alerta', [
-                    'tipo' => 'error',
-                    'mensaje' => 'Proyecto no encontrado'
-                ]);
-                return;
-            }
-
-            $this->showEditModal = true;
-            $this->dispatch('modal-opened');
-        } catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'error',
-                'mensaje' => 'Error: ' . $e->getMessage()
-            ]);
-        }
-    }
-
     public function cerrarModalEditar()
     {
         $this->showEditModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
+    }
+
+    /**
+     * Muestra el modal de confirmación para la eliminación permanente en cascada.
+     * 
+     * @param int $proyectoId
+     */
+    public function confirmarEliminacionPermanente($proyectoId)
+    {
+        $this->proyectoIdEliminarPermanentemente = $proyectoId;
+        $this->showDeletePermanentModal = true;
+        $this->dispatch('modal-opened');
+    }
+
+    /**
+     * Ejecuta la eliminación física (hard delete) del proyecto y todas sus relaciones.
+     */
+    public function eliminarProyectoPermanentemente()
+    {
+        if (!$this->proyectoIdEliminarPermanentemente) {
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'ID de proyecto no especificado.']);
+            return;
+        }
+
+        try {
+            $proyecto = Proyecto::findOrFail($this->proyectoIdEliminarPermanentemente);
+            
+            // El segundo parámetro `true` indica un hard delete
+            $proyecto->eliminarEnCascada(true);
+
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => '¡Proyecto y todas sus relaciones eliminados permanentemente!'
+            ]);
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'Error: Proyecto no encontrado.']);
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error inesperado al eliminar el proyecto: ' . $e->getMessage()
+            ]);
+            // Opcional: Loggear el error para depuración
+            // \Illuminate\Support\Facades\Log::error('Error en eliminación permanente: ' . $e->getMessage());
+        } finally {
+            // Cierra el modal y resetea las propiedades sin importar el resultado
+            $this->showDeletePermanentModal = false;
+            $this->proyectoIdEliminarPermanentemente = null;
+            $this->resetPage(); // Refresca la lista de proyectos
+        }
     }
 
     public function confirmarEliminar($proyectoId, $titulo = '')
@@ -169,6 +202,54 @@ class ProyectosListado extends Component
         \Illuminate\Support\Facades\Log::info("=== cerrarModalEliminar FIN ===");
     }
 
+    /**
+     * Maneja el evento cuando un proyecto se guarda desde el wizard
+     * Refresca el listado y muestra un mensaje de éxito
+     */
+    public function handleProyectoGuardado()
+    {
+        // Refresca el listado de proyectos
+        $this->resetPage();
+        
+        // Registra la acción en el log
+        \Illuminate\Support\Facades\Log::info("Listado de proyectos actualizado después de guardar un proyecto");
+    }
+
+    /**
+     * Redirige a la edición del proyecto utilizando el wizard
+     * 
+     * @param int $proyectoId ID del proyecto a editar
+     */
+    public function editarProyecto($proyectoId)
+    {
+        // Registrar la acción
+        \Illuminate\Support\Facades\Log::info("Iniciando edición del proyecto ID: {$proyectoId}");
+        
+        try {
+            // Cargar el proyecto con sus relaciones principales
+            $proyecto = \App\Models\Proyecto::with([
+                'integrantes', 
+                'vinculacion.vinculacionOds', 
+                'vinculacion.vinculacionOer.vinculacionOerAer'
+            ])->findOrFail($proyectoId);
+            
+            // Emitir evento para abrir el wizard en modo edición
+            $this->dispatch('solicitarEdicionProyecto', $proyectoId);
+            
+            // Registrar éxito
+            \Illuminate\Support\Facades\Log::info("Wizard abierto para editar proyecto: {$proyecto->titulo}");
+            
+        } catch (\Exception $e) {
+            $mensajeError = 'Error al cargar el proyecto para edición: ' . $e->getMessage();
+            \Illuminate\Support\Facades\Log::error($mensajeError);
+            
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => $mensajeError
+            ]);
+        }
+    }
+    
     public function eliminarProyecto()
     {
         \Illuminate\Support\Facades\Log::info("=== eliminarProyecto INICIO ===");
@@ -190,43 +271,62 @@ class ProyectosListado extends Component
         try {
             $tituloProyecto = $this->selectedProyecto->titulo ?? '';
             $proyectoId = $this->selectedProyecto->id_proyecto;
+            $proyecto = $this->selectedProyecto;
             
-            \Illuminate\Support\Facades\Log::info("Iniciando eliminación del proyecto ID: {$proyectoId}");
-            \Illuminate\Support\Facades\Log::info("Estado ANTES de cerrar modal - showDeleteModal: " . ($this->showDeleteModal ? 'true' : 'false'));
-            \Illuminate\Support\Facades\Log::info("Estado ANTES de cerrar modal - selectedProyecto: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
+            \Illuminate\Support\Facades\Log::info("Iniciando eliminación en cascada del proyecto ID: {$proyectoId}");
             
             // Cerrar el modal inmediatamente
             $this->showDeleteModal = false;
             $this->dispatch('modal-closed');
             
-            \Illuminate\Support\Facades\Log::info("Modal cerrado. Actualizando estado en la base de datos...");
-            
-            // Desactivar el proyecto
-            $actualizados = Proyecto::where('id_proyecto', $proyectoId)->update(['activo' => false]);
-            \Illuminate\Support\Facades\Log::info("Registros actualizados en BD: " . $actualizados);
-            
-            // Mostrar mensaje de éxito
-            $mensajeExito = 'Proyecto eliminado: ' . $tituloProyecto;
-            \Illuminate\Support\Facades\Log::info($mensajeExito);
+            // Mostrar mensaje de proceso
             $this->dispatch('mostrar-alerta', [
-                'tipo' => 'success',
-                'mensaje' => $mensajeExito
+                'tipo' => 'info',
+                'mensaje' => 'Eliminando proyecto y sus relaciones...',
+                'autoCierre' => false
             ]);
+            
+            // Ejecutar eliminación en cascada
+            $resultado = $proyecto->eliminarEnCascada(false); // false = no eliminar físicamente, solo marcar como inactivo
+            
+            // Registrar resultado detallado en log
+            \Illuminate\Support\Facades\Log::info("Resultado de eliminación en cascada:", $resultado);
+            
+            // Verificar si hubo errores
+            if (count($resultado['errores']) > 0) {
+                // Hubo algunos errores, pero posiblemente se eliminó parte
+                $mensajeAdvertencia = 'El proyecto fue eliminado con advertencias. Por favor, contacte al administrador.';
+                \Illuminate\Support\Facades\Log::warning($mensajeAdvertencia);
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'warning',
+                    'mensaje' => $mensajeAdvertencia,
+                    'duracion' => 8000
+                ]);
+            } else {
+                // Eliminación exitosa
+                $mensajeExito = 'Proyecto eliminado: ' . $tituloProyecto;
+                \Illuminate\Support\Facades\Log::info($mensajeExito);
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'success',
+                    'mensaje' => $mensajeExito
+                ]);
+            }
             
             // Limpiar el estado
             $this->selectedProyecto = null;
             
-            \Illuminate\Support\Facades\Log::info("Estado DESPUÉS de limpiar - selectedProyecto: " . ($this->selectedProyecto ? 'no-nulo' : 'null'));
-            \Illuminate\Support\Facades\Log::info("Forzando resetPage...");
-            
             // Forzar un refresco completo del componente
             $this->resetPage();
-            \Illuminate\Support\Facades\Log::info("resetPage() ejecutado");
             \Illuminate\Support\Facades\Log::info("=== eliminarProyecto FIN ===");
         } catch (\Exception $e) {
+            $mensajeError = 'Error al eliminar proyecto: ' . $e->getMessage();
+            \Illuminate\Support\Facades\Log::error($mensajeError);
+            \Illuminate\Support\Facades\Log::error($e->getTraceAsString());
+            
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
-                'mensaje' => 'Error al eliminar: ' . $e->getMessage()
+                'mensaje' => $mensajeError,
+                'duracion' => 8000
             ]);
         }
     }

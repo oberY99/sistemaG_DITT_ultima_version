@@ -822,6 +822,7 @@ $(document).ready(function() {
                                 <label for="integrante_dni">DNI <span class="required">*</span></label>
                                 <div class="input-group dni-input-group">
                                     <input type="text" id="integrante_dni" class="form-control" maxlength="8" pattern="[0-9]{8}" placeholder="12345678">
+                                    <input type="hidden" id="persona_id" name="persona_id">
                                     <div class="input-group-append">
                                         <button class="btn btn-light search-button" type="button" id="buscarDniIntegrante">
                                             <i class="fas fa-search"></i>
@@ -1229,7 +1230,7 @@ agregarIntegrante() {
         correo: correo,
         celular: celular || null,
         vinculo_universidad: vinculo,
-        persona_id: persona_id || null,
+        id_persona: persona_id,  // Cambiado de persona_id a id_persona para coincidir con el backend
         id_temporal: Date.now()
     };
 

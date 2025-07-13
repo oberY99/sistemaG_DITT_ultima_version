@@ -16,7 +16,7 @@ class VinculacionOer extends Model
     public function vinculacion() {
         return $this->belongsTo(Vinculacion::class, 'id_vinculacion', 'id_vinculacion');
     }
-    public function aer() {
+    public function vinculacionOerAer() {
         return $this->hasMany(VinculacionOerAer::class, 'id_vinculacion_oer', 'id_vinculacion_oer');
     }
 }

@@ -131,26 +131,35 @@
                         <td class="text-center">
 
                             <div class="btn-group btn-group-sm" role="group">
-                                <button
-                                type="button"
-                                class="btn btn-outline-primary"
-                                wire:click="verProyecto({{ $proyecto->id_proyecto }})"
-                                title="Ver Detalles">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <button
-                                type="button"
-                                class="btn btn-outline-warning"
-                                wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
-                                title="Editar">
-                                <i class="fas fa-edit"></i></button>
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger"
-                                wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
-                                title="Eliminar">
-                                <i class="fas fa-trash"></i></button>
-                            </div>
+    <button
+        type="button"
+        class="btn btn-outline-primary"
+        wire:click="verProyecto({{ $proyecto->id_proyecto }})"
+        title="Ver Detalles">
+        <i class="fas fa-eye"></i>
+    </button>
+    <button
+        type="button"
+        class="btn btn-outline-warning"
+        wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
+        title="Editar">
+        <i class="fas fa-edit"></i>
+    </button>
+    <button
+        type="button"
+        class="btn btn-outline-danger"
+        wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
+        title="Eliminar (Soft)">
+        <i class="fas fa-trash"></i>
+    </button>
+    <button
+        type="button"
+        class="btn btn-danger"
+        wire:click="confirmarEliminacionPermanente({{ $proyecto->id_proyecto }})"
+        title="Eliminación permanente en cascada">
+        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline">Eliminar definitivo</span>
+    </button>
+</div>
                         </td>
 
                     </tr>
@@ -220,7 +229,32 @@
     @endif
 
     {{-- MODALES --}}
-    @if($showViewModal && $selectedProyecto)
+    {{-- Modal de confirmación para eliminación permanente --}}
+@if($showDeletePermanentModal)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle"></i> Eliminación permanente
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        ¿Estás seguro de que deseas <b>eliminar permanentemente</b> este proyecto y <b>TODAS</b> sus relaciones? <br>
+                        <span class="text-danger">Esta acción no se puede deshacer.</span>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" wire:click="$set('showDeletePermanentModal', false)">Cancelar</button>
+                    <button type="button" class="btn btn-danger" wire:click="eliminarProyectoPermanentemente">Eliminar definitivo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+@if($showViewModal && $selectedProyecto)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">

@@ -10,9 +10,13 @@ class WizardProyecto extends Component
 {
     public $proyecto_id;
     public $mostrarModal = false;
+
+    // Propiedad pública para ser actualizada por el componente padre
+    public $proyectoIdParaEditar = null;
     public $paso = 1;
     public $institucionesColaboradoras = [];
     public $vinculacionExistente = null;
+    public $modoEdicion = false; // Indica si estamos editando un proyecto existente o creando uno nuevo
 
     // Propiedades para Línea y Sublínea de Investigación
     public $lineasInvestigacion = [];
@@ -22,10 +26,21 @@ class WizardProyecto extends Component
 
     protected $listeners = [
         'abrirWizardProyecto' => 'mostrarWizard',
+
         'setOerSeleccionado' => 'setOerSeleccionado',
         'setAersSeleccionados' => 'setAersSeleccionados',
         'setOdsSeleccionados' => 'setOdsSeleccionados'
     ];
+
+    /**
+     * Hook que se ejecuta cuando la propiedad $proyectoIdParaEditar es actualizada desde el padre.
+     */
+    public function updatedProyectoIdParaEditar($value)
+    {
+        if ($value) {
+            $this->mostrarWizardEdicion($value);
+        }
+    }
 
     public function mount()
     {
@@ -33,9 +48,14 @@ class WizardProyecto extends Component
         $this->lineasInvestigacion = \App\Models\LineaInvestigacion::orderBy('nombre')->get();
     }
 
+    /**
+     * Método para abrir el wizard en modo creación
+     * @param int|null $proyecto_id ID opcional de proyecto para cargar vinculación
+     */
     public function mostrarWizard($proyecto_id = null)
     {
         $this->resetearWizard();
+        $this->modoEdicion = false;
 
         // Si tenemos un ID de proyecto, intentamos cargar su vinculación
         if ($proyecto_id) {
@@ -43,6 +63,113 @@ class WizardProyecto extends Component
         }
 
         $this->mostrarModal = true;
+    }
+    
+    /**
+     * Método para abrir el wizard en modo edición
+     * @param int $proyecto_id ID del proyecto a editar
+     */
+    public function mostrarWizardEdicion($proyecto_id)
+    {
+
+        \Illuminate\Support\Facades\Log::info("Abriendo wizard para editar proyecto: {$proyecto_id}");
+        
+        try {
+            // 1. Resetear el estado del wizard para asegurar un inicio limpio
+            $this->resetearWizard();
+            $this->modoEdicion = true;
+            $this->proyecto_id = $proyecto_id;
+            
+            // 2. Cargar el proyecto con todas sus relaciones necesarias de forma eficiente
+            $proyecto = \App\Models\Proyecto::with([
+                'integrantes' => fn($q) => $q->where('activo', true),
+                'vinculacion.vinculacionOds.ods',
+                'vinculacion.vinculacionOer.oer',
+                'vinculacion.vinculacionOer.vinculacionOerAer.aer',
+                'vinculacion.institucionesColaboradoras',
+                'resumenProyecto'
+            ])->findOrFail($proyecto_id);
+            
+            // 3. Mapear los datos del proyecto a las propiedades del componente
+            $this->datosGenerales = [
+                'titulo' => $proyecto->titulo,
+                'nombre_comercial' => $proyecto->nombre_comercial,
+                'descripcion' => $proyecto->descripcion,
+                'resumen_ejecutivo' => $proyecto->resumen_ejecutivo,
+                'fecha_inicio' => $proyecto->fecha_inicio?->format('Y-m-d'),
+                'fecha_fin' => $proyecto->fecha_fin?->format('Y-m-d'),
+                'id_escuela' => $proyecto->id_escuela,
+                'id_tipo_proyecto' => $proyecto->id_tipo_proyecto,
+                'id_estado_proyecto' => $proyecto->id_estado_proyecto,
+                'id_linea_investigacion' => $proyecto->id_linea_investigacion,
+                'id_sublinea_investigacion' => $proyecto->id_sublinea_investigacion,
+                'id_trl' => $proyecto->id_trl,
+                'id_fase' => $proyecto->id_fase,
+                'nro_celular' => $proyecto->nro_celular,
+                'correo' => $proyecto->correo,
+                'presupuesto' => $proyecto->presupuesto,
+                // Asegurarse de que los campos del resumen se inicialicen, incluso si son nulos
+                'problema' => $proyecto->resumenProyecto?->problema,
+                'beneficiario' => $proyecto->resumenProyecto?->beneficiario,
+                'solucion' => $proyecto->resumenProyecto?->solucion_propuesta,
+                'objetivo_general' => $proyecto->resumenProyecto?->objetivo_general,
+                'justificacion' => $proyecto->resumenProyecto?->justificacion,
+            ];
+            
+            if ($proyecto->resumenProyecto) {
+                $this->datosResumen = [
+                    'problema_necesidad' => $proyecto->resumenProyecto->problema_necesidad,
+                    'objetivo_general' => $proyecto->resumenProyecto->objetivo_general,
+                    'objetivos_especificos' => $proyecto->resumenProyecto->objetivos_especificos,
+                    'justificacion_innovacion' => $proyecto->resumenProyecto->justificacion_innovacion,
+                    'resultados_esperados' => $proyecto->resumenProyecto->resultados_esperados,
+                    'impacto_social_ambiental' => $proyecto->resumenProyecto->impacto_social_ambiental,
+                    'sostenibilidad' => $proyecto->resumenProyecto->sostenibilidad,
+                ];
+            }
+
+            $this->integrantes = $proyecto->integrantes->map(fn($i) => [
+                'id_integrante' => $i->id_integrante,
+                'id_persona' => $i->id_persona,
+                'dni' => $i->dni,
+                'nombre' => $i->nombre,
+                'rol' => $i->vinculo,
+                'editando' => false
+            ])->toArray();
+            
+            if ($proyecto->vinculacion) {
+                $this->cargarVinculacionExistente($proyecto_id);
+                $this->institucionesColaboradoras = $proyecto->vinculacion->institucionesColaboradoras->map(fn($ic) => [
+                    'id' => $ic->id,
+                    'tipo' => $ic->tipo,
+                    'nombre' => $ic->nombre_institucion,
+                    'dni_representante' => $ic->dni_representante,
+                    'nombre_representante' => $ic->nombre_representante,
+                    'correo_representante' => $ic->correo_representante,
+                    'cargo_representante' => $ic->cargo_representante
+                ])->toArray();
+            }
+            
+            if ($proyecto->id_linea_investigacion) {
+                $this->selectedLinea = $proyecto->id_linea_investigacion;
+                $this->updatedDatosGeneralesIdLineaInvestigacion($proyecto->id_linea_investigacion);
+                $this->selectedSubLinea = $proyecto->id_sublinea_investigacion;
+            }
+            
+            
+            \Illuminate\Support\Facades\Log::info("Proyecto cargado con éxito para edición: {$proyecto->titulo}");
+            
+            // 4. Mostrar el modal solo si todo lo anterior fue exitoso
+            $this->mostrarModal = true;
+            
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            \Illuminate\Support\Facades\Log::error("Error al cargar proyecto para edición: No se encontró el proyecto {$proyecto_id}");
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'No se encontró el proyecto seleccionado.']);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error al cargar proyecto para edición: " . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error($e->getTraceAsString());
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'Ocurrió un error inesperado al cargar el proyecto.']);
+        }
     }
 
     public function cerrarWizard()
@@ -64,15 +191,41 @@ class WizardProyecto extends Component
             'institucionesColaboradoras',
             'selectedLinea',
             'selectedSubLinea',
+            'modoEdicion',
+            'proyecto_id'
         ]);
         $this->subLineasInvestigacion = [];
         $this->paso = 1;
-        // Resetea aquí todos los campos necesarios a sus valores por defecto
-        // Ejemplo:
-        // $this->datosGenerales = [...];
-        // $this->integrantes = [];
-        // $this->vinculacion = [];
-        // $this->instituciones = [];
+        $this->modoEdicion = false;
+        
+        // Inicializar datos generales con valores por defecto
+        $this->datosGenerales = [
+            'titulo' => '',
+            'nombre_comercial' => '',
+            'descripcion' => '',
+            'resumen_ejecutivo' => '',
+            'problema' => '',
+            'beneficiario' => '',
+            'solucion' => '',
+            'objetivo_general' => '',
+            'justificacion' => '',
+            'fecha_inicio' => date('Y-m-d'),
+            'fecha_fin' => date('Y-m-d', strtotime('+6 months')),
+            'id_escuela' => null,
+            'id_tipo_proyecto' => null,
+            'id_estado_proyecto' => 1, // Por defecto 'En Proceso'
+            'id_linea_investigacion' => null,
+            'id_sublinea_investigacion' => null,
+            'id_trl' => null,
+            'id_fase' => null,
+            'nro_celular' => '',
+            'correo' => ''
+        ];
+        
+        // Otros arrays vacíos
+        $this->integrantes = [];
+        $this->vinculaciones = [];
+        $this->institucionesColaboradoras = [];
     }
 
     // Métodos para el flujo del wizard
@@ -104,7 +257,7 @@ class WizardProyecto extends Component
         'nombre' => '',
         'correo' => '',
         'rol' => '',
-        'id_persona' => null,
+        'id_persona' => '',
     ];
     // Paso 3: Vinculación OER/AER
     public $oersSeleccionados = [];
@@ -730,6 +883,26 @@ public function buscarDni()
             // en lugar de fecha_registro y fecha_actualizacion
 
             // Guardar el proyecto principal
+            // Si estamos en modo edición, usamos updateOrCreate para actualizar el proyecto existente
+            if ($this->modoEdicion && $this->proyecto_id) {
+                $proyecto = \App\Models\Proyecto::findOrFail($this->proyecto_id);
+                foreach ($proyecto->getFillable() as $field) {
+                    if (isset($this->datosGenerales[$field])) {
+                        $proyecto->$field = $this->datosGenerales[$field];
+                    }
+                }
+                
+                // Mantener estos campos
+                $proyecto->id_estado_proyecto = $this->datosGenerales['id_estado_proyecto'] ?? $proyecto->id_estado_proyecto;
+                $proyecto->activo = true;
+                
+                // Logging para debuggear
+                \Illuminate\Support\Facades\Log::debug('Actualizando proyecto existente', [
+                    'id' => $proyecto->id_proyecto,
+                    'titulo' => $proyecto->titulo
+                ]);
+            }
+            
             if (!$proyecto->save()) {
                 throw new \Exception('Error al guardar el proyecto');
             }
@@ -763,7 +936,29 @@ public function buscarDni()
             }
 
             // 2. Guardar integrantes del proyecto
+            if ($this->modoEdicion) {
+                // En modo edición, primero desactivamos todos los integrantes existentes
+                // y luego creamos los nuevos/actualizados
+                \App\Models\Integrante::where('proyecto_id', $proyecto->id_proyecto)
+                    ->where('activo', true)
+                    ->update(['activo' => false]);
+            }
+            
             foreach ($this->integrantes as $integranteData) {
+                // Si estamos en modo edición y el integrante ya tiene un ID, actualizarlo
+                if ($this->modoEdicion && isset($integranteData['id_integrante'])) {
+                    $integrante = \App\Models\Integrante::find($integranteData['id_integrante']);
+                    if ($integrante) {
+                        $integrante->id_persona = $integranteData['id_persona'] ?? null;
+                        $integrante->dni = $integranteData['dni'];
+                        $integrante->nombre = $integranteData['nombre'] ?? 'Sin nombre';
+                        $integrante->vinculo = $integranteData['rol'] ?? 'Investigador';
+                        $integrante->activo = true;
+                        $integrante->save();
+                        continue; // Continuar con el siguiente integrante
+                    }
+                }
+                
                 // Verificar si ya existe el integrante para evitar duplicados
                 $existeIntegrante = \App\Models\Integrante::where('dni', $integranteData['dni'])
                     ->where('proyecto_id', $proyecto->id_proyecto)
@@ -773,6 +968,7 @@ public function buscarDni()
                 if (!$existeIntegrante) {
                     // Crear el integrante con solo los campos definidos en el modelo
                     $integrante = new \App\Models\Integrante([
+                        'id_persona' => $integranteData['id_persona'] ?? null,
                         'proyecto_id' => $proyecto->id_proyecto,
                         'dni' => $integranteData['dni'],
                         'nombre' => $integranteData['nombre'] ?? 'Sin nombre',
@@ -888,15 +1084,24 @@ if (!empty($this->vinculaciones)) {
             // Confirmar la transacción
             DB::commit();
 
-            // Notificar éxito
+            // Notificar éxito con mensaje específico para edición o creación
+            if ($this->modoEdicion) {
+                $mensaje = 'El proyecto se ha actualizado correctamente: ' . $proyecto->titulo;
+            } else {
+                $mensaje = 'El proyecto se ha creado correctamente con código: ' . $proyecto->codigo;
+            }
+            
             $this->dispatch('notificar', [
                 'tipo' => 'success',
                 'titulo' => '¡Éxito!',
-                'mensaje' => 'El proyecto se ha guardado correctamente con código: ' . $proyecto->codigo
+                'mensaje' => $mensaje
             ]);
 
             // Cerrar el modal
             $this->mostrarModal = false;
+            
+            // Emitir evento para actualizar el listado de proyectos
+            $this->dispatch('proyecto-guardado');
 
             // Resetear el wizard
             $this->resetearWizard();

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 
 class Proyecto extends Model
@@ -334,6 +335,7 @@ class Proyecto extends Model
 
     public function agregarIntegranteDesdeStorage($datosIntegrante)
     {
+        // Verificar si el DNI ya existe en este proyecto
         $existe = $this->integrantes()
                       ->where('dni', $datosIntegrante['dni'])
                       ->where('activo', true)
@@ -343,12 +345,19 @@ class Proyecto extends Model
             throw new \Exception('El DNI ' . $datosIntegrante['dni'] . ' ya está registrado en este proyecto');
         }
 
+        // Crear el nuevo integrante con todos los datos necesarios
         $integrante = new Integrante();
         $integrante->proyecto_id = $this->id_proyecto;
         $integrante->dni = $datosIntegrante['dni'];
         $integrante->nombre = $datosIntegrante['nombre'];
-        $integrante->vinculo = $datosIntegrante['vinculo_universidad'] ?? ($datosIntegrante['vinculo'] ?? 'Externo'); // Compatible con wizard y clásico
+        $integrante->vinculo = $datosIntegrante['vinculo_universidad'] ?? ($datosIntegrante['vinculo'] ?? 'Externo');
         $integrante->activo = true;
+        
+        // Asegurarse de que el id_persona se guarde si está presente
+        if (isset($datosIntegrante['id_persona']) && !empty($datosIntegrante['id_persona'])) {
+            $integrante->id_persona = $datosIntegrante['id_persona'];
+        }
+        
         $integrante->save();
 
         return $integrante;
@@ -374,6 +383,250 @@ class Proyecto extends Model
             'total_exitosos' => count($integrantesCreados),
             'total_errores' => count($errores)
         ];
+    }
+
+    /**
+     * Elimina el proyecto y todas sus relaciones en cascada
+     * 
+     * Este método elimina todas las relaciones del proyecto en el siguiente orden:
+     * 1. Integrantes
+     * 2. Vinculaciones (OER, OER-AER, ODS)
+     * 3. Instituciones Colaboradoras
+     * 4. Resumen del Proyecto
+     * 5. El Proyecto mismo
+     * 
+     * @param bool $forzarEliminacionPermanente Si es true, elimina permanentemente los registros
+     * @return array Resultado con información sobre la eliminación
+     */
+    public function eliminarEnCascada($forzarEliminacionPermanente = false)
+    {
+        // Inicializar contadores para el informe
+        $resultado = [
+            'proyecto_id' => $this->id_proyecto,
+            'codigo' => $this->codigo,
+            'titulo' => $this->titulo,
+            'eliminados' => [
+                'integrantes' => 0,
+                'vinculacion_oer_aer' => 0,
+                'vinculacion_oer' => 0,
+                'vinculacion_ods' => 0,
+                'instituciones_colaboradoras' => 0,
+                'vinculacion' => 0,
+                'resumen_proyecto' => 0,
+                'proyecto' => 0
+            ],
+            'errores' => []
+        ];
+        
+        try {
+            // Usar transacción para garantizar integridad de datos
+            DB::beginTransaction();
+            
+            // 1. Eliminar integrantes
+            try {
+                $integrantesCount = $this->integrantes()->count();
+                if ($forzarEliminacionPermanente) {
+                    $resultado['eliminados']['integrantes'] = $this->integrantes()->delete();
+                } else {
+                    $resultado['eliminados']['integrantes'] = $this->integrantes()->update(['activo' => false]);
+                }
+                
+                // Si los números no coinciden, registrar advertencia
+                if ($resultado['eliminados']['integrantes'] != $integrantesCount && $integrantesCount > 0) {
+                    Log::warning("No se eliminaron todos los integrantes del proyecto {$this->id_proyecto}");
+                }
+            } catch (\Exception $e) {
+                $resultado['errores'][] = "Error al eliminar integrantes: {$e->getMessage()}";
+                Log::error("Error al eliminar integrantes del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+            }
+            
+            // 2. Eliminar vinculaciones si existen
+            if ($this->vinculacion) {
+                $vinculacion = $this->vinculacion;
+                
+                // 2.1 Eliminar vinculacion_oer_aer
+                try {
+                    $oerIds = [];
+                    
+                    // Obtener IDs de vinculacion_oer
+                    if ($vinculacion->vinculacionOer) {
+                        foreach ($vinculacion->vinculacionOer as $vinculacionOer) {
+                            $oerIds[] = $vinculacionOer->id_vinculacion_oer;
+                        }
+                    }
+                    
+                    // Eliminar vinculacion_oer_aer relacionados con esos IDs
+                    if (!empty($oerIds)) {
+                        if ($forzarEliminacionPermanente) {
+                            $resultado['eliminados']['vinculacion_oer_aer'] = DB::table('vinculacion_oer_aer')
+                                ->whereIn('id_vinculacion_oer', $oerIds)
+                                ->delete();
+                        } else {
+                            // Si la tabla tiene campo activo
+                            $hasActivoField = DB::getSchemaBuilder()->hasColumn('vinculacion_oer_aer', 'activo');
+                            if ($hasActivoField) {
+                                $resultado['eliminados']['vinculacion_oer_aer'] = DB::table('vinculacion_oer_aer')
+                                    ->whereIn('id_vinculacion_oer', $oerIds)
+                                    ->update(['activo' => false]);
+                            } else {
+                                // Si no tiene campo activo, eliminar
+                                $resultado['eliminados']['vinculacion_oer_aer'] = DB::table('vinculacion_oer_aer')
+                                    ->whereIn('id_vinculacion_oer', $oerIds)
+                                    ->delete();
+                            }
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $resultado['errores'][] = "Error al eliminar vinculacion_oer_aer: {$e->getMessage()}";
+                    Log::error("Error al eliminar vinculacion_oer_aer del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                }
+                
+                // 2.2 Eliminar vinculacion_oer
+                try {
+                    if ($forzarEliminacionPermanente) {
+                        $resultado['eliminados']['vinculacion_oer'] = $vinculacion->vinculacionOer()->delete();
+                    } else {
+                        // Si la tabla tiene campo activo
+                        $hasActivoField = DB::getSchemaBuilder()->hasColumn('vinculacion_oer', 'activo');
+                        if ($hasActivoField) {
+                            $resultado['eliminados']['vinculacion_oer'] = $vinculacion->vinculacionOer()->update(['activo' => false]);
+                        } else {
+                            // Si no tiene campo activo, eliminar
+                            $resultado['eliminados']['vinculacion_oer'] = $vinculacion->vinculacionOer()->delete();
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $resultado['errores'][] = "Error al eliminar vinculacion_oer: {$e->getMessage()}";
+                    Log::error("Error al eliminar vinculacion_oer del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                }
+                
+                // 2.3 Eliminar vinculacion_ods
+                try {
+                    if ($forzarEliminacionPermanente) {
+                        $resultado['eliminados']['vinculacion_ods'] = $vinculacion->vinculacionOds()->delete();
+                    } else {
+                        // Si la tabla tiene campo activo
+                        $hasActivoField = DB::getSchemaBuilder()->hasColumn('vinculacion_ods', 'activo');
+                        if ($hasActivoField) {
+                            $resultado['eliminados']['vinculacion_ods'] = $vinculacion->vinculacionOds()->update(['activo' => false]);
+                        } else {
+                            // Si no tiene campo activo, eliminar
+                            $resultado['eliminados']['vinculacion_ods'] = $vinculacion->vinculacionOds()->delete();
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $resultado['errores'][] = "Error al eliminar vinculacion_ods: {$e->getMessage()}";
+                    Log::error("Error al eliminar vinculacion_ods del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                }
+                
+                // 2.4 Eliminar instituciones colaboradoras
+                try {
+                    if ($forzarEliminacionPermanente) {
+                        $resultado['eliminados']['instituciones_colaboradoras'] = DB::table('institucion_colaboradora')
+                            ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                            ->delete();
+                    } else {
+                        // Si la tabla tiene campo activo
+                        $hasActivoField = DB::getSchemaBuilder()->hasColumn('institucion_colaboradora', 'activo');
+                        if ($hasActivoField) {
+                            $resultado['eliminados']['instituciones_colaboradoras'] = DB::table('institucion_colaboradora')
+                                ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                                ->update(['activo' => false]);
+                        } else {
+                            // Si no tiene campo activo, eliminar
+                            $resultado['eliminados']['instituciones_colaboradoras'] = DB::table('institucion_colaboradora')
+                                ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                                ->delete();
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $resultado['errores'][] = "Error al eliminar instituciones_colaboradoras: {$e->getMessage()}";
+                    Log::error("Error al eliminar instituciones_colaboradoras del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                }
+                
+                // 2.5 Finalmente eliminar la vinculación
+                try {
+                    if ($forzarEliminacionPermanente) {
+                        $resultado['eliminados']['vinculacion'] = DB::table('vinculacion')
+                            ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                            ->delete();
+                    } else {
+                        // Si la tabla tiene campo activo
+                        $hasActivoField = DB::getSchemaBuilder()->hasColumn('vinculacion', 'activo');
+                        if ($hasActivoField) {
+                            $resultado['eliminados']['vinculacion'] = DB::table('vinculacion')
+                                ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                                ->update(['activo' => false]);
+                        } else {
+                            // Si no tiene campo activo, eliminar
+                            $resultado['eliminados']['vinculacion'] = DB::table('vinculacion')
+                                ->where('id_vinculacion', $vinculacion->id_vinculacion)
+                                ->delete();
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $resultado['errores'][] = "Error al eliminar vinculacion: {$e->getMessage()}";
+                    Log::error("Error al eliminar vinculacion del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                }
+            }
+            
+            // 3. Eliminar resumen del proyecto
+            try {
+                if ($forzarEliminacionPermanente) {
+                    $resultado['eliminados']['resumen_proyecto'] = DB::table('resumen_proyecto')
+                        ->where('id_proyecto', $this->id_proyecto)
+                        ->delete();
+                } else {
+                    // Si la tabla tiene campo activo
+                    $hasActivoField = DB::getSchemaBuilder()->hasColumn('resumen_proyecto', 'activo');
+                    if ($hasActivoField) {
+                        $resultado['eliminados']['resumen_proyecto'] = DB::table('resumen_proyecto')
+                            ->where('id_proyecto', $this->id_proyecto)
+                            ->update(['activo' => false]);
+                    } else {
+                        // Si no tiene campo activo, eliminar
+                        $resultado['eliminados']['resumen_proyecto'] = DB::table('resumen_proyecto')
+                            ->where('id_proyecto', $this->id_proyecto)
+                            ->delete();
+                    }
+                }
+            } catch (\Exception $e) {
+                $resultado['errores'][] = "Error al eliminar resumen_proyecto: {$e->getMessage()}";
+                Log::error("Error al eliminar resumen_proyecto del proyecto {$this->id_proyecto}: {$e->getMessage()}");
+            }
+            
+            // 4. Finalmente, eliminar o desactivar el proyecto
+            try {
+                if ($forzarEliminacionPermanente) {
+                    // Para evitar el scope global y poder eliminar
+                    $resultado['eliminados']['proyecto'] = static::withoutGlobalScopes()->where('id_proyecto', $this->id_proyecto)->delete();
+                } else {
+                    $resultado['eliminados']['proyecto'] = static::withoutGlobalScopes()->where('id_proyecto', $this->id_proyecto)->update(['activo' => false]);
+                }
+            } catch (\Exception $e) {
+                $resultado['errores'][] = "Error al eliminar proyecto: {$e->getMessage()}";
+                Log::error("Error al eliminar proyecto {$this->id_proyecto}: {$e->getMessage()}");
+                throw $e; // Re-lanzar para que la transacción falle
+            }
+            
+            // Confirmar transacción si todo salió bien
+            DB::commit();
+            
+            // Loggear resultado exitoso
+            Log::info("Proyecto {$this->id_proyecto} eliminado con éxito", $resultado);
+            
+            return $resultado;
+            
+        } catch (\Exception $e) {
+            // Si hay error, revertir todos los cambios
+            DB::rollBack();
+            
+            $mensaje = "Error durante la eliminación en cascada del proyecto {$this->id_proyecto}: {$e->getMessage()}";
+            Log::error($mensaje);
+            
+            $resultado['errores'][] = $mensaje;
+            return $resultado;
+        }
     }
 
     public static function validarIntegrante($datos)
