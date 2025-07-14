@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Aer;
 
 class VinculacionOerAer extends Model
 {
@@ -15,5 +16,9 @@ class VinculacionOerAer extends Model
 
     public function vinculacionOer() {
         return $this->belongsTo(VinculacionOer::class, 'id_vinculacion_oer', 'id_vinculacion_oer');
+    }
+    
+    public function aer() {
+        return $this->belongsTo(Aer::class, 'id_aer', 'id_aer');
     }
 }

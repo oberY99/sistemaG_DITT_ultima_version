@@ -6,19 +6,20 @@ use Livewire\Component;
 
 class ProyectosManager extends Component
 {
-    public $proyectoIdParaEditar = null;
+    // Escucha el evento que viene DESDE el listado de proyectos (hijo)
+    protected $listeners = ['solicitarEdicionProyecto' => 'prepararEdicion'];
 
-    protected $listeners = ['solicitarEdicionProyecto' => 'handleSolicitarEdicion'];
-
-    public function handleSolicitarEdicion($proyectoId)
+    /**
+     * Recibe la solicitud del hijo y le da una orden directa al otro hijo (el wizard).
+     */
+    public function prepararEdicion($proyectoId)
     {
-        $this->proyectoIdParaEditar = $proyectoId;
+        // Emite un evento que SÓLO el componente 'wizard-proyecto' escuchará.
+        $this->dispatch('abrirWizardEdicion', $proyectoId)->to('wizard-proyecto');
     }
 
     public function render()
     {
-        return view('livewire.proyectos-manager', [
-            'proyectoIdParaEditar' => $this->proyectoIdParaEditar
-        ]);
+        return view('livewire.proyectos-manager');
     }
 }

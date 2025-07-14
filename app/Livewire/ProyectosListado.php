@@ -34,6 +34,18 @@ class ProyectosListado extends Component
     {
         $this->resetPage();
     }
+    
+    /**
+     * Limpia el término de búsqueda y restablece la paginación
+     */
+    public function limpiarBusqueda()
+    {
+        $this->reset('search');
+        $this->resetPage();
+        
+        // Forzar la actualización del DOM
+        $this->dispatch('search-cleared');
+    }
 
     public function sortBy($field)
     {
@@ -78,11 +90,35 @@ class ProyectosListado extends Component
         $this->dispatch('modal-closed');
     }
 
+    public function editarProyecto($proyectoId)
+    {
+        $this->abrirModalEditar($proyectoId);
+        $this->cerrarModalVer(); // Cierra el modal de vista para una transición fluida
+    }
+
     public function abrirModalCrear()
     {
         $this->showCreateModal = true;
         $this->dispatch('modal-opened');
     }
+    public function abrirModalEditar($proyectoId)
+    {
+        \Illuminate\Support\Facades\Log::info("ID del proyecto recibido para edición: " . $proyectoId);
+        try {
+            $this->selectedProyecto = Proyecto::findOrFail($proyectoId);
+            \Illuminate\Support\Facades\Log::info("Proyecto encontrado con ID: " . $this->selectedProyecto->id_proyecto);
+            $this->showEditModal = true;
+            $this->dispatch('modal-opened');
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error al abrir modal de edición: " . $e->getMessage());
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al abrir el modal de edición: ' . $e->getMessage()
+            ]);
+        }
+    }
+    
+    
     public function cerrarModalCrear()
     {
         $this->showCreateModal = false;
@@ -215,41 +251,12 @@ class ProyectosListado extends Component
         \Illuminate\Support\Facades\Log::info("Listado de proyectos actualizado después de guardar un proyecto");
     }
 
-    /**
-     * Redirige a la edición del proyecto utilizando el wizard
-     * 
-     * @param int $proyectoId ID del proyecto a editar
-     */
-    public function editarProyecto($proyectoId)
+    public function solicitarEdicion($proyectoId)
     {
-        // Registrar la acción
-        \Illuminate\Support\Facades\Log::info("Iniciando edición del proyecto ID: {$proyectoId}");
-        
-        try {
-            // Cargar el proyecto con sus relaciones principales
-            $proyecto = \App\Models\Proyecto::with([
-                'integrantes', 
-                'vinculacion.vinculacionOds', 
-                'vinculacion.vinculacionOer.vinculacionOerAer'
-            ])->findOrFail($proyectoId);
-            
-            // Emitir evento para abrir el wizard en modo edición
-            $this->dispatch('solicitarEdicionProyecto', $proyectoId);
-            
-            // Registrar éxito
-            \Illuminate\Support\Facades\Log::info("Wizard abierto para editar proyecto: {$proyecto->titulo}");
-            
-        } catch (\Exception $e) {
-            $mensajeError = 'Error al cargar el proyecto para edición: ' . $e->getMessage();
-            \Illuminate\Support\Facades\Log::error($mensajeError);
-            
-            $this->dispatch('mostrar-alerta', [
-                'tipo' => 'error',
-                'mensaje' => $mensajeError
-            ]);
-        }
+        // Emite un evento hacia arriba, al componente padre (ProyectosManager).
+        $this->dispatch('solicitarEdicionProyecto', $proyectoId);
     }
-    
+
     public function eliminarProyecto()
     {
         \Illuminate\Support\Facades\Log::info("=== eliminarProyecto INICIO ===");
@@ -273,8 +280,7 @@ class ProyectosListado extends Component
             $proyectoId = $this->selectedProyecto->id_proyecto;
             $proyecto = $this->selectedProyecto;
             
-            \Illuminate\Support\Facades\Log::info("Iniciando eliminación en cascada del proyecto ID: {$proyectoId}");
-            
+                
             // Cerrar el modal inmediatamente
             $this->showDeleteModal = false;
             $this->dispatch('modal-closed');

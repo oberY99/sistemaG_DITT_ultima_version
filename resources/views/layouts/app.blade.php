@@ -14,19 +14,23 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Bootstrap 4 solo para paginación y componentes -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Select2 -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     @livewireStyles
     @stack('styles')
 
-    {{-- Alpine.js para interactividad en el frontend --}}
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
+    <!-- jQuery (necesario para Select2) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap 5 JS Bundle con Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @stack('scripts')
 </head>
 <body>
@@ -120,7 +124,7 @@
                                 <i class="fas fa-plus-circle"></i>
                                 Registro Externo de Proyectos
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('equipos-tabla')">
+                            <a href="{{ route('equipos.listado') }}" class="submenu-item">
                                 <i class="fas fa-folder-open"></i>
                                 Equipos y Participantes
                             </a>
@@ -530,232 +534,54 @@
         // 🚀 NAVEGACIÓN HACIA DIFERENTES SECCIONES
         function navegarA(seccion) {
             console.log('Navegando a:', seccion);
-
-            // Simular carga de contenido
+            
+            // Si es una ruta que ya está manejada por Laravel, simplemente navega
+            if (seccion === 'equipos-tabla') {
+                window.location.href = '{{ route("equipos.listado") }}';
+                return;
+            }
+            
+            // Para otras secciones que podrían necesitar carga dinámica
             document.getElementById('main-content').innerHTML = `
                 <div class="loading">
-                    <i class="fas fa-spinner"></i>
+                    <i class="fas fa-spinner fa-spin"></i>
                     <p>Cargando ${seccion}...</p>
                 </div>
             `;
-
-            // 🚀 CARGAR ESPECÍFICO PARA PROYECTOS DE INNOVACIÓN
-            if (seccion === 'proyectos-tabla') {
-                fetch('/proyectos-tabla')
-                    .then(response => {
-                        console.log('Respuesta del servidor para proyectos-tabla:', response.status);
-                        if (!response.ok) {
-                            throw new Error('Error ' + response.status + ': ' + response.statusText);
-                        }
-                        return response.text();
-                    })
-                    .then(html => {
-                        console.log('Componente proyectos-innovacion cargado exitosamente');
-                        document.getElementById('main-content').innerHTML = html;
-                    })
-                    .catch(error => {
-                        console.error('Error cargando proyectos-innovacion:', error);
-                        document.getElementById('main-content').innerHTML = `
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">
-                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar Proyectos de Innovación
-                                    </h3>
-                                </div>
-                                <div class="card-body" style="padding: 40px; text-align: center;">
-                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
-                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar la tabla de Proyectos de Innovación</h4>
-                                        <p style="color: #742a2a; margin-bottom: 20px;">
-                                            <strong>Error:</strong> ${error.message}
-                                            <br><br>
-                                            <strong>Verifica que tengas:</strong>
-                                            <br>
-                                            ✅ La ruta en web.php: <code>/proyectos-innovacion-content</code>
-                                            <br>
-                                            ✅ El componente Livewire: <code>php artisan make:livewire ProyectosInnovacion</code>
-                                            <br>
-                                            ✅ La vista: <code>proyectos-innovacion-page.blade.php</code>
-                                        </p>
-                                        <button class="btn btn-primary" onclick="navegarA('proyectos-innovacion')">
-                                            <i class="fas fa-redo"></i>
-                                            Reintentar Carga
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-            } else if (seccion === 'proyectos-tabla') {
-                // Cargar el componente proyectos-tabla.blade.php
-                fetch('/proyectos-tabla')
-                    .then(response => {
-                        console.log('Respuesta del servidor para proyectos-tabla:', response.status);
-                        if (!response.ok) {
-                            throw new Error('Error ' + response.status + ': ' + response.statusText);
-                        }
-                        return response.text();
-                    })
-                    .then(html => {
-                        console.log('Componente proyectos-tabla.blade.php cargado exitosamente');
-                        document.getElementById('main-content').innerHTML = html;
-                    })
-                    .catch(error => {
-                        console.error('Error cargando proyectos-tabla:', error);
-                        document.getElementById('main-content').innerHTML = `
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">
-                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar proyectos-tabla.blade.php
-                                    </h3>
-                                </div>
-                                <div class="card-body" style="padding: 40px; text-align: center;">
-                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
-                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar proyectos-tabla.blade.php</h4>
-                                        <p style="color: #742a2a; margin-bottom: 20px;">
-                                            <strong>Error:</strong> ${error.message}
-                                            <br><br>
-                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
-                                            <br>
-                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
-                                                Route::get('/proyectos-content', function () { return view('components.proyectos-tabla'); });
-                                            </code>
-                                        </p>
-                                        <button class="btn btn-primary" onclick="navegarA('proyectos-tabla')">
-                                            <i class="fas fa-redo"></i>
-                                            Reintentar Carga
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-            } else if (seccion === 'presupuestos-tabla') {
-                // Cargar el componente presupuestos-tabla.blade.php
-                fetch('/presupuestos-tabla')
-                    .then(response => {
-                        console.log('Respuesta del servidor para presupuestos-tabla:', response.status);
-                        if (!response.ok) {
-                            throw new Error('Error ' + response.status + ': ' + response.statusText);
-                        }
-                        return response.text();
-                    })
-                    .then(html => {
-                        console.log('Componente presupuestos-tabla.blade.php cargado exitosamente');
-                        document.getElementById('main-content').innerHTML = html;
-                    })
-                    .catch(error => {
-                        console.error('Error cargando presupuestos-tabla:', error);
-                        document.getElementById('main-content').innerHTML = `
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">
-                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar presupuestos-tabla.blade.php
-                                    </h3>
-                                </div>
-                                <div class="card-body" style="padding: 40px; text-align: center;">
-                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
-                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar presupuestos-tabla.blade.php</h4>
-                                        <p style="color: #742a2a; margin-bottom: 20px;">
-                                            <strong>Error:</strong> ${error.message}
-                                            <br><br>
-                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
-                                            <br>
-                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
-                                                Route::get('/presupuestos-tabla', function () { $proyectos = \App\Models\Proyecto::all(); return view('components.presupuestos-tabla', compact('proyectos'))->render(); });
-                                            </code>
-                                        </p>
-                                        <button class="btn btn-primary" onclick="navegarA('presupuestos-tabla')">
-                                            <i class="fas fa-redo"></i>
-                                            Reintentar Carga
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-            } else if (seccion === 'equipos-tabla') {
-                // Cargar el componente equipos-tabla.blade.php
-                fetch('/equipos-tabla')
-                    .then(response => {
-                        console.log('Respuesta del servidor para equipos-tabla:', response.status);
-                        if (!response.ok) {
-                            throw new Error('Error ' + response.status + ': ' + response.statusText);
-                        }
-                        return response.text();
-                    })
-                    .then(html => {
-                        console.log('Componente equipos-tabla.blade.php cargado exitosamente');
-                        document.getElementById('main-content').innerHTML = html;
-                    })
-                    .catch(error => {
-                        console.error('Error cargando equipos-tabla:', error);
-                        document.getElementById('main-content').innerHTML = `
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">
-                                        <i class="fas fa-exclamation-triangle" style="color: #e53e3e;"></i>
-                                        Error al cargar equipos-tabla.blade.php
-                                    </h3>
-                                </div>
-                                <div class="card-body" style="padding: 40px; text-align: center;">
-                                    <div style="background: #fed7d7; border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e53e3e; margin-bottom: 20px;"></i>
-                                        <h4 style="color: #742a2a; margin-bottom: 10px;">No se pudo cargar equipos-tabla.blade.php</h4>
-                                        <p style="color: #742a2a; margin-bottom: 20px;">
-                                            <strong>Error:</strong> ${error.message}
-                                            <br><br>
-                                            <strong>Verifica que tengas esta ruta en web.php:</strong>
-                                            <br>
-                                            <code style="background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2d3748;">
-                                                Route::get('/equipos-tabla', function () { $proyectos = \App\Models\Proyecto::with('integrantes')->get(); return view('components.equipos-tabla', compact('proyectos'))->render(); });
-                                            </code>
-                                        </p>
-                                        <button class="btn btn-primary" onclick="navegarA('equipos-tabla')">
-                                            <i class="fas fa-redo"></i>
-                                            Reintentar Carga
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
+            
+            // Manejar otras secciones dinámicas si es necesario
+            if (seccion === 'proyectos-tabla' || seccion === 'presupuestos-tabla') {
+                window.location.href = `/${seccion}`;
             } else {
-                // Para otras secciones, mostrar página temporal
-                setTimeout(() => {
-                    document.getElementById('main-content').innerHTML = `
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">
-                                    <i class="fas fa-cog" style="color: #3182ce;"></i>
-                                    ${seccion.charAt(0).toUpperCase() + seccion.slice(1)}
-                                </h3>
-                            </div>
-                            <div class="card-body" style="padding: 40px; text-align: center;">
-                                <div style="background: linear-gradient(135deg, #edf2f7, #f7fafc); border-radius: 12px; padding: 30px; margin: 20px 0;">
-                                    <i class="fas fa-tools" style="font-size: 48px; color: #3182ce; margin-bottom: 20px;"></i>
-                                    <h4 style="color: #2d3748; margin-bottom: 10px;">Sección en Desarrollo</h4>
-                                    <p style="color: #718096; margin-bottom: 20px;">
-                                        Esta funcionalidad está siendo desarrollada.
-                                        <br>La sección <strong>"${seccion.charAt(0).toUpperCase() + seccion.slice(1)}"</strong> estará disponible próximamente.
-                                    </p>
-                                    <button class="btn btn-primary" onclick="navegarA('proyectos-innovacion')">
-                                        <i class="fas fa-lightbulb"></i>
-                                        Ir a Proyectos de Innovación
-                                    </button>
+                // Para secciones no manejadas, mostrar mensaje
+                document.getElementById('main-content').innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-cog" style="color: #3182ce;"></i>
+                                ${seccion.charAt(0).toUpperCase() + seccion.slice(1)}
+                            </h3>
+                        </div>
+                        <div class="card-body" style="padding: 40px; text-align: center;">
+                            <div style="background: linear-gradient(135deg, #edf2f7, #f7fafc); border-radius: 12px; padding: 30px; margin: 20px 0;">
+                                <i class="fas fa-tools" style="font-size: 48px; color: #3182ce; margin-bottom: 20px;"></i>
+                                <h4 style="color: #2d3748; margin-bottom: 10px;">Sección en Desarrollo</h4>
+                                <p style="color: #718096; margin-bottom: 20px;">
+                                    Esta funcionalidad está siendo desarrollada.
+                                    <br>
+                                    Pronto estará disponible para su uso.
+                                </p>
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando...</span>
                                 </div>
                             </div>
                         </div>
-                    `;
-                }, 1000);
+                    </div>
+                `;
             }
-
-            currentSection = seccion;
+            
+            // Actualizar la URL sin recargar la página
+            history.pushState(null, '', `/${seccion}`);
         }
 
         // Modal functions
@@ -863,6 +689,23 @@
                 `;
             }, 1500);
         }
+    </script>
+    
+    <!-- Cargar los assets compilados con Vite -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Inicializar tooltips de Bootstrap -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar tooltips de Bootstrap
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+            
+            // Hacer que el objeto bootstrap esté disponible globalmente
+            window.bootstrap = bootstrap;
+        });
     </script>
 </body>
 </html>

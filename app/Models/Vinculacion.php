@@ -51,4 +51,9 @@ class Vinculacion extends Model
     {
         return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion');
     }
+    public function institucionesColaboradoras()
+    {
+        // Una vinculación tiene MUCHAS instituciones. La relación correcta es hasMany.
+        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion', 'id_vinculacion');
+    }
 }

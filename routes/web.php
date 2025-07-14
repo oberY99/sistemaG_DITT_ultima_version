@@ -117,7 +117,6 @@ Route::middleware(['auth'])->group(function () {
     })->name('proyectos.semilleros');
 
     // Ruta para equipos de proyectos
-    Route::get('/proyectos/equipos', [EquipoProyectoController::class, 'index'])->name('proyectos.equipos');
 
     // Ruta para reportes
     Route::get('/reportes/analytics', function () {
@@ -365,15 +364,10 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
-    // Contenido de equipos-tabla
+    // Ruta para la gestión de equipos y participantes
     Route::get('/equipos-tabla', function () {
-        try {
-            $proyectos = \App\Models\Proyecto::with('integrantes')->get();
-            return view('components.equipos-tabla', compact('proyectos'))->render();
-        } catch (\Exception $e) {
-            return response()->json(['error' => 'Error al cargar equipos'], 500);
-        }
-    });
+        return view('equipos.listado');
+    })->name('equipos.listado');
 
     // Contenido de presupuestos-tabla
     Route::get('/presupuestos-tabla', function () {

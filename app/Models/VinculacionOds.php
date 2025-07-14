@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Ods;
 
 class VinculacionOds extends Model
 {
@@ -15,5 +16,9 @@ class VinculacionOds extends Model
 
     public function vinculacion() {
         return $this->belongsTo(Vinculacion::class, 'id_vinculacion', 'id_vinculacion');
+    }
+    
+    public function ods() {
+        return $this->belongsTo(Ods::class, 'id_ods', 'id_ods');
     }
 }

@@ -172,10 +172,24 @@ class Proyecto extends Model
     /**
      * Relación con la tabla vinculacion (1 a 1)
      */
+    public function resumenProyecto()
+    {
+        return $this->hasOne(ResumenProyecto::class, 'id_proyecto', 'id_proyecto');
+    }
+
     public function vinculacion()
     {
         return $this->hasOne(Vinculacion::class, 'id_proyecto', 'id_proyecto');
     }
+
+    /**
+     * Relación con Instituciones Colaboradoras (Muchos a Muchos)
+     */
+    // public function institucionesColaboradoras()
+    // {
+    //     // Esta relación es incorrecta según la estructura de la BD. La relación correcta es Proyecto -> Vinculacion -> InstitucionColaboradora
+    //     // return $this->belongsToMany(InstitucionColaboradora::class, 'proyecto_institucion', 'proyecto_id', 'institucion_id');
+    // }
 
     /**
      * Verificar si el proyecto tiene vinculación

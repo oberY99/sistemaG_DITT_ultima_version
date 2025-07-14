@@ -21,7 +21,10 @@
                             placeholder="Buscar por título, código, nombre comercial o descripción..."
                             wire:model.live.debounce.300ms="search">
                         @if($search)
-                            <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda" title="Limpiar búsqueda">
+                            <button class="search-clear-btn" type="button" wire:click.prevent="limpiarBusqueda" title="Limpiar búsqueda" x-data @click="
+                                $wire.set('search', '');
+                                $wire.limpiarBusqueda();
+                            ">
                                 <i class="fas fa-times"></i>
                             </button>
                         @endif
@@ -141,10 +144,14 @@
     <button
         type="button"
         class="btn btn-outline-warning"
-        wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
+        wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})"
         title="Editar">
         <i class="fas fa-edit"></i>
     </button>
+    <!--<button type="button" class="btn-custom btn-primary-custom" wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})">
+        <i class="fas fa-edit me-2"></i>
+        Editar Proyecto
+    </button>-->
     <button
         type="button"
         class="btn btn-outline-danger"
@@ -382,6 +389,15 @@
     {{-- Scripts para el componente --}}
 @script
 <script>
+    // Escuchar el evento de limpieza de búsqueda
+    $wire.on('search-cleared', () => {
+        const searchInput = document.querySelector('input[wire\:model^="search"]');
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+
     $wire.on('mostrar-alerta', (data) => {
         const evento = data[0];
 

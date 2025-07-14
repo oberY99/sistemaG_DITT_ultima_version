@@ -574,7 +574,7 @@
                                          </div>
                                     </div>
                                     @if($errors->has('oerSeleccionado') || $errors->has('aersSeleccionados'))
-                                        <div class="card-footer p-2 bg-danger bg-opacity-10 text-danger">
+                                        <div class="card-footer p-2 bg-danger bg-opacity-10 ">
                                             @if($errors->has('oerSeleccionado'))
                                                 <div>{{ $errors->first('oerSeleccionado') }}</div>
                                             @endif
@@ -619,7 +619,7 @@
                                         </div>
                                     </div>
                                     @if($errors->has('odsSeleccionados'))
-                                        <div class="card-footer p-2 bg-danger bg-opacity-10 text-danger">
+                                        <div class="card-footer p-2 bg-danger bg-opacity-10 ">
                                             {{ $errors->first('odsSeleccionados') }}
                                         </div>
                                     @endif
@@ -755,19 +755,27 @@
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    @foreach($vinc['aers'] as $aer)
-                                                        <span class="badge bg-secondary mb-1 d-inline-block me-1 p-2">
-                                                            <i class="fas fa-crosshairs"></i> {{ $aer->codigo ?? '' }}
-                                                        </span>
-                                                        <div class="small mb-1">{{ $aer->nombre }}</div>
-                                                    @endforeach
+                                                    @if(!empty($vinc['aers']))
+                                                        @foreach($vinc['aers'] as $aer)
+                                                            <span class="badge bg-secondary mb-1 d-inline-block me-1 p-2">
+                                                                <i class="fas fa-crosshairs"></i> {{ $aer->codigo ?? '' }}
+                                                            </span>
+                                                            <div class="small mb-1">{{ $aer->nombre ?? '' }}</div>
+                                                        @endforeach
+                                                    @else
+                                                        <span class="text-muted small">Sin AERs asignados</span>
+                                                    @endif
                                                 </td>
                                                 <td>
-                                                    @foreach($vinc['ods'] as $ods)
-                                                        <span class="badge bg-success rounded-pill mb-1 d-inline-block">
-                                                            <i class="fas fa-globe"></i> {{ $ods->nombre }}
-                                                        </span>
-                                                    @endforeach
+                                                    @if(!empty($vinc['ods']))
+                                                        @foreach($vinc['ods'] as $ods)
+                                                            <span class="badge bg-success rounded-pill mb-1 d-inline-block">
+                                                                <i class="fas fa-globe"></i> {{ $ods->nombre ?? '' }}
+                                                            </span>
+                                                        @endforeach
+                                                    @else
+                                                        <span class="text-muted small">Sin ODS asignados</span>
+                                                    @endif
                                                 </td>
                                                 <td class="text-center">
                                                     <button type="button" wire:click="eliminarVinculacion({{ $idx }})"
@@ -802,9 +810,9 @@
                         </div>
                         <div class="col-md-9">
                             <label>Nombre de la Institución <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @if($errors->has('nuevaInstitucion.nombre')) is-invalid @endif" wire:model.defer="nuevaInstitucion.nombre">
-                            @if($errors->has('nuevaInstitucion.nombre'))
-                                <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.nombre') }}</div>
+                            <input type="text" class="form-control @if($errors->has('nuevaInstitucion.nombre_institucion')) is-invalid @endif" wire:model.defer="nuevaInstitucion.nombre_institucion">
+                            @if($errors->has('nuevaInstitucion.nombre_institucion'))
+                                <div class="invalid-feedback">{{ $errors->first('nuevaInstitucion.nombre_institucion') }}</div>
                             @endif
                         </div>
                     </div>
@@ -861,9 +869,9 @@
                             <tbody>
                                 @foreach($institucionesColaboradoras as $index => $institucion)
                                 <tr>
-                                    <td>{{ $institucion['tipo'] }}</td>
-                                    <td>{{ $institucion['nombre'] }}</td>
-                                    <td>{{ $institucion['nombre_representante'] }}</td>
+                                    <td>{{ $institucion['tipo'] ?? '' }}</td>
+                                    <td>{{ $institucion['nombre_institucion'] ?? '' }}</td>
+                                    <td>{{ $institucion['nombre_representante'] ?? '' }}</td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-danger btn-sm" wire:click="eliminarInstitucion({{ $index }})" title="Eliminar">
                                             <i class="fas fa-trash-alt"></i>
