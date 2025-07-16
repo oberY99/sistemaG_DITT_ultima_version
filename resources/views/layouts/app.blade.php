@@ -534,13 +534,13 @@
         // 🚀 NAVEGACIÓN HACIA DIFERENTES SECCIONES
         function navegarA(seccion) {
             console.log('Navegando a:', seccion);
-            
+
             // Si es una ruta que ya está manejada por Laravel, simplemente navega
             if (seccion === 'equipos-tabla') {
                 window.location.href = '{{ route("equipos.listado") }}';
                 return;
             }
-            
+
             // Para otras secciones que podrían necesitar carga dinámica
             document.getElementById('main-content').innerHTML = `
                 <div class="loading">
@@ -548,7 +548,7 @@
                     <p>Cargando ${seccion}...</p>
                 </div>
             `;
-            
+
             // Manejar otras secciones dinámicas si es necesario
             if (seccion === 'proyectos-tabla' || seccion === 'presupuestos-tabla') {
                 window.location.href = `/${seccion}`;
@@ -579,7 +579,7 @@
                     </div>
                 `;
             }
-            
+
             // Actualizar la URL sin recargar la página
             history.pushState(null, '', `/${seccion}`);
         }
@@ -661,7 +661,7 @@
         // Ejemplo:
         // if (paso === 'proyecto') inicializarDniAsesorWizard();
     </script>
-    @livewireScripts
+
     <script>
         function verProyecto(id) {
             const detalles = `
@@ -690,10 +690,10 @@
             }, 1500);
         }
     </script>
-    
+
     <!-- Cargar los assets compilados con Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
+
     <!-- Inicializar tooltips de Bootstrap -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -702,7 +702,7 @@
             var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
                 return new bootstrap.Tooltip(tooltipTriggerEl);
             });
-            
+
             // Hacer que el objeto bootstrap esté disponible globalmente
             window.bootstrap = bootstrap;
         });

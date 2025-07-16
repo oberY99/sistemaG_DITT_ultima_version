@@ -69,6 +69,7 @@
                             @endif
                         </a>
                     </th>
+                    <th style="width: 250px;">Integrantes</th>
                     <th style="width: 200px;">Nombre Comercial</th>
                     <th style="width: 150px;">Escuela</th>
                     <th style="width: 150px;">
@@ -102,6 +103,13 @@
                                     </div>
                                 @endif
                             </div>
+                        </td>
+                        <td>
+                            @forelse($proyecto->integrantes as $integrante)
+                                <span class="badge bg-secondary mb-1">{{ $integrante->nombre }}</span>
+                            @empty
+                                <span class="text-muted">Sin integrantes</span>
+                            @endforelse
                         </td>
                         <td>
                             @if($proyecto->nombre_comercial)
@@ -200,6 +208,7 @@
             </div>
         </div>
     @endif
+
 
     {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN --}}
     @if($showDeleteModal && $selectedProyecto)

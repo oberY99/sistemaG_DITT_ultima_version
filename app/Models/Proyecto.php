@@ -68,6 +68,11 @@ class Proyecto extends Model
         return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
     }
 
+    public function persona()
+    {
+        return $this->belongsTo(Persona::class, 'id_persona', 'id_persona');
+    }
+
     public function fase()
     {
         return $this->belongsTo(Fase::class, 'id_fase', 'id');
@@ -366,12 +371,12 @@ class Proyecto extends Model
         $integrante->nombre = $datosIntegrante['nombre'];
         $integrante->vinculo = $datosIntegrante['vinculo_universidad'] ?? ($datosIntegrante['vinculo'] ?? 'Externo');
         $integrante->activo = true;
-        
+
         // Asegurarse de que el id_persona se guarde si está presente
         if (isset($datosIntegrante['id_persona']) && !empty($datosIntegrante['id_persona'])) {
             $integrante->id_persona = $datosIntegrante['id_persona'];
         }
-        
+
         $integrante->save();
 
         return $integrante;
@@ -401,14 +406,14 @@ class Proyecto extends Model
 
     /**
      * Elimina el proyecto y todas sus relaciones en cascada
-     * 
+     *
      * Este método elimina todas las relaciones del proyecto en el siguiente orden:
      * 1. Integrantes
      * 2. Vinculaciones (OER, OER-AER, ODS)
      * 3. Instituciones Colaboradoras
      * 4. Resumen del Proyecto
      * 5. El Proyecto mismo
-     * 
+     *
      * @param bool $forzarEliminacionPermanente Si es true, elimina permanentemente los registros
      * @return array Resultado con información sobre la eliminación
      */
@@ -431,11 +436,11 @@ class Proyecto extends Model
             ],
             'errores' => []
         ];
-        
+
         try {
             // Usar transacción para garantizar integridad de datos
             DB::beginTransaction();
-            
+
             // 1. Eliminar integrantes
             try {
                 $integrantesCount = $this->integrantes()->count();
@@ -444,7 +449,7 @@ class Proyecto extends Model
                 } else {
                     $resultado['eliminados']['integrantes'] = $this->integrantes()->update(['activo' => false]);
                 }
-                
+
                 // Si los números no coinciden, registrar advertencia
                 if ($resultado['eliminados']['integrantes'] != $integrantesCount && $integrantesCount > 0) {
                     Log::warning("No se eliminaron todos los integrantes del proyecto {$this->id_proyecto}");
@@ -453,22 +458,22 @@ class Proyecto extends Model
                 $resultado['errores'][] = "Error al eliminar integrantes: {$e->getMessage()}";
                 Log::error("Error al eliminar integrantes del proyecto {$this->id_proyecto}: {$e->getMessage()}");
             }
-            
+
             // 2. Eliminar vinculaciones si existen
             if ($this->vinculacion) {
                 $vinculacion = $this->vinculacion;
-                
+
                 // 2.1 Eliminar vinculacion_oer_aer
                 try {
                     $oerIds = [];
-                    
+
                     // Obtener IDs de vinculacion_oer
                     if ($vinculacion->vinculacionOer) {
                         foreach ($vinculacion->vinculacionOer as $vinculacionOer) {
                             $oerIds[] = $vinculacionOer->id_vinculacion_oer;
                         }
                     }
-                    
+
                     // Eliminar vinculacion_oer_aer relacionados con esos IDs
                     if (!empty($oerIds)) {
                         if ($forzarEliminacionPermanente) {
@@ -494,7 +499,7 @@ class Proyecto extends Model
                     $resultado['errores'][] = "Error al eliminar vinculacion_oer_aer: {$e->getMessage()}";
                     Log::error("Error al eliminar vinculacion_oer_aer del proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 }
-                
+
                 // 2.2 Eliminar vinculacion_oer
                 try {
                     if ($forzarEliminacionPermanente) {
@@ -513,7 +518,7 @@ class Proyecto extends Model
                     $resultado['errores'][] = "Error al eliminar vinculacion_oer: {$e->getMessage()}";
                     Log::error("Error al eliminar vinculacion_oer del proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 }
-                
+
                 // 2.3 Eliminar vinculacion_ods
                 try {
                     if ($forzarEliminacionPermanente) {
@@ -532,7 +537,7 @@ class Proyecto extends Model
                     $resultado['errores'][] = "Error al eliminar vinculacion_ods: {$e->getMessage()}";
                     Log::error("Error al eliminar vinculacion_ods del proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 }
-                
+
                 // 2.4 Eliminar instituciones colaboradoras
                 try {
                     if ($forzarEliminacionPermanente) {
@@ -557,7 +562,7 @@ class Proyecto extends Model
                     $resultado['errores'][] = "Error al eliminar instituciones_colaboradoras: {$e->getMessage()}";
                     Log::error("Error al eliminar instituciones_colaboradoras del proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 }
-                
+
                 // 2.5 Finalmente eliminar la vinculación
                 try {
                     if ($forzarEliminacionPermanente) {
@@ -583,7 +588,7 @@ class Proyecto extends Model
                     Log::error("Error al eliminar vinculacion del proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 }
             }
-            
+
             // 3. Eliminar resumen del proyecto
             try {
                 if ($forzarEliminacionPermanente) {
@@ -608,7 +613,7 @@ class Proyecto extends Model
                 $resultado['errores'][] = "Error al eliminar resumen_proyecto: {$e->getMessage()}";
                 Log::error("Error al eliminar resumen_proyecto del proyecto {$this->id_proyecto}: {$e->getMessage()}");
             }
-            
+
             // 4. Finalmente, eliminar o desactivar el proyecto
             try {
                 if ($forzarEliminacionPermanente) {
@@ -622,22 +627,22 @@ class Proyecto extends Model
                 Log::error("Error al eliminar proyecto {$this->id_proyecto}: {$e->getMessage()}");
                 throw $e; // Re-lanzar para que la transacción falle
             }
-            
+
             // Confirmar transacción si todo salió bien
             DB::commit();
-            
+
             // Loggear resultado exitoso
             Log::info("Proyecto {$this->id_proyecto} eliminado con éxito", $resultado);
-            
+
             return $resultado;
-            
+
         } catch (\Exception $e) {
             // Si hay error, revertir todos los cambios
             DB::rollBack();
-            
+
             $mensaje = "Error durante la eliminación en cascada del proyecto {$this->id_proyecto}: {$e->getMessage()}";
             Log::error($mensaje);
-            
+
             $resultado['errores'][] = $mensaje;
             return $resultado;
         }

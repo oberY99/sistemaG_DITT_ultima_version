@@ -111,7 +111,7 @@ Route::middleware(['auth'])->group(function () {
       Route::get('/proyectos/informes', function () {
         return view('proyectos.informes');
     })->name('proyectos.informes');
-    
+
       Route::get('/proyectos/semilleros', function () {
         return view('proyectos.semilleros');
     })->name('proyectos.semilleros');
@@ -364,6 +364,8 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
+
+
     // Ruta para la gestión de equipos y participantes
     Route::get('/equipos-tabla', function () {
         return view('equipos.listado');
@@ -373,7 +375,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/presupuestos-tabla', function () {
         try {
             $proyectos = \App\Models\Proyecto::all();
-            return view('components.presupuestos-tabla', compact('proyectos'))->render();
+            return view('components.presupuestos-tabla', data: compact('proyectos'))->render();
         } catch (\Exception $e) {
             return response()->json(['error' => 'Error al cargar presupuestos'], 500);
         }
