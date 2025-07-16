@@ -89,7 +89,7 @@
                         <td>
                             <div class="d-flex flex-wrap">
                                 @forelse ($proyecto->integrantes->take(10) as $integrante)
-                                    <span class="badge bg-success mb-1">
+                                    <span class="badge bg-success mb-1" style="font-size: 0.85rem; line-height: 1.0;">
                                         {{ Str::limit($integrante->nombre, 40) }}
                                         @if ($integrante->vinculo)
                                             <small class="text-white-50"> ({{ $integrante->vinculo }})</small>
