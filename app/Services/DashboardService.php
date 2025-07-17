@@ -20,12 +20,19 @@ class DashboardService
      */
     private static function aplicarFiltrosBase($query, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado)
     {
-        // Asegurarse de que la tabla 'proyecto' esté presente para la cláusula whereBetween
-        $query->where(function($q) use ($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado) {
-            if ($fechaInicio && $fechaFin) {
-                // Asumimos que la consulta principal es sobre 'proyecto' o tiene un join claro.
-                // Si la consulta es un join, el nombre de la tabla debe ser explícito.
-                $q->whereBetween('proyecto.created_at', [Carbon::parse($fechaInicio)->startOfDay(), Carbon::parse($fechaFin)->endOfDay()]);
+        $query->where(function ($q) use ($fechaInicio, $fechaFin) {
+            // Blindaje: Solo aplicar el filtro si las fechas son válidas y no son 'Invalid date'.
+            if ($fechaInicio && $fechaFin && $fechaInicio !== 'Invalid date' && $fechaFin !== 'Invalid date') {
+                try {
+                    $fechaInicioParsed = Carbon::parse($fechaInicio)->startOfDay();
+                    $fechaFinParsed = Carbon::parse($fechaFin)->endOfDay();
+                    // Asegurarse de que la columna de fecha esté calificada para evitar ambigüedad en joins
+                    $q->whereBetween('proyecto.fecha_inicio', [$fechaInicioParsed, $fechaFinParsed]);
+                } catch (\Exception $e) {
+                    // Si las fechas son inválidas, no hacer nada y simplemente ignorar el filtro.
+                    // Opcionalmente, registrar el error para diagnóstico futuro.
+                    // Log::warning('Se recibió una fecha inválida para el filtro del dashboard: ' . $e->getMessage());
+                }
             }
         });
 
@@ -102,58 +109,198 @@ class DashboardService
         return $query;
     }
 
-    public static function obtenerProyectosPorEstado($fechaInicio = null, $fechaFin = null, $crossFilterEscuela = null, $crossFilterEstado = null)
+    public static function obtenerProyectosPorEstado($fechaInicio = null, $fechaFin = null, $escuelaId = null, $estadoId = null)
     {
-        $query = Proyecto::join('estado_proyecto', 'proyecto.id_estado_proyecto', '=', 'estado_proyecto.id_estado_proyecto')
-            ->select('estado_proyecto.nombre as estado', DB::raw('count(proyecto.id_proyecto) as total'));
-        
-        $query = self::aplicarFiltrosBase($query, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+        try {
+            $query = DB::table('proyectos as p')
+                ->select('ep.id_estado_proyecto', 'ep.nombre as estado', DB::raw('COUNT(p.id_proyecto) as total'))
+                ->join('estado_proyecto as ep', 'p.id_estado_proyecto', '=', 'ep.id_estado_proyecto')
+                ->where('p.activo', true)
+                ->groupBy('ep.id_estado_proyecto', 'ep.nombre');
 
-        $resultados = $query->groupBy('estado_proyecto.nombre')->get();
-        $labels = $resultados->pluck('estado');
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.fecha_inicio', [$fechaInicio, $fechaFin]);
+            }
 
-        return [
-            'labels' => $labels,
-            'values' => $resultados->pluck('total'),
-            'colors' => self::generarColores($labels->count()),
-        ];
+            if ($escuelaId) {
+                $query->where('p.id_escuela', $escuelaId);
+            }
+
+            if ($estadoId) {
+                $query->where('p.id_estado_proyecto', $estadoId);
+            }
+
+            $resultados = $query->get();
+
+            $labels = $resultados->pluck('estado')->toArray();
+            $values = $resultados->pluck('total')->toArray();
+            $colors = self::generarColores(count($labels));
+
+            return [
+                'labels' => $labels,
+                'values' => $values,
+                'colors' => $colors
+            ];
+        } catch (\Exception $e) {
+            \Log::error('Error en obtenerProyectosPorEstado: ' . $e->getMessage());
+            return [
+                'labels' => [],
+                'values' => [],
+                'colors' => []
+            ];
+        }
     }
 
-    public static function obtenerProyectosPorEscuela($fechaInicio = null, $fechaFin = null, $crossFilterEscuela = null, $crossFilterEstado = null)
+    public static function obtenerProyectosPorEscuela($fechaInicio = null, $fechaFin = null, $escuelaId = null, $estadoId = null)
     {
-        $query = Proyecto::join('escuela', 'proyecto.id_escuela', '=', 'escuela.id_escuela')
-            ->select('escuela.nombre as escuela', DB::raw('count(proyecto.id_proyecto) as total'));
-        
-        $query = self::aplicarFiltrosBase($query, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+        try {
+            $query = DB::table('proyectos as p')
+                ->select('e.id_escuela', 'e.nombre as escuela', DB::raw('COUNT(p.id_proyecto) as total'))
+                ->join('escuelas as e', 'p.id_escuela', '=', 'e.id_escuela')
+                ->where('p.activo', true)
+                ->groupBy('e.id_escuela', 'e.nombre');
 
-        $resultados = $query->groupBy('escuela.nombre')->get();
-        $labels = $resultados->pluck('escuela');
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.fecha_inicio', [$fechaInicio, $fechaFin]);
+            }
 
-        return [
-            'labels' => $labels,
-            'values' => $resultados->pluck('total'),
-            'colors' => self::generarColores($labels->count()),
-        ];
+            if ($escuelaId) {
+                $query->where('p.id_escuela', $escuelaId);
+            }
+
+            if ($estadoId) {
+                $query->where('p.id_estado_proyecto', $estadoId);
+            }
+
+            $resultados = $query->get();
+
+            // Asegurarse de que siempre devolvamos arrays, incluso si están vacíos
+            $labels = $resultados->pluck('escuela')->toArray();
+            $values = $resultados->pluck('total')->toArray();
+            $colors = self::generarColores(count($labels));
+
+            return [
+                'labels' => $labels,
+                'values' => $values,
+                'colors' => $colors
+            ];
+        } catch (\Exception $e) {
+            \Log::error('Error en obtenerProyectosPorEscuela: ' . $e->getMessage());
+            return [
+                'labels' => [],
+                'values' => [],
+                'colors' => []
+            ];
+        }
     }
 
-    public static function obtenerEvolucionProyectosPorMes($fechaInicio = null, $fechaFin = null, $crossFilterEscuela = null, $crossFilterEstado = null)
+    public static function obtenerEvolucionProyectosPorMes($fechaInicio = null, $fechaFin = null, $escuelaId = null, $estadoId = null)
     {
-        $query = Proyecto::select(
-                DB::raw("DATE_FORMAT(proyecto.created_at, '%Y-%m') as mes"), 
-                DB::raw('count(proyecto.id_proyecto) as total')
-            );
+        try {
+            // Si no se especifican fechas, usamos el último año
+            if (!$fechaInicio || !$fechaFin) {
+                $fechaFin = now();
+                $fechaInicio = now()->subYear();
+            }
 
-        $query = self::aplicarFiltrosBase($query, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+            $query = DB::table('proyectos as p')
+                ->select(
+                    DB::raw('YEAR(p.fecha_inicio) as year'),
+                    DB::raw('MONTH(p.fecha_inicio) as month'),
+                    DB::raw('COUNT(*) as total')
+                )
+                ->where('p.activo', true)
+                ->groupBy('year', 'month')
+                ->orderBy('year')
+                ->orderBy('month');
 
-        $resultados = $query->groupBy('mes')->orderBy('mes', 'asc')->get();
-        $labels = $resultados->pluck('mes');
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.fecha_inicio', [$fechaInicio, $fechaFin]);
+            }
 
-        return [
-            'labels' => $labels,
-            'values' => $resultados->pluck('total'),
-            'colors' => self::generarColores($labels->count()),
-        ];
+            if ($escuelaId) {
+                $query->where('p.id_escuela', $escuelaId);
+            }
+
+            if ($estadoId) {
+                $query->where('p.id_estado_proyecto', $estadoId);
+            }
+
+            $resultados = $query->get();
+
+            // Generar etiquetas para todos los meses en el rango
+            $fechaActual = \Carbon\Carbon::parse($fechaInicio);
+            $fechaFinObj = \Carbon\Carbon::parse($fechaFin);
+            $labels = [];
+            $values = [];
+            $colors = [];
+
+            while ($fechaActual <= $fechaFinObj) {
+                $year = $fechaActual->year;
+                $month = $fechaActual->month;
+                $label = $fechaActual->format('M Y');
+                
+                $total = $resultados->where('year', $year)
+                                  ->where('month', $month)
+                                  ->first();
+                
+                $labels[] = $label;
+                $values[] = $total ? (int)$total->total : 0;
+                $colors[] = '#4e73df'; // Mismo color para todos los puntos
+                
+                $fechaActual->addMonth();
+            }
+
+            return [
+                'labels' => $labels,
+                'values' => $values,
+                'colors' => $colors
+            ];
+        } catch (\Exception $e) {
+            \Log::error('Error en obtenerEvolucionProyectosPorMes: ' . $e->getMessage());
+            return [
+                'labels' => [],
+                'values' => [],
+                'colors' => []
+            ];
+        }
     }
+
+    public static function obtenerTopProyectosPorPresupuesto($fechaInicio = null, $fechaFin = null, $limit = 5, $escuelaId = null, $estadoId = null)
+    {
+        try {
+            $query = DB::table('proyectos as p')
+                ->select(
+                    'p.id_proyecto',
+                    'p.nombre',
+                    'p.presupuesto',
+                    'e.nombre as escuela'
+                )
+                ->join('escuelas as e', 'p.id_escuela', '=', 'e.id_escuela')
+                ->where('p.activo', true)
+                ->orderBy('p.presupuesto', 'desc')
+                ->limit($limit);
+
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.fecha_inicio', [$fechaInicio, $fechaFin]);
+            }
+
+            if ($escuelaId) {
+                $query->where('p.id_escuela', $escuelaId);
+            }
+
+            if ($estadoId) {
+                $query->where('p.id_estado_proyecto', $estadoId);
+            }
+
+            return $query->get();
+        } catch (\Exception $e) {
+            \Log::error('Error en obtenerTopProyectosPorPresupuesto: ' . $e->getMessage());
+            return collect();
+        }
+    }
+
+
 
     private static function generarColores($cantidad)
     {
@@ -168,16 +315,5 @@ class DashboardService
             $colores[] = $coloresBase[$i % count($coloresBase)];
         }
         return $colores;
-    }
-
-    public static function obtenerTopProyectosPorPresupuesto($fechaInicio = null, $fechaFin = null, $limit = 5, $crossFilterEscuela = null, $crossFilterEstado = null)
-    {
-        $query = Proyecto::with('escuela')
-            ->orderBy('presupuesto', 'desc')
-            ->limit($limit);
-
-        $query = self::aplicarFiltrosBase($query, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
-
-        return $query->get();
     }
 }

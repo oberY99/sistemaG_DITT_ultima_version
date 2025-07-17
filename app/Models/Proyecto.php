@@ -137,17 +137,7 @@ class Proyecto extends Model
      */
     public function trl()
     {
-        try {
-            if (DB::getSchemaBuilder()->hasTable('trl') &&
-                DB::getSchemaBuilder()->hasColumn('proyecto', 'id_trl')) {
-                return $this->belongsTo(Trl::class, 'id_trl', 'id');
-            }
-        } catch (\Exception $e) {
-            // Si hay error, retornar una relación vacía
-        }
-
-        // Retornar una relación dummy para evitar errores
-        return $this->belongsTo(__CLASS__, 'id', 'id')->whereRaw('1 = 0');
+        return $this->belongsTo(Trl::class, 'id_trl', 'id');
     }
 
     /**

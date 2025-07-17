@@ -18,10 +18,10 @@
             @foreach($proyectos as $proyecto)
                 <tr>
                     <td>{{ $proyecto->titulo }}</td>
-                    <td>{{ $proyecto->escuela->nombre ?? 'N/A' }}</td>
+                    <td>{{ $proyecto->escuela ? $proyecto->escuela->nombre : 'N/A' }}</td>
                     <td>
-                        <span class="badge" style="background-color: {{ $proyecto->estadoProyecto->color ?? '#6c757d' }}; color: white;">
-                            {{ $proyecto->estadoProyecto->nombre ?? 'N/A' }}
+                        <span class="badge" style="background-color: {{ optional($proyecto->estadoProyecto)->color ?? '#6c757d' }}; color: white;">
+                            {{ optional($proyecto->estadoProyecto)->nombre ?? 'N/A' }}
                         </span>
                     </td>
                     <td>{{ $proyecto->fecha_inicio ? $proyecto->fecha_inicio->format('d/m/Y') : 'N/A' }}</td>

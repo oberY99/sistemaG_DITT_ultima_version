@@ -1081,3 +1081,27 @@ body {
         padding: 10px;
     }
 }
+
+/* =====================================================
+   ESTILOS PERSONALIZADOS PARA PESTAÑAS DEL DASHBOARD
+   ===================================================== */
+.nav-pills .nav-link {
+    color: #6c757d; /* Color de texto sutil para los inactivos */
+    background-color: transparent;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+    color: #0d6efd; /* Color primario al pasar el mouse */
+}
+
+.nav-pills .nav-link.active {
+    color: #fff;
+    background-color: #0d6efd; /* Color primario de Bootstrap */
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4); /* Sombra azul sutil */
+    transform: translateY(-2px);
+}

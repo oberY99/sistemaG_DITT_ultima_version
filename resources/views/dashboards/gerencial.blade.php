@@ -163,6 +163,143 @@
     align-items: center;
 }
 
+/* Estilos personalizados para el daterangepicker - Optimizado para UX/UI profesional */
+.daterangepicker {
+    display: flex !important;
+    flex-direction: row !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    border: none !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+    font-family: var(--font-family) !important;
+    background-color: #fff !important;
+}
+
+.daterangepicker:before, .daterangepicker:after {
+    display: none !important;
+}
+
+/* Contenedor de cada calendario */
+.daterangepicker .drp-calendar {
+    max-width: 280px !important;
+    padding: 16px 12px !important;
+    margin: 0 !important;
+    border: none !important;
+}
+
+/* Separador entre calendarios */
+.daterangepicker .drp-calendar.left {
+    border-right: 1px solid #f0f0f0 !important;
+}
+
+/* Estilos para la tabla del calendario */
+.daterangepicker .calendar-table {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+/* Encabezado del mes */
+.daterangepicker .month {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #333 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* Días de la semana */
+.daterangepicker th.week {
+    display: none !important;
+}
+
+.daterangepicker th {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #666 !important;
+    padding: 3px 0 !important;
+}
+
+/* Celdas de días */
+.daterangepicker td {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 13px !important;
+    font-weight: normal !important;
+    border-radius: 50% !important;
+    color: #333 !important;
+}
+
+/* Día actual */
+.daterangepicker td.today {
+    background-color: #f8f9fa !important;
+    font-weight: bold !important;
+}
+
+/* Días en rango */
+.daterangepicker td.in-range {
+    background-color: rgba(22, 163, 74, 0.1) !important;
+    color: #333 !important;
+    border-radius: 0 !important;
+}
+
+/* Día de inicio y fin */
+.daterangepicker td.start-date,
+.daterangepicker td.end-date {
+    background-color: #16a34a !important;
+    color: white !important;
+}
+
+/* Hover en días disponibles */
+.daterangepicker td.available:hover {
+    background-color: #f0fdf4 !important;
+    color: #333 !important;
+}
+
+/* Botones de navegación */
+.daterangepicker .calendar-table .next,
+.daterangepicker .calendar-table .prev {
+    top: 10px !important;
+}
+
+.daterangepicker .calendar-table .next span,
+.daterangepicker .calendar-table .prev span {
+    border-width: 2px !important;
+    border-color: #16a34a !important;
+    transform: scale(0.7) !important;
+}
+
+/* Ocultar sección de botones */
+.daterangepicker .drp-buttons {
+    display: none !important;
+}
+
+/* Estilos para el campo de entrada */
+#daterange-input {
+    cursor: pointer !important;
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    font-weight: 500 !important;
+    color: #333 !important;
+    transition: all 0.2s ease !important;
+}
+
+#daterange-input:hover {
+    border-color: #cbd5e1 !important;
+    background-color: #f8fafc !important;
+}
+
+#daterange-input:active,
+#daterange-input:focus {
+    border-color: #16a34a !important;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2) !important;
+}
+
+#daterange-input span {
+    font-weight: 600 !important;
+}
+
 .search-icon {
     position: absolute;
     left: 1.5rem;
@@ -1186,9 +1323,7 @@ body.modal-open {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="drilldownModalLabel">Detalle de Proyectos</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div id="drilldown-content" class="table-responsive">
@@ -1201,7 +1336,7 @@ body.modal-open {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
@@ -1222,10 +1357,8 @@ body.modal-open {
         </div>
     </div>
 
-    <!-- Tarjetas KPI -->
-    <div class="row mb-4" id="kpi-container">
-        @include('dashboards.partials.kpis', ['kpis' => $kpis])
-    </div>
+    <!-- Tarjetas KPI (Livewire) -->
+    @livewire('gerencial-dashboard')
 
     <!-- Filtros -->
     <div class="card card-dashboard mb-4">
@@ -1234,51 +1367,32 @@ body.modal-open {
         </div>
         <div class="card-body">
             <form id="filtros-form">
-                <div class="row align-items-end">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label for="daterange">Rango de Fechas</label>
-                            <div id="daterange" class="form-control">
-                                <i class="fa fa-calendar"></i>&nbsp;
-                                <span></span> <i class="fa fa-caret-down"></i>
-                            </div>
-                            <input type="hidden" id="fecha_inicio" name="fecha_inicio">
-                            <input type="hidden" id="fecha_fin" name="fecha_fin">
-                        </div>
-                    </div>
+                <div class="row g-3 align-items-center">
+                    <!-- Filtro de Fecha Inicio -->
                     <div class="col-md-3">
-                        <div class="form-group">
-                            <label for="filtro-escuela">Escuela</label>
-                            <select id="filtro-escuela" class="form-control">
-                                <option value="">Todas</option>
-                                @foreach($escuelas as $escuela)
-                                    <option value="{{ $escuela->id_escuela }}">{{ $escuela->nombre }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <label for="fecha_inicio_filtro" class="form-label">Fecha Inicio</label>
+                        <input type="date" id="fecha_inicio_filtro" class="form-control">
                     </div>
+                    <!-- Filtro de Fecha Fin -->
                     <div class="col-md-3">
-                        <div class="form-group">
-                            <label for="filtro-estado">Estado</label>
-                            <select id="filtro-estado" class="form-control">
-                                <option value="">Todos</option>
-                                @foreach($estados as $estado)
-                                    <option value="{{ $estado->id_estado_proyecto }}">{{ $estado->nombre }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <label for="fecha_fin_filtro" class="form-label">Fecha Fin</label>
+                        <input type="date" id="fecha_fin_filtro" class="form-control">
                     </div>
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>&nbsp;</label>
-                            <button type="button" id="reset-filtros" class="btn btn-secondary btn-block">Limpiar</button>
-                        </div>
+                    <!-- Filtro por Facultad -->
+                    <div class="col-md-3">
+                        <label for="facultad_filtro" class="form-label">Facultad</label>
+                        <select id="facultad_filtro" class="form-select">
+                            <option value="all">Todas las Facultades</option>
+                            @foreach($facultades as $facultad)
+                                <option value="{{ $facultad->id_facultad }}">{{ $facultad->nombre }}</option>
+                            @endforeach
+                            <option value="NA">Interdisciplinarios / Externos</option>
+                        </select>
                     </div>
-                    <div class="col-md-2">
-                        <div class="form-group">
-                            <label>&nbsp;</label>
-                            <button type="button" id="exportar-excel" class="btn btn-success btn-block"><i class="fas fa-file-excel mr-1"></i> Exportar</button>
-                        </div>
+                    <!-- Botones -->
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary me-2" id="btn-aplicar-filtros">Aplicar</button>
+                        <button type="button" class="btn btn-secondary" id="btn-limpiar-filtros">Limpiar</button>
                     </div>
                 </div>
             </form>
@@ -1364,17 +1478,44 @@ body.modal-open {
         #drilldown-modal .modal-dialog {
             max-width: 90%; /* Ancho mayor para la tabla */
         }
+
+        /* Estilos para un Date Range Picker más compacto y moderno */
+        .daterangepicker {
+            font-size: 0.85rem; /* Reduce el tamaño de la fuente general */
+            border-radius: 0.5rem; /* Bordes redondeados */
+            border: 1px solid #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #fff;
+            min-width: 530px; /* Ancho mínimo para asegurar la disposición horizontal */
+        }
+        .daterangepicker .drp-calendars {
+            display: flex !important; /* Se usa !important para anular estilos en línea de la librería */
+            flex-wrap: nowrap !important;
+        }
+        .daterangepicker .drp-calendar {
+            flex: 1;
+            max-width: 260px; /* Limita el ancho de cada calendario */
+            padding: 0.5rem;
+        }
+        .daterangepicker .calendar-table th,
+        .daterangepicker .calendar-table td {
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            font-size: 0.8rem;
+        }
+        .daterangepicker .drp-buttons {
+            padding: 0.5rem;
+        }
     </style>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
 <script>
-
-
 document.addEventListener('DOMContentLoaded', function() {
     let charts = {};
     let crossFilters = { escuela: { value: null, label: '' }, estado: { value: null, label: '' } };
@@ -1383,28 +1524,51 @@ document.addEventListener('DOMContentLoaded', function() {
      * Inicializa los componentes de la UI como el Date Range Picker.
      */
     function initUIComponents() {
-        const start = moment('{{ $fechaInicio }}');
-        const end = moment('{{ $fechaFin }}');
+        const defaultStart = moment().subtract(30, 'days');
+        const defaultEnd = moment();
+
+        const start = '{{ $fechaInicio }}' ? moment('{{ $fechaInicio }}', 'YYYY-MM-DD') : defaultStart;
+        const end = '{{ $fechaFin }}' ? moment('{{ $fechaFin }}', 'YYYY-MM-DD') : defaultEnd;
 
         function cb(start, end) {
-            $('#daterange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+            // Formato profesional y elegante para el texto visible
+            $('#daterange-input span').html(start.format('DD MMM') + ' - ' + end.format('DD MMM, YYYY'));
+            // Mantener el formato ISO para los campos ocultos que se envían al servidor
             $('#fecha_inicio').val(start.format('YYYY-MM-DD'));
             $('#fecha_fin').val(end.format('YYYY-MM-DD'));
         }
 
-        $('#daterange').daterangepicker({
+        $('#daterange-input').daterangepicker({
+            locale: {
+                format: 'DD/MM/YYYY',
+                daysOfWeek: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+                monthNames: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                firstDay: 1
+            },
             startDate: start,
             endDate: end,
-            ranges: {
-               'Hoy': [moment(), moment()],
-               'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-               'Últimos 7 Días': [moment().subtract(6, 'days'), moment()],
-               'Últimos 30 Días': [moment().subtract(29, 'days'), moment()],
-               'Este Mes': [moment().startOf('month'), moment().endOf('month')],
-               'Mes Pasado': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-            }
-        }, cb);
+            showDropdowns: false,
+            showWeekNumbers: false,
+            showCustomRangeLabel: false,
+            alwaysShowCalendars: true,
+            autoApply: true,
+            opens: 'left',
+            drops: 'down',
+            parentEl: '#daterange-container',
+            isInvalidDate: function() { return false; },
+            singleDatePicker: false,
+            timePicker: false,
+            timePicker24Hour: false,
+            timePickerIncrement: 1,
+            timePickerSeconds: false,
+            ranges: {},
+            showISOWeekNumbers: false,
+            showDropdowns: false,
+            autoUpdateInput: true,
+            linkedCalendars: false
+        });
 
+        // Llamada inicial para establecer el texto
         cb(start, end);
     }
 
@@ -1412,9 +1576,35 @@ document.addEventListener('DOMContentLoaded', function() {
      * Inicializa los listeners de eventos para los botones y filtros.
      */
     function initEventListeners() {
+        document.getElementById('btn-aplicar-filtros').addEventListener('click', function() {
+            const fechaInicio = document.getElementById('fecha_inicio_filtro').value;
+            const fechaFin = document.getElementById('fecha_fin_filtro').value;
+            const facultadId = document.getElementById('facultad_filtro').value;
+
+            // Emitir evento para el componente Livewire de KPIs
+            Livewire.emit('filtersUpdated', fechaInicio, fechaFin, facultadId);
+
+            // Llamar a la función existente para actualizar los gráficos (si es necesario)
+            // filtrarDatos(); // Descomentar si la lógica de gráficos debe mantenerse separada
+        });
+
+        document.getElementById('btn-limpiar-filtros').addEventListener('click', function() {
+            document.getElementById('fecha_inicio_filtro').value = '';
+            document.getElementById('fecha_fin_filtro').value = '';
+            document.getElementById('facultad_filtro').value = 'all';
+
+            // Emitir evento con valores por defecto para limpiar los filtros en Livewire
+            Livewire.emit('filtersUpdated', null, null, 'all');
+        });
         // Listener para cuando se aplica un nuevo rango de fechas
-        $('#daterange').on('apply.daterangepicker', function(ev, picker) {
+        $('#daterange-input').on('apply.daterangepicker', function(ev, picker) {
+            cb(picker.startDate, picker.endDate);
             filtrarDatos();
+        });
+
+        // Asegurar que el calendario tenga la prioridad visual correcta al mostrarse.
+        $('#daterange-input').on('show.daterangepicker', function () {
+            $('.daterangepicker').css('z-index', 3000);
         });
 
         // Listeners para los filtros de select
@@ -1467,15 +1657,15 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.removeChild(form);
         });
 
+
+
         // Lógica para el Drill-Down
         $('#kpi-container').on('click', '.kpi-clickable', function() {
             const kpiId = $(this).data('kpi');
-            const kpiTitle = $(this).data('kpi-title');
+            const kpiTitle = $(this).find('p').text(); // Obtener el título del KPI
 
+            // Actualizar el título del modal y llamar a la función centralizada
             $('#drilldownModalLabel').text(`Detalle: ${kpiTitle}`);
-            $('#drilldown-modal').modal('show');
-            $('#drilldown-content').html('<div class="text-center p-5"><div class="spinner-border" role="status"><span class="sr-only">Cargando...</span></div></div>');
-
             fetchDrilldownData(kpiId, 1);
         });
 
@@ -1503,97 +1693,243 @@ document.addEventListener('DOMContentLoaded', function() {
         const containerIds = ['proyectosPorEscuelaChart', 'proyectosPorEstadoChart', 'evolucionProyectosChart', 'tabla-proyectos-container', 'top-proyectos-container', 'kpi-container'];
         containerIds.forEach(id => toggleLoading(id, true));
 
+        // Obtenemos directamente los valores de los inputs de fecha
+        const fechaInicio = document.getElementById('fecha_inicio').value;
+        const fechaFin = document.getElementById('fecha_fin').value;
+
         const payload = {
-            fecha_inicio: $('#fecha_inicio').val(),
-            fecha_fin: $('#fecha_fin').val(),
-            filtro_escuela: $('#filtro-escuela').val(),
-            filtro_estado: $('#filtro-estado').val(),
-            cross_filters: crossFilters
+            fecha_inicio: fechaInicio,
+            fecha_fin: fechaFin,
+            filtro_escuela: $('#filtro-escuela').val() || null,
+            filtro_estado: $('#filtro-estado').val() || null,
+            cross_filter_escuela: crossFilters.escuela.value || null,
+            cross_filter_estado: crossFilters.estado.value || null
         };
+
+        console.log('Enviando datos al servidor:', payload);
 
         fetch('{{ route('dashboard.gerencial.filtrar') }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
             body: JSON.stringify(payload)
         })
-        .then(response => {
+        .then(async response => {
+            const data = await response.json();
             if (!response.ok) {
-                return response.json().then(err => { throw new Error(err.message || 'Error en la solicitud'); });
+                throw new Error(data.message || 'Error en la solicitud');
             }
-            return response.json();
+            return data;
         })
         .then(data => {
-            $('#kpi-container').html(data.kpis_html);
-            updateOrCreateChart('proyectosPorEscuelaChart', 'pie', data.graficos.proyectosPorEscuela, 'Proyectos por Escuela', handleChartClick, 'escuela');
-            updateOrCreateChart('proyectosPorEstadoChart', 'doughnut', data.graficos.proyectosPorEstado, 'Distribución por Estado', handleChartClick, 'estado');
-            updateOrCreateChart('evolucionProyectosChart', 'line', data.graficos.evolucionProyectos, 'Evolución de Proyectos');
-            $('#tabla-proyectos-container').html(data.tabla_proyectos_html);
-            $('#top-proyectos-container').html(data.top_proyectos_html);
+            console.log('Datos recibidos del servidor:', data);
+
+            if (data.graficos) {
+                if (data.graficos.proyectosPorEscuela) {
+                    updateOrCreateChart('proyectosPorEscuelaChart', 'pie', data.graficos.proyectosPorEscuela, 'Proyectos por Escuela', handleChartClick, 'escuela');
+                }
+                if (data.graficos.proyectosPorEstado) {
+                    updateOrCreateChart('proyectosPorEstadoChart', 'doughnut', data.graficos.proyectosPorEstado, 'Distribución por Estado', handleChartClick, 'estado');
+                }
+                if (data.graficos.evolucionProyectos) {
+                    updateOrCreateChart('evolucionProyectosChart', 'line', data.graficos.evolucionProyectos, 'Evolución de Proyectos');
+                }
+            }
+
+            if (data.kpis_html) $('#kpi-container').html(data.kpis_html);
+            if (data.tabla_proyectos_html) $('#tabla-proyectos-container').html(data.tabla_proyectos_html);
+            if (data.top_proyectos_html) $('#top-proyectos-container').html(data.top_proyectos_html);
+
+            // Ocultar mensaje de error si existe
+            $('#dashboard-error-alert').hide();
         })
         .catch(error => {
             console.error('Error al filtrar datos:', error);
-            $('#dashboard-error-message').text(error.message || 'No se pudieron cargar los datos del dashboard.');
-            $('#dashboard-error-alert').show();
+            const errorMessage = error.message || 'No se pudieron cargar los datos del dashboard. Por favor, intente nuevamente.';
+
+            // Mostrar mensaje de error en la interfaz
+            const $errorAlert = $('#dashboard-error-alert');
+            $('#dashboard-error-message').html(`<strong>Error:</strong> ${errorMessage}`);
+            $errorAlert.show().addClass('show');
+
+            // Ocultar después de 10 segundos
+            setTimeout(() => {
+                $errorAlert.removeClass('show');
+                setTimeout(() => $errorAlert.hide(), 300);
+            }, 10000);
         })
         .finally(() => {
             containerIds.forEach(id => toggleLoading(id, false));
         });
     }
 
-    /**
-     * Actualiza un gráfico existente o lo crea si no existe.
-     */
-    function updateOrCreateChart(chartId, type, data, label, onClickHandler = null, filterKey = null) {
-        const ctx = document.getElementById(chartId)?.getContext('2d');
-        if (!ctx) return;
+/**
+ * Actualiza un gráfico existente o lo crea si no existe.
+ */
+function updateOrCreateChart(chartId, type, data, label, onClickHandler = null, filterKey = null) {
+        try {
+            // Validar datos de entrada
+            if (!data || !data.labels || !data.values) {
+                console.error(`Datos inválidos para el gráfico ${chartId}:`, data);
+                return;
+            }
 
-        if (charts[chartId]) {
-            charts[chartId].data.labels = data.labels;
-            charts[chartId].data.datasets[0].data = data.values;
-            charts[chartId].data.datasets[0].backgroundColor = data.colors;
-            charts[chartId].update();
-        } else {
-            charts[chartId] = new Chart(ctx, {
+            const canvas = document.getElementById(chartId);
+            if (!canvas) {
+                console.error(`No se encontró el elemento canvas con ID: ${chartId}`);
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.error('No se pudo obtener el contexto 2D del canvas');
+                return;
+            }
+
+            // Función para generar colores por defecto
+            function getDefaultColors(count, type) {
+                const colors = [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b',
+                    '#5a5c69', '#858796', '#5a5c69', '#e74a3b', '#f6c23e'
+                ];
+
+                if (type === 'line') {
+                    return colors[0]; // Un solo color para líneas
+                }
+
+                return colors.slice(0, count);
+            }
+
+            // Configuración base del gráfico
+            const chartConfig = {
                 type: type,
                 data: {
                     labels: data.labels,
                     datasets: [{
                         label: label,
                         data: data.values,
-                        backgroundColor: data.colors,
-                        borderColor: '#fff',
+                        backgroundColor: data.colors || getDefaultColors(data.values.length, type),
+                        borderColor: type === 'line' ? '#4e73df' : '#fff',
                         borderWidth: type === 'line' ? 2 : 1,
                         fill: type === 'line' ? false : true,
-                        tension: 0.1
+                        tension: type === 'line' ? 0.4 : 0.1,
+                        pointRadius: type === 'line' ? 4 : 0,
+                        pointHoverRadius: type === 'line' ? 6 : 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: {
+                        duration: 800,
+                        easing: 'easeInOutQuart'
+                    },
                     plugins: {
                         legend: {
+                            display: type !== 'line',
                             position: type === 'line' ? 'top' : 'right',
+                            labels: {
+                                padding: 15,
+                                boxWidth: 12,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleFont: {
+                                size: 13,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            padding: 12,
+                            cornerRadius: 6,
+                            displayColors: type !== 'line',
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== undefined) {
+                                        label += context.parsed.y;
+                                    } else if (context.parsed !== undefined) {
+                                        label += context.parsed;
+                                    }
+                                    return label;
+                                }
+                            }
                         }
                     },
+                    scales: type === 'line' ? {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                precision: 0,
+                                font: {
+                                    size: 12
+                                },
+                                padding: 10
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 10
+                            }
+                        }
+                    } : {},
                     onClick: onClickHandler ? (event, elements) => {
-                        if (elements.length > 0) {
+                        if (elements && elements.length > 0) {
                             const chart = elements[0].element.$context.chart;
                             const index = elements[0].index;
                             const label = chart.data.labels[index];
                             const value = chart.data.datasets[0].data[index];
                             onClickHandler(filterKey, label, value);
                         }
-                    } : null
+                    } : null,
+                    onHover: (event, chartElement) => {
+                        if (event.native) {
+                            event.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                        }
+                    }
                 }
-            });
+            };
+
+            // Actualizar o crear el gráfico
+            const chart = Chart.getChart(canvas);
+            if (chart) {
+                chart.destroy();
+            }
+            new Chart(ctx, chartConfig);
+        } catch (error) {
+            console.error('Error al actualizar o crear el gráfico:', error);
         }
     }
 
     /**
-     * Maneja los clics en los gráficos para aplicar filtros cruzados.
+     * Maneja el clic en un gráfico.
      */
     function handleChartClick(filterKey, label, value) {
         if (crossFilters[filterKey].value === label) {
@@ -1634,16 +1970,44 @@ document.addEventListener('DOMContentLoaded', function() {
         filtrarDatos();
     }
 
-    function fetchDrilldownData(kpiId, page) {
-        document.getElementById('drilldown-modal').dataset.kpiId = kpiId;
+    function fetchDrilldownData(kpiId, page = 1) {
+        const modalElement = document.getElementById('drilldown-modal');
+        const contentDiv = $('#drilldown-content');
+
+        // 1. Obtener o crear la instancia del modal usando el método oficial de B5.
+        const drilldownModal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+        // 2. Configurar el contenido de carga y mostrar el modal.
+        modalElement.dataset.kpiId = kpiId;
+        contentDiv.html('<div class="d-flex justify-content-center align-items-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div><strong class="ms-3">Cargando detalles...</strong></div>');
+        drilldownModal.show();
+
+        // 3. Configurar el listener de limpieza. Se usa .one() para que se ejecute una sola vez por cada apertura.
+        $(modalElement).one('hidden.bs.modal', function () {
+            // El método .dispose() es la forma correcta y oficial de B5 para limpiar un modal.
+            // Elimina el backdrop, los eventos y restaura el scroll del body automáticamente.
+            const modalInstance = bootstrap.Modal.getInstance(this);
+            if (modalInstance) {
+                modalInstance.dispose();
+            }
+        });
+
+        // --- VALIDACIÓN DE FECHAS --- //
+        const fechaInicioRaw = $('#fecha_inicio').val();
+        const fechaFinRaw = $('#fecha_fin').val();
+
+        const fechaInicioMoment = moment(fechaInicioRaw, 'YYYY-MM-DD');
+        const fechaFinMoment = moment(fechaFinRaw, 'YYYY-MM-DD');
 
         const payload = {
             kpi_id: kpiId,
-            fecha_inicio: $('#fecha_inicio').val(),
-            fecha_fin: $('#fecha_fin').val(),
+            // Si la fecha es válida, la enviamos en el formato correcto. Si no, enviamos null.
+            fecha_inicio: fechaInicioMoment.isValid() ? fechaInicioMoment.format('YYYY-MM-DD') : null,
+            fecha_fin: fechaFinMoment.isValid() ? fechaFinMoment.format('YYYY-MM-DD') : null,
             cross_filters: crossFilters
         };
 
+        // 2. Realizar la petición fetch
         fetch(`{{ route('dashboard.gerencial.drilldown') }}?page=${page}`, {
             method: 'POST',
             headers: {
@@ -1652,13 +2016,35 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             body: JSON.stringify(payload)
         })
-        .then(response => response.ok ? response.text() : Promise.reject('Error al cargar detalle'))
+        .then(response => {
+            if (!response.ok) {
+                // Si la respuesta no es OK, lanzamos un error para ser capturado por .catch
+                return response.json().then(err => {
+                    // Si el backend nos da un JSON con el error, lo mostramos.
+                    console.error('Error en drill-down (backend):', err);
+                    throw new Error(`Error ${response.status}: ${err.message || response.statusText}`);
+                }).catch(() => {
+                    // Si no hay JSON, lanzamos el error genérico.
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                });
+            }
+            return response.text();
+        })
         .then(html => {
-            $('#drilldown-content').html(html);
+            // 3. Si la petición es exitosa, reemplazamos el spinner con el contenido
+            contentDiv.html(html);
         })
         .catch(error => {
-            console.error('Error en drill-down:', error);
-            $('#drilldown-content').html('<div class="alert alert-danger">Error al cargar los datos.</div>');
+            // 4. Si hay un error, mostramos un mensaje claro en el modal
+            console.error('Error en drill-down (catch):', error);
+            const errorHtml = `
+                <div class="alert alert-danger m-4">
+                    <h5 class="alert-heading">&#128680; Error al Cargar los Datos</h5>
+                    <p>No se pudo obtener el detalle para este KPI. Por favor, intente de nuevo más tarde.</p>
+                    <hr>
+                    <p class="mb-0">Si el problema persiste, contacte a soporte.</p>
+                </div>`;
+            contentDiv.html(errorHtml);
         });
     }
 
@@ -1668,4 +2054,4 @@ document.addEventListener('DOMContentLoaded', function() {
     filtrarDatos(); // Carga inicial de datos
 });
 </script>
-@endsection
+@endpush

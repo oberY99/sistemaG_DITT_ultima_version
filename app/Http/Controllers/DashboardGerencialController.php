@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Proyecto;
 use App\Models\Escuela;
 use App\Models\EstadoProyecto;
+use App\Models\Facultad;
 use Carbon\Carbon;
 
 class DashboardGerencialController extends Controller
@@ -35,6 +36,7 @@ class DashboardGerencialController extends Controller
         // Obtener filtros disponibles para la interactividad
         $escuelas = Escuela::orderBy('nombre')->get();
         $estados = EstadoProyecto::orderBy('nombre')->get();
+        $facultades = Facultad::orderBy('nombre')->get();
         
         return view('dashboards.gerencial', compact(
             'kpis', 
@@ -45,6 +47,7 @@ class DashboardGerencialController extends Controller
             'proyectos',
             'escuelas',
             'estados',
+            'facultades',
             'fechaInicio',
             'fechaFin'
         ));
@@ -55,34 +58,59 @@ class DashboardGerencialController extends Controller
      */
     public function filtrarDatos(Request $request)
     {
-        $fechaInicio = $request->input('fecha_inicio');
-        $fechaFin = $request->input('fecha_fin');
-        $crossFilterEscuela = $request->input('cross_filter_escuela');
-        $crossFilterEstado = $request->input('cross_filter_estado');
+        try {
+            $fechaInicio = $request->input('fecha_inicio');
+            $fechaFin = $request->input('fecha_fin');
+            $crossFilterEscuela = $request->input('cross_filter_escuela');
+            $crossFilterEstado = $request->input('cross_filter_estado');
 
-        // Pasar todos los filtros, incluyendo los de cross-filtering, al servicio
-        $kpis = DashboardService::obtenerKPIs($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
-        $proyectosPorEstado = DashboardService::obtenerProyectosPorEstado($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
-        $proyectosPorEscuela = DashboardService::obtenerProyectosPorEscuela($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
-        $evolucionProyectos = DashboardService::obtenerEvolucionProyectosPorMes($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
-        $topProyectos = DashboardService::obtenerTopProyectosPorPresupuesto($fechaInicio, $fechaFin, 5, $crossFilterEscuela, $crossFilterEstado);
-        
-        $proyectos = $this->obtenerProyectosFiltrados($request);
+            // Debug: Registrar los parámetros recibidos
+            \Log::info('Parámetros recibidos en filtrarDatos:', [
+                'fecha_inicio' => $fechaInicio,
+                'fecha_fin' => $fechaFin,
+                'cross_filter_escuela' => $crossFilterEscuela,
+                'cross_filter_estado' => $crossFilterEstado
+            ]);
 
-        $kpisHtml = view('dashboards.partials.kpis', compact('kpis'))->render();
-        $topProyectosHtml = view('dashboards.partials.top-proyectos', ['topProyectos' => $topProyectos])->render();
-        $tablaProyectosHtml = view('dashboards.partials.tabla-proyectos', compact('proyectos'))->render();
+            // Pasar todos los filtros, incluyendo los de cross-filtering, al servicio
+            $kpis = DashboardService::obtenerKPIs($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+            $proyectosPorEstado = DashboardService::obtenerProyectosPorEstado($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+            $proyectosPorEscuela = DashboardService::obtenerProyectosPorEscuela($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+            $evolucionProyectos = DashboardService::obtenerEvolucionProyectosPorMes($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+            $topProyectos = DashboardService::obtenerTopProyectosPorPresupuesto($fechaInicio, $fechaFin, 5, $crossFilterEscuela, $crossFilterEstado);
+            
+            // Obtener proyectos filtrados
+            $proyectos = $this->obtenerProyectosFiltrados($request);
 
-        return response()->json([
-            'kpis_html' => $kpisHtml,
-            'top_proyectos_html' => $topProyectosHtml,
-            'tabla_proyectos_html' => $tablaProyectosHtml,
-            'graficos' => [
-                'proyectosPorEstado' => $proyectosPorEstado,
-                'proyectosPorEscuela' => $proyectosPorEscuela,
-                'evolucionProyectos' => $evolucionProyectos,
-            ],
-        ]);
+            // Renderizar vistas parciales
+            $kpisHtml = view('dashboards.partials.kpis', compact('kpis'))->render();
+            $topProyectosHtml = view('dashboards.partials.top-proyectos', ['topProyectos' => $topProyectos])->render();
+            $tablaProyectosHtml = view('dashboards.partials.tabla-proyectos', compact('proyectos'))->render();
+
+            // Debug: Verificar estructura de datos antes de enviar
+            $responseData = [
+                'kpis_html' => $kpisHtml,
+                'top_proyectos_html' => $topProyectosHtml,
+                'tabla_proyectos_html' => $tablaProyectosHtml,
+                'graficos' => [
+                    'proyectosPorEstado' => $proyectosPorEstado,
+                    'proyectosPorEscuela' => $proyectosPorEscuela,
+                    'evolucionProyectos' => $evolucionProyectos,
+                ],
+            ];
+
+            \Log::info('Estructura de respuesta:', $responseData);
+
+            return response()->json($responseData);
+
+        } catch (\Exception $e) {
+            \Log::error('Error en filtrarDatos: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            return response()->json([
+                'error' => 'Error al procesar la solicitud',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -95,14 +123,20 @@ class DashboardGerencialController extends Controller
         $fechaFin = $request->input('fecha_fin');
         $crossFilters = $request->input('cross_filters', []);
 
-        $crossFilterEscuela = $crossFilters['escuela']['value'] ?? null;
-        $crossFilterEstado = $crossFilters['estado']['value'] ?? null;
+        // Usamos data_get para un acceso seguro y limpio a los filtros anidados.
+        $crossFilterEscuela = data_get($crossFilters, 'escuela.value');
+        $crossFilterEstado = data_get($crossFilters, 'estado.value');
 
-        $proyectosQuery = DashboardService::obtenerDetalleKpi($kpiId, $fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
+        $proyectosQuery = \App\Services\DashboardService::obtenerDetalleKpi(
+            $kpiId, 
+            $fechaInicio, 
+            $fechaFin, 
+            $crossFilterEscuela, 
+            $crossFilterEstado
+        );
 
         $proyectos = $proyectosQuery->with(['escuela', 'estadoProyecto'])->paginate(10);
 
-        // Devolvemos una vista parcial con la tabla
         return view('dashboards.partials.drilldown-tabla', compact('proyectos'));
     }
 
