@@ -525,8 +525,23 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/dashboard-vinculacion/{proyecto_id}', [VinculacionController::class, 'update'])->name('dashboard.vinculacion.update');
 
     // ===============================
+    // RUTAS DE REPORTES PERSONALIZADOS
+    // ===============================
+    Route::get('/reportes/personalizado', [\App\Http\Controllers\ReporteController::class, 'builder'])->name('reportes.builder');
+    Route::post('/reportes/exportar-excel', [\App\Http\Controllers\ReporteController::class, 'exportarExcel'])->name('reportes.exportarExcel');
+    
+    // ===============================
+    // RUTAS DEL DASHBOARD GERENCIAL
+    // ===============================
+    Route::get('/dashboard/gerencial', [\App\Http\Controllers\DashboardGerencialController::class, 'index'])->name('dashboard.gerencial');
+    Route::post('/dashboard/gerencial/filtrar', [\App\Http\Controllers\DashboardGerencialController::class, 'filtrarDatos'])->name('dashboard.gerencial.filtrar');
+    Route::post('/dashboard/gerencial/drilldown', [\App\Http\Controllers\DashboardGerencialController::class, 'getDrilldownData'])->name('dashboard.gerencial.drilldown');
+        Route::post('/dashboard/gerencial/exportar-excel', [\App\Http\Controllers\DashboardGerencialController::class, 'exportarExcel'])->name('dashboard.gerencial.exportarExcel');
+
+    // ===============================
     // RUTAS DE PRUEBA - MEJORADAS
     // ===============================
+
 
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 

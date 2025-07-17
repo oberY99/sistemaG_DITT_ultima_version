@@ -1,0 +1,637 @@
+<?php
+
+namespace App\Livewire;
+
+use Livewire\Component;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use App\Services\ReporteTablaMapper;
+use App\Models\Reporte;
+use App\Exports\ReporteExport;
+use Maatwebsite\Excel\Facades\Excel;
+
+class ReporteBuilder extends Component
+{
+    // Propiedades para la selección básica del modelo y columnas
+    public $modeloSeleccionado = '';
+    public $columnasDisponibles = [];
+    public $columnasSeleccionadas = [];
+    public $modelosDisponibles = [];
+    public $resultados = [];
+    public $totalRegistros = 0;
+
+    // Propiedades para relaciones
+    public $relacionesDisponibles = [];
+    public $relacionesSeleccionadas = [];
+    public $columnasRelacion = [];
+
+    // Propiedades para filtros
+    public $filtros = [];
+    public $operadoresDisponibles = [
+        '=' => 'Igual a',
+        '!=' => 'Diferente de',
+        '>' => 'Mayor que',
+        '>=' => 'Mayor o igual que',
+        '<' => 'Menor que',
+        '<=' => 'Menor o igual que',
+        'LIKE' => 'Contiene',
+        'NOT LIKE' => 'No contiene',
+        'IS NULL' => 'Está vacío',
+        'IS NOT NULL' => 'No está vacío',
+        'IN' => 'Está en lista',
+    ];
+
+    // Propiedades para guardado de reportes
+    public $tituloReporte = '';
+    public $descripcionReporte = '';
+    public $esPublico = false;
+    public $reporteId = null;
+    public $reportesGuardados = [];
+
+    // Propiedades para paginación
+    public $paginaActual = 1;
+    public $porPagina = 10;
+
+    // Propiedades para ordenamiento
+    public $ordenarPor = null;
+    public $ordenDireccion = 'asc';
+
+    // Propiedad para visualización
+    public $mostrarFormGuardar = false;
+    public $cargandoReporte = false;
+    public $mensajeExito = '';
+    public $errorMensaje = '';
+
+    /**
+     * Se ejecuta cuando el componente se inicializa.
+     * @param int|null $reporteId ID del reporte a cargar si existe
+     */
+    public function mount($reporteId = null)
+    {
+        // Inicializar el mapper de tablas que contiene la lógica de mapeo
+        $mapper = new ReporteTablaMapper();
+        $this->modelosDisponibles = $mapper->getModelosDisponibles();
+
+        // Si se proporciona un ID de reporte, intentamos cargarlo
+        if ($reporteId) {
+            $this->cargarReporteGuardado($reporteId);
+        } else {
+            // Inicializar con un filtro vacío por defecto
+            $this->agregarFiltro();
+        }
+
+        // Cargar los reportes guardados que pueden ser accedidos por el usuario
+        $this->cargarReportesGuardados();
+    }
+
+    /**
+     * Carga los reportes guardados accesibles para el usuario actual
+     */
+    public function cargarReportesGuardados()
+    {
+        // Obtener reportes propios y públicos
+        $this->reportesGuardados = ReporteTablaMapper::obtenerReportesGuardados(Auth::id())
+            ->toArray();
+    }
+
+    /**
+     * Carga un reporte guardado por su ID
+     * @param int $id ID del reporte a cargar
+     */
+    public function cargarReporteGuardado($id)
+    {
+        try {
+            // Verificar si el reporte existe y si el usuario tiene acceso
+            $reporte = Reporte::findOrFail($id);
+
+            // Verificar si el usuario tiene acceso a este reporte
+            if (!$reporte->es_publico && $reporte->usuario_id != Auth::id()) {
+                throw new \Exception('No tiene acceso a este reporte.');
+            }
+
+            // Cargar la configuración del reporte
+            $this->reporteId = $reporte->id;
+            $this->tituloReporte = $reporte->titulo;
+            $this->descripcionReporte = $reporte->descripcion;
+            $this->esPublico = (bool)$reporte->es_publico;
+            $this->modeloSeleccionado = $reporte->modelo;
+            // Los casts del modelo se encargan de la conversión automática
+            $this->filtros = $reporte->filtros ?: [];
+            $this->ordenarPor = $reporte->orden_columna ?? null;
+            $this->ordenDireccion = $reporte->orden_direccion ?? 'asc';
+
+            // Si no hay filtros, agregar uno vacío por defecto
+            if (empty($this->filtros)) {
+                $this->agregarFiltro();
+            }
+
+            // Cargar columnas y relaciones disponibles
+            $this->cargarColumnasYRelaciones();
+
+            // Cargar las columnas y relaciones seleccionadas
+            // Los casts del modelo se encargan de la conversión automática
+            $this->columnasSeleccionadas = $reporte->columnas ?: [];
+
+            // Extraer relaciones de las columnas seleccionadas
+            $this->relacionesSeleccionadas = [];
+            foreach ($this->columnasSeleccionadas as $columna) {
+                if (strpos($columna, '.') !== false) {
+                    $relacion = explode('.', $columna)[0];
+                    if (!in_array($relacion, $this->relacionesSeleccionadas)) {
+                        $this->relacionesSeleccionadas[] = $relacion;
+                    }
+                }
+            }
+
+            // Cargar columnas de relaciones
+            if (!empty($this->relacionesSeleccionadas)) {
+                $this->updatedRelacionesSeleccionadas($this->relacionesSeleccionadas);
+            }
+
+            // Generar el reporte
+            $this->generarReporte();
+
+            // Notificar al usuario que el reporte se cargó correctamente
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Reporte cargado correctamente.'
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al cargar el reporte: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Se ejecuta automáticamente cuando la propiedad $modeloSeleccionado cambia.
+     */
+    public function updatedModeloSeleccionado($value)
+    {
+        $this->resetearSelecciones();
+
+        if ($value) {
+            $this->cargarColumnasYRelaciones();
+
+            // --- Lógica de Reporte Experto ---
+            $modeloInfo = ReporteTablaMapper::obtenerModelo($value);
+
+            if ($modeloInfo && !empty($modeloInfo['es_reporte_experto'])) {
+                // Si es un reporte experto, cargamos sus columnas predefinidas
+                $this->columnasSeleccionadas = array_keys($modeloInfo['columnas_predeterminadas']);
+                
+                // Generamos el reporte automáticamente para una experiencia fluida
+                $this->generarReporte();
+            }
+        } else {
+            $this->resetearSelecciones();
+        }
+    }
+
+    /**
+     * Carga las columnas y relaciones disponibles para el modelo seleccionado
+     */
+    protected function cargarColumnasYRelaciones()
+    {
+        try {
+            // Cargar columnas disponibles y relaciones usando métodos estáticos
+            $this->columnasDisponibles = ReporteTablaMapper::getColumnasDisponibles($this->modeloSeleccionado);
+            $this->relacionesDisponibles = ReporteTablaMapper::getRelacionesDisponibles($this->modeloSeleccionado);
+
+            // Limpiar selecciones previas si no estamos cargando un reporte guardado
+            if (!$this->reporteId) {
+                $this->columnasSeleccionadas = [];
+                $this->relacionesSeleccionadas = [];
+                $this->columnasRelacion = [];
+            }
+
+            // Reiniciar resultados si no estamos cargando un reporte guardado
+            if (!$this->reporteId) {
+                $this->resultados = [];
+            }
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al cargar columnas y relaciones: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Resetea todas las selecciones y resultados
+     */
+    protected function resetearSelecciones()
+    {
+        $this->columnasDisponibles = [];
+        $this->columnasSeleccionadas = [];
+        $this->relacionesDisponibles = [];
+        $this->relacionesSeleccionadas = [];
+        $this->columnasRelacion = [];
+        $this->resultados = [];
+        $this->totalRegistros = 0;
+        $this->filtros = [['campo' => '', 'operador' => '=', 'valor' => '']];
+        $this->ordenarPor = null;
+        $this->ordenDireccion = 'asc';
+    }
+
+    /**
+     * Evento que se dispara al cambiar una relación seleccionada
+     */
+    public function updatedRelacionesSeleccionadas($value)
+    {
+        if (!empty($this->relacionesSeleccionadas)) {
+            // Obtener columnas para cada relación seleccionada usando método estático
+            foreach ($this->relacionesSeleccionadas as $relacion) {
+                $columnas = ReporteTablaMapper::getColumnasRelacion($this->modeloSeleccionado, $relacion);
+                $this->columnasRelacion[$relacion] = $columnas;
+            }
+        } else {
+            $this->columnasRelacion = [];
+        }
+    }
+
+    /**
+     * Agrega un nuevo filtro vacío
+     */
+    public function agregarFiltro()
+    {
+        $this->filtros[] = ['campo' => '', 'operador' => '=', 'valor' => ''];
+    }
+
+    /**
+     * Elimina un filtro específico por índice
+     */
+    public function eliminarFiltro($index)
+    {
+        if (isset($this->filtros[$index])) {
+            unset($this->filtros[$index]);
+            $this->filtros = array_values($this->filtros); // Reindexar el array
+        }
+    }
+
+    /**
+     * Guarda el reporte actual como un reporte personalizado
+     */
+    public function guardarReporte()
+    {
+        $this->validate([
+            'tituloReporte' => 'required|string|max:255',
+            'descripcionReporte' => 'nullable|string',
+            'modeloSeleccionado' => 'required|string',
+            'columnasSeleccionadas' => 'required|array|min:1',
+        ]);
+
+        try {
+            // Filtrar filtros vacíos
+            $filtrosValidos = array_filter($this->filtros, function($filtro) {
+                return !empty($filtro['campo']);
+            });
+
+            // Preparar los datos del reporte
+            $datosReporte = [
+                'id' => $this->reporteId,
+                'titulo' => $this->tituloReporte,
+                'descripcion' => $this->descripcionReporte,
+                'modelo' => $this->modeloSeleccionado,
+                'columnas' => $this->columnasSeleccionadas,
+                'filtros' => $filtrosValidos,
+                'orden_columna' => $this->ordenarPor,
+                'orden_direccion' => $this->ordenDireccion,
+                'es_publico' => $this->esPublico,
+                'usuario_id' => Auth::id()
+            ];
+
+            // Usar el método del servicio para guardar el reporte
+            $reporte = ReporteTablaMapper::guardarConfiguracionReporte($datosReporte);
+
+            // Actualizar el ID del reporte si es nuevo
+            if (!$this->reporteId) {
+                $this->reporteId = $reporte->id;
+            }
+
+            $mensaje = $this->reporteId ? 'Reporte actualizado correctamente.' : 'Reporte guardado correctamente.';
+
+            // Actualizar la lista de reportes guardados
+            $this->cargarReportesGuardados();
+
+            // Cerrar el formulario de guardado y mostrar mensaje
+            $this->mostrarFormGuardar = false;
+            $this->mensajeExito = $mensaje;
+
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => $mensaje
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al guardar el reporte: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Elimina un reporte guardado
+     */
+    public function eliminarReporteGuardado($id)
+    {
+        try {
+            $reporte = Reporte::findOrFail($id);
+
+            // Verificar que el usuario tenga permiso para eliminar este reporte
+            if (!$reporte->puedeModificar(Auth::id())) {
+                throw new \Exception('No tiene permiso para eliminar este reporte.');
+            }
+
+            $reporte->delete();
+
+            // Si el reporte eliminado es el que está actualmente cargado, resetear
+            if ($this->reporteId == $id) {
+                $this->reporteId = null;
+                $this->tituloReporte = '';
+                $this->descripcionReporte = '';
+                $this->esPublico = false;
+            }
+
+            // Actualizar la lista de reportes guardados
+            $this->cargarReportesGuardados();
+
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Reporte eliminado correctamente.'
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al eliminar el reporte: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Genera el reporte consultando la base de datos con las selecciones del usuario.
+     */
+    public function generarReporte()
+    {
+        // Limpiar errores previos
+        $this->errorMensaje = '';
+        $this->resultados = [];
+        $this->totalRegistros = 0;
+
+        // Validaciones
+        if (empty($this->modeloSeleccionado)) {
+            $this->errorMensaje = 'Por favor, seleccione un módulo para el reporte.';
+            return;
+        }
+        if (empty($this->columnasSeleccionadas)) {
+            $this->errorMensaje = 'Debe seleccionar al menos una columna para generar el reporte.';
+            return;
+        }
+
+        $this->cargandoReporte = true;
+
+        try {
+            // Filtrar filtros vacíos
+            $filtrosValidos = array_filter($this->filtros, function($filtro) {
+                return !empty($filtro['campo']);
+            });
+
+            // Llamar al servicio para generar la consulta
+            $resultado = ReporteTablaMapper::generarConsulta(
+                $this->modeloSeleccionado,
+                $this->columnasSeleccionadas,
+                $filtrosValidos,
+                $this->ordenarPor,
+                $this->ordenDireccion,
+                $this->paginaActual,
+                $this->porPagina
+            );
+
+            // Asignar los resultados
+            $this->resultados = $resultado['resultados'];
+            $this->totalRegistros = $resultado['total'];
+
+            if ($this->resultados->isEmpty()) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'info',
+                    'mensaje' => 'La consulta no arrojó resultados.'
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al generar el reporte: ' . $e->getMessage()
+            ]);
+        } finally {
+            $this->cargandoReporte = false;
+        }
+    }
+
+    /**
+     * Cambia la página actual de resultados
+     */
+    public function cambiarPagina($pagina)
+    {
+        $this->paginaActual = $pagina;
+        $this->generarReporte();
+    }
+
+    /**
+     * Cambia el ordenamiento de los resultados
+     */
+    public function ordenar($columna)
+    {
+        // Si ya estamos ordenando por esta columna, invertir dirección
+        if ($this->ordenarPor === $columna) {
+            $this->ordenDireccion = $this->ordenDireccion === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->ordenarPor = $columna;
+            $this->ordenDireccion = 'asc';
+        }
+
+        // Regenerar el reporte con el nuevo orden
+        $this->generarReporte();
+    }
+
+    /**
+     * Prepara datos para exportación
+     */
+    public function prepararDatosExportacion()
+    {
+        // Filtrar filtros vacíos
+        $filtrosValidos = array_filter($this->filtros, function($filtro) {
+            return !empty($filtro['campo']);
+        });
+
+        // Obtener todos los resultados sin paginación
+        $resultado = ReporteTablaMapper::generarConsulta(
+            $this->modeloSeleccionado,
+            $this->columnasSeleccionadas,
+            $filtrosValidos,
+            $this->ordenarPor,
+            $this->ordenDireccion,
+            1, // Página inicial
+            9999 // Número muy grande para obtener todos
+        );
+
+        // Preparar encabezados legibles para las columnas
+        $encabezados = ReporteTablaMapper::prepararEncabezados($this->columnasSeleccionadas);
+
+        return [
+            'datos' => $resultado['resultados'],
+            'columnas' => $encabezados,
+            'titulo' => $this->tituloReporte ?: 'Reporte ' . date('Y-m-d'),
+            'filtros' => $filtrosValidos,
+            'incluirRelaciones' => !empty($this->relacionesSeleccionadas)
+        ];
+    }
+
+    /**
+     * Obtiene encabezados legibles para las columnas seleccionadas
+     * @deprecated Use ReporteTablaMapper::prepararEncabezados() instead
+     */
+    protected function obtenerEncabezadosLegibles()
+    {
+        return ReporteTablaMapper::prepararEncabezados($this->columnasSeleccionadas);
+    }
+
+    /**
+     * Exporta el reporte a Excel usando PhpSpreadsheet directamente
+     */
+    public function exportarExcel()
+    {
+        try {
+            $datos = $this->prepararDatosExportacion();
+            
+            // Crear una nueva instancia de Spreadsheet
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            
+            // Agregar título
+            $sheet->setCellValue('A1', $datos['titulo']);
+            $sheet->mergeCells('A1:' . chr(65 + count($datos['columnas']) - 1) . '1');
+            $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+            
+            // Agregar información del usuario
+            $sheet->setCellValue('A2', 'Generado por: ' . Auth::user()->name);
+            $sheet->mergeCells('A2:' . chr(65 + count($datos['columnas']) - 1) . '2');
+            
+            // Agregar fecha de generación
+            $sheet->setCellValue('A3', 'Fecha: ' . now()->format('Y-m-d H:i:s'));
+            $sheet->mergeCells('A3:' . chr(65 + count($datos['columnas']) - 1) . '3');
+            
+            // Agregar encabezados
+            $col = 'A';
+            foreach ($datos['columnas'] as $encabezado) {
+                $sheet->setCellValue($col . '5', $encabezado);
+                $sheet->getStyle($col . '5')->getFont()->setBold(true);
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+                $col++;
+            }
+            
+            // Agregar datos
+            $fila = 6;
+            foreach ($datos['datos'] as $item) {
+                $col = 'A';
+                foreach (array_keys($datos['columnas']) as $campo) {
+                    $value = '';
+                    // Soporte para claves tipo 'relacion.campo'
+                    if (strpos($campo, '.') !== false) {
+                        $parts = explode('.', $campo);
+                        $rel = $parts[0];
+                        $attr = $parts[1];
+                        if (isset($item[$rel]) && is_array($item[$rel]) && isset($item[$rel][$attr])) {
+                            $value = $item[$rel][$attr];
+                        } elseif (isset($item[$campo])) {
+                            // Por si acaso el campo viene plano
+                            $value = $item[$campo];
+                        } else {
+                            $value = '';
+                        }
+                    } else {
+                        $value = $item[$campo] ?? '';
+                    }
+                    // Convertir arrays/objetos a string
+                    if (is_array($value) || is_object($value)) {
+                        $value = json_encode($value);
+                    }
+                    $sheet->setCellValue($col . $fila, $value);
+                    $col++;
+                }
+                $fila++;
+            }
+            
+            // Ajustar el ancho de las columnas
+            foreach (range('A', $col) as $columnID) {
+                $sheet->getColumnDimension($columnID)->setAutoSize(true);
+            }
+            
+            // Crear el writer
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            
+            // Generar un nombre de archivo único
+            $fileName = Str::slug($datos['titulo']) . '_' . now()->format('YmdHis') . '.xlsx';
+            $filePath = storage_path('app/public/' . $fileName);
+            
+            // Guardar el archivo
+            $writer->save($filePath);
+            
+            // Devolver el archivo para descarga
+            return response()->download($filePath, $fileName)->deleteFileAfterSend(true);
+            
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al exportar a Excel: ' . $e->getMessage()
+            ]);
+            
+            // Si estamos en modo de desarrollo, mostrar el error completo
+            if (config('app.debug')) {
+                throw $e;
+            }
+            
+            return null;
+        }
+    }
+
+    /**
+     * Exporta el reporte a PDF
+     */
+    public function exportarPDF()
+    {
+        $datos = $this->prepararDatosExportacion();
+
+        // Generar un nombre de archivo único
+        $fileName = Str::slug($datos['titulo']) . '_' . now()->format('YmdHis') . '.pdf';
+
+        // Generar el PDF
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reportes.pdf', [
+            'datos' => $datos['datos'],
+            'columnas' => $datos['columnas'],
+            'titulo' => $datos['titulo'],
+            'usuario' => Auth::user()->name,
+            'filtros' => $datos['filtros']
+        ]);
+
+        // Establecer opciones de visualización para paisaje
+        $pdf->setPaper('a4', 'landscape');
+
+        // Retornar la respuesta de descarga
+        return response()->streamDownload(function() use ($pdf) {
+            echo $pdf->output();
+        }, $fileName);
+    }
+
+    /**
+     * Renderiza el componente.
+     */
+    public function render()
+    {
+        return view('livewire.reporte-builder');
+    }
+}

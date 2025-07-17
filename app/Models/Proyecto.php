@@ -63,8 +63,13 @@ class Proyecto extends Model
     ];
 
     // ========== RELACIONES PRINCIPALES (SEGURAS) ==========
+    /**
+     * Relación con los integrantes del proyecto
+     */
     public function integrantes()
     {
+        // La clave foránea en la tabla 'integrantes' es 'proyecto_id' (convención de Laravel).
+        // La clave local en la tabla 'proyecto' es 'id_proyecto'.
         return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
     }
 

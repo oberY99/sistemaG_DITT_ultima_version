@@ -148,6 +148,14 @@
                 <small style="color: #6c757d;">Analytics</small>
             </div>
         </a>
+
+        <a href="{{ route('reportes.builder') }}" class="card action-card text-decoration-none" style="border: 2px dashed #28a745; background: #f8fff8; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+            <div class="card-body" style="padding: 20px; text-align: center;">
+                <i class="fas fa-file-excel" style="font-size: 32px; color: #28a745; margin-bottom: 10px;"></i>
+                <h5 style="color: #28a745; margin: 0;">Reportes Personalizados</h5>
+                <small style="color: #6c757d;">A tu medida</small>
+            </div>
+        </a>
     </div>
 
     <!-- Tabla de Proyectos Recientes -->

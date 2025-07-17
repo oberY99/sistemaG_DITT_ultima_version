@@ -71,7 +71,7 @@
                     </th>
                     <!--<th style="width: 250px;">Integrantes</th>-->
                     <th style="width: 200px;">Nombre Comercial</th>
-                    <th style="width: 150px;">Escuela</th>
+
                     <th style="width: 150px;">
                         <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
                             <span>Fecha Inicio</span>
@@ -83,6 +83,18 @@
                         </a>
                     </th>
                     <th style="width: 130px;">Estado</th>
+                    <th style="width: 150px;">
+                        <a href="#" wire:click.prevent="sortBy('presupuesto')">
+                            <span>Presupuesto</span>
+                            @if($sortField === 'presupuesto')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @else
+                                <i class="fas fa-sort text-muted"></i>
+                            @endif
+                        </a>
+                    </th>
+
+
                     <th style="width: 160px;" class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -107,20 +119,12 @@
 
                         <td>
                             @if($proyecto->nombre_comercial)
-                                <span class="badge bg-success">{{ Str::limit($proyecto->nombre_comercial, 25) }}</span>
+                                <span class="badge bg-info">{{ Str::limit($proyecto->nombre_comercial, 25) }}</span>
                             @else
                                 <span class="text-muted">-</span>
                             @endif
                         </td>
-                        <td>
-                            @if($proyecto->escuela)
-                                <span class="badge bg-info">
-                                    {{ $proyecto->escuela->abreviatura ?? Str::limit($proyecto->escuela->nombre, 12) }}
-                                </span>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
+
                         <td>
                             {{ $proyecto->fecha_inicio ? \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') : 'N/A' }}
                         </td>
@@ -133,8 +137,14 @@
                                 <span class="badge bg-warning">Sin estado</span>
                             @endif
                         </td>
+                        <td>
+                            @if($proyecto->presupuesto)
+                                <span class="badge bg-success">S/ {{ number_format($proyecto->presupuesto, 2) }}</span>
+                            @else
+                                <span class="text-muted">N/A</span>
+                            @endif
+                        </td>
                         <td class="text-center">
-
                             <div class="btn-group btn-group-sm" role="group">
     <button
         type="button"
@@ -153,20 +163,20 @@
     <!--<button type="button" class="btn-custom btn-primary-custom" wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})">
         <i class="fas fa-edit me-2"></i>
         Editar Proyecto
-    </button>-->
+    </button>
     <button
         type="button"
         class="btn btn-outline-danger"
         wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
         title="Eliminar (Soft)">
         <i class="fas fa-trash"></i>
-    </button>
+    </button> -->
     <button
         type="button"
         class="btn btn-danger"
         wire:click="confirmarEliminacionPermanente({{ $proyecto->id_proyecto }})"
         title="Eliminación permanente en cascada">
-        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline">Eliminar definitivo</span>
+        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline"></span>
     </button>
 </div>
                         </td>

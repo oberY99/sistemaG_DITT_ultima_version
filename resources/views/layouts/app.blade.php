@@ -128,8 +128,8 @@
                                 <i class="fas fa-folder-open"></i>
                                 Equipos y Participantes
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="event.stopPropagation(); navegarA('presupuestos-tabla')">
-                                <i class="fas fa-cogs"></i>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('transferencia-tecnologica')">
+                                <i class="fas fa-share-alt"></i>
                                 Presupuesto y Recursos
                             </a>
 
@@ -384,6 +384,14 @@
                             <div class="nav-link-content">
                                 <i class="fas fa-chart-area nav-icon"></i>
                                 Reportes y Analytics
+                            </div>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="{{ route('reportes.builder') }}" class="nav-link">
+                            <div class="nav-link-content">
+                                <i class="fas fa-file-excel nav-icon"></i>
+                                Reportes Personalizados
                             </div>
                         </a>
                     </div>

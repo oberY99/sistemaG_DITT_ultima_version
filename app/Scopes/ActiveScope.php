@@ -13,6 +13,6 @@ class ActiveScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        $builder->where('activo', true);
+        $builder->where($model->getTable() . '.activo', true);
     }
 }

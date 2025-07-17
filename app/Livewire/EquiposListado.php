@@ -18,6 +18,9 @@ class EquiposListado extends Component
     public $sortDirection = 'asc';
 
     public $showModalGestionarEquipo = false;
+    public $showEditModal = false;
+    public $selectedProyecto = null;
+
     public $proyectoSeleccionadoId = null;
     public $proyectoSeleccionadoTitulo = '';
 
@@ -27,9 +30,10 @@ class EquiposListado extends Component
         'search' => ['except' => ''],
         'sortField' => ['except' => 'titulo'],
         'sortDirection' => ['except' => 'asc'],
+
     ];
 
-    protected $listeners = ['integrantesActualizados' => 'onIntegrantesActualizados'];
+    protected $listeners = ['integrantesActualizados' => 'onIntegrantesActualizados' ];
 
     public function updatingSearch()
     {
@@ -82,6 +86,8 @@ class EquiposListado extends Component
             'proyectos' => $proyectos,
             'total' => $proyectos->total(),
             'showModalGestionarEquipo' => $this->showModalGestionarEquipo,
+            'showEditModal' => $this->showEditModal,
+            'selectedProyecto' => $this->selectedProyecto,
             'proyectoSeleccionadoId' => $this->proyectoSeleccionadoId,
             'proyectoSeleccionadoTitulo' => $this->proyectoSeleccionadoTitulo,
         ]);
@@ -92,6 +98,7 @@ class EquiposListado extends Component
         Log::info("Gestionando equipo para el proyecto ID: {$proyectoId}");
         $proyecto = Proyecto::find($proyectoId);
         if ($proyecto) {
+            $this->reset(['showModalGestionarEquipo', 'proyectoSeleccionadoId', 'proyectoSeleccionadoTitulo']);
             $this->proyectoSeleccionadoId = $proyecto->id_proyecto;
             $this->proyectoSeleccionadoTitulo = $proyecto->titulo;
             $this->showModalGestionarEquipo = true;
@@ -104,6 +111,19 @@ class EquiposListado extends Component
     public function cerrarModalGestionarEquipo()
     {
         $this->reset(['showModalGestionarEquipo', 'proyectoSeleccionadoId', 'proyectoSeleccionadoTitulo']);
+    }
+
+    public function abrirModalEditar($proyectoId)
+    {
+        $this->selectedProyecto = Proyecto::find($proyectoId);
+        $this->showEditModal = true;
+        $this->dispatch('modal-opened');
+    }
+
+    public function cerrarModalEditar()
+    {
+        $this->reset('showEditModal', 'selectedProyecto');
+        $this->dispatch('modal-closed');
     }
 
     public function onIntegrantesActualizados()

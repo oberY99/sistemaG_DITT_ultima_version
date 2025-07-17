@@ -73,7 +73,9 @@
                         </a>
                     </th>
                     <th scope="col">Integrantes</th>
-                    <th scope="col" class="text-center" style="width: 150px;">Acciones</th>
+                    <th scope="col" class="text-center" style="width: 150px;">
+                        Accion <br> (Paso 2)
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -104,10 +106,13 @@
                             </div>
                         </td>
                         <td class="text-center">
-                            <button class="btn btn-sm btn-primary"
-                                wire:click="gestionarEquipo({{ $proyecto->id_proyecto }})" >
-                                <i class="fas fa-users"></i> Gestionar
-                            </button>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-warning"
+                                    wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})"
+                                    title="Editar Proyecto">
+                                    <i class="fas fa-users"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -127,6 +132,23 @@
         </table>
     </div>
 
+
+    {{-- MODAL PARA EDITAR --}}
+    @if($showEditModal && $selectedProyecto)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Proyecto</h5>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        @livewire('wizard-proyecto', ['modo' => 'editar', 'proyectoId' => $selectedProyecto->id_proyecto], 'editar-wizard-'.$selectedProyecto->id_proyecto)
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     {{-- Paginación mejorada --}}
     @if($proyectos->hasPages())
         <div class="pagination-section">
