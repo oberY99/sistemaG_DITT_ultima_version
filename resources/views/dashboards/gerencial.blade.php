@@ -1391,7 +1391,6 @@ body.modal-open {
                     </div>
                     <!-- Botones -->
                     <div class="col-md-3 d-flex align-items-end">
-                        <button type="button" class="btn btn-primary me-2" id="btn-aplicar-filtros">Aplicar</button>
                         <button type="button" class="btn btn-secondary" id="btn-limpiar-filtros">Limpiar</button>
                     </div>
                 </div>
@@ -1576,16 +1575,20 @@ document.addEventListener('DOMContentLoaded', function() {
      * Inicializa los listeners de eventos para los botones y filtros.
      */
     function initEventListeners() {
-        document.getElementById('btn-aplicar-filtros').addEventListener('click', function() {
-            const fechaInicio = document.getElementById('fecha_inicio_filtro').value;
-            const fechaFin = document.getElementById('fecha_fin_filtro').value;
-            const facultadId = document.getElementById('facultad_filtro').value;
+                // Filtrado automático al cambiar la facultad
+        $('#facultad_filtro').on('change', function() {
+            const fechaInicio = $('#fecha_inicio_filtro').val();
+            const fechaFin = $('#fecha_fin_filtro').val();
+            const facultadId = $(this).val();
+            Livewire.dispatch('filtersUpdated', { fechaInicio, fechaFin, facultadId });
+        });
 
-            // Emitir evento para el componente Livewire de KPIs
-            Livewire.emit('filtersUpdated', fechaInicio, fechaFin, facultadId);
-
-            // Llamar a la función existente para actualizar los gráficos (si es necesario)
-            // filtrarDatos(); // Descomentar si la lógica de gráficos debe mantenerse separada
+        // Filtrado automático al aplicar el daterangepicker
+        $('#daterange').on('apply.daterangepicker', function(ev, picker) {
+            const fechaInicio = picker.startDate.format('YYYY-MM-DD');
+            const fechaFin = picker.endDate.format('YYYY-MM-DD');
+            const facultadId = $('#facultad_filtro').val();
+            Livewire.dispatch('filtersUpdated', { fechaInicio, fechaFin, facultadId });
         });
 
         document.getElementById('btn-limpiar-filtros').addEventListener('click', function() {
@@ -1694,8 +1697,8 @@ document.addEventListener('DOMContentLoaded', function() {
         containerIds.forEach(id => toggleLoading(id, true));
 
         // Obtenemos directamente los valores de los inputs de fecha
-        const fechaInicio = document.getElementById('fecha_inicio').value;
-        const fechaFin = document.getElementById('fecha_fin').value;
+        const fechaInicio = document.getElementById('fecha_inicio_filtro').value;
+        const fechaFin = document.getElementById('fecha_fin_filtro').value;
 
         const payload = {
             fecha_inicio: fechaInicio,
@@ -1909,10 +1912,8 @@ function updateOrCreateChart(chartId, type, data, label, onClickHandler = null, 
                             onClickHandler(filterKey, label, value);
                         }
                     } : null,
-                    onHover: (event, chartElement) => {
-                        if (event.native) {
-                            event.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
-                        }
+                    onHover: (event, chartElement, chart) => {
+                        chart.canvas.style.cursor = chartElement.length > 0 ? 'pointer' : 'default';
                     }
                 }
             };

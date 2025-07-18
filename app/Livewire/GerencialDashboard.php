@@ -35,18 +35,11 @@ class GerencialDashboard extends Component
     public $ejecucionPresupuestal = 0;
     public $ingresosPorLicenciamiento = 0;
 
-    // Datos para gráficos estadisticos
-    public $datosPatentesPorEstado = [];
-    public $datosProyectosPorFacultad = [];
-
     // Propiedades para los filtros
     public $fechaInicio;
     public $fechaFin;
     public $selectedFacultad = 'all'; // 'all', 'NA', or faculty ID
     public $facultades;
-
-    // Propiedad para controlar la pestaña activa
-    public $activeTab = 'resumen';
 
     public function mount()
     {
@@ -137,69 +130,18 @@ class GerencialDashboard extends Component
         
         // Ingresos por licenciamiento (placeholder hasta que se implemente la tabla correspondiente)
         $this->ingresosPorLicenciamiento = 0;
-
-        // Datos para gráficos estadísticos
-        $this->prepararDatosGraficos($proyectoIds);
     }
 
-    public function applyFilters($fechaInicio, $fechaFin, $selectedFacultad)
+        public function applyFilters($fechaInicio, $fechaFin, $facultadId)
     {
         $this->fechaInicio = $fechaInicio;
         $this->fechaFin = $fechaFin;
-        $this->selectedFacultad = $selectedFacultad;
+        $this->selectedFacultad = $facultadId;
         $this->loadData();
-    }
-
-    public function changeTab($tab)
-    {
-        $this->activeTab = $tab;
     }
 
     public function render()
     {
         return view('livewire.gerencial-dashboard');
-    }
-
-    protected function prepararDatosGraficos($proyectoIds)
-    {
-        // 1. Datos para gráfico de Patentes por Estado
-        $patentesEnTramite = SolicitudPi::where('tipo_pi', 'Patente')
-            ->where('estado', 'En Trámite')
-            ->count();
-            
-        $patentesConcedidas = SolicitudPi::where('tipo_pi', 'Patente')
-            ->where('estado', 'Concedida')
-            ->count();
-            
-        $this->datosPatentesPorEstado = [
-            'labels' => ['En Trámite', 'Concedidas'],
-            'datasets' => [[
-                'label' => 'Patentes',
-                'data' => [$patentesEnTramite, $patentesConcedidas],
-                'backgroundColor' => ['#4e73df', '#1cc88a']
-            ]]
-        ];
-        
-        // 2. Datos para gráfico de Proyectos por Facultad
-        $proyectosPorFacultad = [];
-        $facultades = Facultad::where('activo', 1)->get();
-        
-        foreach ($facultades as $facultad) {
-            // Filtrar proyectos de esta facultad usando la relación a través de escuelas e integrantes
-            $cantidad = Proyecto::whereIn('id_proyecto', $proyectoIds)
-                ->whereHas('integrantes.persona.docenteEscuela.escuela.facultad', function ($query) use ($facultad) {
-                    $query->where('id_facultad', $facultad->id_facultad);
-                })
-                ->distinct()
-                ->count('id_proyecto');
-                
-            if ($cantidad > 0) {
-                $proyectosPorFacultad['labels'][] = $facultad->nombre;
-                $proyectosPorFacultad['values'][] = $cantidad;
-            }
-        }
-        
-        // Agregar categoría para proyectos interdisciplinarios si existen
-        $this->datosProyectosPorFacultad = $proyectosPorFacultad;
     }
 }
