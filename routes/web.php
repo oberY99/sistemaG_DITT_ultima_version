@@ -95,6 +95,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/proyectos/listado', function () {
         return view('proyectos.listado');
     })->name('proyectos.listado');
+    
+    // RUTAS PARA GESTIÓN DE PERSONAS
+    Route::get('/personas/listado', function() {
+        return view('personas.listado');
+    })->name('personas.listado');
+    
+    Route::get('/personas/estudiantes', function() {
+        return view('personas.estudiantes');
+    })->name('personas.estudiantes');
+    
+    Route::get('/personas/docentes', function() {
+        return view('personas.docentes');
+    })->name('personas.docentes');
+    
+    Route::get('/personas/administrativos', function() {
+        return view('personas.administrativos');
+    })->name('personas.administrativos');
 
     Route::get('/proyectos/innovacion', function () {
         return view('proyectos.innovacion');

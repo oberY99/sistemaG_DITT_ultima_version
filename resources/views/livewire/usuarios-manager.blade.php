@@ -67,7 +67,7 @@
                             <td style="padding: 16px;">
                                 <div style="color: #64748b;">
                                     @if($usuario->persona)
-                                        {{ $usuario->persona->nombres ?? 'Sin nombre' }} {{ $usuario->persona->apellidos ?? '' }}
+                                        {{ $usuario->persona->nombres ?? 'Sin nombre' }}
                                     @else
                                         {{ $usuario->username }}
                                     @endif

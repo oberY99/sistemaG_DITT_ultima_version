@@ -89,17 +89,21 @@
                                 <i class="fas fa-user-shield"></i>
                                 Usuarios
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-listar')">
+                            <a href="{{ route('personas.listado') }}" class="submenu-item">
                                 <i class="fas fa-address-book"></i>
                                 Personas
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-permisos')">
+                            <a href="{{ route('personas.estudiantes') }}" class="submenu-item">
                                 <i class="fas fa-graduation-cap"></i>
                                 Estudiantes
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-docentes')">
+                            <a href="{{ route('personas.docentes') }}" class="submenu-item">
                                 <i class="fas fa-chalkboard-teacher"></i>
                                 Docentes
+                            </a>
+                            <a href="{{ route('personas.administrativos') }}" class="submenu-item">
+                                <i class="fas fa-id-card"></i>
+                                Administrativos
                             </a>
                         </div>
                     </div>
@@ -116,7 +120,7 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="proyectos-submenu">
-                            <a href="{{ route('proyectos.listado') }}" class="submenu-item">
+                        <a href="{{ route('proyectos.listado') }}" class="submenu-item">
                                 <i class="fas fa-file-invoice-dollar"></i>
                                 Listado de Proyectos
                             </a>
