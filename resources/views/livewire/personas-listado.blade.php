@@ -4,11 +4,18 @@
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                {{-- Botón Crear Mejorado --}}
-                <button type="button" class="btn-new-person" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i>
-                    Nueva Persona
-                </button>
+                {{-- Botón Crear Mejorado con Dropdown --}}
+                <div class="btn-group">
+                    <button type="button" class="btn-new-person dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-plus"></i>
+                        Nueva Persona
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><button type="button" id="btn-crear-administrativo" class="dropdown-item" onclick="Livewire.dispatch('abrir-modal-administrativo')">Administrativo</button></li>
+                        <li><a class="dropdown-item" href="#" onclick="Livewire.dispatch('abrir-modal-docente')"><i class="fas fa-chalkboard-teacher me-2"></i>Docente</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="Livewire.dispatch('abrir-modal-estudiante')"><i class="fas fa-user-graduate me-2"></i>Estudiante</a></li>
+                    </ul>
+                </div>
             </div>
             {{-- Buscador en su propia sección --}}
             <div class="search-section-solo">
@@ -182,6 +189,8 @@
         </div>
     @endif
 
+@push('modals')
+
     {{-- Modal de Vista de Persona --}}
     @if ($showViewModal && $selectedPersona)
         <div class="livewire-modal-overlay">
@@ -321,6 +330,43 @@
         </div>
     @endif
 
+        {{-- MODAL PARA CREAR ADMINISTRATIVO --}}
+        @if($showCreateAdministrativoModal)
+            <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        @livewire('wizard-administrativo', ['modo' => 'crear'], 'crear-wizard-administrativo')
+                    </div>
+                </div>
+            </div>
+            <div class="modal-backdrop fade show"></div>
+        @endif
+
+        {{-- MODAL PARA CREAR DOCENTE --}}
+        @if ($showCreateDocenteModal)
+            <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        @livewire('wizard-docente', ['modo' => 'crear'], 'crear-wizard-docente')
+                    </div>
+                </div>
+            </div>
+            <div class="modal-backdrop fade show"></div>
+        @endif
+
+    {{-- MODAL PARA WIZARD ESTUDIANTE --}}
+    @if ($showCreateEstudianteModal)
+        <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    @livewire('wizard-estudiante', ['modo' => 'crear'], 'crear-wizard-estudiante')
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    @endif
+@endpush
+
     {{-- Scripts para el componente --}}
 @script
 <script>
@@ -411,6 +457,10 @@
         }
     `;
     document.head.appendChild(style);
+
+
+
+
 </script>
 @endscript
 

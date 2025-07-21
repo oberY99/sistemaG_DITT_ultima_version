@@ -1,150 +1,77 @@
-<div>
-    <form wire:submit.prevent="guardar">
-        <!-- Encabezado del Modal -->
-        <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-bottom: none; padding: 1.5rem;">
-            <h5 class="modal-title">
-                <i class="fas {{ $modo === 'editar' ? 'fa-user-tie' : 'fa-user-plus' }} me-2"></i>
-                {{ $modo === 'editar' ? 'Editar Docente' : 'Registrar Nuevo Docente' }}
-            </h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal-content">
+    <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fas fa-chalkboard-teacher me-2"></i>{{ $docenteId ? 'Editar Docente' : 'Nuevo Docente' }}</h5>
+        <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalDocente')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+
+        {{-- Barra de Progreso --}}
+        <div class="progress mb-4" style="height: 20px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ ($pasoActual / 2) * 100 }}%;" aria-valuenow="{{ $pasoActual }}" aria-valuemin="1" aria-valuemax="2">
+                Paso {{ $pasoActual }} de 2
+            </div>
         </div>
 
-        <!-- Cuerpo del Modal -->
-        <div class="modal-body" style="padding: 2rem;">
-            <!-- SECCIÓN: DATOS PERSONALES -->
-            <div class="form-section mb-4">
-                <div class="section-header">
-                    <h6><i class="fas fa-user-circle me-2"></i>Datos Personales</h6>
+        <form wire:submit.prevent="guardar">
+            {{-- PASO 1: Datos Personales --}}
+            <div class="{{ $pasoActual == 1 ? 'd-block' : 'd-none' }}">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-user-circle me-2"></i> Datos Personales
+                    </div>
+                    <div class="card-body">
+                        <x-forms.datos-persona />
+                    </div>
                 </div>
-                <div class="section-content">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-id-card me-2"></i>Tipo de Documento *</label>
-                            <select class="form-modern @error('idTipoDocPerson') is-invalid @enderror" wire:model.live="idTipoDocPerson" required>
-                                <option value="">📄 Seleccionar...</option>
-                                @foreach($tiposDocumento as $tipo)
-                                    <option value="{{ $tipo->id_tipo_doc_person }}">{{ $tipo->descripcion }}</option>
-                                @endforeach
-                            </select>
-                            @error('idTipoDocPerson') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-hashtag me-2"></i>Número de Documento *</label>
-                            <div class="input-group">
-                                <input type="text" class="form-modern @error('nroDoc') is-invalid @enderror" wire:model.live="nroDoc" placeholder="Ingrese el número...">
-                                <button class="btn btn-search" type="button" wire:click="buscarPorDNI" wire:loading.attr="disabled" wire:target="buscarPorDNI">
-                                    <span wire:loading.remove wire:target="buscarPorDNI"><i class="fas fa-search"></i></span>
-                                    <span wire:loading wire:target="buscarPorDNI" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                                </button>
+            </div>
+
+            {{-- PASO 2: Datos del Docente --}}
+            <div class="{{ $pasoActual == 2 ? 'd-block' : 'd-none' }}">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-university me-2"></i> Datos Académicos
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Escuela Profesional <span class="text-danger">*</span></label>
+                                <select class="form-select @error('datosDocente.id_escuela') is-invalid @enderror" wire:model.live="datosDocente.id_escuela" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach($escuelas as $escuela)
+                                        <option value="{{ $escuela->id_escuela }}">{{ $escuela->nombre }}</option>
+                                    @endforeach
+                                </select>
+                                @error('datosDocente.id_escuela') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            @error('nroDoc') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-12">
-                            <label class="form-label-modern"><i class="fas fa-user me-2"></i>Nombres Completos *</label>
-                            <input type="text" class="form-modern @error('nombres') is-invalid @enderror" wire:model.live="nombres" placeholder="Nombres completos..." required>
-                            @error('nombres') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-envelope me-2"></i>Correo Electrónico *</label>
-                            <input type="email" class="form-modern @error('correo') is-invalid @enderror" wire:model.live="correo" placeholder="correo@ejemplo.com" required>
-                            @error('correo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-phone me-2"></i>Teléfono</label>
-                            <input type="text" class="form-modern @error('telefono') is-invalid @enderror" wire:model.live="telefono" placeholder="Número de teléfono...">
-                            @error('telefono') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-12">
-                            <label class="form-label-modern"><i class="fas fa-map-marker-alt me-2"></i>Dirección</label>
-                            <input type="text" class="form-modern @error('direccion') is-invalid @enderror" wire:model.live="direccion" placeholder="Dirección completa...">
-                            @error('direccion') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-calendar-alt me-2"></i>Fecha de Nacimiento</label>
-                            <input type="date" class="form-modern @error('fechaNacimiento') is-invalid @enderror" wire:model.live="fechaNacimiento">
-                            @error('fechaNacimiento') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-venus-mars me-2"></i>Género *</label>
-                            <select class="form-modern @error('idGenero') is-invalid @enderror" wire:model.live="idGenero" required>
-                                <option value="">🚻 Seleccionar...</option>
-                                @foreach($generos as $genero)
-                                    <option value="{{ $genero->id_genero }}">{{ $genero->descripcion }}</option>
-                                @endforeach
-                            </select>
-                            @error('idGenero') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- SECCIÓN: DATOS LABORALES -->
-            <div class="form-section mb-4">
-                <div class="section-header">
-                    <h6><i class="fas fa-briefcase me-2"></i>Datos Laborales</h6>
-                </div>
-                <div class="section-content">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-university me-2"></i>Escuela *</label>
-                            <select class="form-modern @error('idEscuela') is-invalid @enderror" wire:model.live="idEscuela" required>
-                                <option value="">🏢 Seleccionar escuela...</option>
-                                @foreach($escuelas as $escuela)
-                                    <option value="{{ $escuela->id_escuela }}">{{ $escuela->nombre }}</option>
-                                @endforeach
-                            </select>
-                            @error('idEscuela') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern"><i class="fas fa-user-shield me-2"></i>Cargo *</label>
-                            <input type="text" class="form-modern @error('cargo') is-invalid @enderror" wire:model.live="cargo" placeholder="Ej: Profesor Principal" required>
-                            @error('cargo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-12">
-                            <label class="form-label-modern"><i class="fas fa-calendar-check me-2"></i>Fecha de Inicio *</label>
-                            <input type="date" class="form-modern @error('fechaInicio') is-invalid @enderror" wire:model.live="fechaInicio" required>
-                            @error('fechaInicio') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- SECCIÓN: ESTADO -->
-            <div class="form-section mb-4">
-                <div class="section-header">
-                    <h6><i class="fas fa-toggle-on me-2"></i>Estado del Docente</h6>
-                </div>
-                <div class="section-content">
-                    <div class="form-group-modern">
-                        <div class="form-switch-modern">
-                            <input type="checkbox" class="form-check-input-modern" id="activoDocente" wire:model.live="activo">
-                            <label class="form-check-label-modern" for="activoDocente">
-                                <i class="fas {{ $activo ? 'fa-check-circle' : 'fa-times-circle' }} me-2" style="color: {{ $activo ? 'var(--success-color)' : 'var(--danger-color)' }};"></i>
-                                <strong>{{ $activo ? 'Docente Activo' : 'Docente Inactivo' }}</strong>
-                                <br>
-                                <small class="text-muted">
-                                    {{ $activo ? 'El docente podrá acceder al sistema y será visible en los registros.' : 'El docente no podrá acceder al sistema y no será visible en los registros.' }}
-                                </small>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        </form>
+    </div>
+    <div class="modal-footer d-flex justify-content-between">
+        <div>
+            <button type="button" class="btn btn-secondary" wire:click="$dispatch('cerrarModalDocente')"><i class="fas fa-times me-2"></i>Cancelar</button>
         </div>
+        <div>
+            @if ($pasoActual > 1)
+                <button type="button" class="btn btn-info me-2" wire:click="wizardAnterior">
+                    <i class="fas fa-arrow-left me-2"></i>Anterior
+                </button>
+            @endif
 
-        <!-- Pie del Modal -->
-        <div class="modal-footer" style="background: var(--light-color); border-top: 1px solid var(--border-color); padding: 1.5rem;">
-            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">
-                <i class="fas fa-times me-2"></i>Cancelar
-            </button>
-            <button type="submit" class="btn btn-save">
-                <span wire:loading.remove wire:target="guardar">
-                    <i class="fas {{ $modo === 'editar' ? 'fa-save' : 'fa-plus-circle' }} me-2"></i>
-                    {{ $modo === 'editar' ? 'Actualizar Docente' : 'Registrar Docente' }}
-                </span>
-                <span wire:loading wire:target="guardar" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                <span wire:loading wire:target="guardar">{{ $modo === 'editar' ? 'Actualizando...' : 'Registrando...' }}</span>
-            </button>
+            @if ($pasoActual < 2)
+                <button type="button" class="btn btn-primary" wire:click="wizardSiguiente">
+                    Siguiente<i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            @endif
+
+            @if ($pasoActual == 2)
+                <button type="button" class="btn btn-success" wire:click="guardar" wire:loading.attr="disabled">
+                    <span wire:loading.remove><i class="fas fa-save me-2"></i>{{ $docenteId ? 'Actualizar' : 'Guardar' }}</span>
+                    <span wire:loading><i class="fas fa-spinner fa-spin me-2"></i>Procesando...</span>
+                </button>
+            @endif
         </div>
-    </form>
+    </div>
 </div>

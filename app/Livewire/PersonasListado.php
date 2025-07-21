@@ -10,11 +10,26 @@ class PersonasListado extends Component
 {
     public $showDeletePermanentModal = false;
     public $personaIdEliminarPermanentemente = null;
+    public $showWizardAdministrativoModal = false;
+    public $showDeleteModal = false;
     use WithPagination;
-    
+
     protected $listeners = [
-        'personaGuardada' => 'cerrarModalesWizard',
-        'cambiarEstadoPersona' => 'cambiarEstado'
+        // Eventos generales
+        'personaGuardada' => 'render',
+        'personaActualizada' => 'cerrarModalEditar',
+        'cerrarModal',
+        'eliminarPersonaConfirmado' => 'eliminarPersona',
+
+        // Eventos para abrir modales desde el dropdown
+        'abrir-modal-administrativo' => 'abrirModalAdministrativo',
+        'abrir-modal-docente' => 'abrirModalDocente',
+        'abrir-modal-estudiante' => 'abrirModalEstudiante',
+
+        // Eventos para cerrar modales específicos
+        'cerrarModalAdministrativo' => 'cerrarModalAdministrativo',
+        'cerrarModalDocente' => 'cerrarModalDocente',
+        'cerrarModalEstudiante' => 'cerrarModalEstudiante'
     ];
 
     public $search = '';
@@ -26,7 +41,10 @@ class PersonasListado extends Component
     public $showViewModal = false;
     public $showCreateModal = false;
     public $showEditModal = false;
-    public $showDeleteModal = false;
+    public $showCreateAdministrativoModal = false;
+    public $showEditarAdministrativoModal = false;
+    public $showCreateDocenteModal = false;
+    public $showCreateEstudianteModal = false;
     public $selectedPersona = null;
 
     protected $paginationTheme = 'bootstrap';
@@ -35,8 +53,6 @@ class PersonasListado extends Component
     {
         $this->resetPage();
     }
-
-
 
     public function limpiarBusqueda()
     {
@@ -93,6 +109,63 @@ class PersonasListado extends Component
         $this->dispatch('modal-closed');
     }
 
+    // MÉTODOS PARA MANEJAR LOS MODALES DEL DROPDOWN 'NUEVA PERSONA'
+
+    public function abrirModalAdministrativo()
+    {
+        $this->reset(['selectedPersona']);
+        $this->showCreateAdministrativoModal = true; // Usamos la variable que ya controla el modal del wizard
+        $this->dispatch('modal-opened');
+    }
+
+    public function abrirModalDocente()
+    {
+        $this->reset(['selectedPersona']);
+        $this->showCreateDocenteModal = true;
+        $this->dispatch('modal-opened');
+    }
+
+    public function abrirModalEstudiante()
+    {
+        $this->reset(['selectedPersona']);
+        $this->showCreateEstudianteModal = true;
+        $this->dispatch('modal-opened');
+    }
+
+    // MÉTODOS PARA CERRAR LOS MODALES
+
+    public function cerrarModalAdministrativo()
+    {
+        $this->showCreateAdministrativoModal = false;
+        $this->dispatch('modal-closed');
+        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Administrativo guardado correctamente.']);
+        $this->render();
+    }
+
+    public function cerrarModalDocente()
+    {
+        $this->showCreateDocenteModal = false;
+        $this->dispatch('modal-closed');
+        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Docente guardado correctamente.']);
+        $this->render();
+    }
+
+    public function cerrarModalEstudiante()
+    { 
+        $this->showCreateEstudianteModal = false;
+        $this->dispatch('modal-closed');
+        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Estudiante guardado con éxito.']);
+        $this->render();
+    }
+
+
+
+    public function abrirModalVer($id)
+    {
+        $this->selectedPersona = Persona::find($id);
+        $this->showEditModal = true;
+    }
+
     public function cerrarModalEliminar()
     {
         $this->showDeleteModal = false;
@@ -114,8 +187,7 @@ class PersonasListado extends Component
 
     public function cerrarModalesWizard()
     {
-        $this->showCreateModal = false;
-        $this->showEditModal = false;
+
         $this->reset('selectedPersona');
         $this->dispatch('mostrar-alerta', [
             'tipo' => 'success',
@@ -128,10 +200,6 @@ class PersonasListado extends Component
         $this->showCreateModal = false;
         $this->dispatch('modal-closed');
     }
-    
-    
-
-
 
     public function cambiarEstado($personaId)
     {
@@ -157,8 +225,6 @@ class PersonasListado extends Component
         $this->reset(['selectedPersona']);
         $this->showCreateModal = true;
     }
-
-
 
     public function abrirModalEditar($id)
     {

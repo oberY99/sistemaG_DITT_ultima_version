@@ -5,6 +5,33 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\Persona
+ *
+ * @property int $id_persona
+ * @property string $nombres
+ * @property int $id_tipo_doc_person
+ * @property string $nro_doc
+ * @property string $correo
+ * @property string|null $telefono
+ * @property string|null $direccion
+ * @property \Illuminate\Support\Carbon|null $fecha_nacimiento
+ * @property int $id_genero
+ * @property string|null $url_foto
+ * @property int $id_tipo_persona
+ * @property bool $activo
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string $nombre_completo
+ * @property-read string $nombre_para_mostrar
+ * @property-read \App\Models\Administrativo|null $administrativo
+ * @property-read \App\Models\Estudiante|null $estudiante
+ * @property-read \App\Models\Genero $genero
+ * @property-read \App\Models\TipoDocPerson $tipoDocumento
+ * @property-read \App\Models\TipoPersona $tipoPersona
+ * @property-read \App\Models\Usuario|null $usuario
+ * @mixin \Eloquent
+ */
 class Persona extends Model
 {
     use HasFactory;

@@ -4,6 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\Administrativo
+ *
+ * @property int $id_administrativo
+ * @property int $id_persona
+ * @property int $id_oficina
+ * @property int $id_cargo
+ * @property bool $activo
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Persona $persona
+ * @property-read \App\Models\Oficina $oficina
+ * @property-read \App\Models\CargoAdministrativo $cargo
+ */
 class Administrativo extends Model
 {
     protected $table = 'administrativo';

@@ -23,15 +23,7 @@
     @livewireStyles
     @stack('styles')
 
-    <!-- jQuery (necesario para Select2) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Bootstrap 5 JS Bundle con Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Select2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    @stack('scripts')
+
 </head>
 <body>
     <!-- Sidebar -->
@@ -706,18 +698,7 @@
     <!-- Cargar los assets compilados con Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Inicializar tooltips de Bootstrap -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Inicializar tooltips de Bootstrap
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl);
-            });
-
-            // Hacer que el objeto bootstrap esté disponible globalmente
-            window.bootstrap = bootstrap;
-        });
-    </script>
+    @stack('modals')
+    @stack('scripts')
 </body>
 </html>

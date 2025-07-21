@@ -14,54 +14,57 @@ use Illuminate\Support\Facades\DB;
 
 class WizardAdministrativo extends Component
 {
+    // Estado del Wizard
+    public $pasoActual = 1;
+    public $totalPasos = 2;
+
     public $modalTitle = 'Registrar Administrativo';
     public $administrativoId = null;
-    public $personaId = null;
-    
-    // Datos de persona
-    public $nombres = '';
-    public $idTipoDocPerson = '';
-    public $nroDoc = '';
-    public $correo = '';
-    public $telefono = '';
-    public $direccion = '';
-    public $fechaNacimiento = '';
-    public $idGenero = '';
-    public $activo = true;
-    
-    // Datos de administrativo
-    public $idOficina = '';
-    public $idCargo = '';
+
+    // "Caja" para los datos de la persona (reutilizable)
+    public $datosPersonales = [];
+
+    // "Caja" para los datos específicos del administrativo
+    public $datosAdministrativo = [];
+
+    // Propiedades para cargar los selects
+    public $tiposDocumentos = [];
+    public $generos = [];
+    public $tiposPersona = [];
+    public $oficinas = [];
+    public $cargos = [];
 
     protected $listeners = ['cargarAdministrativo', 'resetWizard'];
 
-    protected function rules()
+    // Reglas de validación para el Paso 1
+    protected function getReglasPaso1()
     {
-        $rules = [
-            'nombres' => 'required|string|max:50',
-            'idTipoDocPerson' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
-            'telefono' => 'nullable|string|max:20',
-            'direccion' => 'nullable|string|max:255',
-            'fechaNacimiento' => 'nullable|date',
-            'idGenero' => 'required|exists:genero,id_genero',
-            'idOficina' => 'required|exists:oficina,id_oficina',
-            'idCargo' => 'required|exists:cargo,id_cargo',
+        $personaId = $this->datosPersonales['id_persona'] ?? null;
+        return [
+            'datosPersonales.nombres' => 'required|string|max:50',
+            'datosPersonales.id_tipo_doc_person' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
+            'datosPersonales.nro_doc' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::unique('persona', 'nro_doc')->ignore($personaId, 'id_persona')],
+            'datosPersonales.correo' => ['required', 'email', 'max:100', \Illuminate\Validation\Rule::unique('persona', 'correo')->ignore($personaId, 'id_persona')],
+            'datosPersonales.telefono' => 'nullable|string|max:20',
+            'datosPersonales.direccion' => 'nullable|string|max:255',
+            'datosPersonales.fecha_nacimiento' => 'nullable|date',
+            'datosPersonales.id_genero' => 'required|exists:genero,id_genero',
         ];
-        
-        if ($this->personaId) {
-            $rules['nroDoc'] = 'required|string|max:20|unique:persona,nro_doc,' . $this->personaId . ',id_persona';
-            $rules['correo'] = 'required|email|max:100|unique:persona,correo,' . $this->personaId . ',id_persona';
-        } else {
-            $rules['nroDoc'] = 'required|string|max:20|unique:persona,nro_doc';
-            $rules['correo'] = 'required|email|max:100|unique:persona,correo';
-        }
-        
-        return $rules;
+    }
+
+    // Reglas de validación para el Paso 2
+    protected function getReglasPaso2()
+    {
+        return [
+            'datosAdministrativo.id_oficina' => 'required|exists:oficina,id_oficina',
+            'datosAdministrativo.id_cargo' => 'required|exists:cargo,id_cargo',
+        ];
     }
 
     public function mount()
     {
-        $this->resetearFormulario();
+        $this->cargarSelects();
+        $this->resetearFormulario(false); // No recargar selects aquí
     }
 
     public function resetWizard()
@@ -69,73 +72,65 @@ class WizardAdministrativo extends Component
         $this->resetearFormulario();
     }
 
+    public function cargarSelects()
+    {
+        $this->oficinas = Oficina::all();
+        $this->cargos = Cargo::all();
+        $this->tiposDocumentos = TipoDocPerson::all();
+        $this->generos = Genero::all();
+        $this->tiposPersona = TipoPersona::all();
+    }
+
     public function cargarAdministrativo($id)
     {
         $administrativo = Administrativo::with('persona')->findOrFail($id);
         $this->administrativoId = $administrativo->id_administrativo;
-        $this->personaId = $administrativo->id_persona;
         $this->modalTitle = 'Editar Administrativo';
 
-        $this->nombres = $administrativo->persona->nombres;
-        $this->idTipoDocPerson = $administrativo->persona->id_tipo_doc_person;
-        $this->nroDoc = $administrativo->persona->nro_doc;
-        $this->correo = $administrativo->persona->correo;
-        $this->telefono = $administrativo->persona->telefono;
-        $this->direccion = $administrativo->persona->direccion;
-        $this->fechaNacimiento = $administrativo->persona->fecha_nacimiento ? $administrativo->persona->fecha_nacimiento->format('Y-m-d') : null;
-        $this->idGenero = $administrativo->persona->id_genero;
-        $this->activo = $administrativo->activo;
-        
-        $this->idOficina = $administrativo->id_oficina;
-        $this->idCargo = $administrativo->id_cargo;
+        $this->datosPersonales = $administrativo->persona->toArray();
+        $this->datosAdministrativo = $administrativo->toArray();
     }
 
     public function updated($propertyName)
     {
-        $this->validateOnly($propertyName);
+        // Validar en tiempo real solo para el paso actual
+        if ($this->pasoActual == 1) {
+            $this->validateOnly($propertyName, $this->getReglasPaso1());
+        } elseif ($this->pasoActual == 2) {
+            $this->validateOnly($propertyName, $this->getReglasPaso2());
+        }
     }
 
-    private function resetearFormulario()
+    private function resetearFormulario($recargarSelects = true)
     {
-        $this->administrativoId = null;
-        $this->personaId = null;
-        $this->nombres = '';
-        $this->idTipoDocPerson = '';
-        $this->nroDoc = '';
-        $this->correo = '';
-        $this->telefono = '';
-        $this->direccion = '';
-        $this->fechaNacimiento = '';
-        $this->idGenero = '';
-        $this->activo = true;
-        $this->idOficina = '';
-        $this->idCargo = '';
+        $this->reset(); // Resetea todas las propiedades públicas
+        
+        if ($recargarSelects) {
+            $this->cargarSelects(); // Recarga los selects si es necesario
+        }
+
         $this->modalTitle = 'Registrar Administrativo';
-        $this->resetValidation();
+        
+        // Pre-seleccionar DNI por defecto
+        $dni = TipoDocPerson::where('descripcion', 'Documento Nacional de Identidad')->first();
+        if ($dni) {
+            $this->datosPersonales['id_tipo_doc_person'] = $dni->id_tipo_doc_person;
+        }
     }
 
     public function buscarPorDNI()
     {
-        if (empty($this->nroDoc)) return;
+        if (empty($this->datosPersonales['nro_doc'])) return;
         
-        $persona = Persona::where('nro_doc', $this->nroDoc)->first();
+        $persona = Persona::where('nro_doc', $this->datosPersonales['nro_doc'])->first();
         
         if ($persona) {
-            $this->personaId = $persona->id_persona;
-            $this->nombres = $persona->nombres;
-            $this->idTipoDocPerson = $persona->id_tipo_doc_person;
-            $this->correo = $persona->correo;
-            $this->telefono = $persona->telefono;
-            $this->direccion = $persona->direccion;
-            $this->fechaNacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
-            $this->idGenero = $persona->id_genero;
-            $this->activo = $persona->activo;
+            $this->datosPersonales = $persona->toArray();
             
             $administrativo = Administrativo::where('id_persona', $persona->id_persona)->first();
             if ($administrativo) {
                 $this->administrativoId = $administrativo->id_administrativo;
-                $this->idOficina = $administrativo->id_oficina;
-                $this->idCargo = $administrativo->id_cargo;
+                $this->datosAdministrativo = $administrativo->toArray();
             }
             
             $this->dispatch('mostrarAlerta', ['mensaje' => 'Persona encontrada. Campos autocompletados.', 'tipo' => 'info']);
@@ -144,43 +139,45 @@ class WizardAdministrativo extends Component
         }
     }
 
+    public function siguientePaso()
+    {
+        $this->validate($this->getReglasPaso1());
+        $this->pasoActual++;
+    }
+
+    public function pasoAnterior()
+    {
+        $this->pasoActual--;
+    }
+
     public function save()
     {
-        $this->validate();
+        // Validar los datos del paso actual (Paso 2)
+        $this->validate($this->getReglasPaso2());
         
         DB::beginTransaction();
         try {
+            // Asegurarse de que los datos del paso 1 también son válidos antes de guardar
+            $this->validate($this->getReglasPaso1());
+
             $tipoAdministrativo = TipoPersona::where('descripcion', 'Administrativo')->firstOrFail();
+            $this->datosPersonales['id_tipo_persona'] = $tipoAdministrativo->id_tipo_persona;
 
             $persona = Persona::updateOrCreate(
-                ['id_persona' => $this->personaId],
-                [
-                    'nombres' => $this->nombres,
-                    'id_tipo_doc_person' => $this->idTipoDocPerson,
-                    'nro_doc' => $this->nroDoc,
-                    'correo' => $this->correo,
-                    'telefono' => $this->telefono,
-                    'direccion' => $this->direccion,
-                    'fecha_nacimiento' => $this->fechaNacimiento,
-                    'id_genero' => $this->idGenero,
-                    'id_tipo_persona' => $tipoAdministrativo->id_tipo_persona,
-                    'activo' => $this->activo
-                ]
+                ['id_persona' => $this->datosPersonales['id_persona'] ?? null],
+                $this->datosPersonales
             );
+
+            $this->datosAdministrativo['id_persona'] = $persona->id_persona;
 
             Administrativo::updateOrCreate(
                 ['id_administrativo' => $this->administrativoId],
-                [
-                    'id_persona' => $persona->id_persona,
-                    'id_oficina' => $this->idOficina,
-                    'id_cargo' => $this->idCargo,
-                    'activo' => $this->activo
-                ]
+                $this->datosAdministrativo
             );
             
             DB::commit();
             
-            $this->dispatch('administrativoGuardado');
+            $this->dispatch('cerrarModalAdministrativo');
             
         } catch (\Exception $e) {
             DB::rollBack();
@@ -190,16 +187,11 @@ class WizardAdministrativo extends Component
 
     public function render()
     {
-        $oficinas = Oficina::where('activo', 1)->get();
-        $cargos = Cargo::where('activo', 1)->get();
-        $tiposDocumento = TipoDocPerson::all();
-        $generos = Genero::all();
-
         return view('livewire.wizard-administrativo', [
-            'oficinas' => $oficinas,
-            'cargos' => $cargos,
-            'tiposDocumento' => $tiposDocumento,
-            'generos' => $generos,
+            'tiposDocumentos' => $this->tiposDocumentos,
+            'generos' => $this->generos,
+            'oficinas' => $this->oficinas,
+            'cargos' => $this->cargos,
         ]);
     }
 }

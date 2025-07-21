@@ -2,175 +2,117 @@
 
 namespace App\Livewire;
 
-use App\Models\DocenteEscuela;
-use App\Models\Escuela;
-use App\Models\Genero;
+use Livewire\Component;
 use App\Models\Persona;
 use App\Models\TipoDocPerson;
 use App\Models\TipoPersona;
-use Illuminate\Support\Facades\DB;
+use App\Models\Docente;
+use App\Models\Escuela;
+use App\Models\Genero;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
-use Livewire\Component;
 
 class WizardDocente extends Component
 {
-    public $modo = 'crear';
-    public $docenteId = null;
-    public $personaId = null;
+    public $pasoActual = 1;
+    public $modo = 'crear'; // 'crear' o 'editar'
+    public $docenteId;
+    public $personaId;
 
-    // Datos de persona y docente
-    public $nombres = '';
-    public $idTipoDocPerson = '';
-    public $nroDoc = '';
-    public $correo = '';
-    public $telefono = '';
-    public $direccion = '';
-    public $fechaNacimiento = '';
-    public $idGenero = '';
-    public $activo = true;
-    public $idEscuela = '';
-    public $cargo = '';
-    public $fechaInicio = '';
+    // Arrays para almacenar los datos del formulario
+    public $datosPersonales = [];
+    public $datosDocente = [];
+
+    // Para cargar los selects
+    public $escuelas = [];
+    public $tiposDocumento = [];
+    public $generos = [];
+    public $tiposPersona = [];
 
     public function mount($docenteId = null)
     {
         $this->docenteId = $docenteId;
         $this->resetearFormulario();
+        $this->cargarSelects();
 
         if ($this->docenteId) {
             $this->modo = 'editar';
-            $docente = DocenteEscuela::with('persona')->findOrFail($this->docenteId);
+            // Cargar datos del docente y persona para edición
+            $docente = Docente::with('persona')->findOrFail($this->docenteId);
             $this->personaId = $docente->id_persona;
-            $this->idEscuela = $docente->id_escuela;
-            $this->cargo = $docente->cargo;
-            $this->fechaInicio = optional($docente->fecha_inicio)->format('Y-m-d');
 
-            $persona = $docente->persona;
-            $this->nombres = $persona->nombres;
-            $this->idTipoDocPerson = $persona->id_tipo_doc_person;
-            $this->nroDoc = $persona->nro_doc;
-            $this->correo = $persona->correo;
-            $this->telefono = $persona->telefono;
-            $this->direccion = $persona->direccion;
-            $this->fechaNacimiento = optional($persona->fecha_nacimiento)->format('Y-m-d');
-            $this->idGenero = $persona->id_genero;
-            $this->activo = $persona->activo;
-        } else {
-            $this->modo = 'crear';
+            $this->datosPersonales = $docente->persona->toArray();
+            $this->datosDocente = $docente->toArray();
         }
     }
 
-    protected function rules()
+    public function cargarSelects()
     {
-        return [
-            'nombres' => 'required|string|max:150',
-            'idTipoDocPerson' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
-            'nroDoc' => ['required', 'string', 'max:20', Rule::unique('persona', 'nro_doc')->ignore($this->personaId, 'id_persona')],
-            'correo' => ['required', 'email', 'max:100', Rule::unique('persona', 'correo')->ignore($this->personaId, 'id_persona')],
-            'telefono' => 'nullable|string|max:20',
-            'direccion' => 'nullable|string|max:100',
-            'fechaNacimiento' => 'nullable|date',
-            'idGenero' => 'required|exists:genero,id_genero',
-            'idEscuela' => 'required|exists:escuela,id_escuela',
-            'cargo' => 'required|string|max:100',
-            'fechaInicio' => 'required|date',
-        ];
+        $this->escuelas = Escuela::all();
+        $this->tiposDocumento = TipoDocPerson::all();
+        $this->generos = Genero::all();
+        $this->tiposPersona = TipoPersona::all();
     }
 
-    public function updated($propertyName)
+    public function wizardSiguiente()
     {
-        $this->validateOnly($propertyName);
+        if ($this->pasoActual === 1) {
+            $this->validate([
+                'datosPersonales.nombres' => 'required|string|max:150',
+                'datosPersonales.id_tipo_doc_person' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
+                'datosPersonales.nro_doc' => ['required', 'string', 'max:20', Rule::unique('persona', 'nro_doc')->ignore($this->personaId, 'id_persona')],
+                'datosPersonales.correo' => ['required', 'email', 'max:100', Rule::unique('persona', 'correo')->ignore($this->personaId, 'id_persona')],
+            ]);
+        }
+
+        $this->pasoActual++;
+    }
+
+    public function wizardAnterior()
+    {
+        $this->pasoActual--;
     }
 
     public function guardar()
     {
-        $this->validate();
+        $this->validate([
+            'datosDocente.id_escuela' => 'required|exists:escuela,id_escuela',
+            // Añadir aquí más validaciones para datos específicos de docente si es necesario
+        ]);
 
         try {
-            DB::beginTransaction();
+            $tipoPersona = TipoPersona::where('descripcion', 'Docente')->firstOrFail();
 
-            $tipoDocente = TipoPersona::where('descripcion', 'Docente')->firstOrFail();
-
+            // Guardar o actualizar Persona
             $persona = Persona::updateOrCreate(
                 ['id_persona' => $this->personaId],
-                [
-                    'nombres' => $this->nombres,
-                    'id_tipo_doc_person' => $this->idTipoDocPerson,
-                    'nro_doc' => $this->nroDoc,
-                    'correo' => $this->correo,
-                    'telefono' => $this->telefono,
-                    'direccion' => $this->direccion,
-                    'fecha_nacimiento' => $this->fechaNacimiento,
-                    'id_genero' => $this->idGenero,
-                    'id_tipo_persona' => $tipoDocente->id_tipo_persona,
-                    'activo' => $this->activo,
-                ]
+                array_merge($this->datosPersonales, ['id_tipo_persona' => $tipoPersona->id_tipo_persona])
             );
 
-            DocenteEscuela::updateOrCreate(
-                ['id_docente_escuela' => $this->docenteId],
-                [
-                    'id_persona' => $persona->id_persona,
-                    'id_escuela' => $this->idEscuela,
-                    'cargo' => $this->cargo,
-                    'fecha_inicio' => $this->fechaInicio,
-                    'activo' => $this->activo,
-                ]
+            // Guardar o actualizar Docente
+            Docente::updateOrCreate(
+                ['id_docente' => $this->docenteId],
+                array_merge($this->datosDocente, ['id_persona' => $persona->id_persona])
             );
 
-            DB::commit();
-            
-            $this->dispatch('docente-guardado');
+            $this->dispatch('personaCreada'); // O 'personaActualizada'
+            $this->resetearFormulario();
 
         } catch (\Exception $e) {
-            DB::rollBack();
-            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'Error al guardar los datos: ' . $e->getMessage()]);
+            Log::error('Error al guardar docente: ' . $e->getMessage());
+            // Enviar evento para mostrar alerta de error
         }
     }
 
-    public function buscarPorDNI()
+    public function resetearFormulario()
     {
-        if (empty($this->nroDoc)) return;
-
-        $persona = Persona::where('nro_doc', $this->nroDoc)->first();
-
-        if ($persona) {
-            $this->personaId = $persona->id_persona;
-            $this->nombres = $persona->nombres;
-            $this->idTipoDocPerson = $persona->id_tipo_doc_person;
-            $this->correo = $persona->correo;
-            $this->telefono = $persona->telefono;
-            $this->direccion = $persona->direccion;
-            $this->fechaNacimiento = optional($persona->fecha_nacimiento)->format('Y-m-d');
-            $this->idGenero = $persona->id_genero;
-            $this->activo = $persona->activo;
-
-            $docente = DocenteEscuela::where('id_persona', $persona->id_persona)->first();
-            if ($docente) {
-                $this->docenteId = $docente->id_docente_escuela;
-                $this->idEscuela = $docente->id_escuela;
-                $this->cargo = $docente->cargo;
-                $this->fechaInicio = optional($docente->fecha_inicio)->format('Y-m-d');
-            }
-
-            $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Persona encontrada. Los campos han sido autocompletados.']);
-        } else {
-            $this->dispatch('mostrar-alerta', ['tipo' => 'warning', 'mensaje' => 'No se encontró persona con ese DNI.']);
-        }
-    }
-
-    private function resetearFormulario()
-    {
-        $this->reset(['personaId', 'nombres', 'idTipoDocPerson', 'nroDoc', 'correo', 'telefono', 'direccion', 'fechaNacimiento', 'idGenero', 'idEscuela', 'cargo', 'fechaInicio']);
-        $this->activo = true;
+        $this->reset(['pasoActual', 'modo', 'docenteId', 'personaId', 'datosPersonales', 'datosDocente']);
+        $this->modo = 'crear';
+        $this->pasoActual = 1;
     }
 
     public function render()
     {
-        $escuelas = Escuela::where('activo', true)->get();
-        $tiposDocumento = TipoDocPerson::where('activo', true)->get();
-        $generos = Genero::where('activo', true)->get();
-
-        return view('livewire.wizard-docente', compact('escuelas', 'tiposDocumento', 'generos'));
+        return view('livewire.wizard-docente');
     }
 }

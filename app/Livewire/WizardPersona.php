@@ -9,6 +9,7 @@ use App\Models\Persona;
 use App\Models\TipoDocPerson;
 use App\Models\TipoPersona;
 use App\Models\Genero;
+use Illuminate\Support\Facades\Log;
 
 class WizardPersona extends Component
 {
@@ -55,13 +56,13 @@ class WizardPersona extends Component
 
     public function cargarDatosPersona($personaId)
     {
-        \Log::info("=== INICIO: Cargando persona con ID: {$personaId} ===");
+        Log::info("=== INICIO: Cargando persona con ID: {$personaId} ===");
 
         try {
             // Cargamos la persona con todas las relaciones necesarias
             $persona = Persona::with([
                 'tipoDocumento',
-                'tipoPersona', 
+                'tipoPersona',
                 'genero'
             ])->findOrFail($personaId);
 
@@ -80,10 +81,10 @@ class WizardPersona extends Component
                 'activo' => $persona->activo ?? true
             ];
 
-            \Log::info("Datos de persona cargados exitosamente", $this->datosPersonales);
+            Log::info("Datos de persona cargados exitosamente", $this->datosPersonales);
 
         } catch (\Exception $e) {
-            \Log::error("Error al cargar persona: " . $e->getMessage());
+            Log::error("Error al cargar persona: " . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al cargar los datos de la persona: ' . $e->getMessage()
@@ -127,12 +128,14 @@ class WizardPersona extends Component
     {
         $this->personaId = null;
         $this->modo = 'crear';
-        $this->modoEdicion = false;
-        
+
+        // Buscar el ID del DNI para preseleccionarlo
+        $dni = TipoDocPerson::where('descripcion', 'Documento Nacional de Identidad')->first();
+
         // Resetear datos del formulario
         $this->datosPersonales = [
             'nombres' => '',
-            'id_tipo_doc_person' => '',
+            'id_tipo_doc_person' => $dni ? $dni->id_tipo_doc_person : '', // ID del DNI por defecto
             'nro_doc' => '',
             'correo' => '',
             'telefono' => '',
@@ -150,9 +153,9 @@ class WizardPersona extends Component
         try {
             $this->tiposDocumento = TipoDocPerson::where('activo', true)->orderBy('descripcion')->get();
             $this->tiposPersona = TipoPersona::where('activo', true)->orderBy('descripcion')->get();
-            $this->generos = Genero::where('activo', true)->orderBy('descripcion')->get();
+            $this->generos = Genero::orderBy('nombre')->get();
         } catch (\Exception $e) {
-            \Log::error("Error al cargar datos de selects: " . $e->getMessage());
+            Log::error("Error al cargar datos de selects: " . $e->getMessage());
         }
     }
 
@@ -209,9 +212,9 @@ class WizardPersona extends Component
 
         DB::beginTransaction();
         try {
-            \Log::info("=== INICIO: Guardando persona ===");
-            \Log::info("Modo: " . $this->modo);
-            \Log::info("Datos a guardar:", $this->datosPersonales);
+            Log::info("=== INICIO: Guardando persona ===");
+            Log::info("Modo: " . $this->modo);
+            Log::info("Datos a guardar:", $this->datosPersonales);
 
             if ($this->modo === 'editar') {
                 $persona = Persona::findOrFail($this->personaId);
@@ -264,13 +267,13 @@ class WizardPersona extends Component
             // Resetear el wizard
             $this->resetearWizard();
 
-            \Log::info("=== FIN: Persona guardada exitosamente ===");
+            Log::info("=== FIN: Persona guardada exitosamente ===");
 
         } catch (\Exception $e) {
             // Revertir la transacción en caso de error
             DB::rollBack();
 
-            \Log::error('Error al guardar persona: ' . $e->getMessage(), [
+            Log::error('Error al guardar persona: ' . $e->getMessage(), [
                 'exception' => $e,
                 'trace' => $e->getTraceAsString()
             ]);
@@ -302,7 +305,7 @@ class WizardPersona extends Component
                     'tipo' => 'info',
                     'mensaje' => 'Persona encontrada: ' . $persona->nombres
                 ]);
-                
+
                 // Cargar datos de la persona encontrada
                 $this->cargarDatosPersona($persona->id_persona);
             } else {

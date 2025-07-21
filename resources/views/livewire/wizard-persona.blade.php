@@ -1,117 +1,105 @@
-<div class="wizard-persona-content p-4">
+<div class="wizard-proyecto-content p-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">Datos Personales</h2>
     </div>
 
     <div class="card mt-4 shadow-sm">
-        <form wire:submit.prevent="guardar">
-            <div class="mb-4">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-user me-1"></i>Nombres *</label>
-                            <input type="text" class="form-modern @error('nombres') is-invalid @enderror" wire:model="nombres" placeholder="Nombres completos..." required>
-                            @error('nombres') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="card-body" style="max-height: 55vh; overflow-y: auto; ">
+            <form wire:submit.prevent="guardar">
+                <div class="mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="fw-semibold">Nombre completo<span  class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('nombres') is-invalid @enderror" wire:model.defer="nombres" placeholder="Nombres completos..." aria-describedby="error-nombre">
+                                @error('nombres') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Tipo Documento <span class="text-danger">*</span></label>
+                                <select class="form-control @error('id_tipo_doc_person') is-invalid @enderror" wire:model="id_tipo_doc_person" required disabled>
+                                    <option value="">DNI</option>
+                                    @foreach($tiposDocumento as $tipo)
+                                    <option value="{{ $tipo->id_tipo_doc_person }}">{{ $tipo->descripcion }}</option>
+                                @endforeach
+                            </select>
+                            @error('id_tipo_doc_person') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-user-tag me-1"></i>Apellido Paterno *</label>
-                            <input type="text" class="form-modern @error('apellido_paterno') is-invalid @enderror" wire:model="apellido_paterno" placeholder="Apellido paterno..." required>
-                            @error('apellido_paterno') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label"><i class="fas fa-hashtag me-1"></i>N° Documento *</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control @error('nroDoc') is-invalid @enderror" wire:model="nroDoc" placeholder="Número de documento..." required>
+                                    <button class="btn btn-outline-secondary" type="button" wire:click="buscarPorDNI"><i class="fas fa-search"></i></button>
+                                </div>
+                                @error('nroDoc') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-user-tag me-1"></i>Apellido Materno *</label>
-                            <input type="text" class="form-modern @error('apellido_materno') is-invalid @enderror" wire:model="apellido_materno" placeholder="Apellido materno..." required>
-                            @error('apellido_materno') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label"><i class="fas fa-envelope me-1"></i>Correo Electrónico *</label>
+                                <input type="email" class="form-control @error('correo') is-invalid @enderror" wire:model="correo" placeholder="ejemplo@correo.com" required>
+                                @error('correo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="row g-3">
                     <div class="col-md-6">
+                            <div class="form-group mb-3">
+                            <label class="form-label"><i class="fas fa-phone me-1"></i>Teléfono</label>
+                            <input type="text" class="form-control" wire:model="telefono" placeholder="Teléfono de contacto...">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
                         <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-id-card me-1"></i>Tipo Documento *</label>
-                            <select class="form-select-modern @error('idTipoDocPerson') is-invalid @enderror" wire:model="idTipoDocPerson" required>
-                                <option value="">Seleccionar...</option>
-                                @foreach($tiposDocumento as $tipo)
-                                <option value="{{ $tipo->id_tipo_doc_person }}">{{ $tipo->descripcion }}</option>
+                            <label class="form-label"><i class="fas fa-map-marker-alt me-1"></i>Dirección</label>
+                            <input type="text" class="form-control" wire:model="direccion" placeholder="Dirección completa...">
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label"><i class="fas fa-venus-mars me-1"></i>Género *</label>
+                        <select class="form-select @error('idGenero') is-invalid @enderror" wire:model="idGenero" required>
+                            <option value="">Seleccione...</option>
+                            @foreach($generos as $genero)
+                                <option value="{{ $genero->id_genero }}">{{ $genero->nombre }}</option>
                             @endforeach
                         </select>
-                        @error('idTipoDocPerson') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        @error('idGenero') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-hashtag me-1"></i>N° Documento *</label>
-                            <div class="input-group">
-                                <input type="text" class="form-modern @error('nroDoc') is-invalid @enderror" wire:model="nroDoc" placeholder="Número de documento..." required>
-                                <button class="btn btn-outline-secondary" type="button" wire:click="buscarPorDNI"><i class="fas fa-search"></i></button>
-                            </div>
-                            @error('nroDoc') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label"><i class="fas fa-user-shield me-1"></i>Tipo de Persona *</label>
+                        <select class="form-select @error('idTipoPersona') is-invalid @enderror" wire:model="idTipoPersona" required>
+                            <option value="">Seleccione...</option>
+                            @foreach($tiposPersona as $tipo)
+                                <option value="{{ $tipo->id_tipo_persona }}">{{ $tipo->descripcion }}</option>
+                            @endforeach
+                        </select>
+                        @error('idTipoPersona') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="activoSwitch" wire:model="activo">
+                            <label class="form-check-label" for="activoSwitch">Activo</label>
                         </div>
                     </div>
                 </div>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="form-group mb-3">
-                            <label class="form-label"><i class="fas fa-envelope me-1"></i>Correo Electrónico *</label>
-                            <input type="email" class="form-modern @error('correo') is-invalid @enderror" wire:model="correo" placeholder="ejemplo@correo.com" required>
-                            @error('correo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                    </div>
+                <div class="card-footer d-flex justify-content-between sticky-bottom" style="position:sticky; bottom:0; z-index:20; background:#fff; border-top:1px solid #eee;">
+                                        <button type="button" class="btn btn-secondary" wire:click="$dispatch('cerrarModalCrear')">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span wire:loading.remove><i class="fas fa-save"></i> Guardar</span>
+                        <span wire:loading><i class="fas fa-spinner fa-spin"></i>Guardando...</span>
+                    </button>
                 </div>
-            </div>
-            <div class="row g-3">
-                <div class="col-md-6">
-                        <div class="form-group mb-3">
-                        <label class="form-label"><i class="fas fa-phone me-1"></i>Teléfono</label>
-                        <input type="text" class="form-modern" wire:model="telefono" placeholder="Teléfono de contacto...">
-                    </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="form-group mb-3">
-                        <label class="form-label"><i class="fas fa-map-marker-alt me-1"></i>Dirección</label>
-                        <input type="text" class="form-modern" wire:model="direccion" placeholder="Dirección completa...">
-                    </div>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label"><i class="fas fa-venus-mars me-1"></i>Género *</label>
-                    <select class="form-select-modern @error('idGenero') is-invalid @enderror" wire:model="idGenero" required>
-                        <option value="">Seleccionar...</option>
-                        @foreach($generos as $genero)
-                            <option value="{{ $genero->id_genero }}">{{ $genero->descripcion }}</option>
-                        @endforeach
-                    </select>
-                    @error('idGenero') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label"><i class="fas fa-user-shield me-1"></i>Tipo de Persona *</label>
-                    <select class="form-select-modern @error('idTipoPersona') is-invalid @enderror" wire:model="idTipoPersona" required>
-                        <option value="">Seleccionar...</option>
-                        @foreach($tiposPersona as $tipo)
-                            <option value="{{ $tipo->id_tipo_persona }}">{{ $tipo->descripcion }}</option>
-                        @endforeach
-                    </select>
-                    @error('idTipoPersona') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="col-md-4 mb-3 d-flex align-items-end">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="activoSwitch" wire:model="activo">
-                        <label class="form-check-label" for="activoSwitch">Activo</label>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer-custom">
-                <button type="button" class="btn-custom btn-secondary-custom" wire:click="$dispatch('cerrar-modal')">
-                    <i class="fas fa-times me-2"></i>Cancelar
-                </button>
-                <button type="submit" class="btn-custom btn-primary-custom">
-                    <span wire:loading.remove><i class="fas fa-save me-2"></i>Guardar</span>
-                    <span wire:loading><i class="fas fa-spinner fa-spin me-2"></i>Guardando...</span>
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
