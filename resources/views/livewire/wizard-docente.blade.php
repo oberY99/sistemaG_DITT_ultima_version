@@ -1,7 +1,6 @@
-<div class="modal-content">
-    <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title"><i class="fas fa-chalkboard-teacher me-2"></i>{{ $docenteId ? 'Editar Docente' : 'Nuevo Docente' }}</h5>
-        <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalDocente')"><i class="fas fa-times"></i></button>
+<div class="wizard-docente-content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Datos Docente</h5>
     </div>
     <div class="modal-body">
 
@@ -20,7 +19,11 @@
                         <i class="fas fa-user-circle me-2"></i> Datos Personales
                     </div>
                     <div class="card-body">
-                        <x-forms.datos-persona />
+                        <x-forms.datos-persona
+                            :tiposDocumentos="$tiposDocumentos"
+                            :generos="$generos"
+                            :tiposPersona="$tiposPersona"
+                        />
                     </div>
                 </div>
             </div>

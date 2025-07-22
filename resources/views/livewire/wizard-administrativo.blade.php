@@ -1,30 +1,34 @@
-<div class="livewire-modal-overlay">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="fas {{ $administrativoId ? 'fa-edit' : 'fa-plus-circle' }} me-2"></i>{{ $modalTitle }}</h5>
-                <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalAdministrativo')"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="modal-body">
+<div class="wizard-administrativo-content p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Datos Administrativo</h2>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+
+        <div class="card-body" style="max-height: 55vh; overflow-y: auto;">
 
                 {{-- Barra de Progreso --}}
-                <div class="progress mb-4" style="height: 20px;">
-                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ ($pasoActual / $totalPasos) * 100 }}%;" aria-valuenow="{{ $pasoActual }}" aria-valuemin="1" aria-valuemax="{{ $totalPasos }}">
-                        Paso {{ $pasoActual }} de {{ $totalPasos }}
+                <div class="card-header bg-white border-0 pb-0">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="progress flex-grow-1" style="height: 6px; background: #e5e7eb;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ ($pasoActual / $totalPasos) * 100 }}%;" aria-valuenow="{{ $pasoActual }}" aria-valuemin="1" aria-valuemax="{{ $totalPasos }}"></div></div>
+                        <span class="ms-3 small text-muted">Paso {{ $pasoActual }} de {{ $totalPasos }}</span>
                     </div>
                 </div>
 
-                <form wire:submit.prevent="save">
+                <div >
+                    <form wire:submit.prevent="save">
                     {{-- PASO 1: Datos Personales --}}
                     <div class="{{ $pasoActual == 1 ? 'd-block' : 'd-none' }}">
-                        <div class="card mb-4">
+                        <div class="card mb-4 ">
                             <div class="card-header">
                                 <i class="fas fa-user-circle me-2"></i> Datos Personales
                             </div>
                             <div class="card-body">
-                                <x-forms.datos-persona 
+                                <x-forms.datos-persona
                                     :tiposDocumentos="$tiposDocumentos"
                                     :generos="$generos"
+                                    :tiposPersona="$tiposPersona"
                                 />
                             </div>
                         </div>
@@ -92,3 +96,40 @@
         </div>
     </div>
 </div>
+
+
+@push('scripts')
+    {{-- Scripts específicos para el wizard de proyecto --}}
+    <script src="{{ asset('js/wizard-administrativo.js') }}"></script>
+
+    <script>
+        // Script de depuración simplificado al máximo
+        document.addEventListener('livewire:initialized', () => {
+            console.log('Livewire inicializado correctamente');
+
+            // Mostrar un mensaje cuando se cargue la página
+            console.log('Script de wizard-administrativo cargado');
+
+            // Escuchar cualquier mensaje de Livewire
+            Livewire.hook('message.processed', (message, component) => {
+                console.log('Mensaje de Livewire procesado:', message);
+            });
+
+            // Escuchar errores de Livewire
+            Livewire.hook('message.failed', (message, component) => {
+                console.error('Error en Livewire:', message);
+                alert('Error en Livewire: ' + (message.response.message || 'Error desconocido'));
+            });
+
+            // Escuchar el evento de cierre de modal
+            Livewire.on('cerrar-modal-administrativo', () => {
+                console.log('Cerrando modal desde Livewire');
+                // Cerrar el modal usando jQuery (si está disponible)
+                if (window.jQuery) {
+                    $('#modalAdministrativo').modal('hide');
+                }
+            });
+        });
+    </script>
+@endpush
+

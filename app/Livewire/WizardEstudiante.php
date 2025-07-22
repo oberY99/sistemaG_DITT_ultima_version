@@ -72,6 +72,7 @@ class WizardEstudiante extends Component
         $this->pasoActual--;
     }
 
+
     public function guardar()
     {
         $this->validate([
@@ -109,6 +110,11 @@ class WizardEstudiante extends Component
 
     public function render()
     {
-        return view('livewire.wizard-estudiante');
+        return view('livewire.wizard-estudiante', [
+            'tiposDocumentos' => $this->tiposDocumento,
+            'generos' => $this->generos,
+            'escuelas' => $this->escuelas,
+            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
+        ]);
     }
 }

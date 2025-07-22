@@ -113,6 +113,11 @@ class WizardDocente extends Component
 
     public function render()
     {
-        return view('livewire.wizard-docente');
+        return view('livewire.wizard-docente', [
+            'tiposDocumentos' => $this->tiposDocumento,
+            'generos' => $this->generos,
+            'escuelas' => $this->escuelas,
+            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
+        ]);
     }
 }

@@ -1,5 +1,16 @@
 {{-- COMPONENTE LIVEWIRE MODERNO (IGUAL A PROYECTOS) --}}
 <div>
+    {{-- Botones de emergencia para debug
+    <div class="alert alert-warning mb-3">
+        <h5>Botones de Emergencia (Debug)</h5>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-danger" wire:click="abrirModalAdministrativo">Abrir Modal Administrativo</button>
+            <button type="button" class="btn btn-danger" wire:click="abrirModalDocente">Abrir Modal Docente</button>
+            <button type="button" class="btn btn-danger" wire:click="abrirModalEstudiante">Abrir Modal Estudiante</button>
+            <button type="button" class="btn btn-success" wire:click="abrirModalCrear">Abrir Modal Prueba proyecto</button>
+            <button type="button" class="btn btn-info" wire:click="abrirModalCrearPersona">Abrir Modal Persona</button>
+        </div>
+    </div>--}}
     {{-- Controles superiores con estadísticas al mismo nivel --}}
     <div class="controls-section">
         <div class="controls-row">
@@ -11,9 +22,9 @@
                         Nueva Persona
                     </button>
                     <ul class="dropdown-menu">
-                        <li><button type="button" id="btn-crear-administrativo" class="dropdown-item" onclick="Livewire.dispatch('abrir-modal-administrativo')">Administrativo</button></li>
-                        <li><a class="dropdown-item" href="#" onclick="Livewire.dispatch('abrir-modal-docente')"><i class="fas fa-chalkboard-teacher me-2"></i>Docente</a></li>
-                        <li><a class="dropdown-item" href="#" onclick="Livewire.dispatch('abrir-modal-estudiante')"><i class="fas fa-user-graduate me-2"></i>Estudiante</a></li>
+                        <li><button type="button" class="dropdown-item" wire:click="abrirModalAdministrativo"><i class="fas fa-user-tie me-2"></i>Administrativo</button></li>
+                        <li><button type="button" class="dropdown-item" wire:click="abrirModalDocente"><i class="fas fa-chalkboard-teacher me-2"></i>Docente</button></li>
+                        <li><button type="button" class="dropdown-item" wire:click="abrirModalEstudiante"><i class="fas fa-user-graduate me-2"></i>Estudiante</button></li>
                     </ul>
                 </div>
             </div>
@@ -54,7 +65,19 @@
             </div>
         </div>
     </div>
-    {{-- Tabla de personas con mejor diseño --}}
+
+
+
+    {{-- Tabla de personas con mejor diseño
+    <!-- Botones de Emergencia para Debugging -->
+    <div class="my-3 p-3 bg-light border rounded">
+        <h5 class="text-danger">Botones de Depuración</h5>
+        <p>Usa estos botones para probar la apertura de los modales directamente.</p>
+        <button class="btn btn-danger" wire:click="abrirModalAdministrativo">Abrir Modal Administrativo</button>
+        <button class="btn btn-warning" wire:click="abrirModalDocente">Abrir Modal Docente</button>
+        <button class="btn btn-info" wire:click="abrirModalEstudiante">Abrir Modal Estudiante</button>
+    </div>--}}
+
     <div class="table-responsive">
         <table class="table mb-0">
             <thead>
@@ -189,7 +212,115 @@
         </div>
     @endif
 
-@push('modals')
+    {{-- MODAL PARA PROYECTO --}}
+        {{-- MODAL PARA CREAR --}}
+        @if($showCreateModal)
+            <div class="livewire-modal-overlay">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Proyecto</h5>
+                            <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            {{-- Aquí puedes incluir el formulario de creación igual que innovación --}}
+                            @livewire('wizard-proyecto', ['modo' => 'crear'], 'crear-wizard')
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if($showEditModal && $selectedProyecto)
+            <div class="livewire-modal-overlay">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Proyecto</h5>
+                            <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        {{-- Aquí puedes incluir el formulario de edición igual que innovación --}}
+                        @livewire('wizard-proyecto', ['modo' => 'editar', 'proyectoId' => $selectedProyecto->id_proyecto], 'editar-wizard-'.$selectedProyecto->id_proyecto)
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- MODAL PARA PERSONA --}}
+
+    @if ($showCreatePersonaModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nueva Persona</h5>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalCrearPersona"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        @livewire('wizard-persona', ['modo' => 'crear'], 'crear-wizard-persona')
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL PARA WIZARD ADMINISTRATIVO --}}
+    @if ($showCreateAdministrativoModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Administrativo</h5>
+                        <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalAdministrativo')"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        @livewire('wizard-administrativo', ['modo' => 'crear'], 'crear-wizard-administrativo')
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL PARA WIZARD DOCENTE--}}
+
+    @if ($showCreateDocenteModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Docente</h5>
+                        <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalDocente')"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        @livewire('wizard-docente', ['modo' => 'crear'], 'crear-wizard-docente')
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+
+    @if ($showCreateEstudianteModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Estudiante</h5>
+                        <button type="button" class="btn-close-custom" wire:click="$dispatch('cerrarModalEstudiante')"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        @livewire('wizard-estudiante', ['modo' => 'crear'], 'crear-wizard-estudiante')
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+
+
+
+
 
     {{-- Modal de Vista de Persona --}}
     @if ($showViewModal && $selectedPersona)
@@ -292,81 +423,6 @@
         </div>
     </div>
     @endif
-
-    {{-- Wizard de Creación/Edición (siempre presente, se muestra condicionalmente) --}}
-
-    {{-- MODAL PARA CREAR --}}
-    @if($showCreateModal)
-        <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Persona</h5>
-                        <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear"><i class="fas fa-times"></i></button>
-                    </div>
-                    <div class="modal-body">
-                        {{-- Aquí puedes incluir el formulario de creación igual que innovación --}}
-                        @livewire('wizard-persona', ['modo' => 'crear'], 'crear-wizard')
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-    {{-- MODAL PARA EDITAR --}}
-    @if($showEditModal && $selectedPersona)
-        <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Persona</h5>
-                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar"><i class="fas fa-times"></i></button>
-                    </div>
-                    <div class="modal-body">
-                        {{-- Aquí puedes incluir el formulario de edición igual que innovación --}}
-                        @livewire('wizard-persona', ['modo' => 'editar', 'personaId' => $selectedPersona->id_persona], 'editar-wizard-'.$selectedPersona->id_persona)
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-        {{-- MODAL PARA CREAR ADMINISTRATIVO --}}
-        @if($showCreateAdministrativoModal)
-            <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        @livewire('wizard-administrativo', ['modo' => 'crear'], 'crear-wizard-administrativo')
-                    </div>
-                </div>
-            </div>
-            <div class="modal-backdrop fade show"></div>
-        @endif
-
-        {{-- MODAL PARA CREAR DOCENTE --}}
-        @if ($showCreateDocenteModal)
-            <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        @livewire('wizard-docente', ['modo' => 'crear'], 'crear-wizard-docente')
-                    </div>
-                </div>
-            </div>
-            <div class="modal-backdrop fade show"></div>
-        @endif
-
-    {{-- MODAL PARA WIZARD ESTUDIANTE --}}
-    @if ($showCreateEstudianteModal)
-        <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    @livewire('wizard-estudiante', ['modo' => 'crear'], 'crear-wizard-estudiante')
-                </div>
-            </div>
-        </div>
-        <div class="modal-backdrop fade show"></div>
-    @endif
-@endpush
-
     {{-- Scripts para el componente --}}
 @script
 <script>

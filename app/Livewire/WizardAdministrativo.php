@@ -11,6 +11,7 @@ use App\Models\Genero;
 use App\Models\Oficina;
 use App\Models\Cargo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class WizardAdministrativo extends Component
 {
@@ -63,6 +64,7 @@ class WizardAdministrativo extends Component
 
     public function mount()
     {
+        Log::info('WizardAdministrativo: Componente MONTADO.');
         $this->cargarSelects();
         $this->resetearFormulario(false); // No recargar selects aquí
     }
@@ -104,13 +106,13 @@ class WizardAdministrativo extends Component
     private function resetearFormulario($recargarSelects = true)
     {
         $this->reset(); // Resetea todas las propiedades públicas
-        
+
         if ($recargarSelects) {
             $this->cargarSelects(); // Recarga los selects si es necesario
         }
 
         $this->modalTitle = 'Registrar Administrativo';
-        
+
         // Pre-seleccionar DNI por defecto
         $dni = TipoDocPerson::where('descripcion', 'Documento Nacional de Identidad')->first();
         if ($dni) {
@@ -118,21 +120,22 @@ class WizardAdministrativo extends Component
         }
     }
 
+
     public function buscarPorDNI()
     {
         if (empty($this->datosPersonales['nro_doc'])) return;
-        
+
         $persona = Persona::where('nro_doc', $this->datosPersonales['nro_doc'])->first();
-        
+
         if ($persona) {
             $this->datosPersonales = $persona->toArray();
-            
+
             $administrativo = Administrativo::where('id_persona', $persona->id_persona)->first();
             if ($administrativo) {
                 $this->administrativoId = $administrativo->id_administrativo;
                 $this->datosAdministrativo = $administrativo->toArray();
             }
-            
+
             $this->dispatch('mostrarAlerta', ['mensaje' => 'Persona encontrada. Campos autocompletados.', 'tipo' => 'info']);
         } else {
             $this->dispatch('mostrarAlerta', ['mensaje' => 'Persona no encontrada.', 'tipo' => 'warning']);
@@ -154,7 +157,7 @@ class WizardAdministrativo extends Component
     {
         // Validar los datos del paso actual (Paso 2)
         $this->validate($this->getReglasPaso2());
-        
+
         DB::beginTransaction();
         try {
             // Asegurarse de que los datos del paso 1 también son válidos antes de guardar
@@ -174,11 +177,11 @@ class WizardAdministrativo extends Component
                 ['id_administrativo' => $this->administrativoId],
                 $this->datosAdministrativo
             );
-            
+
             DB::commit();
-            
+
             $this->dispatch('cerrarModalAdministrativo');
-            
+
         } catch (\Exception $e) {
             DB::rollBack();
             $this->dispatch('mostrarAlerta', ['mensaje' => 'Error al guardar: ' . $e->getMessage(), 'tipo' => 'error']);
@@ -187,9 +190,11 @@ class WizardAdministrativo extends Component
 
     public function render()
     {
+        Log::info('WizardAdministrativo: Componente RENDERIZADO.');
         return view('livewire.wizard-administrativo', [
             'tiposDocumentos' => $this->tiposDocumentos,
             'generos' => $this->generos,
+            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
             'oficinas' => $this->oficinas,
             'cargos' => $this->cargos,
         ]);

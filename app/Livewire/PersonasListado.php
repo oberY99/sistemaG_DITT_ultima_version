@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Log;
 use App\Models\Persona;
 
 class PersonasListado extends Component
@@ -20,6 +21,7 @@ class PersonasListado extends Component
         'personaActualizada' => 'cerrarModalEditar',
         'cerrarModal',
         'eliminarPersonaConfirmado' => 'eliminarPersona',
+        'abrirModalCrearPersona' => 'abrirModalCrearPersona',
 
         // Eventos para abrir modales desde el dropdown
         'abrir-modal-administrativo' => 'abrirModalAdministrativo',
@@ -46,6 +48,17 @@ class PersonasListado extends Component
     public $showCreateDocenteModal = false;
     public $showCreateEstudianteModal = false;
     public $selectedPersona = null;
+
+    public $showCreatePersonaModal = false;
+
+    public function abrirModalCrearPersona()
+    {
+        $this->showCreatePersonaModal = true;
+    }
+    public function cerrarModalCrearPersona()
+    {
+        $this->showCreatePersonaModal = false;
+    }
 
     protected $paginationTheme = 'bootstrap';
 
@@ -113,6 +126,7 @@ class PersonasListado extends Component
 
     public function abrirModalAdministrativo()
     {
+        Log::info('PersonasListado: Intentando abrir el modal administrativo.');
         $this->reset(['selectedPersona']);
         $this->showCreateAdministrativoModal = true; // Usamos la variable que ya controla el modal del wizard
         $this->dispatch('modal-opened');
@@ -151,7 +165,7 @@ class PersonasListado extends Component
     }
 
     public function cerrarModalEstudiante()
-    { 
+    {
         $this->showCreateEstudianteModal = false;
         $this->dispatch('modal-closed');
         $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Estudiante guardado con éxito.']);
