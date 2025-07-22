@@ -4,6 +4,7 @@
     </div>
 
     <div class="card mt-4 shadow-sm">
+
         <div class="card-header bg-white border-0 pb-0">
             <div class="d-flex align-items-center mb-2">
                 <div class="progress flex-grow-1" style="height: 6px; background: #e5e7eb;">

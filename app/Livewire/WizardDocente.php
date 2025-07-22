@@ -3,18 +3,22 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\Persona;
-use App\Models\TipoDocPerson;
-use App\Models\TipoPersona;
 use App\Models\Docente;
+use App\Models\Persona;
 use App\Models\Escuela;
+use App\Models\TipoDocPerson;
 use App\Models\Genero;
+use App\Models\TipoPersona;
+use App\Livewire\Traits\WithSelects; // Importar el Trait
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class WizardDocente extends Component
 {
+    use WithSelects; // Usar el Trait
+
     public $pasoActual = 1;
+    public $totalPasos = 2; // Añadido para evitar division por cero
     public $modo = 'crear'; // 'crear' o 'editar'
     public $docenteId;
     public $personaId;
@@ -23,17 +27,13 @@ class WizardDocente extends Component
     public $datosPersonales = [];
     public $datosDocente = [];
 
-    // Para cargar los selects
-    public $escuelas = [];
-    public $tiposDocumento = [];
-    public $generos = [];
-    public $tiposPersona = [];
+
 
     public function mount($docenteId = null)
     {
         $this->docenteId = $docenteId;
         $this->resetearFormulario();
-        $this->cargarSelects();
+        $this->mountWithSelects();
 
         if ($this->docenteId) {
             $this->modo = 'editar';
@@ -46,13 +46,7 @@ class WizardDocente extends Component
         }
     }
 
-    public function cargarSelects()
-    {
-        $this->escuelas = Escuela::all();
-        $this->tiposDocumento = TipoDocPerson::all();
-        $this->generos = Genero::all();
-        $this->tiposPersona = TipoPersona::all();
-    }
+
 
     public function wizardSiguiente()
     {
@@ -113,11 +107,9 @@ class WizardDocente extends Component
 
     public function render()
     {
+        $this->loadSelects();
         return view('livewire.wizard-docente', [
-            'tiposDocumentos' => $this->tiposDocumento,
-            'generos' => $this->generos,
-            'escuelas' => $this->escuelas,
-            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
+            'component' => $this
         ]);
     }
 }

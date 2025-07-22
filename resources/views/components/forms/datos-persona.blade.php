@@ -1,3 +1,5 @@
+@props(['tiposDocumentos', 'generos', 'tiposPersona'])
+
 <div>
     <div class="mb-4">
         <div class="row g-3">

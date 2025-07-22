@@ -3,18 +3,22 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\Persona;
 use App\Models\Estudiante;
+use App\Models\Persona;
+use App\Models\Escuela;
 use App\Models\TipoDocPerson;
 use App\Models\Genero;
 use App\Models\TipoPersona;
-use App\Models\Escuela;
+use App\Livewire\Traits\WithSelects; // Importar el Trait
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class WizardEstudiante extends Component
 {
+    use WithSelects; // Usar el Trait
+
     public $pasoActual = 1;
+    public $totalPasos = 2; // Añadido para evitar division por cero
     public $modo = 'crear'; // 'crear' o 'editar'
     public $estudianteId;
     public $personaId;
@@ -23,17 +27,13 @@ class WizardEstudiante extends Component
     public $datosPersonales = [];
     public $datosEstudiante = [];
 
-    // Para cargar los selects
-    public $escuelas = [];
-    public $tiposDocumento = [];
-    public $generos = [];
-    public $tiposPersona = [];
+
 
     public function mount($estudianteId = null)
     {
+        $this->mountWithSelects();
         $this->estudianteId = $estudianteId;
         $this->resetearFormulario();
-        $this->cargarSelects();
 
         if ($this->estudianteId) {
             $this->modo = 'editar';
@@ -45,13 +45,7 @@ class WizardEstudiante extends Component
         }
     }
 
-    public function cargarSelects()
-    {
-        $this->escuelas = Escuela::all();
-        $this->tiposDocumento = TipoDocPerson::all();
-        $this->generos = Genero::all();
-        $this->tiposPersona = TipoPersona::all();
-    }
+
 
     public function wizardSiguiente()
     {
@@ -110,11 +104,7 @@ class WizardEstudiante extends Component
 
     public function render()
     {
-        return view('livewire.wizard-estudiante', [
-            'tiposDocumentos' => $this->tiposDocumento,
-            'generos' => $this->generos,
-            'escuelas' => $this->escuelas,
-            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
-        ]);
+        $this->loadSelects();
+        return view('livewire.wizard-estudiante', ['component' => $this]);
     }
 }

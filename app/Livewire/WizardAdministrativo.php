@@ -3,22 +3,23 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\Persona;
+use App\Livewire\Traits\WithSelects;
 use App\Models\Administrativo;
-use App\Models\TipoPersona;
+use App\Models\Persona;
 use App\Models\TipoDocPerson;
-use App\Models\Genero;
+use App\Models\TipoPersona;
 use App\Models\Oficina;
 use App\Models\Cargo;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+
 
 class WizardAdministrativo extends Component
 {
+    use WithSelects;
+
     // Estado del Wizard
     public $pasoActual = 1;
     public $totalPasos = 2;
-
     public $modalTitle = 'Registrar Administrativo';
     public $administrativoId = null;
 
@@ -28,10 +29,7 @@ class WizardAdministrativo extends Component
     // "Caja" para los datos específicos del administrativo
     public $datosAdministrativo = [];
 
-    // Propiedades para cargar los selects
-    public $tiposDocumentos = [];
-    public $generos = [];
-    public $tiposPersona = [];
+    // Datos para los selects
     public $oficinas = [];
     public $cargos = [];
 
@@ -57,30 +55,24 @@ class WizardAdministrativo extends Component
     protected function getReglasPaso2()
     {
         return [
-            'datosAdministrativo.id_oficina' => 'required|exists:oficina,id_oficina',
+            'datosAdministrativo.id_oficina' => 'required|exists:oficina_dep,id_oficina',
             'datosAdministrativo.id_cargo' => 'required|exists:cargo,id_cargo',
         ];
     }
 
-    public function mount()
+    public function mount($id = null)
     {
-        Log::info('WizardAdministrativo: Componente MONTADO.');
-        $this->cargarSelects();
-        $this->resetearFormulario(false); // No recargar selects aquí
+        $this->mountWithSelects();
+        if ($id) {
+            $this->cargarAdministrativo($id);
+        } else {
+            $this->resetearFormulario();
+        }
     }
 
     public function resetWizard()
     {
         $this->resetearFormulario();
-    }
-
-    public function cargarSelects()
-    {
-        $this->oficinas = Oficina::all();
-        $this->cargos = Cargo::all();
-        $this->tiposDocumentos = TipoDocPerson::all();
-        $this->generos = Genero::all();
-        $this->tiposPersona = TipoPersona::all();
     }
 
     public function cargarAdministrativo($id)
@@ -95,7 +87,6 @@ class WizardAdministrativo extends Component
 
     public function updated($propertyName)
     {
-        // Validar en tiempo real solo para el paso actual
         if ($this->pasoActual == 1) {
             $this->validateOnly($propertyName, $this->getReglasPaso1());
         } elseif ($this->pasoActual == 2) {
@@ -103,15 +94,11 @@ class WizardAdministrativo extends Component
         }
     }
 
-    private function resetearFormulario($recargarSelects = true)
+    private function resetearFormulario()
     {
-        $this->reset(); // Resetea todas las propiedades públicas
-
-        if ($recargarSelects) {
-            $this->cargarSelects(); // Recarga los selects si es necesario
-        }
-
+        $this->reset();
         $this->modalTitle = 'Registrar Administrativo';
+        $this->pasoActual = 1; // Ensure wizard starts at step 1
 
         // Pre-seleccionar DNI por defecto
         $dni = TipoDocPerson::where('descripcion', 'Documento Nacional de Identidad')->first();
@@ -119,7 +106,6 @@ class WizardAdministrativo extends Component
             $this->datosPersonales['id_tipo_doc_person'] = $dni->id_tipo_doc_person;
         }
     }
-
 
     public function buscarPorDNI()
     {
@@ -155,12 +141,10 @@ class WizardAdministrativo extends Component
 
     public function save()
     {
-        // Validar los datos del paso actual (Paso 2)
         $this->validate($this->getReglasPaso2());
 
         DB::beginTransaction();
         try {
-            // Asegurarse de que los datos del paso 1 también son válidos antes de guardar
             $this->validate($this->getReglasPaso1());
 
             $tipoAdministrativo = TipoPersona::where('descripcion', 'Administrativo')->firstOrFail();
@@ -190,13 +174,9 @@ class WizardAdministrativo extends Component
 
     public function render()
     {
-        Log::info('WizardAdministrativo: Componente RENDERIZADO.');
-        return view('livewire.wizard-administrativo', [
-            'tiposDocumentos' => $this->tiposDocumentos,
-            'generos' => $this->generos,
-            'tiposPersona' => $this->tiposPersona, // Variable que faltaba
-            'oficinas' => $this->oficinas,
-            'cargos' => $this->cargos,
-        ]);
+        $this->oficinas = Oficina::orderBy('nombre')->get();
+        $this->cargos = Cargo::where('activo', 1)->orderBy('nombre_cargo')->get();
+
+        return view('livewire.wizard-administrativo');
     }
 }

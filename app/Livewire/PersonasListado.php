@@ -152,7 +152,6 @@ class PersonasListado extends Component
     {
         $this->showCreateAdministrativoModal = false;
         $this->dispatch('modal-closed');
-        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Administrativo guardado correctamente.']);
         $this->render();
     }
 
@@ -160,7 +159,6 @@ class PersonasListado extends Component
     {
         $this->showCreateDocenteModal = false;
         $this->dispatch('modal-closed');
-        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Docente guardado correctamente.']);
         $this->render();
     }
 
@@ -168,7 +166,6 @@ class PersonasListado extends Component
     {
         $this->showCreateEstudianteModal = false;
         $this->dispatch('modal-closed');
-        $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Estudiante guardado con éxito.']);
         $this->render();
     }
 

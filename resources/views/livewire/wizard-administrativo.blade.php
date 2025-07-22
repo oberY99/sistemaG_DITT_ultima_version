@@ -5,7 +5,6 @@
 
     <div class="card mt-4 shadow-sm">
 
-        <div class="card-body" style="max-height: 55vh; overflow-y: auto;">
 
                 {{-- Barra de Progreso --}}
                 <div class="card-header bg-white border-0 pb-0">
@@ -16,7 +15,7 @@
                     </div>
                 </div>
 
-                <div >
+                <div class="card-body" style="max-height: 55vh; overflow-y: auto;">
                     <form wire:submit.prevent="save">
                     {{-- PASO 1: Datos Personales --}}
                     <div class="{{ $pasoActual == 1 ? 'd-block' : 'd-none' }}">
@@ -57,7 +56,7 @@
                                         <select class="form-select @error('datosAdministrativo.id_cargo') is-invalid @enderror" wire:model.live="datosAdministrativo.id_cargo" required>
                                             <option value="">Seleccione...</option>
                                             @foreach($cargos as $cargo)
-                                                <option value="{{ $cargo->id_cargo }}">{{ $cargo->nombre }}</option>
+                                                <option value="{{ $cargo->id_cargo }}">{{ $cargo->nombre_cargo  }}</option>
                                             @endforeach
                                         </select>
                                         @error('datosAdministrativo.id_cargo') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -94,7 +93,6 @@
                 </div>
             </div>
         </div>
-    </div>
 </div>
 
 

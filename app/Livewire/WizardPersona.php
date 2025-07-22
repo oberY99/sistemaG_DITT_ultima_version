@@ -4,15 +4,14 @@ namespace App\Livewire;
 
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
-use Livewire\Attributes\On;
 use App\Models\Persona;
-use App\Models\TipoDocPerson;
-use App\Models\TipoPersona;
-use App\Models\Genero;
+use App\Livewire\Concerns\WithSelects;
 use Illuminate\Support\Facades\Log;
 
 class WizardPersona extends Component
 {
+    use WithSelects; 
+
     public $personaId;
     public $mostrarModal = false;
     public $paso = 1;
@@ -33,11 +32,6 @@ class WizardPersona extends Component
         'activo' => true
     ];
 
-    // Datos para los selects
-    public $tiposDocumento = [];
-    public $tiposPersona = [];
-    public $generos = [];
-
     protected $listeners = [
         'abrirWizardCreacion' => 'mostrarWizard',
         'abrirWizardEdicion' => 'mostrarWizardEdicion',
@@ -47,7 +41,7 @@ class WizardPersona extends Component
     {
         $this->modo = $modo;
         $this->personaId = $personaId;
-        $this->cargarDatosSelect();
+        $this->cargarDatosSelects();
 
         if ($this->modo === 'editar' && $personaId) {
             $this->cargarDatosPersona($personaId);
@@ -99,7 +93,7 @@ class WizardPersona extends Component
     {
         $this->modo = 'crear';
         $this->resetearWizard();
-        $this->cargarDatosSelect();
+        $this->cargarDatosSelects();
         $this->mostrarModal = true;
         $this->dispatch('modal-opened');
     }
@@ -111,7 +105,7 @@ class WizardPersona extends Component
     {
         $this->modo = 'editar';
         $this->personaId = $personaId;
-        $this->cargarDatosSelect();
+        $this->cargarDatosSelects();
         $this->cargarDatosPersona($personaId);
         $this->mostrarModal = true;
         $this->dispatch('modal-opened');
@@ -129,13 +123,10 @@ class WizardPersona extends Component
         $this->personaId = null;
         $this->modo = 'crear';
 
-        // Buscar el ID del DNI para preseleccionarlo
-        $dni = TipoDocPerson::where('descripcion', 'Documento Nacional de Identidad')->first();
-
         // Resetear datos del formulario
         $this->datosPersonales = [
             'nombres' => '',
-            'id_tipo_doc_person' => $dni ? $dni->id_tipo_doc_person : '', // ID del DNI por defecto
+            'id_tipo_doc_person' => '',
             'nro_doc' => '',
             'correo' => '',
             'telefono' => '',
@@ -148,15 +139,9 @@ class WizardPersona extends Component
         ];
     }
 
-    public function cargarDatosSelect()
+    private function cargarDatosSelects()
     {
-        try {
-            $this->tiposDocumento = TipoDocPerson::where('activo', true)->orderBy('descripcion')->get();
-            $this->tiposPersona = TipoPersona::where('activo', true)->orderBy('descripcion')->get();
-            $this->generos = Genero::orderBy('nombre')->get();
-        } catch (\Exception $e) {
-            Log::error("Error al cargar datos de selects: " . $e->getMessage());
-        }
+        $this->cargarSelectsComunes();
     }
 
     protected function rules()
@@ -167,12 +152,12 @@ class WizardPersona extends Component
             'datosPersonales.nro_doc' => 'required|string|max:20|unique:persona,nro_doc,' . ($this->personaId ?? 'NULL') . ',id_persona',
             'datosPersonales.correo' => 'required|email|max:100|unique:persona,correo,' . ($this->personaId ?? 'NULL') . ',id_persona',
             'datosPersonales.telefono' => 'nullable|string|max:20',
-            'datosPersonales.direccion' => 'nullable|string|max:100',
-            'datosPersonales.fecha_nacimiento' => 'nullable|date|before:today',
-            'datosPersonales.id_genero' => 'nullable|exists:genero,id_genero',
-            'datosPersonales.url_foto' => 'nullable|string|max:200',
+            'datosPersonales.direccion' => 'nullable|string|max:255',
+            'datosPersonales.fecha_nacimiento' => 'nullable|date',
+            'datosPersonales.id_genero' => 'required|exists:genero,id_genero',
+            'datosPersonales.url_foto' => 'nullable|string|max:255',
             'datosPersonales.id_tipo_persona' => 'required|exists:tipo_persona,id_tipo_persona',
-            'datosPersonales.activo' => 'boolean'
+            'datosPersonales.activo' => 'boolean',
         ];
     }
 
@@ -324,10 +309,9 @@ class WizardPersona extends Component
 
     public function render()
     {
+        $this->loadSelects();
         return view('livewire.wizard-persona', [
-            'tiposDocumento' => $this->tiposDocumento,
-            'tiposPersona' => $this->tiposPersona,
-            'generos' => $this->generos,
+            'component' => $this
         ]);
     }
 }

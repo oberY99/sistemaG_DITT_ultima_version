@@ -20,7 +20,7 @@
                                 <label>Tipo Documento <span class="text-danger">*</span></label>
                                 <select class="form-control @error('id_tipo_doc_person') is-invalid @enderror" wire:model="id_tipo_doc_person" required disabled>
                                     <option value="">DNI</option>
-                                    @foreach($tiposDocumento as $tipo)
+                                    @foreach($component->tiposDocumento as $tipo)
                                     <option value="{{ $tipo->id_tipo_doc_person }}">{{ $tipo->descripcion }}</option>
                                 @endforeach
                             </select>
@@ -65,7 +65,7 @@
                         <label class="form-label"><i class="fas fa-venus-mars me-1"></i>Género *</label>
                         <select class="form-select @error('idGenero') is-invalid @enderror" wire:model="idGenero" required>
                             <option value="">Seleccione...</option>
-                            @foreach($generos as $genero)
+                            @foreach($component->generos as $genero)
                                 <option value="{{ $genero->id_genero }}">{{ $genero->nombre }}</option>
                             @endforeach
                         </select>
@@ -75,7 +75,7 @@
                         <label class="form-label"><i class="fas fa-user-shield me-1"></i>Tipo de Persona *</label>
                         <select class="form-select @error('idTipoPersona') is-invalid @enderror" wire:model="idTipoPersona" required>
                             <option value="">Seleccione...</option>
-                            @foreach($tiposPersona as $tipo)
+                            @foreach($component->tiposPersona as $tipo)
                                 <option value="{{ $tipo->id_tipo_persona }}">{{ $tipo->descripcion }}</option>
                             @endforeach
                         </select>
