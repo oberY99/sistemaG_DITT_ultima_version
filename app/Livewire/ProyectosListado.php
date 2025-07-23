@@ -12,7 +12,7 @@ class ProyectosListado extends Component
     public $showDeletePermanentModal = false;
     public $proyectoIdEliminarPermanentemente = null;
     use WithPagination;
-    
+
     // Lista de eventos que este componente escucha
     protected $listeners = [
         'proyecto-guardado' => 'handleProyectoGuardado'
@@ -34,7 +34,7 @@ class ProyectosListado extends Component
     {
         $this->resetPage();
     }
-    
+
     /**
      * Limpia el término de búsqueda y restablece la paginación
      */
@@ -42,7 +42,7 @@ class ProyectosListado extends Component
     {
         $this->reset('search');
         $this->resetPage();
-        
+
         // Forzar la actualización del DOM
         $this->dispatch('search-cleared');
     }
@@ -117,8 +117,8 @@ class ProyectosListado extends Component
             ]);
         }
     }
-    
-    
+
+
     public function cerrarModalCrear()
     {
         $this->showCreateModal = false;
@@ -134,7 +134,7 @@ class ProyectosListado extends Component
 
     /**
      * Muestra el modal de confirmación para la eliminación permanente en cascada.
-     * 
+     *
      * @param int $proyectoId
      */
     public function confirmarEliminacionPermanente($proyectoId)
@@ -156,12 +156,12 @@ class ProyectosListado extends Component
 
         try {
             $proyecto = Proyecto::findOrFail($this->proyectoIdEliminarPermanentemente);
-            
+
             // El segundo parámetro `true` indica un hard delete
             $proyecto->eliminarEnCascada(true);
 
             $this->dispatch('mostrar-alerta', [
-                'tipo' => 'success',
+                'tipo' => 'alert',
                 'mensaje' => '¡Proyecto y todas sus relaciones eliminados permanentemente!'
             ]);
 
@@ -189,7 +189,7 @@ class ProyectosListado extends Component
         \Illuminate\Support\Facades\Log::info("Título: {$titulo}");
         \Illuminate\Support\Facades\Log::info("selectedProyecto ANTES: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
         \Illuminate\Support\Facades\Log::info("showDeleteModal ANTES: " . ($this->showDeleteModal ? 'true' : 'false'));
-        
+
         try {
             $this->selectedProyecto = Proyecto::where('id_proyecto', $proyectoId)->first();
             \Illuminate\Support\Facades\Log::info("Proyecto encontrado: " . ($this->selectedProyecto ? 'Sí' : 'No'));
@@ -224,15 +224,15 @@ class ProyectosListado extends Component
         \Illuminate\Support\Facades\Log::info("=== cerrarModalEliminar INICIO ===");
         \Illuminate\Support\Facades\Log::info("showDeleteModal ANTES: " . ($this->showDeleteModal ? 'true' : 'false'));
         \Illuminate\Support\Facades\Log::info("selectedProyecto ANTES: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
-        
+
         $this->showDeleteModal = false;
         $this->selectedProyecto = null;
         $this->dispatch('modal-closed');
-        
+
         \Illuminate\Support\Facades\Log::info("showDeleteModal DESPUÉS: " . ($this->showDeleteModal ? 'true' : 'false'));
         \Illuminate\Support\Facades\Log::info("selectedProyecto DESPUÉS: " . ($this->selectedProyecto ? $this->selectedProyecto->id_proyecto : 'null'));
         \Illuminate\Support\Facades\Log::info("Emitiendo evento de refresco");
-        
+
         // Forzar un pequeño retraso para asegurar que el modal se cierre completamente
         $this->dispatch('$refresh');
         \Illuminate\Support\Facades\Log::info("=== cerrarModalEliminar FIN ===");
@@ -246,7 +246,7 @@ class ProyectosListado extends Component
     {
         // Refresca el listado de proyectos
         $this->resetPage();
-        
+
         // Registra la acción en el log
         \Illuminate\Support\Facades\Log::info("Listado de proyectos actualizado después de guardar un proyecto");
     }
@@ -264,7 +264,7 @@ class ProyectosListado extends Component
             'id' => $this->selectedProyecto?->id_proyecto,
             'titulo' => $this->selectedProyecto?->titulo
         ]);
-        
+
         if (!$this->selectedProyecto) {
             $mensajeError = 'No hay proyecto seleccionado para eliminar';
             \Illuminate\Support\Facades\Log::error($mensajeError);
@@ -279,25 +279,25 @@ class ProyectosListado extends Component
             $tituloProyecto = $this->selectedProyecto->titulo ?? '';
             $proyectoId = $this->selectedProyecto->id_proyecto;
             $proyecto = $this->selectedProyecto;
-            
-                
+
+
             // Cerrar el modal inmediatamente
             $this->showDeleteModal = false;
             $this->dispatch('modal-closed');
-            
+
             // Mostrar mensaje de proceso
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'info',
                 'mensaje' => 'Eliminando proyecto y sus relaciones...',
                 'autoCierre' => false
             ]);
-            
+
             // Ejecutar eliminación en cascada
             $resultado = $proyecto->eliminarEnCascada(false); // false = no eliminar físicamente, solo marcar como inactivo
-            
+
             // Registrar resultado detallado en log
             \Illuminate\Support\Facades\Log::info("Resultado de eliminación en cascada:", $resultado);
-            
+
             // Verificar si hubo errores
             if (count($resultado['errores']) > 0) {
                 // Hubo algunos errores, pero posiblemente se eliminó parte
@@ -317,10 +317,10 @@ class ProyectosListado extends Component
                     'mensaje' => $mensajeExito
                 ]);
             }
-            
+
             // Limpiar el estado
             $this->selectedProyecto = null;
-            
+
             // Forzar un refresco completo del componente
             $this->resetPage();
             \Illuminate\Support\Facades\Log::info("=== eliminarProyecto FIN ===");
@@ -328,7 +328,7 @@ class ProyectosListado extends Component
             $mensajeError = 'Error al eliminar proyecto: ' . $e->getMessage();
             \Illuminate\Support\Facades\Log::error($mensajeError);
             \Illuminate\Support\Facades\Log::error($e->getTraceAsString());
-            
+
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => $mensajeError,

@@ -191,7 +191,7 @@ class PersonasListado extends Component
             $this->cerrarModalEliminar();
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
-                'mensaje' => 'Persona desactivada correctamente.'
+                'mensaje' => 'Persona eliminada correctamente.'
             ]);
         }
     }

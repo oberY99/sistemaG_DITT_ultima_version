@@ -28,10 +28,13 @@
                 <div class="form-group mb-3">
                     <label class="form-label"><i class="fas fa-hashtag me-1"></i>N° Documento *</label>
                     <div class="input-group">
-                        <input type="text" class="form-control @error('datosPersonales.nro_doc') is-invalid @enderror" wire:model="datosPersonales.nro_doc" placeholder="Número de documento..." required>
+                        <input type="tel" class="form-control @error('datosPersonales.nro_doc') is-invalid @enderror" wire:model.debounce.500ms="datosPersonales.nro_doc" placeholder="Número de documento..." required pattern="[0-9]{8}" maxlength="8" minlength="8" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,8);">
                         <button class="btn btn-outline-secondary" type="button" wire:click="buscarPorDNI"><i class="fas fa-search"></i></button>
                     </div>
                     @error('datosPersonales.nro_doc') <div class="invalid-feedback">{{ $message }}</div> @enderror
+@if(isset($dniDuplicado) && $dniDuplicado)
+    <div class="invalid-feedback d-block">Ya existe una persona con ese documento.</div>
+@endif
                 </div>
             </div>
             <div class="col-md-6">

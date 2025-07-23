@@ -53,7 +53,7 @@ class WizardProyecto extends Component
 
     public function cargarDatosProyecto($proyectoId)
     {
-        \Log::info("=== INICIO: Cargando proyecto con ID: {$proyectoId} ===");
+        \Illuminate\Support\Facades\Log::info("=== INICIO: Cargando proyecto con ID: {$proyectoId} ===");
 
         try {
             // Cargamos el proyecto con todas las relaciones necesarias
@@ -100,7 +100,7 @@ class WizardProyecto extends Component
                 $this->datosGenerales['id_sublinea_investigacion'] = $proyecto->id_sublinea_investigacion;
             }
 
-            \Log::info("Datos generales cargados y formateados (con resumen)", ['datos' => $this->datosGenerales]);
+            \Illuminate\Support\Facades\Log::info("Datos generales cargados y formateados (con resumen)", ['datos' => $this->datosGenerales]);
 
             // 2. Cargar integrantes, incluyendo el correo desde la relación 'persona'
             $this->integrantes = $proyecto->integrantes->map(function ($integrante) {
@@ -114,7 +114,7 @@ class WizardProyecto extends Component
                     'editando' => false
                 ];
             })->toArray();
-            \Log::info("Integrantes cargados", ['count' => count($this->integrantes)]);
+            \Illuminate\Support\Facades\Log::info("Integrantes cargados", ['count' => count($this->integrantes)]);
 
             // 3. Cargar vinculación si existe
             if ($proyecto->vinculacion) {
@@ -151,7 +151,7 @@ class WizardProyecto extends Component
                     ];
                 }
 
-                \Log::info("Vinculación, OER/AER/ODS e instituciones cargadas", [
+                \Illuminate\Support\Facades\Log::info("Vinculación, OER/AER/ODS e instituciones cargadas", [
                     'vinculacion_id' => $proyecto->vinculacion->id_vinculacion,
                     'vinculaciones_count' => count($this->vinculaciones),
                     'instituciones_count' => count($this->institucionesColaboradoras)
@@ -159,12 +159,12 @@ class WizardProyecto extends Component
             } else {
                 $this->vinculaciones = [];
                 $this->institucionesColaboradoras = [];
-                \Log::info("No se encontró vinculación para el proyecto");
+                \Illuminate\Support\Facades\Log::info("No se encontró vinculación para el proyecto");
             }
 
-            \Log::info("=== FIN: Datos cargados correctamente para el proyecto ID: {$proyectoId} ===");
+            \Illuminate\Support\Facades\Log::info("=== FIN: Datos cargados correctamente para el proyecto ID: {$proyectoId} ===");
         } catch (\Exception $e) {
-            \Log::error("Error al cargar datos del proyecto ID {$proyectoId}: " . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error("Error al cargar datos del proyecto ID {$proyectoId}: " . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al cargar los datos del proyecto.'
@@ -936,7 +936,7 @@ public function buscarDni()
                     $fecha_inicio = \Carbon\Carbon::parse($this->datosGenerales['fecha_inicio'])->toDateTimeString();
                     $proyecto->fecha_inicio = $fecha_inicio;
                 } catch (\Exception $e) {
-                    \Log::warning('Error al convertir fecha_inicio: ' . $e->getMessage());
+                    \Illuminate\Support\Facades\Log::warning('Error al convertir fecha_inicio: ' . $e->getMessage());
                     $proyecto->fecha_inicio = now();
                 }
             } else {
@@ -948,7 +948,7 @@ public function buscarDni()
                     // Convertir explícitamente a formato string para la base de datos
                     $proyecto->fecha_fin = \Carbon\Carbon::parse($this->datosGenerales['fecha_fin'])->toDateTimeString();
                 } catch (\Exception $e) {
-                    \Log::warning('Error al convertir fecha_fin: ' . $e->getMessage());
+                    \Illuminate\Support\Facades\Log::warning('Error al convertir fecha_fin: ' . $e->getMessage());
                     $proyecto->fecha_fin = null; // Nulo como respaldo para fecha_fin
                 }
             } else {
@@ -1196,14 +1196,14 @@ public function buscarDni()
 
             // Guardar vinculaciones OER-AER-ODS si existen
             if (!empty($this->vinculaciones)) {
-                \Log::debug('Iniciando guardado de vinculaciones', [
+                \Illuminate\Support\Facades\Log::debug('Iniciando guardado de vinculaciones', [
                     'cantidad' => count($this->vinculaciones),
                     'estructura' => $this->vinculaciones
                 ]);
 
                 // Guardar cada vinculación OER-AER-ODS
                 foreach ($this->vinculaciones as $index => $vinc) {
-                    \Log::debug("Procesando vinculación #$index", [
+                    \Illuminate\Support\Facades\Log::debug("Procesando vinculación #$index", [
                         'oers' => $vinc['oers'] ?? null,
                         'aers' => $vinc['aers'] ?? null,
                         'ods' => $vinc['ods'] ?? null,
@@ -1301,7 +1301,7 @@ public function buscarDni()
             $this->js("alert('Error al guardar el proyecto: ' + " . json_encode($e->getMessage()) . ");");
 
             // También registrar el error en los logs
-            \Log::error('Error al guardar proyecto: ' . $e->getMessage(), [
+            \Illuminate\Support\Facades\Log::error('Error al guardar proyecto: ' . $e->getMessage(), [
                 'exception' => $e,
                 'trace' => $e->getTraceAsString()
             ]);
@@ -1324,10 +1324,8 @@ public function buscarDni()
 
             // Resetear la sublínea si no es válida para la nueva línea
             if (!empty($this->datosGenerales['id_sublinea_investigacion'])) {
-                $sublineaValida = $this->subLineasInvestigacion->contains('id_sublinea_investigacion', $this->datosGenerales['id_sublinea_investigacion']);
-                if (!$sublineaValida) {
-                    $this->datosGenerales['id_sublinea_investigacion'] = '';
-                }
+                $this->subLineasInvestigacion = collect();
+                $this->datosGenerales['id_sublinea_investigacion'] = '';
             }
         } else {
             $this->subLineasInvestigacion = [];
@@ -1343,8 +1341,8 @@ public function buscarDni()
             'escuelas' => \App\Models\Escuela::all(),
             'tiposProyecto' => \App\Models\TipoProyecto::all(),
             'trlNiveles' => \App\Models\Trl::pluck('descripcion', 'id'),
-            'fases' => \Illuminate\Support\Facades\DB::table('fases_ditt')->get(),
-            'institucionesColaboradoras' => \Illuminate\Support\Facades\DB::table('institucion_colaboradora')->get(),
+            'fases' => DB::table('fases_ditt')->get(),
+            'institucionesColaboradoras' => DB::table('institucion_colaboradora')->get(),
             'rolesProyecto' => ['Investigador Principal', 'Investigador', 'Colaborador', 'Estudiante', 'Responsable Técnico'],
             'oers' => \App\Models\Oer::all(),
             'aers' => \App\Models\Aer::all(),

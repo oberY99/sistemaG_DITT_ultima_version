@@ -127,7 +127,10 @@
                     $('#modalAdministrativo').modal('hide');
                 }
             });
+
+
         });
     </script>
+    @include('components.alert-listener')
 @endpush
 

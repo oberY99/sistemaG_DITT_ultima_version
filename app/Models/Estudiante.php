@@ -19,7 +19,8 @@ class Estudiante extends Model
     protected $fillable = [
         'id_persona',
         'id_escuela',
-        'codigo',  // Cambiado de 'codigo_estudiante' a 'codigo' para coincidir con la base de datos
+        'codigo',
+        'correo_inst', // Permite guardar el correo institucional
         // 'fecha_ingreso' y 'activo' se han comentado ya que no existen en la tabla
     ];
 

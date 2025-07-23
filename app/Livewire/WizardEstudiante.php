@@ -15,6 +15,33 @@ use Illuminate\Validation\Rule;
 
 class WizardEstudiante extends Component
 {
+    public $dniDuplicado = false;
+
+    // ...
+
+    public function buscarPorDNI()
+    {
+        if (empty($this->datosPersonales['nro_doc'])) return;
+
+        $persona = \App\Models\Persona::where('nro_doc', $this->datosPersonales['nro_doc'])->first();
+
+        if ($persona) {
+            $this->datosPersonales = $persona->toArray();
+            $this->personaId = $persona->id_persona;
+            $this->dniDuplicado = true;
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'warning',
+                'mensaje' => 'El DNI ya existe.'
+            ]);
+        } else {
+            $this->dniDuplicado = false;
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'info',
+                'mensaje' => 'Persona no encontrada: Puede registrarse.'
+            ]);
+        }
+    }
+
     use WithSelects; // Usar el Trait
 
     public $pasoActual = 1;
@@ -34,6 +61,11 @@ class WizardEstudiante extends Component
         $this->mountWithSelects();
         $this->estudianteId = $estudianteId;
         $this->resetearFormulario();
+        // Inicializar tipo documento con DNI por defecto (después de resetearFormulario)
+        $dniTipo = \App\Models\TipoDocPerson::whereRaw('LOWER(tipo) = ?', ['dni'])->first();
+        if ($dniTipo) {
+            $this->datosPersonales['id_tipo_doc_person'] = $dniTipo->id_tipo_doc_person;
+        }
 
         if ($this->estudianteId) {
             $this->modo = 'editar';
@@ -50,6 +82,13 @@ class WizardEstudiante extends Component
     public function wizardSiguiente()
     {
         if ($this->pasoActual === 1) {
+            if ($this->dniDuplicado && !$this->estudianteId) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'El número de DNI ya existe.'
+                ]);
+                return;
+            }
             $this->validate([
                 'datosPersonales.nombres' => 'required|string|max:150',
                 'datosPersonales.id_tipo_doc_person' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
@@ -69,13 +108,24 @@ class WizardEstudiante extends Component
 
     public function guardar()
     {
+        if ($this->dniDuplicado && !$this->estudianteId) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'El número de DNI ya existe.'
+            ]);
+            return;
+        }
+
         $this->validate([
             'datosEstudiante.id_escuela' => 'required|exists:escuela,id_escuela',
-            'datosEstudiante.codigo' => ['required', 'string', 'max:20', Rule::unique('estudiante', 'codigo')->ignore($this->estudianteId, 'id_estudiante')],
+            'datosEstudiante.codigo' => ['required', 'string', 'max:10', Rule::unique('estudiante', 'codigo')->ignore($this->estudianteId, 'id_estudiante')],
+            'datosEstudiante.correo_inst' => ['required', 'email', 'max:50'],
         ]);
 
         try {
-            $tipoPersona = TipoPersona::where('descripcion', 'Estudiante')->firstOrFail();
+    // ... lógica de guardado
+    Log::info('Antes de dispatch mostrar-alerta ESTUDIANTE');
+            $tipoPersona = TipoPersona::where('tipo', 'Estudiante')->firstOrFail();
 
             $persona = Persona::updateOrCreate(
                 ['id_persona' => $this->personaId],
@@ -87,11 +137,22 @@ class WizardEstudiante extends Component
                 array_merge($this->datosEstudiante, ['id_persona' => $persona->id_persona])
             );
 
+            // ALERTA DE ÉXITO
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Estudiante guardado exitosamente'
+            ]);
             $this->dispatch('personaCreada');
             $this->resetearFormulario();
+            $this->dispatch('cerrarModalEstudiante');
 
         } catch (\Exception $e) {
             Log::error('Error al guardar estudiante: ' . $e->getMessage());
+            // ALERTA DE ERROR
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al guardar estudiante: ' . $e->getMessage()
+            ]);
         }
     }
 

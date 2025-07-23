@@ -2,6 +2,9 @@
 
 namespace App\Livewire;
 
+use Illuminate\Support\Facades\Log;
+use Illuminate\Log\LogManager;
+
 use Livewire\Component;
 use App\Livewire\Traits\WithSelects;
 use App\Models\Administrativo;
@@ -40,9 +43,9 @@ class WizardAdministrativo extends Component
     {
         $personaId = $this->datosPersonales['id_persona'] ?? null;
         return [
+            'datosPersonales.nro_doc' => ['required', 'digits:8', 'numeric'],
             'datosPersonales.nombres' => 'required|string|max:50',
             'datosPersonales.id_tipo_doc_person' => 'required|exists:tipo_doc_person,id_tipo_doc_person',
-            'datosPersonales.nro_doc' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::unique('persona', 'nro_doc')->ignore($personaId, 'id_persona')],
             'datosPersonales.correo' => ['required', 'email', 'max:100', \Illuminate\Validation\Rule::unique('persona', 'correo')->ignore($personaId, 'id_persona')],
             'datosPersonales.telefono' => 'nullable|string|max:20',
             'datosPersonales.direccion' => 'nullable|string|max:255',
@@ -122,14 +125,22 @@ class WizardAdministrativo extends Component
                 $this->datosAdministrativo = $administrativo->toArray();
             }
 
-            $this->dispatch('mostrarAlerta', ['mensaje' => 'Persona encontrada. Campos autocompletados.', 'tipo' => 'info']);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'warning', 'mensaje' => 'El DNI ya existe.']);
         } else {
-            $this->dispatch('mostrarAlerta', ['mensaje' => 'Persona no encontrada.', 'tipo' => 'warning']);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'info', 'mensaje' => 'Persona no encontrada: Puede registrarse.']);
         }
     }
 
     public function siguientePaso()
     {
+        // Bloquear avance si el DNI está duplicado en el paso 1
+        if ($this->pasoActual == 1 && $this->dniDuplicado) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'El número de documento ya existe.'
+            ]);
+            return;
+        }
         $this->validate($this->getReglasPaso1());
         $this->pasoActual++;
     }
@@ -142,12 +153,20 @@ class WizardAdministrativo extends Component
     public function save()
     {
         $this->validate($this->getReglasPaso2());
+        // Validación extra: bloquear guardado si DNI duplicado
+        if ($this->dniDuplicado) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'El número de DNI ya existe.'
+            ]);
+            return;
+        }
 
         DB::beginTransaction();
         try {
             $this->validate($this->getReglasPaso1());
 
-            $tipoAdministrativo = TipoPersona::where('descripcion', 'Administrativo')->firstOrFail();
+            $tipoAdministrativo = TipoPersona::where('tipo', 'Administrativo')->firstOrFail();
             $this->datosPersonales['id_tipo_persona'] = $tipoAdministrativo->id_tipo_persona;
 
             $persona = Persona::updateOrCreate(
@@ -162,13 +181,39 @@ class WizardAdministrativo extends Component
                 $this->datosAdministrativo
             );
 
+            Log::info('Antes de dispatch mostrar-alerta 1');
+$this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Administrativo guardado exitosamente 1']);
+Log::info('Después de dispatch mostrar-alerta 1');
+
             DB::commit();
 
+            Log::info('Administrativo guardado exitosamente', [
+                'administrativoId' => $this->administrativoId,
+                'personaId' => $persona->id_persona,
+            ]);
+
+            Log::info('Antes de dispatch mostrar-alerta 2');
+$this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Administrativo guardado exitosamente 2']);
+Log::info('Después de dispatch mostrar-alerta 2');
+
             $this->dispatch('cerrarModalAdministrativo');
+            Log::info('Antes de dispatch mostrar-alerta 3');
+$this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => 'Administrativo guardado exitosamente']);
+Log::info('Después de dispatch mostrar-alerta 3');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->dispatch('mostrarAlerta', ['mensaje' => 'Error al guardar: ' . $e->getMessage(), 'tipo' => 'error']);
+
+            Log::error('Error al guardar administrativo', [
+                'mensaje' => $e->getMessage(),
+                'archivo' => $e->getFile(),
+                'linea'   => $e->getLine(),
+                'traza'   => $e->getTraceAsString(),
+                'datosPersonales' => $this->datosPersonales,
+                'datosAdministrativo' => $this->datosAdministrativo,
+            ]);
+
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'Error al guardar: ' . $e->getMessage()]);
         }
     }
 
@@ -179,4 +224,28 @@ class WizardAdministrativo extends Component
 
         return view('livewire.wizard-administrativo');
     }
+
+    public $dniDuplicado = false;
+
+    // Validación en tiempo real de DNI (solo cuando tiene 8 dígitos)
+    public function updatedDatosPersonalesNroDoc($value)
+    {
+        if (strlen($value) !== 8 || !ctype_digit($value)) {
+            $this->dniDuplicado = false;
+            return;
+        }
+        $existe = \App\Models\Persona::where('nro_doc', $value)
+            ->when(isset($this->datosPersonales['id_persona']), function($q) {
+                $q->where('id_persona', '!=', $this->datosPersonales['id_persona']);
+            })
+            ->exists();
+        $this->dniDuplicado = $existe;
+        if ($existe) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'warning',
+                'mensaje' => 'Ya existe una persona con ese documento.'
+            ]);
+        }
+    }
 }
+

@@ -23,10 +23,10 @@
                     </div>
                     <div class="card-body">
                         <x-forms.datos-persona
-                            :tiposDocumentos="$tiposDocumentos"
-                            :generos="$generos"
-                            :tiposPersona="$tiposPersona"
-                        />
+    :tiposDocumentos="$tiposDocumentos"
+    :generos="$generos"
+    :tiposPersona="$tiposPersona"
+/>
                     </div>
                 </div>
             </div>
@@ -54,6 +54,11 @@
                                 <input type="text" class="form-control @error('datosEstudiante.codigo') is-invalid @enderror" wire:model.live="datosEstudiante.codigo" placeholder="Ingrese código..." required>
                                 @error('datosEstudiante.codigo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Correo institucional <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control @error('datosEstudiante.correo_inst') is-invalid @enderror" wire:model.defer="datosEstudiante.correo_inst" maxlength="50" placeholder="ejemplo@unheval.edu.pe" required>
+                                @error('datosEstudiante.correo_inst') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -73,7 +78,7 @@
             @endif
 
             @if ($pasoActual < 2)
-                <button type="button" class="btn btn-primary" wire:click="siguientePaso">
+                <button type="button" class="btn btn-primary" wire:click="wizardSiguiente">
                     Siguiente<i class="fas fa-arrow-right ms-2"></i>
                 </button>
             @endif
@@ -87,3 +92,4 @@
         </div>
     </div>
 </div>
+@include('components.alert-listener')

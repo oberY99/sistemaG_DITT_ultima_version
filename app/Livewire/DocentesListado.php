@@ -67,9 +67,9 @@ class DocentesListado extends Component
             $docenteEscuela->save();
 
             $mensaje = $docenteEscuela->activo ? 'Docente activado correctamente.' : 'Docente desactivado correctamente.';
-            $this->dispatch('mostrarAlerta', ['mensaje' => $mensaje, 'tipo' => 'success']);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'success', 'mensaje' => $mensaje]);
         } catch (\Exception $e) {
-            $this->dispatch('mostrarAlerta', ['mensaje' => 'Error al cambiar el estado del docente.', 'tipo' => 'error']);
+            $this->dispatch('mostrar-alerta', ['tipo' => 'error', 'mensaje' => 'Error al cambiar el estado del docente.']);
         }
     }
 }

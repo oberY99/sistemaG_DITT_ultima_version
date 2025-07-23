@@ -9,13 +9,14 @@ class Docente extends Model
 {
     use HasFactory;
 
-    protected $table = 'docente';
-    protected $primaryKey = 'id_docente';
+    protected $table = 'docente_escuela';
+    protected $primaryKey = 'id_docente_escuela';
 
     protected $fillable = [
         'id_persona',
         'id_escuela',
         'activo',
+        'correo_inst',
     ];
 
     public function persona()
