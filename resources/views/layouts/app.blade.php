@@ -77,16 +77,16 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="usuarios-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('usuarios-crear')">
+                            <a href="{{ route('usuarios.listado') }}" class="submenu-item">
                                 <i class="fas fa-user-shield"></i>
-                                Usuarios
+                                Gestión de Usuarios
                             </a>
                             <a href="{{ route('personas.listado') }}" class="submenu-item">
-                                <i class="fas fa-address-book"></i>
-                                Personas
+                                <i class="fas fa-users"></i>
+                                Listado de Personas
                             </a>
-                            <!--a href="{{ route('personas.estudiantes') }}" class="submenu-item<a href="{{ route('personas.estudiantes') }}" class="submenu-item">
-                                <i class="fas fa-graduation-cap"></i>
+                            {{-- <a href="{{ route('personas.estudiantes') }}" class="submenu-item">
+                                <i class="fas fa-user-graduate"></i>
                                 Estudiantes
                             </a>
                             <a href="{{ route('personas.docentes') }}" class="submenu-item">
@@ -96,7 +96,7 @@
                             <a href="{{ route('personas.administrativos') }}" class="submenu-item">
                                 <i class="fas fa-id-card"></i>
                                 Administrativos
-                            </a> -->
+                            </a> --}}
                         </div>
                     </div>
                 @endif
