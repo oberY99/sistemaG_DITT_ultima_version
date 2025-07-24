@@ -31,13 +31,19 @@ class PersonasListado extends Component
         // Eventos para cerrar modales específicos
         'cerrarModalAdministrativo' => 'cerrarModalAdministrativo',
         'cerrarModalDocente' => 'cerrarModalDocente',
-        'cerrarModalEstudiante' => 'cerrarModalEstudiante'
+        'cerrarModalEstudiante' => 'cerrarModalEstudiante',
+        
+        // Eventos para cerrar modales de edición
+        'cerrarModalEditarAdministrativo' => 'cerrarModalEditarAdministrativo',
+        'cerrarModalEditarDocente' => 'cerrarModalEditarDocente',
+        'cerrarModalEditarEstudiante' => 'cerrarModalEditarEstudiante'
     ];
 
     public $search = '';
     public $perPage = 10;
     public $sortField = 'created_at';
     public $sortDirection = 'desc';
+    public $filtroTipoPersona = ''; // Filtro por tipo: '', 'Administrativo', 'Docente', 'Estudiante'
 
     // Propiedades para modales
     public $showViewModal = false;
@@ -46,7 +52,9 @@ class PersonasListado extends Component
     public $showCreateAdministrativoModal = false;
     public $showEditarAdministrativoModal = false;
     public $showCreateDocenteModal = false;
+    public $showEditarDocenteModal = false;
     public $showCreateEstudianteModal = false;
+    public $showEditarEstudianteModal = false;
     public $selectedPersona = null;
 
     public $showCreatePersonaModal = false;
@@ -168,8 +176,56 @@ class PersonasListado extends Component
         $this->dispatch('modal-closed');
         $this->render();
     }
-
-
+    
+    // Métodos para la edición por tipo de persona
+    
+    public function abrirModalEditarEstudiante($personaId)
+    {
+        Log::info('PersonasListado: Abriendo modal de edición de estudiante: ' . $personaId);
+        $this->selectedPersona = Persona::find($personaId);
+        $this->showEditarEstudianteModal = true;
+        $this->dispatch('modal-opened');
+        $this->dispatch('editar-estudiante', $personaId);
+    }
+    
+    public function cerrarModalEditarEstudiante()
+    {
+        $this->showEditarEstudianteModal = false;
+        $this->dispatch('modal-closed');
+        $this->render();
+    }
+    
+    public function abrirModalEditarDocente($personaId)
+    {
+        Log::info('PersonasListado: Abriendo modal de edición de docente: ' . $personaId);
+        $this->selectedPersona = Persona::find($personaId);
+        $this->showEditarDocenteModal = true;
+        $this->dispatch('modal-opened');
+        $this->dispatch('editar-docente', $personaId);
+    }
+    
+    public function cerrarModalEditarDocente()
+    {
+        $this->showEditarDocenteModal = false;
+        $this->dispatch('modal-closed');
+        $this->render();
+    }
+    
+    public function abrirModalEditarAdministrativo($personaId)
+    {
+        Log::info('PersonasListado: Abriendo modal de edición de administrativo: ' . $personaId);
+        $this->selectedPersona = Persona::find($personaId);
+        $this->showEditarAdministrativoModal = true;
+        $this->dispatch('modal-opened');
+        $this->dispatch('editar-administrativo', $personaId);
+    }
+    
+    public function cerrarModalEditarAdministrativo()
+    {
+        $this->showEditarAdministrativoModal = false;
+        $this->dispatch('modal-closed');
+        $this->render();
+    }
 
     public function abrirModalVer($id)
     {
@@ -239,8 +295,33 @@ class PersonasListado extends Component
 
     public function abrirModalEditar($id)
     {
-        $this->selectedPersona = Persona::find($id);
-        $this->showEditModal = true;
+        $persona = Persona::find($id);
+        if (!$persona) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Persona no encontrada'
+            ]);
+            return;
+        }
+        
+        $this->selectedPersona = $persona;
+        
+        // Dirigir al wizard correspondiente según el tipo de persona
+        switch ($persona->id_tipo_persona) {
+            case 1: // Estudiante
+                $this->abrirModalEditarEstudiante($id);
+                break;
+            case 2: // Docente
+                $this->abrirModalEditarDocente($id);
+                break;
+            case 3: // Administrativo
+                $this->abrirModalEditarAdministrativo($id);
+                break;
+            default:
+                // Fallback al modal genérico de edición
+                $this->showEditModal = true;
+                break;
+        }
     }
 
     public function confirmarEliminar($id)
@@ -249,6 +330,27 @@ class PersonasListado extends Component
         $this->showDeleteModal = true;
     }
 
+    /**
+     * Obtiene el nombre descriptivo del tipo de persona según su ID
+     * 
+     * @return string
+     */
+    public function getNombreTipoPersona()
+    {
+        switch($this->filtroTipoPersona) {
+            case '1':
+                return 'Estudiantes';
+            case '2':
+                return 'Docentes';
+            case '3':
+                return 'Administrativos';
+            case '4':
+                return 'Externos';
+            default:
+                return 'Personas';
+        }
+    }
+    
     public function render()
     {
         $query = Persona::query()
@@ -260,6 +362,9 @@ class PersonasListado extends Component
                              ->orWhere('nro_doc', 'like', '%'.$this->search.'%')
                              ->orWhere('correo', 'like', '%'.$this->search.'%');
                 });
+            })
+            ->when($this->filtroTipoPersona, function ($q) {
+                $q->where('id_tipo_persona', $this->filtroTipoPersona);
             });
 
         $total = $query->count();
@@ -271,6 +376,7 @@ class PersonasListado extends Component
         return view('livewire.personas-listado', [
             'personas' => $personas,
             'total' => $total,
+            'tipoSeleccionado' => $this->getNombreTipoPersona()
         ]);
     }
 }

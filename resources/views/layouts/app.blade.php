@@ -85,7 +85,7 @@
                                 <i class="fas fa-address-book"></i>
                                 Personas
                             </a>
-                            <a href="{{ route('personas.estudiantes') }}" class="submenu-item">
+                            <!--a href="{{ route('personas.estudiantes') }}" class="submenu-item<a href="{{ route('personas.estudiantes') }}" class="submenu-item">
                                 <i class="fas fa-graduation-cap"></i>
                                 Estudiantes
                             </a>
@@ -96,7 +96,7 @@
                             <a href="{{ route('personas.administrativos') }}" class="submenu-item">
                                 <i class="fas fa-id-card"></i>
                                 Administrativos
-                            </a>
+                            </a> -->
                         </div>
                     </div>
                 @endif

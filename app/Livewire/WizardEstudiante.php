@@ -19,7 +19,7 @@ class WizardEstudiante extends Component
 
     // ...
 
-    public function buscarPorDNI()
+    /*public function buscarPorDNI()
     {
         if (empty($this->datosPersonales['nro_doc'])) return;
 
@@ -38,6 +38,26 @@ class WizardEstudiante extends Component
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'info',
                 'mensaje' => 'Persona no encontrada: Puede registrarse.'
+            ]);
+        }
+    }*/
+
+    public function updatedDatosPersonalesNroDoc($value)
+    {
+        if (strlen($value) !== 8 || !ctype_digit($value)) {
+            $this->dniDuplicado = false;
+            return;
+        }
+        $existe = \App\Models\Persona::where('nro_doc', $value)
+            ->when(isset($this->datosPersonales['id_persona']), function($q) {
+                $q->where('id_persona', '!=', $this->datosPersonales['id_persona']);
+            })
+            ->exists();
+        $this->dniDuplicado = $existe;
+        if ($existe) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'warning',
+                'mensaje' => 'Ya existe una persona con ese documento.'
             ]);
         }
     }
@@ -108,8 +128,10 @@ class WizardEstudiante extends Component
 
     public function guardar()
     {
-        if ($this->dniDuplicado && !$this->estudianteId) {
+        if ($this->dniDuplicado) {
+            Log::info('El número de DNI ya existe.');
             $this->dispatch('mostrar-alerta', [
+
                 'tipo' => 'error',
                 'mensaje' => 'El número de DNI ya existe.'
             ]);
