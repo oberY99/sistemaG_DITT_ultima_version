@@ -181,11 +181,10 @@ class PersonasListado extends Component
     
     public function abrirModalEditarEstudiante($personaId)
     {
-        Log::info('PersonasListado: Abriendo modal de edición de estudiante: ' . $personaId);
-        $this->selectedPersona = Persona::find($personaId);
+        $this->selectedPersona = Persona::findOrFail($personaId);
         $this->showEditarEstudianteModal = true;
         $this->dispatch('modal-opened');
-        $this->dispatch('editar-estudiante', $personaId);
+        Log::info('Abriendo modal editar estudiante', ['id' => $personaId, 'selectedPersona' => $this->selectedPersona->toArray()]);
     }
     
     public function cerrarModalEditarEstudiante()
@@ -197,11 +196,10 @@ class PersonasListado extends Component
     
     public function abrirModalEditarDocente($personaId)
     {
-        Log::info('PersonasListado: Abriendo modal de edición de docente: ' . $personaId);
-        $this->selectedPersona = Persona::find($personaId);
+        $this->selectedPersona = Persona::findOrFail($personaId);
         $this->showEditarDocenteModal = true;
         $this->dispatch('modal-opened');
-        $this->dispatch('editar-docente', $personaId);
+        Log::info('Abriendo modal editar docente', ['id' => $personaId, 'selectedPersona' => $this->selectedPersona->toArray()]);
     }
     
     public function cerrarModalEditarDocente()
@@ -213,11 +211,10 @@ class PersonasListado extends Component
     
     public function abrirModalEditarAdministrativo($personaId)
     {
-        Log::info('PersonasListado: Abriendo modal de edición de administrativo: ' . $personaId);
-        $this->selectedPersona = Persona::find($personaId);
+        $this->selectedPersona = Persona::findOrFail($personaId);
         $this->showEditarAdministrativoModal = true;
         $this->dispatch('modal-opened');
-        $this->dispatch('editar-administrativo', $personaId);
+        Log::info('Abriendo modal editar administrativo', ['id' => $personaId, 'selectedPersona' => $this->selectedPersona->toArray()]);
     }
     
     public function cerrarModalEditarAdministrativo()
@@ -322,8 +319,18 @@ class PersonasListado extends Component
                 $this->showEditModal = true;
                 break;
         }
+        
+        // Log para depuración
+        Log::info('Editando persona', ['id' => $id, 'tipo' => $persona->id_tipo_persona, 'selectedPersona' => $this->selectedPersona->toArray()]);
     }
 
+    // Método para editar desde el botón de edición en la vista de detalles
+    public function editarPersona($personaId)
+    {
+        $this->cerrarModalVer(); // Cerrar el modal de ver detalles si está abierto
+        $this->abrirModalEditar($personaId); // Abrir el modal de edición correspondiente
+    }
+    
     public function confirmarEliminar($id)
     {
         $this->selectedPersona = Persona::find($id);

@@ -78,18 +78,46 @@ class WizardDocente extends Component
 
 
 
-    public function mount($docenteId = null)
+    public function mount($docenteId = null, $idPersona = null, $modoEdicion = false)
     {
-        $this->docenteId = $docenteId;
         $this->resetearFormulario();
         $this->mountWithSelects();
+        
+        Log::info('WizardDocente mount', [
+            'docenteId' => $docenteId,
+            'idPersona' => $idPersona,
+            'modoEdicion' => $modoEdicion
+        ]);
+        
         // Inicializar tipo documento con DNI por defecto (después de resetearFormulario)
         $dniTipo = \App\Models\TipoDocPerson::whereRaw('LOWER(tipo) = ?', ['dni'])->first();
         if ($dniTipo) {
             $this->datosPersonales['id_tipo_doc_person'] = $dniTipo->id_tipo_doc_person;
         }
 
-        if ($this->docenteId) {
+        // Si viene del modal de edición de persona
+        if ($modoEdicion && $idPersona) {
+            $this->modo = 'editar';
+            $persona = Persona::findOrFail($idPersona);
+            $this->personaId = $persona->id_persona;
+            $this->datosPersonales = $persona->toArray();
+            
+            // Buscar el docente asociado a esta persona
+            $docente = Docente::where('id_persona', $idPersona)->first();
+            if ($docente) {
+                $this->docenteId = $docente->id_docente_escuela;
+                $this->datosDocente = $docente->toArray();
+            }
+            
+            Log::info('Datos cargados en edición', [
+                'personaId' => $this->personaId,
+                'docenteId' => $this->docenteId,
+                'datosPersonales' => $this->datosPersonales
+            ]);
+        }
+        // Carga directa por ID de docente (caso anterior)
+        elseif ($docenteId) {
+            $this->docenteId = $docenteId;
             $this->modo = 'editar';
             // Cargar datos del docente y persona para edición
             $docente = Docente::with('persona')->findOrFail($this->docenteId);

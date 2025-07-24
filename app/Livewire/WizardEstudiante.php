@@ -76,18 +76,46 @@ class WizardEstudiante extends Component
 
 
 
-    public function mount($estudianteId = null)
+    public function mount($estudianteId = null, $idPersona = null, $modoEdicion = false)
     {
         $this->mountWithSelects();
-        $this->estudianteId = $estudianteId;
+        
+        Log::info('WizardEstudiante mount', [
+            'estudianteId' => $estudianteId,
+            'idPersona' => $idPersona,
+            'modoEdicion' => $modoEdicion
+        ]);
+        
         $this->resetearFormulario();
         // Inicializar tipo documento con DNI por defecto (después de resetearFormulario)
         $dniTipo = \App\Models\TipoDocPerson::whereRaw('LOWER(tipo) = ?', ['dni'])->first();
         if ($dniTipo) {
             $this->datosPersonales['id_tipo_doc_person'] = $dniTipo->id_tipo_doc_person;
         }
-
-        if ($this->estudianteId) {
+        
+        // Si viene del modal de edición de persona
+        if ($modoEdicion && $idPersona) {
+            $this->modo = 'editar';
+            $persona = Persona::findOrFail($idPersona);
+            $this->personaId = $persona->id_persona;
+            $this->datosPersonales = $persona->toArray();
+            
+            // Buscar el estudiante asociado a esta persona
+            $estudiante = Estudiante::where('id_persona', $idPersona)->first();
+            if ($estudiante) {
+                $this->estudianteId = $estudiante->id_estudiante;
+                $this->datosEstudiante = $estudiante->toArray();
+            }
+            
+            Log::info('Datos cargados en edición', [
+                'personaId' => $this->personaId,
+                'estudianteId' => $this->estudianteId,
+                'datosPersonales' => $this->datosPersonales
+            ]);
+        }
+        // Carga directa por ID de estudiante (caso anterior)
+        elseif ($estudianteId) {
+            $this->estudianteId = $estudianteId;
             $this->modo = 'editar';
             $estudiante = Estudiante::with('persona')->findOrFail($this->estudianteId);
             $this->personaId = $estudiante->id_persona;
