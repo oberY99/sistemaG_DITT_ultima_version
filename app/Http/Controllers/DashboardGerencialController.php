@@ -175,6 +175,130 @@ class DashboardGerencialController extends Controller
     }
 
     /**
+     * Endpoint AJAX para obtener datos reales de gráficos del dashboard.
+     * Usado por el dashboard interactivo con Alpine.js y Chart.js
+     */
+    public function obtenerDatosGraficos(Request $request)
+    {
+        try {
+            $fechaInicio = $request->input('fecha_inicio');
+            $fechaFin = $request->input('fecha_fin');
+            $periodo = $request->input('periodo', '30');
+            
+            // Si no se proporcionan fechas, calcularlas según el período
+            if (!$fechaInicio || !$fechaFin) {
+                $fechaFin = now()->format('Y-m-d');
+                switch($periodo) {
+                    case '7':
+                        $fechaInicio = now()->subDays(7)->format('Y-m-d');
+                        break;
+                    case '30':
+                        $fechaInicio = now()->subDays(30)->format('Y-m-d');
+                        break;
+                    case '90':
+                        $fechaInicio = now()->subDays(90)->format('Y-m-d');
+                        break;
+                    case '365':
+                        $fechaInicio = now()->subDays(365)->format('Y-m-d');
+                        break;
+                    case 'all':
+                        $fechaInicio = '2020-01-01';
+                        break;
+                    default:
+                        $fechaInicio = now()->subDays(30)->format('Y-m-d');
+                }
+            }
+            
+            // 📊 OBTENER KPIs EJECUTIVOS COMPLETOS
+            $kpisEjecutivos = DashboardService::obtenerKpisEjecutivos($fechaInicio, $fechaFin);
+            
+            // 🔄 FORMATEAR DATOS PARA DASHBOARD INTERACTIVO
+            $data = [
+                // 📈 PROYECTOS POR FASE (FLUJO PRINCIPAL)
+                'proyectos_fase' => [
+                    'labels' => array_column($kpisEjecutivos['proyectos_por_fase'], 'fase'),
+                    'data' => array_column($kpisEjecutivos['proyectos_por_fase'], 'total'),
+                    'presupuestos' => array_column($kpisEjecutivos['proyectos_por_fase'], 'presupuesto_total'),
+                    'backgroundColor' => ['#3B82F6', '#10B981', '#F59E0B', '#EF4444']
+                ],
+                
+                // 💰 PROYECTOS FINANCIADOS (CRÍTICO)
+                'proyectos_financiados' => [
+                    'labels' => ['Subvencionados', 'Con Presupuesto'],
+                    'data' => [
+                        $kpisEjecutivos['proyectos_financiados']['subvencionados']->cantidad ?? 0,
+                        $kpisEjecutivos['proyectos_financiados']['con_presupuesto']->cantidad ?? 0
+                    ],
+                    'montos' => [
+                        $kpisEjecutivos['proyectos_financiados']['subvencionados']->monto_total ?? 0,
+                        $kpisEjecutivos['proyectos_financiados']['con_presupuesto']->monto_total ?? 0
+                    ],
+                    'backgroundColor' => ['#059669', '#0D9488']
+                ],
+                
+                // 🏆 RESULTADOS DE CONCURSOS
+                'resultados_concursos' => [
+                    'labels' => array_column($kpisEjecutivos['resultados_concursos'], 'nombre_programa_concurso'),
+                    'participaciones' => array_column($kpisEjecutivos['resultados_concursos'], 'participaciones'),
+                    'ganadores' => array_column($kpisEjecutivos['resultados_concursos'], 'ganadores'),
+                    'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['resultados_concursos']))
+                ],
+                
+                // 📊 DISTRIBUCIÓN TRL
+                'distribucion_trl' => [
+                    'labels' => array_column($kpisEjecutivos['distribucion_trl'], 'nivel_trl'),
+                    'data' => array_column($kpisEjecutivos['distribucion_trl'], 'cantidad'),
+                    'porcentajes' => array_column($kpisEjecutivos['distribucion_trl'], 'porcentaje'),
+                    'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['distribucion_trl']))
+                ],
+                
+                // 🎓 IMPACTO POR ESCUELA
+                'impacto_escuelas' => [
+                    'labels' => array_column($kpisEjecutivos['impacto_escuelas'], 'escuela'),
+                    'proyectos' => array_column($kpisEjecutivos['impacto_escuelas'], 'total_proyectos'),
+                    'presupuestos' => array_column($kpisEjecutivos['impacto_escuelas'], 'presupuesto_total'),
+                    'transferencia' => array_column($kpisEjecutivos['impacto_escuelas'], 'proyectos_transferencia'),
+                    'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['impacto_escuelas']))
+                ],
+                
+                // 💼 MÉTRICAS DE PRESUPUESTO
+                'metricas_presupuesto' => $kpisEjecutivos['metricas_presupuesto'],
+                
+                // ⚠️ ALERTAS DE SEGUIMIENTO
+                'alertas_seguimiento' => $kpisEjecutivos['alertas_seguimiento']
+            ];
+            
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'kpis_ejecutivos' => $kpisEjecutivos,
+                'timestamp' => now()->toISOString(),
+                'periodo' => [
+                    'inicio' => $fechaInicio,
+                    'fin' => $fechaFin
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error obteniendo datos ejecutivos: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'error' => 'Error interno del servidor',
+                'data' => [
+                    'proyectos_fase' => ['labels' => [], 'data' => [], 'backgroundColor' => []],
+                    'proyectos_financiados' => ['labels' => [], 'data' => [], 'backgroundColor' => []],
+                    'resultados_concursos' => ['labels' => [], 'participaciones' => [], 'ganadores' => []],
+                    'distribucion_trl' => ['labels' => [], 'data' => [], 'backgroundColor' => []],
+                    'impacto_escuelas' => ['labels' => [], 'proyectos' => [], 'presupuestos' => []],
+                    'metricas_presupuesto' => ['presupuesto_asignado' => 0, 'financiamiento_externo' => 0],
+                    'alertas_seguimiento' => ['total_alertas' => 0]
+                ]
+            ], 500);
+        }
+    }
+
+    /**
      * Método privado para obtener y filtrar la lista de proyectos.
      * @param Request $request
      * @return \Illuminate\Pagination\LengthAwarePaginator

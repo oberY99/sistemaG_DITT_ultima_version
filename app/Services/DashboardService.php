@@ -5,9 +5,44 @@ namespace App\Services;
 use App\Models\Proyecto;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class DashboardService
 {
+    /**
+     * 🎯 OBTENER KPIs EJECUTIVOS PARA LA DIRECCIÓN
+     * Métricas críticas para mostrar al Rector
+     */
+    public static function obtenerKpisEjecutivos($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            return [
+                // 📊 PROYECTOS POR FASE (FLUJO PRINCIPAL)
+                'proyectos_por_fase' => self::obtenerProyectosPorFase($fechaInicio, $fechaFin),
+                
+                // 💰 PROYECTOS CON FINANCIAMIENTO (CRÍTICO PARA SEGUIMIENTO)
+                'proyectos_financiados' => self::obtenerProyectosFinanciados($fechaInicio, $fechaFin),
+                
+                // 🏆 RESULTADOS DE CONCURSOS
+                'resultados_concursos' => self::obtenerResultadosConcursos($fechaInicio, $fechaFin),
+                
+                // 📈 NIVEL TRL (MADUREZ TECNOLÓGICA)
+                'distribucion_trl' => self::obtenerDistribucionTRL($fechaInicio, $fechaFin),
+                
+                // 💼 PRESUPUESTO Y ROI
+                'metricas_presupuesto' => self::obtenerMetricasPresupuesto($fechaInicio, $fechaFin),
+                
+                // 🎓 IMPACTO POR ESCUELA
+                'impacto_escuelas' => self::obtenerImpactoPorEscuela($fechaInicio, $fechaFin),
+                
+                // ⚠️ ALERTAS Y SEGUIMIENTO
+                'alertas_seguimiento' => self::obtenerAlertasSeguimiento($fechaInicio, $fechaFin)
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo KPIs ejecutivos: ' . $e->getMessage());
+            return self::obtenerKpisVacios();
+        }
+    }
     /**
      * Aplica de forma centralizada todos los filtros a una consulta base.
      *
@@ -315,5 +350,293 @@ class DashboardService
             $colores[] = $coloresBase[$i % count($coloresBase)];
         }
         return $colores;
+    }
+
+    // ========== NUEVOS MÉTODOS PARA KPIs EJECUTIVOS ==========
+
+    /**
+     * 📊 PROYECTOS POR FASE - FLUJO PRINCIPAL DE LA DIRECCIÓN
+     */
+    public static function obtenerProyectosPorFase($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            $query = DB::table('proyecto as p')
+                ->select(
+                    DB::raw('CASE 
+                        WHEN p.id_fase = 1 THEN "Innovación"
+                        WHEN p.id_fase = 2 THEN "Desarrollo"
+                        WHEN p.id_fase = 3 THEN "Transferencia"
+                        WHEN p.id_fase = 4 THEN "Comercialización"
+                        ELSE "Sin Definir"
+                    END as fase'),
+                    DB::raw('COUNT(*) as total'),
+                    DB::raw('SUM(p.presupuesto) as presupuesto_total'),
+                    DB::raw('AVG(p.presupuesto) as presupuesto_promedio')
+                )
+                ->where('p.activo', true);
+
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.created_at', [$fechaInicio, $fechaFin]);
+            }
+
+            return $query->groupBy('p.id_fase')
+                        ->orderBy('p.id_fase')
+                        ->get()
+                        ->toArray();
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo proyectos por fase: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * 💰 PROYECTOS FINANCIADOS - CRÍTICO PARA SEGUIMIENTO
+     */
+    public static function obtenerProyectosFinanciados($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            // Proyectos subvencionados (con financiamiento externo)
+            $subvencionados = DB::table('proyectos_subvencionados as ps')
+                ->select(
+                    DB::raw('"Subvencionados" as tipo'),
+                    DB::raw('COUNT(*) as cantidad'),
+                    DB::raw('SUM(ps.monto_subvencion) as monto_total'),
+                    DB::raw('AVG(ps.monto_subvencion) as monto_promedio')
+                )
+                ->where('ps.estado_subvencion', 'Activo');
+
+            if ($fechaInicio && $fechaFin) {
+                $subvencionados->whereBetween('ps.fecha_inicio_subvencion', [$fechaInicio, $fechaFin]);
+            }
+
+            // Proyectos con presupuesto asignado interno
+            $conPresupuesto = DB::table('proyecto as p')
+                ->select(
+                    DB::raw('"Con Presupuesto" as tipo'),
+                    DB::raw('COUNT(*) as cantidad'),
+                    DB::raw('SUM(p.presupuesto) as monto_total'),
+                    DB::raw('AVG(p.presupuesto) as monto_promedio')
+                )
+                ->where('p.activo', true)
+                ->where('p.presupuesto', '>', 0);
+
+            if ($fechaInicio && $fechaFin) {
+                $conPresupuesto->whereBetween('p.created_at', [$fechaInicio, $fechaFin]);
+            }
+
+            return [
+                'subvencionados' => $subvencionados->first(),
+                'con_presupuesto' => $conPresupuesto->first(),
+                'total_financiamiento' => DB::table('proyectos_subvencionados')
+                    ->where('estado_subvencion', 'Activo')
+                    ->sum('monto_subvencion') + 
+                    DB::table('proyecto')
+                    ->where('activo', true)
+                    ->sum('presupuesto')
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo proyectos financiados: ' . $e->getMessage());
+            return ['subvencionados' => null, 'con_presupuesto' => null, 'total_financiamiento' => 0];
+        }
+    }
+
+    /**
+     * 🏆 RESULTADOS DE CONCURSOS
+     */
+    public static function obtenerResultadosConcursos($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            $query = DB::table('postulacion_concurso as pc')
+                ->join('proyecto as p', 'pc.proyecto_id', '=', 'p.id_proyecto')
+                ->select(
+                    'pc.tipo_postulacion',
+                    'pc.nombre_programa_concurso',
+                    DB::raw('COUNT(*) as participaciones'),
+                    DB::raw('SUM(CASE WHEN pc.premio_obtenido IS NOT NULL THEN 1 ELSE 0 END) as ganadores'),
+                    DB::raw('GROUP_CONCAT(DISTINCT pc.premio_obtenido) as premios')
+                )
+                ->where('pc.activo', true);
+
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('pc.created_at', [$fechaInicio, $fechaFin]);
+            }
+
+            return $query->groupBy('pc.tipo_postulacion', 'pc.nombre_programa_concurso')
+                        ->get()
+                        ->toArray();
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo resultados de concursos: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * 📈 DISTRIBUCIÓN TRL (MADUREZ TECNOLÓGICA)
+     */
+    public static function obtenerDistribucionTRL($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            $query = DB::table('proyecto as p')
+                ->leftJoin('trl as t', 'p.id_trl', '=', 't.id')
+                ->select(
+                    DB::raw('COALESCE(t.descripcion, "Sin Definir") as nivel_trl'),
+                    DB::raw('COUNT(*) as cantidad'),
+                    DB::raw('ROUND((COUNT(*) * 100.0 / (SELECT COUNT(*) FROM proyecto WHERE activo = 1)), 2) as porcentaje')
+                )
+                ->where('p.activo', true);
+
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.created_at', [$fechaInicio, $fechaFin]);
+            }
+
+            return $query->groupBy('p.id_trl', 't.descripcion')
+                        ->orderBy('p.id_trl')
+                        ->get()
+                        ->toArray();
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo distribución TRL: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * 💼 MÉTRICAS DE PRESUPUESTO Y ROI
+     */
+    public static function obtenerMetricasPresupuesto($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            // Presupuesto total asignado
+            $presupuestoAsignado = DB::table('proyecto')
+                ->where('activo', true)
+                ->sum('presupuesto');
+
+            // Financiamiento externo
+            $financiamientoExterno = DB::table('proyectos_subvencionados')
+                ->where('estado_subvencion', 'Activo')
+                ->sum('monto_subvencion');
+
+            // Gastos ejecutados (de informes)
+            $gastosEjecutados = DB::table('informes')
+                ->sum('gasto');
+
+            return [
+                'presupuesto_asignado' => $presupuestoAsignado,
+                'financiamiento_externo' => $financiamientoExterno,
+                'gastos_ejecutados' => $gastosEjecutados,
+                'presupuesto_disponible' => ($presupuestoAsignado + $financiamientoExterno) - $gastosEjecutados,
+                'porcentaje_ejecucion' => $presupuestoAsignado > 0 ? 
+                    round(($gastosEjecutados / ($presupuestoAsignado + $financiamientoExterno)) * 100, 2) : 0
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo métricas de presupuesto: ' . $e->getMessage());
+            return [
+                'presupuesto_asignado' => 0,
+                'financiamiento_externo' => 0,
+                'gastos_ejecutados' => 0,
+                'presupuesto_disponible' => 0,
+                'porcentaje_ejecucion' => 0
+            ];
+        }
+    }
+
+    /**
+     * 🎓 IMPACTO POR ESCUELA
+     */
+    public static function obtenerImpactoPorEscuela($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            $query = DB::table('proyecto as p')
+                ->join('escuela as e', 'p.id_escuela', '=', 'e.id_escuela')
+                ->select(
+                    'e.nombre as escuela',
+                    DB::raw('COUNT(*) as total_proyectos'),
+                    DB::raw('SUM(p.presupuesto) as presupuesto_total'),
+                    DB::raw('SUM(CASE WHEN p.id_fase >= 3 THEN 1 ELSE 0 END) as proyectos_transferencia'),
+                    DB::raw('ROUND(AVG(CASE WHEN p.id_trl IS NOT NULL THEN p.id_trl ELSE 0 END), 1) as trl_promedio')
+                )
+                ->where('p.activo', true);
+
+            if ($fechaInicio && $fechaFin) {
+                $query->whereBetween('p.created_at', [$fechaInicio, $fechaFin]);
+            }
+
+            return $query->groupBy('e.id_escuela', 'e.nombre')
+                        ->orderBy('total_proyectos', 'desc')
+                        ->get()
+                        ->toArray();
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo impacto por escuela: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * ⚠️ ALERTAS Y SEGUIMIENTO
+     */
+    public static function obtenerAlertasSeguimiento($fechaInicio = null, $fechaFin = null)
+    {
+        try {
+            // Proyectos con informes atrasados
+            $informesAtrasados = DB::table('informes as i')
+                ->join('proyecto as p', 'i.id_proyecto', '=', 'p.id_proyecto')
+                ->where('i.estado', '!=', 'Aprobado')
+                ->where('i.fecha_informe', '<', now()->subDays(30))
+                ->count();
+
+            // Proyectos próximos a vencer
+            $proximosVencer = DB::table('proyecto')
+                ->where('activo', true)
+                ->where('fecha_fin', '<=', now()->addDays(30))
+                ->where('fecha_fin', '>=', now())
+                ->count();
+
+            // Proyectos sin actividad reciente
+            $sinActividad = DB::table('proyecto')
+                ->where('activo', true)
+                ->where('updated_at', '<', now()->subDays(60))
+                ->count();
+
+            return [
+                'informes_atrasados' => $informesAtrasados,
+                'proximos_vencer' => $proximosVencer,
+                'sin_actividad' => $sinActividad,
+                'total_alertas' => $informesAtrasados + $proximosVencer + $sinActividad
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo alertas de seguimiento: ' . $e->getMessage());
+            return [
+                'informes_atrasados' => 0,
+                'proximos_vencer' => 0,
+                'sin_actividad' => 0,
+                'total_alertas' => 0
+            ];
+        }
+    }
+
+    /**
+     * 🔄 KPIs VACÍOS PARA FALLBACK
+     */
+    private static function obtenerKpisVacios()
+    {
+        return [
+            'proyectos_por_fase' => [],
+            'proyectos_financiados' => ['subvencionados' => null, 'con_presupuesto' => null, 'total_financiamiento' => 0],
+            'resultados_concursos' => [],
+            'distribucion_trl' => [],
+            'metricas_presupuesto' => [
+                'presupuesto_asignado' => 0,
+                'financiamiento_externo' => 0,
+                'gastos_ejecutados' => 0,
+                'presupuesto_disponible' => 0,
+                'porcentaje_ejecucion' => 0
+            ],
+            'impacto_escuelas' => [],
+            'alertas_seguimiento' => [
+                'informes_atrasados' => 0,
+                'proximos_vencer' => 0,
+                'sin_actividad' => 0,
+                'total_alertas' => 0
+            ]
+        ];
     }
 }
