@@ -553,7 +553,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/gerencial', [\App\Http\Controllers\DashboardGerencialController::class, 'index'])->name('dashboard.gerencial');
     Route::post('/dashboard/gerencial/filtrar', [\App\Http\Controllers\DashboardGerencialController::class, 'filtrarDatos'])->name('dashboard.gerencial.filtrar');
     Route::post('/dashboard/gerencial/drilldown', [\App\Http\Controllers\DashboardGerencialController::class, 'getDrilldownData'])->name('dashboard.gerencial.drilldown');
-        Route::post('/dashboard/gerencial/exportar-excel', [\App\Http\Controllers\DashboardGerencialController::class, 'exportarExcel'])->name('dashboard.gerencial.exportarExcel');
+    Route::post('/dashboard/datos-graficos', [\App\Http\Controllers\DashboardGerencialController::class, 'obtenerDatosGraficos'])->name('dashboard.datos.graficos');
+    Route::post('/dashboard/gerencial/exportar-excel', [\App\Http\Controllers\DashboardGerencialController::class, 'exportarExcel'])->name('dashboard.gerencial.exportarExcel');
 
     // ===============================
     // RUTAS DE PRUEBA - MEJORADAS
