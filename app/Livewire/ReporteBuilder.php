@@ -59,11 +59,39 @@ class ReporteBuilder extends Component
     public $ordenarPor = null;
     public $ordenDireccion = 'asc';
 
-    // Propiedad para visualización
+    // Propiedades para visualización
     public $mostrarFormGuardar = false;
     public $cargandoReporte = false;
     public $mensajeExito = '';
     public $errorMensaje = '';
+
+    // 🚀 NUEVAS PROPIEDADES PARA MEJORAS UX AVANZADAS
+    public $vistaActual = 'constructor'; // constructor, vista_previa, resultados
+    public $modoVisualizacion = 'tabla'; // tabla, tarjetas, grafico
+    public $temaInterfaz = 'claro'; // claro, oscuro
+    public $filtrosInteligentes = true;
+    public $autocompletado = true;
+    public $guardadoAutomatico = false;
+    public $mostrarAyuda = false;
+    public $historialAcciones = [];
+    public $columnasOrdenadas = [];
+    public $filtrosRapidos = [];
+    public $configuracionAvanzada = [
+        'mostrar_totales' => false,
+        'agrupar_por' => null,
+        'limite_registros' => 1000,
+        'formato_fechas' => 'Y-m-d',
+        'mostrar_indices' => true,
+        'exportar_con_filtros' => true
+    ];
+    
+    // Propiedades para analytics del reporte
+    public $estadisticasReporte = [
+        'tiempo_generacion' => 0,
+        'registros_procesados' => 0,
+        'consultas_ejecutadas' => 0,
+        'memoria_utilizada' => 0
+    ];
 
     /**
      * Se ejecuta cuando el componente se inicializa.
@@ -373,10 +401,14 @@ class ReporteBuilder extends Component
     }
 
     /**
-     * Genera el reporte consultando la base de datos con las selecciones del usuario.
+     * 📈 Genera el reporte consultando la base de datos con las selecciones del usuario.
+     * ✅ MEJORADO: Con analytics, estadísticas de rendimiento y registro de acciones
      */
     public function generarReporte()
     {
+        // 🕰️ Iniciar medición de tiempo
+        $tiempoInicio = microtime(true);
+        
         // Limpiar errores previos
         $this->errorMensaje = '';
         $this->resultados = [];
@@ -393,12 +425,25 @@ class ReporteBuilder extends Component
         }
 
         $this->cargandoReporte = true;
+        
+        // 📊 Habilitar query log para analytics
+        if ($this->configuracionAvanzada['mostrar_indices']) {
+            DB::enableQueryLog();
+        }
 
         try {
             // Filtrar filtros vacíos
             $filtrosValidos = array_filter($this->filtros, function($filtro) {
                 return !empty($filtro['campo']);
             });
+            
+            // 📝 Registrar acción de generación
+            $this->registrarAccion('generar_reporte', [
+                'modelo' => $this->modeloSeleccionado,
+                'columnas_count' => count($this->columnasSeleccionadas),
+                'filtros_count' => count($filtrosValidos),
+                'pagina' => $this->paginaActual
+            ]);
 
             // Llamar al servicio para generar la consulta
             $resultado = ReporteTablaMapper::generarConsulta(
@@ -414,21 +459,42 @@ class ReporteBuilder extends Component
             // Asignar los resultados
             $this->resultados = $resultado['resultados'];
             $this->totalRegistros = $resultado['total'];
-
-            if ($this->resultados->isEmpty()) {
+            
+            // 📊 Actualizar estadísticas de rendimiento
+            $this->actualizarEstadisticas($tiempoInicio, $this->totalRegistros);
+            
+            // 🎉 Cambiar a vista de resultados automáticamente
+            if (!$this->resultados->isEmpty()) {
+                $this->vistaActual = 'resultados';
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'success',
+                    'mensaje' => "Reporte generado exitosamente: {$this->totalRegistros} registros encontrados en {$this->estadisticasReporte['tiempo_generacion']}ms"
+                ]);
+            } else {
                 $this->dispatch('mostrar-alerta', [
                     'tipo' => 'info',
-                    'mensaje' => 'La consulta no arrojó resultados.'
+                    'mensaje' => 'La consulta no arrojó resultados. Intente ajustar los filtros.'
                 ]);
             }
 
         } catch (\Exception $e) {
+            // 🚨 Registrar error en el historial
+            $this->registrarAccion('error_reporte', [
+                'error' => $e->getMessage(),
+                'modelo' => $this->modeloSeleccionado
+            ]);
+            
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al generar el reporte: ' . $e->getMessage()
             ]);
         } finally {
             $this->cargandoReporte = false;
+            
+            // 📊 Deshabilitar query log
+            if ($this->configuracionAvanzada['mostrar_indices']) {
+                DB::disableQueryLog();
+            }
         }
     }
 
@@ -625,6 +691,158 @@ class ReporteBuilder extends Component
         return response()->streamDownload(function() use ($pdf) {
             echo $pdf->output();
         }, $fileName);
+    }
+
+    // 🚀 MÉTODOS AVANZADOS PARA MEJORAS UX
+    
+    /**
+     * Cambia la vista actual del constructor
+     */
+    public function cambiarVista($vista)
+    {
+        $this->vistaActual = $vista;
+        $this->registrarAccion('cambio_vista', ['vista' => $vista]);
+    }
+    
+    /**
+     * Cambia el modo de visualización de resultados
+     */
+    public function cambiarModoVisualizacion($modo)
+    {
+        $this->modoVisualizacion = $modo;
+        $this->registrarAccion('cambio_modo', ['modo' => $modo]);
+    }
+    
+    /**
+     * Alterna el tema de la interfaz
+     */
+    public function alternarTema()
+    {
+        $this->temaInterfaz = $this->temaInterfaz === 'claro' ? 'oscuro' : 'claro';
+        $this->registrarAccion('cambio_tema', ['tema' => $this->temaInterfaz]);
+    }
+    
+    /**
+     * Reordena columnas mediante drag & drop
+     */
+    public function reordenarColumnas($columnasOrdenadas)
+    {
+        $this->columnasSeleccionadas = $columnasOrdenadas;
+        $this->registrarAccion('reorden_columnas', ['columnas' => $columnasOrdenadas]);
+    }
+    
+    /**
+     * Aplica filtro rápido predefinido
+     */
+    public function aplicarFiltroRapido($tipo)
+    {
+        switch ($tipo) {
+            case 'activos':
+                $this->filtros = [['campo' => 'activo', 'operador' => '=', 'valor' => '1']];
+                break;
+            case 'recientes':
+                $this->filtros = [['campo' => 'created_at', 'operador' => '>=', 'valor' => now()->subDays(30)->format('Y-m-d')]];
+                break;
+            case 'este_mes':
+                $this->filtros = [['campo' => 'created_at', 'operador' => '>=', 'valor' => now()->startOfMonth()->format('Y-m-d')]];
+                break;
+        }
+        $this->generarReporte();
+        $this->registrarAccion('filtro_rapido', ['tipo' => $tipo]);
+    }
+    
+    /**
+     * Duplica el reporte actual
+     */
+    public function duplicarReporte()
+    {
+        $this->reporteId = null;
+        $this->tituloReporte = 'Copia de ' . $this->tituloReporte;
+        $this->registrarAccion('duplicar_reporte');
+    }
+    
+    /**
+     * Exporta configuración del reporte como JSON
+     */
+    public function exportarConfiguracion()
+    {
+        $configuracion = [
+            'modelo' => $this->modeloSeleccionado,
+            'columnas' => $this->columnasSeleccionadas,
+            'relaciones' => $this->relacionesSeleccionadas,
+            'filtros' => $this->filtros,
+            'ordenamiento' => [
+                'columna' => $this->ordenarPor,
+                'direccion' => $this->ordenDireccion
+            ],
+            'configuracion_avanzada' => $this->configuracionAvanzada
+        ];
+        
+        $fileName = Str::slug($this->tituloReporte ?: 'reporte') . '_config_' . now()->format('YmdHis') . '.json';
+        
+        return response()->streamDownload(function() use ($configuracion) {
+            echo json_encode($configuracion, JSON_PRETTY_PRINT);
+        }, $fileName, ['Content-Type' => 'application/json']);
+    }
+    
+    /**
+     * Registra una acción en el historial
+     */
+    private function registrarAccion($accion, $datos = [])
+    {
+        $this->historialAcciones[] = [
+            'accion' => $accion,
+            'datos' => $datos,
+            'timestamp' => now()->format('H:i:s')
+        ];
+        
+        // Mantener solo las últimas 50 acciones
+        if (count($this->historialAcciones) > 50) {
+            array_shift($this->historialAcciones);
+        }
+    }
+    
+    /**
+     * Obtiene sugerencias inteligentes para filtros
+     */
+    public function obtenerSugerenciasFiltros($campo)
+    {
+        if (!$this->filtrosInteligentes || !$this->modeloSeleccionado) {
+            return [];
+        }
+        
+        try {
+            $modelo = $this->modeloSeleccionado;
+            $tabla = (new $modelo)->getTable();
+            
+            // Obtener valores únicos más comunes para el campo
+            $sugerencias = DB::table($tabla)
+                ->select($campo)
+                ->where($campo, '!=', '')
+                ->whereNotNull($campo)
+                ->groupBy($campo)
+                ->orderByRaw('COUNT(*) DESC')
+                ->limit(10)
+                ->pluck($campo)
+                ->toArray();
+                
+            return $sugerencias;
+        } catch (\Exception $e) {
+            return [];
+        }
+    }
+    
+    /**
+     * Actualiza estadísticas del reporte
+     */
+    private function actualizarEstadisticas($tiempoInicio, $registros = 0)
+    {
+        $this->estadisticasReporte = [
+            'tiempo_generacion' => round((microtime(true) - $tiempoInicio) * 1000, 2), // en ms
+            'registros_procesados' => $registros,
+            'consultas_ejecutadas' => DB::getQueryLog() ? count(DB::getQueryLog()) : 0,
+            'memoria_utilizada' => round(memory_get_usage(true) / 1024 / 1024, 2) // en MB
+        ];
     }
 
     /**

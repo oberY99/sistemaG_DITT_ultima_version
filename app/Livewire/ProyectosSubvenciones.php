@@ -129,6 +129,24 @@ class ProyectosSubvenciones extends Component
             $validated = $this->validate();
             \Log::info('✅ Validación exitosa', $validated);
 
+            // 🚨 VALIDACIÓN CRÍTICA: Asegurar que id_proyecto sea numérico
+            $idProyectoFinal = null;
+            if ($this->id_proyecto_selected) {
+                if (is_numeric($this->id_proyecto_selected)) {
+                    $idProyectoFinal = (int) $this->id_proyecto_selected;
+                    \Log::info("✅ ID_PROYECTO NUMÉRICO CORRECTO: {$idProyectoFinal}");
+                } else {
+                    // Si por alguna razón llega un código, convertirlo
+                    $proyecto = \App\Models\Proyecto::where('codigo', $this->id_proyecto_selected)->first();
+                    if ($proyecto) {
+                        $idProyectoFinal = $proyecto->id_proyecto;
+                        \Log::warning("🚨 CONVERSIÓN DE CÓDIGO A ID: '{$this->id_proyecto_selected}' → {$idProyectoFinal}");
+                    } else {
+                        \Log::error("❌ PROYECTO NO ENCONTRADO CON CÓDIGO: '{$this->id_proyecto_selected}'");
+                    }
+                }
+            }
+
             // Crear subvención
             $subvencion = Subvenciones::create([
                 'codigo_subvencion' => $validated['codigo_subvencion'],
@@ -139,7 +157,7 @@ class ProyectosSubvenciones extends Component
                 'fecha_fin_subvencion' => $validated['fecha_fin_subvencion'],
                 'estado_subvencion' => $validated['estado_subvencion'],
                 'observaciones' => $validated['observaciones'],
-                'id_proyecto' => $this->id_proyecto_selected,
+                'id_proyecto' => $idProyectoFinal, // ✅ SIEMPRE NUMÉRICO O NULL
             ]);
 
             \Log::info('✅ Subvención creada con ID: ' . $subvencion->id);
@@ -206,6 +224,24 @@ class ProyectosSubvenciones extends Component
             $validated = $this->validate();
             \Log::info('✅ Validación de actualización exitosa');
 
+            // 🚨 VALIDACIÓN CRÍTICA: Asegurar que id_proyecto sea numérico
+            $idProyectoFinal = null;
+            if ($this->id_proyecto_selected) {
+                if (is_numeric($this->id_proyecto_selected)) {
+                    $idProyectoFinal = (int) $this->id_proyecto_selected;
+                    \Log::info("✅ ID_PROYECTO NUMÉRICO CORRECTO EN ACTUALIZACIÓN: {$idProyectoFinal}");
+                } else {
+                    // Si por alguna razón llega un código, convertirlo
+                    $proyecto = \App\Models\Proyecto::where('codigo', $this->id_proyecto_selected)->first();
+                    if ($proyecto) {
+                        $idProyectoFinal = $proyecto->id_proyecto;
+                        \Log::warning("🚨 CONVERSIÓN DE CÓDIGO A ID EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}' → {$idProyectoFinal}");
+                    } else {
+                        \Log::error("❌ PROYECTO NO ENCONTRADO CON CÓDIGO EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}'");
+                    }
+                }
+            }
+
             // Actualizar subvención
             $this->selectedSubvencion->update([
                 'codigo_subvencion' => $validated['codigo_subvencion'],
@@ -216,7 +252,7 @@ class ProyectosSubvenciones extends Component
                 'fecha_fin_subvencion' => $validated['fecha_fin_subvencion'],
                 'estado_subvencion' => $validated['estado_subvencion'],
                 'observaciones' => $validated['observaciones'],
-                'id_proyecto' => $this->id_proyecto_selected,
+                'id_proyecto' => $idProyectoFinal, // ✅ SIEMPRE NUMÉRICO O NULL
             ]);
 
             \Log::info('✅ Subvención actualizada con ID: ' . $this->selectedSubvencion->id);
@@ -359,7 +395,27 @@ class ProyectosSubvenciones extends Component
             $this->fecha_fin_subvencion = $this->selectedSubvencion->fecha_fin_subvencion?->format('Y-m-d');
             $this->estado_subvencion = $this->selectedSubvencion->estado_subvencion;
             $this->observaciones = $this->selectedSubvencion->observaciones;
-            $this->id_proyecto_selected = $this->selectedSubvencion->id_proyecto;
+            
+            // 🚨 CORRECCIÓN CRÍTICA: Convertir id_proyecto a numérico si es código
+            $idProyecto = $this->selectedSubvencion->id_proyecto;
+            
+            // Si id_proyecto es un código (empieza con letra), buscar el ID numérico
+            if ($idProyecto && preg_match('/^[A-Z]/', $idProyecto)) {
+                \Log::warning("🚨 ID_PROYECTO INCORRECTO DETECTADO: '{$idProyecto}' - Buscando ID numérico correcto");
+                
+                $proyecto = \App\Models\Proyecto::where('codigo', $idProyecto)->first();
+                if ($proyecto) {
+                    $this->id_proyecto_selected = $proyecto->id_proyecto;
+                    \Log::info("✅ ID_PROYECTO CORREGIDO: '{$idProyecto}' → {$proyecto->id_proyecto}");
+                } else {
+                    $this->id_proyecto_selected = null;
+                    \Log::error("❌ NO SE ENCONTRÓ PROYECTO CON CÓDIGO: '{$idProyecto}'");
+                }
+            } else {
+                // Si ya es numérico, usarlo directamente
+                $this->id_proyecto_selected = is_numeric($idProyecto) ? (int)$idProyecto : null;
+            }
+            
             $this->seleccionarProyecto();
         }
     }
