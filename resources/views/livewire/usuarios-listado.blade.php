@@ -1,145 +1,126 @@
+{{-- COMPONENTE LIVEWIRE MODERNO (GESTIÓN DE USUARIOS) --}}
 <div>
-    <div class="container-fluid px-4">
-        <h1 class="mt-4">
-            <i class="fas fa-user-shield"></i> Gestión de Usuarios
-        </h1>
-        
-        <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div>
-                    <i class="fas fa-table me-1"></i>
-                    Usuarios
-                </div>
-                <div class="d-flex">
-                    <button class="btn btn-primary" wire:click="abrirModalCrear">
-                        <i class="fas fa-plus"></i> Nuevo Usuario
-                    </button>
-                </div>
+    {{-- Controles superiores con estadisticas al mismo nivel --}}
+    <div class="controls-section">
+        <div class="controls-row">
+            <div class="d-flex align-items-center gap-4">
+                <button type="button" class="btn btn-new-user" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus"></i> Nuevo Usuario
+                </button>
             </div>
-            <div class="card-body">
-                <!-- Filtros -->
-                <div class="row mb-3">
-                    <div class="col-md-3">
-                        <input type="text" class="form-control" placeholder="Buscar por nombre o username..." wire:model.live.debounce.300ms="search">
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-select" wire:model.live="filtroRol">
-                            <option value="">Todos los Roles</option>
-                            @foreach($roles as $rol)
-                                <option value="{{ $rol->id_rol_usuario }}">{{ $rol->nombre_rol }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-select" wire:model.live="filtroEstado">
-                            <option value="">Todos los Estados</option>
-                            <option value="Activo">Activos</option>
-                            <option value="Pendiente">Pendientes</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-select" wire:model.live="perPage">
-                            <option value="10">10 por página</option>
-                            <option value="25">25 por página</option>
-                            <option value="50">50 por página</option>
-                            <option value="100">100 por página</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th wire:click="sortBy('username')" class="cursor-pointer">
-                                    Usuario
-                                    @if ($sortField === 'username')
-                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                    @endif
-                                </th>
-                                <th>Nombre Completo</th>
-                                <th wire:click="sortBy('id_rol_usuario')" class="cursor-pointer">
-                                    Rol
-                                    @if ($sortField === 'id_rol_usuario')
-                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                    @endif
-                                </th>
-                                <th wire:click="sortBy('ultimo_acceso')" class="cursor-pointer">
-                                    Último Acceso
-                                    @if ($sortField === 'ultimo_acceso')
-                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                    @endif
-                                </th>
-                                <th wire:click="sortBy('estado')" class="cursor-pointer">
-                                    Estado
-                                    @if ($sortField === 'estado')
-                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                    @endif
-                                </th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($usuarios as $usuario)
-                                <tr>
-                                    <td>{{ $usuario->username }}</td>
-                                    <td>{{ $usuario->persona ? $usuario->persona->nombres : 'Sin asignar' }}</td>
-                                    <td>
-                                        @foreach($roles as $rol)
-                                            @if($rol->id_rol_usuario == $usuario->id_rol_usuario)
-                                                {{ $rol->nombre_rol }}
-                                            @endif
-                                        @endforeach
-                                    </td>
-                                    <td>{{ $usuario->ultimo_acceso ? $usuario->ultimo_acceso->format('d/m/Y H:i') : 'Nunca' }}</td>
-                                    <td>
-                                        <span class="badge {{ $usuario->estado ? 'bg-success' : 'bg-warning' }}">
-                                            {{ $usuario->estado ? 'Activo' : 'Pendiente' }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <button class="btn btn-sm btn-info" wire:click="verUsuario({{ $usuario->id_usuario }})">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-warning" wire:click="abrirModalEditar({{ $usuario->id_usuario }})">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-secondary" wire:click="abrirModalCambiarPassword({{ $usuario->id_usuario }})">
-                                                <i class="fas fa-key"></i>
-                                            </button>
-                                            @if($usuario->estado)
-                                                <button class="btn btn-sm btn-danger" wire:click="confirmarEliminar({{ $usuario->id_usuario }})">
-                                                    <i class="fas fa-ban"></i>
-                                                </button>
-                                            @else
-                                                <button class="btn btn-sm btn-success" wire:click="activarUsuario({{ $usuario->id_usuario }})">
-                                                    <i class="fas fa-check"></i>
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center">No hay usuarios registrados</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        Mostrando {{ $usuarios->firstItem() ?? 0 }} a {{ $usuarios->lastItem() ?? 0 }} de {{ $usuarios->total() }} registros
-                    </div>
-                    <div>
-                        {{ $usuarios->links() }}
+            {{-- Buscador en su propia sección --}}
+            <div class="search-section-solo">
+                <div class="search-container">
+                    <div class="search-input-group">
+                        <i class="fas fa-search search-icon"></i>
+                        <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Buscar por nombre o username..."
+                            wire:model.live.debounce.300ms="search">
+                        @if($search)
+                            <button class="search-clear-btn" type="button" wire:click.prevent="limpiarBusqueda" title="Limpiar búsqueda" x-data @click="
+                                $wire.set('search', '');
+                                $wire.limpiarBusqueda();
+                            ">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
+            {{-- Estadísticas al mismo nivel que los botones --}}
+            <div class="stats-card">
+                <div class="stats-number">{{ $usuarios->total() }}</div>
+                <div class="stats-label">
+                    @if($search)
+                        Resultados para "{{ Str::limit($search, 15) }}"
+                    @else
+                        Usuarios Totales
+                    @endif
+                </div>
+            </div>
+ 
         </div>
     </div>
+
+    {{-- Tabla de usuarios con mejor diseño --}}
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 140px;">
+                        <a href="#" wire:click.prevent="sortBy('nro_doc')">
+                            <span>DNI</span>
+                            @if ($sortField === 'nro_doc')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th wire:click="sortBy('persona.nombres')" class="cursor-pointer">Nombre</th>
+                    <th>Correo</th>
+                    <th style="width: 160px;" class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($usuarios as $usuario)
+                    <tr>
+                        <td > <span class="badge bg-primary">{{ $usuario->persona->nro_doc }}</span></td>
+                        <td>{{ $usuario->persona->nombres }}</td>
+                        <td>{{ $usuario->persona->correo }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline-primary" 
+                                    wire:click="verUsuario({{ $usuario->id_usuario }})"
+                                    title="Ver usuario">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline-warning" 
+                                    wire:click="abrirModalEditar({{ $usuario->id_usuario }})"
+                                    title="Editar usuario">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline-secondary" 
+                                    wire:click="abrirModalCambiarPassword({{ $usuario->id_usuario }})"
+                                    title="Cambiar contraseña">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                @if($usuario->estado)
+                                    <button 
+                                        type="button" 
+                                        class="btn btn-danger" 
+                                        wire:click="confirmarEliminar({{ $usuario->id_usuario }})"
+                                        title="Eliminar usuario">
+                                        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline"></span>
+                                    </button>
+                                @else
+                                    <button     
+                                        type="button" 
+                                        class="btn btn-outline-success" 
+                                        wire:click="activarUsuario({{ $usuario->id_usuario }})"
+                                        title="Activar usuario">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center">No hay usuarios registrados</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+
 
     <!-- Modal para ver detalles del usuario -->
     @if($showViewModal)
@@ -211,6 +192,20 @@
             </div>
         </div>
     </div>
+    @endif
+
+    {{-- Paginación mejorada --}}
+    @if($usuarios->hasPages())
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Mostrando {{ $usuarios->firstItem() ?? 0 }} al {{ $usuarios->lastItem() ?? 0 }}
+                de {{ $usuarios->total() }} usuarios
+            </div>
+            <div>
+                {{ $usuarios->links() }}
+            </div>
+        </div>
     @endif
 
     <!-- Modal para crear/editar usuario -->
@@ -375,3 +370,130 @@
     </div>
     @endif
 </div>
+
+{{-- Scripts para el componente --}}
+@script
+<script>
+    // Escuchar el evento de limpieza de búsqueda
+    $wire.on('search-cleared', () => {
+        const searchInput = document.querySelector('input[wire\:model^="search"]');
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+    
+    $wire.on('mostrar-alerta', (data) => {
+        const evento = data[0];
+
+        // Configuración de iconos y colores
+        const config = {
+            success: {
+                icon: 'success',
+                title: '¡Éxito!',
+                background: 'linear-gradient(135deg, #10b981, #059669)',
+            },
+            error: {
+                icon: 'error',
+                title: '¡Error!',
+                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+            },
+            warning: {
+                icon: 'warning',
+                title: '¡Advertencia!',
+                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+            },
+            info: {
+                icon: 'info',
+                title: '¡Información!',
+                background: 'linear-gradient(135deg, #0ea5e9, #0284c7)',
+            },
+        };
+
+        const eventConfig = config[evento.tipo] || config.info;
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: eventConfig.icon,
+                title: eventConfig.title,
+                text: evento.mensaje,
+                toast: true,
+                position: 'top-end',
+                timer: 4000,
+                showConfirmButton: false,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup swal2-toast',
+                    backdrop: 'swal2-backdrop',
+                    icon: 'swal2-icon',
+                    title: 'swal2-title',
+                },
+                background: eventConfig.background,
+                color: eventConfig.color,
+            });
+        } else {
+            // Fallback mejorado si SweetAlert no está disponible
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-' + (evento.tipo === 'success' ? 'success' : evento.tipo === 'error' ? 'danger' : 'info');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                max-width: 300px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.innerHTML = `
+                <strong>${eventConfig.title}</strong><br>
+                ${evento.mensaje}
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 4000);
+        }
+    });
+    // Manejo de modales mejorado
+    $wire.on('modal-opened', () => {
+        document.body.style.overflow = 'hidden';
+        document.body.style.paddingRight = '15px'; // Compensar scrollbar
+    });
+    $wire.on('modal-closed', () => {
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+    });
+    // Animaciones CSS adicionales
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    // Fin de manejo de modales mejorado
+</script>
+@endscript

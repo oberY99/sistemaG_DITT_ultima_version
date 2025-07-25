@@ -22,6 +22,7 @@ class UsuariosListado extends Component
     public $filtroRol = '';
     public $filtroEstado = '';
 
+
     // Propiedades para modales
     public $showCreateModal = false;
     public $showEditModal = false;
@@ -29,13 +30,16 @@ class UsuariosListado extends Component
     public $showDeleteModal = false;
     public $showChangePasswordModal = false;
 
+
     // Propiedad para el usuario seleccionado
     public $selectedUsuario = null;
+
 
     // Propiedades para el formulario
     public $usuario = [
         'id_usuario' => null,
         'id_persona' => null,
+        'nro_doc' => '',
         'username' => '',
         'password' => '',
         'password_confirmation' => '',
@@ -56,6 +60,8 @@ class UsuariosListado extends Component
         'usuarioActualizado' => '$refresh',
         'refreshComponent' => '$refresh'
     ];
+
+    protected $paginationTheme = 'bootstrap';
 
     public function mount()
     {
