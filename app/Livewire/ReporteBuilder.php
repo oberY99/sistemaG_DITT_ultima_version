@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -851,5 +852,27 @@ class ReporteBuilder extends Component
     public function render()
     {
         return view('livewire.reporte-builder');
+    }
+
+    /**
+     * Limpia la caché de los modelos disponibles para el constructor de reportes.
+     */
+    public function refrescarModelos()
+    {
+        // Intenta limpiar la caché utilizando varias claves comunes.
+        // Esto es necesario porque el ReporteCacheService tiene su propia lógica de caché.
+        Cache::forget('reporte_modelos_disponibles');
+        Cache::forget('report_builder_models');
+        Cache::forget('mapeador_tablas');
+        Cache::forget('modelos_disponibles_reportes');
+
+        // Dispara una alerta de éxito y recarga la página para aplicar los cambios.
+        $this->dispatch('show-alert', [
+            'type' => 'success',
+            'title' => 'Caché Refrescada',
+            'message' => 'La lista de modelos ha sido actualizada. La página se recargará en un momento.'
+        ]);
+
+        $this->js('setTimeout(() => { window.location.reload(); }, 1500)');
     }
 }
