@@ -105,6 +105,11 @@ Route::middleware(['auth'])->group(function () {
         return view('personas.estudiantes');
     })->name('personas.estudiantes');
     
+    // RUTAS PARA GESTIÓN DE USUARIOS
+    Route::get('/usuarios/listado', function() {
+        return view('usuarios.listado');
+    })->name('usuarios.listado');
+    
     Route::get('/personas/docentes', function() {
         return view('personas.docentes');
     })->name('personas.docentes');

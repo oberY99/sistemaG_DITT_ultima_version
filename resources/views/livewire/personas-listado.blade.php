@@ -47,17 +47,35 @@
                             </button>
                         @endif
                     </div>
-                    <button class="btn btn-search" type="button" wire:click="buscarPorDNI" title="Buscar por DNI">
-                        <i class="fas fa-id-card"></i>
-                    </button>
                 </div>
             </div>
+
+            {{-- Filtro por tipo de persona --}}
+            <div class="filter-section d-flex align-items-center my-2">
+                <label class="me-2 mb-0 fw-semibold text-secondary" for="filtroTipoPersona">
+                    <i class="fas fa-filter me-1 text-info"></i>Tipo de persona:
+                </label>
+                <select
+                    id="filtroTipoPersona"
+                    class="form-select form-select-sm w-auto shadow-sm border-0"
+                    style="min-width: 160px; background: #f4f8fb; font-weight: 500;"
+                    wire:model.live="filtroTipoPersona"
+                >
+                    <option value="">Todos los Tipos</option>
+                    <option value="2">Docente</option>
+                    <option value="1">Estudiante</option>
+                    <option value="3">Administrativo</option>
+                </select>
+            </div>
+
             {{-- Estadísticas al mismo nivel que los botones --}}
             <div class="stats-card">
                 <div class="stats-number">{{ $personas->total() }}</div>
                 <div class="stats-label">
                     @if($search)
                         Resultados para "{{ Str::limit($search, 15) }}"
+                    @elseif($filtroTipoPersona)
+                        {{ $tipoSeleccionado }} Totales
                     @else
                         Personas Totales
                     @endif
@@ -163,13 +181,13 @@
                                     title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button
+                                <!--<button
                                     type="button"
                                     class="btn btn-outline-{{ $persona->activo ? 'danger' : 'success' }}"
                                     wire:click="cambiarEstado({{ $persona->id_persona }})"
                                     title="{{ $persona->activo ? 'Desactivar' : 'Activar' }}">
                                     <i class="fas fa-{{ $persona->activo ? 'ban' : 'check' }}"></i>
-                                </button>
+                                </button> -->
                                 <button
                                     type="button"
                                     class="btn btn-outline-danger"
@@ -423,6 +441,64 @@
         </div>
     </div>
     @endif
+
+    {{-- Modal de edición para Estudiantes --}}
+    @if($showEditarEstudianteModal)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-graduate"></i> Editar Estudiante
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditarEstudiante"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body p-0">
+                    @livewire('wizard-estudiante', ['idPersona' => $selectedPersona ? $selectedPersona->id_persona : null, 'modoEdicion' => true])
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- Modal de edición para Docentes --}}
+    @if($showEditarDocenteModal)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-chalkboard-teacher"></i> Editar Docente
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditarDocente"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body p-0">
+                    @livewire('wizard-docente', ['idPersona' => $selectedPersona ? $selectedPersona->id_persona : null, 'modoEdicion' => true])
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- Modal de edición para Administrativos --}}
+    @if($showEditarAdministrativoModal)
+    <div class="livewire-modal-overlay">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-tie"></i> Editar Administrativo
+                    </h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditarAdministrativo"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body p-0">
+                    @livewire('wizard-administrativo', ['idPersona' => $selectedPersona ? $selectedPersona->id_persona : null, 'modoEdicion' => true])
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- Scripts para el componente --}}
 @script
 <script>

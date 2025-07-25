@@ -63,13 +63,39 @@ class WizardAdministrativo extends Component
         ];
     }
 
-    public function mount($id = null)
+    public function mount($id = null, $idPersona = null, $modoEdicion = false)
     {
         $this->mountWithSelects();
-        if ($id) {
+        $this->resetearFormulario();
+        
+        Log::info('WizardAdministrativo mount', [
+            'id' => $id,
+            'idPersona' => $idPersona,
+            'modoEdicion' => $modoEdicion
+        ]);
+        
+        // Si viene del modal de edición de persona
+        if ($modoEdicion && $idPersona) {
+            $this->modalTitle = 'Editar Administrativo';
+            $persona = Persona::findOrFail($idPersona);
+            $this->datosPersonales = $persona->toArray();
+            
+            // Buscar el administrativo asociado a esta persona
+            $administrativo = Administrativo::where('id_persona', $idPersona)->first();
+            if ($administrativo) {
+                $this->administrativoId = $administrativo->id_administrativo;
+                $this->datosAdministrativo = $administrativo->toArray();
+            }
+            
+            Log::info('Datos cargados en edición', [
+                'personaId' => $idPersona,
+                'administrativoId' => $this->administrativoId,
+                'datosPersonales' => $this->datosPersonales
+            ]);
+        }
+        // Carga directa por ID de administrativo (caso anterior)
+        elseif ($id) {
             $this->cargarAdministrativo($id);
-        } else {
-            $this->resetearFormulario();
         }
     }
 

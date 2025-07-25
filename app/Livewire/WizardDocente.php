@@ -13,13 +13,15 @@ use App\Livewire\Traits\WithSelects; // Importar el Trait
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
+use function Illuminate\Log\log;
+
 class WizardDocente extends Component
 {
     public $dniDuplicado = false;
 
     // ...
 
-    public function buscarPorDNI()
+    /*public function buscarPorDNI()
     {
         if (empty($this->datosPersonales['nro_doc'])) return;
 
@@ -40,6 +42,26 @@ class WizardDocente extends Component
                 'mensaje' => 'Persona no encontrada: Puede registrarse.'
             ]);
         }
+    }*/
+
+    public function updatedDatosPersonalesNroDoc($value)
+    {
+        if (strlen($value) !== 8 || !ctype_digit($value)) {
+            $this->dniDuplicado = false;
+            return;
+        }
+        $existe = \App\Models\Persona::where('nro_doc', $value)
+            ->when(isset($this->datosPersonales['id_persona']), function($q) {
+                $q->where('id_persona', '!=', $this->datosPersonales['id_persona']);
+            })
+            ->exists();
+        $this->dniDuplicado = $existe;
+        if ($existe) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'warning',
+                'mensaje' => 'Ya existe una persona con ese documento.'
+            ]);
+        }
     }
 
     use WithSelects; // Usar el Trait
@@ -56,18 +78,46 @@ class WizardDocente extends Component
 
 
 
-    public function mount($docenteId = null)
+    public function mount($docenteId = null, $idPersona = null, $modoEdicion = false)
     {
-        $this->docenteId = $docenteId;
         $this->resetearFormulario();
         $this->mountWithSelects();
+        
+        Log::info('WizardDocente mount', [
+            'docenteId' => $docenteId,
+            'idPersona' => $idPersona,
+            'modoEdicion' => $modoEdicion
+        ]);
+        
         // Inicializar tipo documento con DNI por defecto (después de resetearFormulario)
         $dniTipo = \App\Models\TipoDocPerson::whereRaw('LOWER(tipo) = ?', ['dni'])->first();
         if ($dniTipo) {
             $this->datosPersonales['id_tipo_doc_person'] = $dniTipo->id_tipo_doc_person;
         }
 
-        if ($this->docenteId) {
+        // Si viene del modal de edición de persona
+        if ($modoEdicion && $idPersona) {
+            $this->modo = 'editar';
+            $persona = Persona::findOrFail($idPersona);
+            $this->personaId = $persona->id_persona;
+            $this->datosPersonales = $persona->toArray();
+            
+            // Buscar el docente asociado a esta persona
+            $docente = Docente::where('id_persona', $idPersona)->first();
+            if ($docente) {
+                $this->docenteId = $docente->id_docente_escuela;
+                $this->datosDocente = $docente->toArray();
+            }
+            
+            Log::info('Datos cargados en edición', [
+                'personaId' => $this->personaId,
+                'docenteId' => $this->docenteId,
+                'datosPersonales' => $this->datosPersonales
+            ]);
+        }
+        // Carga directa por ID de docente (caso anterior)
+        elseif ($docenteId) {
+            $this->docenteId = $docenteId;
             $this->modo = 'editar';
             // Cargar datos del docente y persona para edición
             $docente = Docente::with('persona')->findOrFail($this->docenteId);
