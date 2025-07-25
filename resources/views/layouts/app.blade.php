@@ -245,9 +245,13 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="eventos-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos-dashboard')">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard Eventos
+                            </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('eventos')">
-                                <i class="fas fa-university"></i>
-                                Eventos
+                                <i class="fas fa-calendar-alt"></i>
+                                Gestión de Eventos
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-eventos')">
                                 <i class="fas fa-file-contract"></i>
@@ -542,6 +546,12 @@
             // Si es una ruta que ya está manejada por Laravel, simplemente navega
             if (seccion === 'equipos-tabla') {
                 window.location.href = '{{ route("equipos.listado") }}';
+                return;
+            }
+            
+            // Rutas específicas del módulo de eventos
+            if (seccion === 'eventos-dashboard') {
+                window.location.href = '{{ route("eventos.dashboard") }}';
                 return;
             }
 

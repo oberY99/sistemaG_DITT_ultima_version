@@ -14,6 +14,8 @@ use App\Livewire\ProyectosInnovacion;
 use App\Livewire\ProyectosSubvenciones;
 use App\Livewire\ProyectosCumplimiento;
 use App\Livewire\ProyectosListado;
+use App\Livewire\EventosCalendario;
+use Illuminate\Support\Facades\Log;
 
 // ============================================================================
 // RUTAS PÚBLICAS (Sin autenticación)
@@ -95,25 +97,25 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/proyectos/listado', function () {
         return view('proyectos.listado');
     })->name('proyectos.listado');
-    
+
     // RUTAS PARA GESTIÓN DE PERSONAS
     Route::get('/personas/listado', function() {
         return view('personas.listado');
     })->name('personas.listado');
-    
+
     Route::get('/personas/estudiantes', function() {
         return view('personas.estudiantes');
     })->name('personas.estudiantes');
-    
+
     // RUTAS PARA GESTIÓN DE USUARIOS
     Route::get('/usuarios/listado', function() {
         return view('usuarios.listado');
     })->name('usuarios.listado');
-    
+
     Route::get('/personas/docentes', function() {
         return view('personas.docentes');
     })->name('personas.docentes');
-    
+
     Route::get('/personas/administrativos', function() {
         return view('personas.administrativos');
     })->name('personas.administrativos');
@@ -211,7 +213,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/dashboard/data', function () {
         try {
             if (class_exists('\App\Http\Controllers\DashboardController')) {
-                return app(\App\Http\Controllers\DashboardController::class)->getDashboardData();
+                return app(\App\Http\Controllers\DashboardController::class)->datosEnTiempoReal();
             }
             return response()->json(['message' => 'Controller not found'], 404);
         } catch (\Exception $e) {
@@ -267,7 +269,7 @@ Route::middleware(['auth'])->group(function () {
                     'proyecto' => $proyecto
                 ]);
             } catch (\Exception $e) {
-                \Log::error('Error creando proyecto: ' . $e->getMessage());
+                Log::error('Error creando proyecto: ' . $e->getMessage());
                 return response()->json([
                     'success' => false,
                     'message' => 'Error al crear el proyecto: ' . $e->getMessage()
@@ -310,7 +312,7 @@ Route::middleware(['auth'])->group(function () {
                     'proyecto' => $proyecto->fresh()
                 ]);
             } catch (\Exception $e) {
-                \Log::error('Error actualizando proyecto: ' . $e->getMessage());
+                Log::error('Error actualizando proyecto: ' . $e->getMessage());
                 return response()->json([
                     'success' => false,
                     'message' => 'Error al actualizar el proyecto'
@@ -522,14 +524,15 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
-    Route::get('/dashboard-form-vinculacion', function() {
+    Route::get('/dashboard-form-vinculacion/{id_proyecto}/create', function($id_proyecto) {
         try {
             if (class_exists('\App\Http\Controllers\DashboardVinculacionFormController')) {
-                return app(\App\Http\Controllers\DashboardVinculacionFormController::class)->create();
+                return app(\App\Http\Controllers\DashboardVinculacionFormController::class)->create($id_proyecto);
             }
-            return view('dashboard.form-vinculacion');
+            // Si el controlador no existe, pasamos el id a la vista por si es necesario.
+            return view('dashboard.form-vinculacion', ['id_proyecto' => $id_proyecto]);
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error al cargar formulario');
+            return redirect()->back()->with('error', 'Error al cargar formulario de vinculación');
         }
     });
 
@@ -551,7 +554,14 @@ Route::middleware(['auth'])->group(function () {
     // ===============================
     Route::get('/reportes/personalizado', [\App\Http\Controllers\ReporteController::class, 'builder'])->name('reportes.builder');
     Route::post('/reportes/exportar-excel', [\App\Http\Controllers\ReporteController::class, 'exportarExcel'])->name('reportes.exportarExcel');
-    
+
+    // ===============================
+    // RUTAS DEL MÓDULO DE EVENTOS
+    // ===============================
+    Route::get('/eventos', [\App\Http\Controllers\EventosPageController::class, 'index'])->name('eventos.index');
+    Route::get('/eventos/dashboard', [\App\Http\Controllers\EventosPageController::class, 'dashboard'])->name('eventos.dashboard');
+    Route::resource('/evento', \App\Http\Controllers\Evento\EventoController::class);
+
     // ===============================
     // RUTAS DEL DASHBOARD GERENCIAL
     // ===============================

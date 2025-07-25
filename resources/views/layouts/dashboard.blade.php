@@ -90,12 +90,6 @@
                                 @endif
                             </td>
                             <td>
-                                <button onclick="verProyecto({{ $proyecto->id ?? 0 }})" class="action-btn view" title="Ver detalles">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button onclick="editarProyecto({{ $proyecto->id ?? 0 }})" class="action-btn edit" title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </button>
                             </td>
                         </tr>
                     @endforeach
