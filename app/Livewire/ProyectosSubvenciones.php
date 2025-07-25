@@ -7,6 +7,7 @@ use Livewire\WithPagination;
 use App\Models\Subvenciones;
 use App\Models\Proyecto;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Log;
 
 class ProyectosSubvenciones extends Component
 {
@@ -115,36 +116,34 @@ class ProyectosSubvenciones extends Component
         $this->showCreateModal = false;
         $this->resetForm();
         $this->dispatch('modal-closed');
-        
-        \Log::info('✅ Modal de crear cerrado correctamente');
+
+        Log::info('✅ Modal de crear cerrado correctamente');
     }
 
-    // ⭐ MÉTODO GUARDAR - CORREGIDO Y FUNCIONAL
+    // ⭐ MÉTODO GUARDAR - CORREGIDO PARA MANEJAR id_proyecto CORRECTAMENTE
     public function guardarSubvencion()
     {
-        \Log::info('🚀 INICIANDO GUARDADO DE SUBVENCIÓN');
-        
+        Log::info('🚀 INICIANDO GUARDADO DE SUBVENCIÓN');
+
         try {
             // Validar datos
             $validated = $this->validate();
-            \Log::info('✅ Validación exitosa', $validated);
+            Log::info('✅ Validación exitosa', $validated);
 
-            // 🚨 VALIDACIÓN CRÍTICA: Asegurar que id_proyecto sea numérico
+            // 🔧 MANEJO CORRECTO DE id_proyecto: Si no se selecciona, enviar NULL
             $idProyectoFinal = null;
-            if ($this->id_proyecto_selected) {
-                if (is_numeric($this->id_proyecto_selected)) {
-                    $idProyectoFinal = (int) $this->id_proyecto_selected;
-                    \Log::info("✅ ID_PROYECTO NUMÉRICO CORRECTO: {$idProyectoFinal}");
+            if (!empty($this->id_proyecto_selected) && $this->id_proyecto_selected !== '') {
+                // Verificar que el proyecto existe
+                $proyecto = Proyecto::find($this->id_proyecto_selected);
+                if ($proyecto) {
+                    $idProyectoFinal = $this->id_proyecto_selected;
+                    Log::info("✅ PROYECTO SELECCIONADO: ID {$idProyectoFinal} - {$proyecto->titulo}");
                 } else {
-                    // Si por alguna razón llega un código, convertirlo
-                    $proyecto = \App\Models\Proyecto::where('codigo', $this->id_proyecto_selected)->first();
-                    if ($proyecto) {
-                        $idProyectoFinal = $proyecto->id_proyecto;
-                        \Log::warning("🚨 CONVERSIÓN DE CÓDIGO A ID: '{$this->id_proyecto_selected}' → {$idProyectoFinal}");
-                    } else {
-                        \Log::error("❌ PROYECTO NO ENCONTRADO CON CÓDIGO: '{$this->id_proyecto_selected}'");
-                    }
+                    Log::warning("⚠️ PROYECTO NO ENCONTRADO CON ID: {$this->id_proyecto_selected}");
+                    $idProyectoFinal = null;
                 }
+            } else {
+                Log::info("ℹ️ NO SE SELECCIONÓ PROYECTO - Guardando sin proyecto asociado");
             }
 
             // Crear subvención
@@ -157,14 +156,14 @@ class ProyectosSubvenciones extends Component
                 'fecha_fin_subvencion' => $validated['fecha_fin_subvencion'],
                 'estado_subvencion' => $validated['estado_subvencion'],
                 'observaciones' => $validated['observaciones'],
-                'id_proyecto' => $idProyectoFinal, // ✅ SIEMPRE NUMÉRICO O NULL
+                'id_proyecto' => $idProyectoFinal, // ✅ NULL si no se selecciona proyecto
             ]);
 
-            \Log::info('✅ Subvención creada con ID: ' . $subvencion->id);
+            Log::info('✅ Subvención creada exitosamente con ID: ' . $subvencion->id);
 
             // Cerrar modal y limpiar
             $this->cerrarModalCrear();
-            
+
             // Mostrar mensaje de éxito
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
@@ -172,13 +171,13 @@ class ProyectosSubvenciones extends Component
             ]);
 
         } catch (ValidationException $e) {
-            \Log::error('❌ Error de validación:', $e->errors());
+            Log::error('❌ Error de validación:', $e->errors());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error de validación: Revisa los campos marcados'
             ]);
         } catch (\Exception $e) {
-            \Log::error('❌ Error al guardar: ' . $e->getMessage());
+            Log::error('❌ Error al guardar: ' . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al guardar la subvención: ' . $e->getMessage()
@@ -213,8 +212,8 @@ class ProyectosSubvenciones extends Component
     // ⭐ MÉTODO ACTUALIZAR - CORREGIDO Y FUNCIONAL
     public function actualizarSubvencion()
     {
-        \Log::info('🚀 INICIANDO ACTUALIZACIÓN DE SUBVENCIÓN');
-        
+        Log::info('🚀 INICIANDO ACTUALIZACIÓN DE SUBVENCIÓN');
+
         try {
             if (!$this->selectedSubvencion) {
                 throw new \Exception('No hay subvención seleccionada');
@@ -222,22 +221,22 @@ class ProyectosSubvenciones extends Component
 
             // Validar datos
             $validated = $this->validate();
-            \Log::info('✅ Validación de actualización exitosa');
+            Log::info('✅ Validación de actualización exitosa');
 
             // 🚨 VALIDACIÓN CRÍTICA: Asegurar que id_proyecto sea numérico
             $idProyectoFinal = null;
             if ($this->id_proyecto_selected) {
                 if (is_numeric($this->id_proyecto_selected)) {
                     $idProyectoFinal = (int) $this->id_proyecto_selected;
-                    \Log::info("✅ ID_PROYECTO NUMÉRICO CORRECTO EN ACTUALIZACIÓN: {$idProyectoFinal}");
+                    Log::info("✅ ID_PROYECTO NUMÉRICO CORRECTO EN ACTUALIZACIÓN: {$idProyectoFinal}");
                 } else {
                     // Si por alguna razón llega un código, convertirlo
-                    $proyecto = \App\Models\Proyecto::where('codigo', $this->id_proyecto_selected)->first();
+                    $proyecto = Proyecto::where('codigo', $this->id_proyecto_selected)->first();
                     if ($proyecto) {
                         $idProyectoFinal = $proyecto->id_proyecto;
-                        \Log::warning("🚨 CONVERSIÓN DE CÓDIGO A ID EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}' → {$idProyectoFinal}");
+                        Log::warning("🚨 CONVERSIÓN DE CÓDIGO A ID EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}' → {$idProyectoFinal}");
                     } else {
-                        \Log::error("❌ PROYECTO NO ENCONTRADO CON CÓDIGO EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}'");
+                        Log::error("❌ PROYECTO NO ENCONTRADO CON CÓDIGO EN ACTUALIZACIÓN: '{$this->id_proyecto_selected}'");
                     }
                 }
             }
@@ -255,11 +254,11 @@ class ProyectosSubvenciones extends Component
                 'id_proyecto' => $idProyectoFinal, // ✅ SIEMPRE NUMÉRICO O NULL
             ]);
 
-            \Log::info('✅ Subvención actualizada con ID: ' . $this->selectedSubvencion->id);
+            Log::info('✅ Subvención actualizada con ID: ' . $this->selectedSubvencion->id);
 
             // Cerrar modal
             $this->cerrarModalEditar();
-            
+
             // Mostrar mensaje de éxito
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
@@ -267,13 +266,13 @@ class ProyectosSubvenciones extends Component
             ]);
 
         } catch (ValidationException $e) {
-            \Log::error('❌ Error de validación en actualización:', $e->errors());
+            Log::error('❌ Error de validación en actualización:', $e->errors());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error de validación: Revisa los campos marcados'
             ]);
         } catch (\Exception $e) {
-            \Log::error('❌ Error al actualizar: ' . $e->getMessage());
+            Log::error('❌ Error al actualizar: ' . $e->getMessage());
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al actualizar la subvención: ' . $e->getMessage()
@@ -374,14 +373,14 @@ class ProyectosSubvenciones extends Component
         $this->observaciones = '';
         $this->id_proyecto_selected = null;
         $this->proyectoSeleccionado = null;
-        
+
         // ⭐ REGENERAR CÓDIGO DESPUÉS DE LIMPIAR
         $this->codigo_subvencion = Subvenciones::generarCodigo();
-        
+
         $this->resetErrorBag();
         $this->resetValidation();
-        
-        \Log::info('✅ Formulario reseteado con nuevo código: ' . $this->codigo_subvencion);
+
+        Log::info('✅ Formulario reseteado con nuevo código: ' . $this->codigo_subvencion);
     }
 
     private function cargarDatosFormulario()
@@ -395,27 +394,27 @@ class ProyectosSubvenciones extends Component
             $this->fecha_fin_subvencion = $this->selectedSubvencion->fecha_fin_subvencion?->format('Y-m-d');
             $this->estado_subvencion = $this->selectedSubvencion->estado_subvencion;
             $this->observaciones = $this->selectedSubvencion->observaciones;
-            
+
             // 🚨 CORRECCIÓN CRÍTICA: Convertir id_proyecto a numérico si es código
             $idProyecto = $this->selectedSubvencion->id_proyecto;
-            
+
             // Si id_proyecto es un código (empieza con letra), buscar el ID numérico
             if ($idProyecto && preg_match('/^[A-Z]/', $idProyecto)) {
-                \Log::warning("🚨 ID_PROYECTO INCORRECTO DETECTADO: '{$idProyecto}' - Buscando ID numérico correcto");
-                
+                Log::warning("🚨 ID_PROYECTO INCORRECTO DETECTADO: '{$idProyecto}' - Buscando ID numérico correcto");
+
                 $proyecto = \App\Models\Proyecto::where('codigo', $idProyecto)->first();
                 if ($proyecto) {
                     $this->id_proyecto_selected = $proyecto->id_proyecto;
-                    \Log::info("✅ ID_PROYECTO CORREGIDO: '{$idProyecto}' → {$proyecto->id_proyecto}");
+                    Log::info("✅ ID_PROYECTO CORREGIDO: '{$idProyecto}' → {$proyecto->id_proyecto}");
                 } else {
                     $this->id_proyecto_selected = null;
-                    \Log::error("❌ NO SE ENCONTRÓ PROYECTO CON CÓDIGO: '{$idProyecto}'");
+                    Log::error("❌ NO SE ENCONTRÓ PROYECTO CON CÓDIGO: '{$idProyecto}'");
                 }
             } else {
                 // Si ya es numérico, usarlo directamente
                 $this->id_proyecto_selected = is_numeric($idProyecto) ? (int)$idProyecto : null;
             }
-            
+
             $this->seleccionarProyecto();
         }
     }

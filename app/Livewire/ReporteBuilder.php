@@ -84,7 +84,7 @@ class ReporteBuilder extends Component
         'mostrar_indices' => true,
         'exportar_con_filtros' => true
     ];
-    
+
     // Propiedades para analytics del reporte
     public $estadisticasReporte = [
         'tiempo_generacion' => 0,
@@ -211,7 +211,7 @@ class ReporteBuilder extends Component
             if ($modeloInfo && !empty($modeloInfo['es_reporte_experto'])) {
                 // Si es un reporte experto, cargamos sus columnas predefinidas
                 $this->columnasSeleccionadas = array_keys($modeloInfo['columnas_predeterminadas']);
-                
+
                 // Generamos el reporte automáticamente para una experiencia fluida
                 $this->generarReporte();
             }
@@ -408,7 +408,7 @@ class ReporteBuilder extends Component
     {
         // 🕰️ Iniciar medición de tiempo
         $tiempoInicio = microtime(true);
-        
+
         // Limpiar errores previos
         $this->errorMensaje = '';
         $this->resultados = [];
@@ -425,7 +425,7 @@ class ReporteBuilder extends Component
         }
 
         $this->cargandoReporte = true;
-        
+
         // 📊 Habilitar query log para analytics
         if ($this->configuracionAvanzada['mostrar_indices']) {
             DB::enableQueryLog();
@@ -436,7 +436,7 @@ class ReporteBuilder extends Component
             $filtrosValidos = array_filter($this->filtros, function($filtro) {
                 return !empty($filtro['campo']);
             });
-            
+
             // 📝 Registrar acción de generación
             $this->registrarAccion('generar_reporte', [
                 'modelo' => $this->modeloSeleccionado,
@@ -459,12 +459,12 @@ class ReporteBuilder extends Component
             // Asignar los resultados
             $this->resultados = $resultado['resultados'];
             $this->totalRegistros = $resultado['total'];
-            
+
             // 📊 Actualizar estadísticas de rendimiento
             $this->actualizarEstadisticas($tiempoInicio, $this->totalRegistros);
-            
+
             // 🎉 Cambiar a vista de resultados automáticamente
-            if (!$this->resultados->isEmpty()) {
+            if (!empty($this->resultados)) {
                 $this->vistaActual = 'resultados';
                 $this->dispatch('mostrar-alerta', [
                     'tipo' => 'success',
@@ -483,14 +483,14 @@ class ReporteBuilder extends Component
                 'error' => $e->getMessage(),
                 'modelo' => $this->modeloSeleccionado
             ]);
-            
+
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al generar el reporte: ' . $e->getMessage()
             ]);
         } finally {
             $this->cargandoReporte = false;
-            
+
             // 📊 Deshabilitar query log
             if ($this->configuracionAvanzada['mostrar_indices']) {
                 DB::disableQueryLog();
@@ -573,24 +573,24 @@ class ReporteBuilder extends Component
     {
         try {
             $datos = $this->prepararDatosExportacion();
-            
+
             // Crear una nueva instancia de Spreadsheet
             $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
             $sheet = $spreadsheet->getActiveSheet();
-            
+
             // Agregar título
             $sheet->setCellValue('A1', $datos['titulo']);
             $sheet->mergeCells('A1:' . chr(65 + count($datos['columnas']) - 1) . '1');
             $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
-            
+
             // Agregar información del usuario
             $sheet->setCellValue('A2', 'Generado por: ' . Auth::user()->name);
             $sheet->mergeCells('A2:' . chr(65 + count($datos['columnas']) - 1) . '2');
-            
+
             // Agregar fecha de generación
             $sheet->setCellValue('A3', 'Fecha: ' . now()->format('Y-m-d H:i:s'));
             $sheet->mergeCells('A3:' . chr(65 + count($datos['columnas']) - 1) . '3');
-            
+
             // Agregar encabezados
             $col = 'A';
             foreach ($datos['columnas'] as $encabezado) {
@@ -599,7 +599,7 @@ class ReporteBuilder extends Component
                 $sheet->getColumnDimension($col)->setAutoSize(true);
                 $col++;
             }
-            
+
             // Agregar datos
             $fila = 6;
             foreach ($datos['datos'] as $item) {
@@ -631,36 +631,36 @@ class ReporteBuilder extends Component
                 }
                 $fila++;
             }
-            
+
             // Ajustar el ancho de las columnas
             foreach (range('A', $col) as $columnID) {
                 $sheet->getColumnDimension($columnID)->setAutoSize(true);
             }
-            
+
             // Crear el writer
             $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-            
+
             // Generar un nombre de archivo único
             $fileName = Str::slug($datos['titulo']) . '_' . now()->format('YmdHis') . '.xlsx';
             $filePath = storage_path('app/public/' . $fileName);
-            
+
             // Guardar el archivo
             $writer->save($filePath);
-            
+
             // Devolver el archivo para descarga
             return response()->download($filePath, $fileName)->deleteFileAfterSend(true);
-            
+
         } catch (\Exception $e) {
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al exportar a Excel: ' . $e->getMessage()
             ]);
-            
+
             // Si estamos en modo de desarrollo, mostrar el error completo
             if (config('app.debug')) {
                 throw $e;
             }
-            
+
             return null;
         }
     }
@@ -694,7 +694,7 @@ class ReporteBuilder extends Component
     }
 
     // 🚀 MÉTODOS AVANZADOS PARA MEJORAS UX
-    
+
     /**
      * Cambia la vista actual del constructor
      */
@@ -703,7 +703,7 @@ class ReporteBuilder extends Component
         $this->vistaActual = $vista;
         $this->registrarAccion('cambio_vista', ['vista' => $vista]);
     }
-    
+
     /**
      * Cambia el modo de visualización de resultados
      */
@@ -712,7 +712,7 @@ class ReporteBuilder extends Component
         $this->modoVisualizacion = $modo;
         $this->registrarAccion('cambio_modo', ['modo' => $modo]);
     }
-    
+
     /**
      * Alterna el tema de la interfaz
      */
@@ -721,7 +721,7 @@ class ReporteBuilder extends Component
         $this->temaInterfaz = $this->temaInterfaz === 'claro' ? 'oscuro' : 'claro';
         $this->registrarAccion('cambio_tema', ['tema' => $this->temaInterfaz]);
     }
-    
+
     /**
      * Reordena columnas mediante drag & drop
      */
@@ -730,7 +730,7 @@ class ReporteBuilder extends Component
         $this->columnasSeleccionadas = $columnasOrdenadas;
         $this->registrarAccion('reorden_columnas', ['columnas' => $columnasOrdenadas]);
     }
-    
+
     /**
      * Aplica filtro rápido predefinido
      */
@@ -750,7 +750,7 @@ class ReporteBuilder extends Component
         $this->generarReporte();
         $this->registrarAccion('filtro_rapido', ['tipo' => $tipo]);
     }
-    
+
     /**
      * Duplica el reporte actual
      */
@@ -760,7 +760,7 @@ class ReporteBuilder extends Component
         $this->tituloReporte = 'Copia de ' . $this->tituloReporte;
         $this->registrarAccion('duplicar_reporte');
     }
-    
+
     /**
      * Exporta configuración del reporte como JSON
      */
@@ -777,14 +777,14 @@ class ReporteBuilder extends Component
             ],
             'configuracion_avanzada' => $this->configuracionAvanzada
         ];
-        
+
         $fileName = Str::slug($this->tituloReporte ?: 'reporte') . '_config_' . now()->format('YmdHis') . '.json';
-        
+
         return response()->streamDownload(function() use ($configuracion) {
             echo json_encode($configuracion, JSON_PRETTY_PRINT);
         }, $fileName, ['Content-Type' => 'application/json']);
     }
-    
+
     /**
      * Registra una acción en el historial
      */
@@ -795,13 +795,13 @@ class ReporteBuilder extends Component
             'datos' => $datos,
             'timestamp' => now()->format('H:i:s')
         ];
-        
+
         // Mantener solo las últimas 50 acciones
         if (count($this->historialAcciones) > 50) {
             array_shift($this->historialAcciones);
         }
     }
-    
+
     /**
      * Obtiene sugerencias inteligentes para filtros
      */
@@ -810,11 +810,11 @@ class ReporteBuilder extends Component
         if (!$this->filtrosInteligentes || !$this->modeloSeleccionado) {
             return [];
         }
-        
+
         try {
             $modelo = $this->modeloSeleccionado;
             $tabla = (new $modelo)->getTable();
-            
+
             // Obtener valores únicos más comunes para el campo
             $sugerencias = DB::table($tabla)
                 ->select($campo)
@@ -825,13 +825,13 @@ class ReporteBuilder extends Component
                 ->limit(10)
                 ->pluck($campo)
                 ->toArray();
-                
+
             return $sugerencias;
         } catch (\Exception $e) {
             return [];
         }
     }
-    
+
     /**
      * Actualiza estadísticas del reporte
      */

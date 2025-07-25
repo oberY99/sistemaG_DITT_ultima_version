@@ -40,7 +40,7 @@
                     @endif
                 </div>
             </div>
- 
+
         </div>
     </div>
 
@@ -65,44 +65,44 @@
             <tbody>
                 @forelse($usuarios as $usuario)
                     <tr>
-                        <td > <span class="badge bg-primary">{{ $usuario->persona->nro_doc }}</span></td>
+                        <td > <span class="badge bg-primary ">{{ $usuario->persona->nro_doc }}</span></td>
                         <td>{{ $usuario->persona->nombres }}</td>
                         <td>{{ $usuario->persona->correo }}</td>
                         <td>
-                            <div class="btn-group" role="group">
-                                <button 
-                                    type="button" 
-                                    class="btn btn-outline-primary" 
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary"
                                     wire:click="verUsuario({{ $usuario->id_usuario }})"
                                     title="Ver usuario">
                                     <i class="fas fa-eye"></i>
                                 </button>
-                                <button 
-                                    type="button" 
-                                    class="btn btn-outline-warning" 
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-warning"
                                     wire:click="abrirModalEditar({{ $usuario->id_usuario }})"
                                     title="Editar usuario">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button 
-                                    type="button" 
-                                    class="btn btn-outline-secondary" 
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary"
                                     wire:click="abrirModalCambiarPassword({{ $usuario->id_usuario }})"
                                     title="Cambiar contraseña">
                                     <i class="fas fa-key"></i>
                                 </button>
                                 @if($usuario->estado)
-                                    <button 
-                                        type="button" 
-                                        class="btn btn-danger" 
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger"
                                         wire:click="confirmarEliminar({{ $usuario->id_usuario }})"
                                         title="Eliminar usuario">
                                         <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline"></span>
                                     </button>
                                 @else
-                                    <button     
-                                        type="button" 
-                                        class="btn btn-outline-success" 
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-success"
                                         wire:click="activarUsuario({{ $usuario->id_usuario }})"
                                         title="Activar usuario">
                                         <i class="fas fa-check"></i>
@@ -226,8 +226,8 @@
                         <div class="mb-3">
                             <label class="form-label">Persona asociada *</label>
                             <div class="input-group">
-                                <input type="text" class="form-control" placeholder="Buscar persona por nombre o DNI..." 
-                                    wire:model.live.debounce.300ms="personaSearch" 
+                                <input type="text" class="form-control" placeholder="Buscar persona por nombre o DNI..."
+                                    wire:model.live.debounce.300ms="personaSearch"
                                     value="{{ $usuario['persona_nombre'] ?? '' }}">
                                 <button class="btn btn-outline-secondary" type="button" wire:click="buscarPersonas">
                                     <i class="fas fa-search"></i>
@@ -237,7 +237,7 @@
                             @if($showPersonaResults && count($personas) > 0)
                             <div class="dropdown-menu show w-100">
                                 @foreach($personas as $persona)
-                                <a class="dropdown-item" href="javascript:void(0)" 
+                                <a class="dropdown-item" href="javascript:void(0)"
                                    wire:click="seleccionarPersona({{ $persona->id_persona }}, '{{ $persona->nombres }}')">
                                     {{ $persona->nombres }} ({{ $persona->nro_doc }})
                                 </a>
@@ -382,7 +382,7 @@
             searchInput.dispatchEvent(new Event('input', { bubbles: true }));
         }
     });
-    
+
     $wire.on('mostrar-alerta', (data) => {
         const evento = data[0];
 

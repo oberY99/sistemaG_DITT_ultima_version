@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 25-07-2025 a las 04:59:10
+-- Tiempo de generación: 25-07-2025 a las 16:04:38
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -63,7 +63,20 @@ CREATE TABLE `administrativo` (
 INSERT INTO `administrativo` (`id_administrativo`, `id_persona`, `id_oficina`, `id_cargo`, `created_at`, `updated_at`, `activo`, `trial677`) VALUES
 (3, 7226, 35, 2, '2025-06-24 10:18:56', '2025-06-24 10:18:56', 1, NULL),
 (4, 7230, 20, 5, '2025-06-24 10:28:28', '2025-06-24 10:28:28', 1, NULL),
-(5, 7233, 1, 5, '2025-06-24 10:31:21', '2025-06-24 10:31:21', 1, NULL);
+(5, 7233, 1, 5, '2025-06-24 10:31:21', '2025-06-24 10:31:21', 1, NULL),
+(6, 7236, 29, 4, '2025-07-22 21:12:35', '2025-07-22 21:12:35', 1, NULL),
+(7, 1, 11, 4, '2025-07-22 21:14:42', '2025-07-22 21:14:42', 1, NULL),
+(8, 7237, 26, 4, '2025-07-22 21:26:15', '2025-07-22 21:26:15', 1, NULL),
+(9, 7238, 57, 3, '2025-07-22 21:32:16', '2025-07-22 21:32:16', 1, NULL),
+(10, 7239, 26, 2, '2025-07-22 21:34:46', '2025-07-22 21:34:46', 1, NULL),
+(11, 7240, 20, 3, '2025-07-22 21:38:01', '2025-07-22 21:38:01', 1, NULL),
+(12, 7241, 35, 3, '2025-07-22 21:43:01', '2025-07-22 21:43:01', 1, NULL),
+(13, 7242, 20, 3, '2025-07-22 21:49:34', '2025-07-22 21:49:34', 1, NULL),
+(14, 7243, 26, 4, '2025-07-22 21:52:05', '2025-07-22 21:52:05', 1, NULL),
+(15, 7244, 26, 4, '2025-07-22 21:54:27', '2025-07-22 21:54:27', 1, NULL),
+(16, 7245, 35, 3, '2025-07-22 22:02:33', '2025-07-22 22:02:33', 1, NULL),
+(17, 7246, 20, 3, '2025-07-22 22:04:25', '2025-07-22 22:04:25', 1, NULL),
+(18, 7247, 55, 4, '2025-07-22 22:49:35', '2025-07-22 22:49:35', 1, NULL);
 
 -- --------------------------------------------------------
 
@@ -960,9 +973,11 @@ CREATE TABLE `institucion_colaboradora` (
 --
 
 INSERT INTO `institucion_colaboradora` (`id_institucion_colaboradora`, `id_vinculacion`, `tipo`, `nombre_institucion`, `nombre_representante`, `correo_representante`, `dni_representante`, `created_at`, `updated_at`, `cargo_representante`, `trial684`) VALUES
-(92, 46, 'Privada', 'EFRGTHYJM', '35642DGFB', 'HG.DFHG@REGF.SDGF', '89465312', '2025-07-14 02:07:19', '2025-07-14 02:07:19', 'EFRGFBH', NULL),
-(93, 46, 'Privada', 'EWRDFBGH', 'DEFGTHJ', 'SDFBG.SDF@DSFG.SDF', '12345678', '2025-07-14 02:07:19', '2025-07-14 02:07:19', 'DEWFGRTHJ', NULL),
-(94, 46, 'Sin fines de lucro', 'OBER', 'OBER', 'sdgf.sdfg@sdfg.sdf', '71061148', '2025-07-14 02:07:19', '2025-07-14 02:07:19', 'ober', NULL);
+(98, 47, 'Pública', 'PROYECTO 01', 'PROYECTO 01', 'PROYECTO_01@ASDF.ASDF', '32165498', '2025-07-17 14:55:17', '2025-07-17 14:55:17', 'PROYECTO 01', NULL),
+(99, 48, 'Privada', 'PROYECTO_02', 'PROYECTO_02', 'PROYECTO_02@SDFG.SDFG', '43567896', '2025-07-17 14:57:21', '2025-07-17 14:57:21', 'PROYECTO_02', NULL),
+(100, 49, 'Sin fines de lucro', 'PROYECTO_03', 'PROYECTO_03', 'PROYECTO_03@SDFG.SDFG', '43576574', '2025-07-17 14:59:08', '2025-07-17 14:59:08', 'PROYECTO_03', NULL),
+(101, 50, 'Privada', 'PROYECTO_04', 'PROYECTO_04', 'PROYECTO_04@SDFG.SDFG', '34576487', '2025-07-17 15:01:05', '2025-07-17 15:01:05', 'PROYECTO_04', NULL),
+(102, 51, 'Pública', 'PROYECTO_05', 'PROYECTO_05', 'PROYECTO_05@SDFG.SDGF', '40453543', '2025-07-17 15:03:17', '2025-07-17 15:03:17', 'PROYECTO_05', NULL);
 
 -- --------------------------------------------------------
 
@@ -1001,8 +1016,16 @@ CREATE TABLE `integrantes` (
 --
 
 INSERT INTO `integrantes` (`id_integrante`, `id_persona`, `proyecto_id`, `dni`, `nombre`, `activo`, `created_at`, `updated_at`, `vinculo`, `trial684`) VALUES
-(148, 1, 130, '71061148', 'Ober', 1, '2025-07-14 01:19:55', '2025-07-14 02:07:19', 'Estudiante', NULL),
-(149, 6736, 130, '22487475', 'MAQUE PONCE Mary Luisa', 1, '2025-07-14 02:07:19', '2025-07-14 02:07:19', 'Colaborador', NULL);
+(161, 6736, 141, '22487475', 'MAQUE PONCE Mary Luisa', 1, '2025-07-17 14:55:17', '2025-07-17 14:55:17', 'Colaborador', NULL),
+(162, 1, 141, '71061148', 'Ober', 1, '2025-07-17 14:55:17', '2025-07-17 14:55:17', 'Estudiante', NULL),
+(163, 6748, 142, '16642964', 'APAESTEGUI LIVAQUE ROSEL', 1, '2025-07-17 14:57:21', '2025-07-17 14:57:21', 'Colaborador', NULL),
+(164, 6751, 142, '22423226', 'MAQUERA LUPACA David Alcides', 1, '2025-07-17 14:57:21', '2025-07-17 14:57:21', 'Estudiante', NULL),
+(165, 6770, 143, '22669203', 'ECHEVARRIA RODRIGUEZ Haiber Policarpo', 1, '2025-07-17 14:59:08', '2025-07-17 14:59:08', 'Investigador', NULL),
+(166, 6777, 143, '40739162', 'VIGILIO VILLEGAS JUBERT', 1, '2025-07-17 14:59:08', '2025-07-17 14:59:08', 'Responsable Técnico', NULL),
+(167, 6797, 144, '22514721', 'LOZANO DAVILA Reiter', 1, '2025-07-17 15:01:05', '2025-07-17 15:01:05', 'Investigador', NULL),
+(168, 6806, 144, '22515074', 'PRADO JUSCAMAITA Justina Isabel', 1, '2025-07-17 15:01:05', '2025-07-17 15:01:05', 'Responsable Técnico', NULL),
+(169, 6811, 145, '22521641', 'CORDOVA FACUNDO CARLOS ENRIQUE', 1, '2025-07-17 15:03:17', '2025-07-17 15:03:17', 'Investigador', NULL),
+(170, 6812, 145, '22422525', 'ARANCIAGA CAMPOS HOLGER ALEX', 1, '2025-07-17 15:03:17', '2025-07-17 15:03:17', 'Investigador Principal', NULL);
 
 -- --------------------------------------------------------
 
@@ -1616,7 +1639,11 @@ CREATE TABLE `proyecto` (
 --
 
 INSERT INTO `proyecto` (`id_proyecto`, `codigo`, `titulo`, `nombre_comercial`, `descripcion`, `resumen_ejecutivo`, `fecha_inicio`, `fecha_fin`, `presupuesto`, `id_estado_proyecto`, `id_tipo_proyecto`, `id_asesor`, `id_escuela`, `id_sublinea_investigacion`, `created_at`, `updated_at`, `activo`, `id_trl`, `nro_celular`, `correo`, `id_linea_investigacion`, `id_fase`, `trial681`) VALUES
-(130, 'PROY-0001', '11111', '11111', '11111', '11111', '2025-07-01', '2025-10-02', 4000.00, 1, 2, NULL, NULL, 287, '2025-07-14 01:19:55', '2025-07-14 02:07:19', 1, 9, NULL, NULL, NULL, 5, NULL);
+(141, 'PROY-0001', 'PROYECTO 01', 'PROYECTO 01', 'PROYECTO 01', 'PROYECTO 01', '2025-06-17', '2025-08-27', 4000.00, 1, 1, NULL, NULL, 171, '2025-07-17 14:55:17', '2025-07-17 14:55:17', 1, 4, NULL, NULL, NULL, 3, NULL),
+(142, 'PROY-0002', 'PROYECTO 02', 'PROYECTO 02', 'PROYECTO 02', 'PROYECTO 02', '2025-07-01', '2025-09-26', 5600.00, 1, 2, NULL, NULL, 289, '2025-07-17 14:57:21', '2025-07-17 14:57:21', 1, 5, NULL, NULL, NULL, 4, NULL),
+(143, 'PROY-0003', 'PROYECTO_03', 'PROYECTO_03', 'PROYECTO_03', 'PROYECTO_03', '2025-06-19', '2025-09-27', 7000.00, 1, 1, NULL, NULL, 284, '2025-07-17 14:59:08', '2025-07-17 14:59:08', 1, 4, NULL, NULL, NULL, 1, NULL),
+(144, 'PROY-0004', 'PROYECTO_04', 'PROYECTO_04', 'PROYECTO_04', 'PROYECTO_04', '2025-06-09', '2025-09-24', 6000.00, 1, 7, NULL, NULL, 174, '2025-07-17 15:01:05', '2025-07-17 15:01:05', 1, 2, NULL, NULL, NULL, 3, NULL),
+(145, 'PROY-0005', 'PROYECTO_05', 'PROYECTO_05', 'PROYECTO_05', 'PROYECTO_05', '2025-06-12', '2025-08-01', 4000.00, 1, 2, NULL, NULL, 173, '2025-07-17 15:03:17', '2025-07-17 15:03:17', 1, 6, NULL, NULL, NULL, 2, NULL);
 
 -- --------------------------------------------------------
 
@@ -1644,7 +1671,7 @@ CREATE TABLE `proyectos_subvencionados` (
 --
 
 INSERT INTO `proyectos_subvencionados` (`id`, `id_proyecto`, `nombre_subvencion`, `entidad_financiadora`, `monto_subvencion`, `fecha_inicio_subvencion`, `fecha_fin_subvencion`, `estado_subvencion`, `codigo_subvencion`, `observaciones`, `created_at`, `updated_at`) VALUES
-(3, '130', 'SDFGFDS', 'Direccion de innovacion  transferencia tecnologica', 10000.00, '2025-05-06', '2026-06-05', 'Activo', 'SUB-2025-001', 'DFSHJDRSTGDHCMBN', '2025-07-25 07:54:28', '2025-07-25 07:54:28');
+(2, '144', 'sdfgds', 'Direccion de innovacion  transferencia tecnologica', 45454.00, '2025-05-06', '2026-07-06', 'Activo', 'SUB-2025-001', 'dsfgggdfs', '2025-07-25 18:56:51', '2025-07-25 18:56:51');
 
 -- --------------------------------------------------------
 
@@ -1761,6 +1788,25 @@ CREATE TABLE `proyecto_linea` (
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `reportes`
+--
+
+CREATE TABLE `reportes` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `titulo` varchar(255) NOT NULL,
+  `descripcion` text DEFAULT NULL,
+  `modelo` varchar(255) NOT NULL,
+  `columnas` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`columnas`)),
+  `filtros` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`filtros`)),
+  `usuario_id` bigint(20) UNSIGNED NOT NULL,
+  `es_publico` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `resolucion_indecopi`
 --
 
@@ -1799,7 +1845,11 @@ CREATE TABLE `resumen_proyecto` (
 --
 
 INSERT INTO `resumen_proyecto` (`id_resumen`, `id_proyecto`, `problema`, `beneficiario`, `solucion_propuesta`, `created_at`, `updated_at`, `activo`, `trial687`) VALUES
-(41, 130, '11111', '11111', '11111', '2025-07-14 01:19:55', '2025-07-14 02:07:19', 1, NULL);
+(52, 141, 'PROYECTO 01', 'PROYECTO 01', 'PROYECTO 01', '2025-07-17 14:55:17', '2025-07-17 14:55:17', 1, NULL),
+(53, 142, 'PROYECTO 02', 'PROYECTO 02', 'PROYECTO 02', '2025-07-17 14:57:21', '2025-07-17 14:57:21', 1, NULL),
+(54, 143, 'PROYECTO_03', 'PROYECTO_03', 'PROYECTO_03', '2025-07-17 14:59:08', '2025-07-17 14:59:08', 1, NULL),
+(55, 144, 'PROYECTO_04', 'PROYECTO_04', 'PROYECTO_04', '2025-07-17 15:01:05', '2025-07-17 15:01:05', 1, NULL),
+(56, 145, 'PROYECTO_05', 'PROYECTO_05', 'PROYECTO_05', '2025-07-17 15:03:17', '2025-07-17 15:03:17', 1, NULL);
 
 -- --------------------------------------------------------
 
@@ -2551,7 +2601,11 @@ CREATE TABLE `vinculacion` (
 --
 
 INSERT INTO `vinculacion` (`id_vinculacion`, `id_proyecto`, `activo`, `created_at`, `updated_at`, `trial684`) VALUES
-(46, 130, 1, '2025-07-14 01:19:55', '2025-07-14 01:19:55', NULL);
+(47, 141, 1, '2025-07-17 14:55:17', '2025-07-17 14:55:17', NULL),
+(48, 142, 1, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(49, 143, 1, '2025-07-17 14:59:08', '2025-07-17 14:59:08', NULL),
+(50, 144, 1, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL),
+(51, 145, 1, '2025-07-17 15:03:17', '2025-07-17 15:03:17', NULL);
 
 -- --------------------------------------------------------
 
@@ -2573,8 +2627,13 @@ CREATE TABLE `vinculacion_ods` (
 --
 
 INSERT INTO `vinculacion_ods` (`id_vinculacion_ods`, `id_vinculacion`, `id_ods`, `created_at`, `updated_at`, `trial687`) VALUES
-(100, 46, 2, '2025-07-14 02:07:19', '2025-07-14 02:07:19', NULL),
-(101, 46, 16, '2025-07-14 02:07:19', '2025-07-14 02:07:19', NULL);
+(104, 47, 2, '2025-07-17 14:55:17', '2025-07-17 14:55:17', NULL),
+(105, 47, 3, '2025-07-17 14:55:17', '2025-07-17 14:55:17', NULL),
+(106, 48, 2, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(107, 49, 11, '2025-07-17 14:59:08', '2025-07-17 14:59:08', NULL),
+(108, 49, 12, '2025-07-17 14:59:08', '2025-07-17 14:59:08', NULL),
+(109, 50, 10, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL),
+(110, 50, 12, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL);
 
 -- --------------------------------------------------------
 
@@ -2596,7 +2655,10 @@ CREATE TABLE `vinculacion_oer` (
 --
 
 INSERT INTO `vinculacion_oer` (`id_vinculacion_oer`, `id_vinculacion`, `id_oer`, `created_at`, `updated_at`, `trial687`) VALUES
-(50, 46, 2, '2025-07-14 02:07:19', '2025-07-14 02:07:19', NULL);
+(52, 47, 2, '2025-07-17 14:55:17', '2025-07-17 14:55:17', NULL),
+(53, 48, 1, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(54, 49, 8, '2025-07-17 14:59:08', '2025-07-17 14:59:08', NULL),
+(55, 50, 3, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL);
 
 -- --------------------------------------------------------
 
@@ -2618,8 +2680,13 @@ CREATE TABLE `vinculacion_oer_aer` (
 --
 
 INSERT INTO `vinculacion_oer_aer` (`id_vinculacion_oer_aer`, `id_vinculacion_oer`, `id_aer`, `created_at`, `updated_at`, `trial687`) VALUES
-(64, 50, 5, '2025-07-14 02:07:19', '2025-07-14 02:07:19', NULL),
-(65, 50, 4, '2025-07-14 02:07:19', '2025-07-14 02:07:19', NULL);
+(68, 52, 5, '2025-07-17 14:55:17', '2025-07-17 14:55:17', NULL),
+(69, 53, 1, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(70, 53, 2, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(71, 53, 3, '2025-07-17 14:57:21', '2025-07-17 14:57:21', NULL),
+(72, 54, 33, '2025-07-17 14:59:08', '2025-07-17 14:59:08', NULL),
+(73, 55, 7, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL),
+(74, 55, 8, '2025-07-17 15:01:05', '2025-07-17 15:01:05', NULL);
 
 --
 -- Índices para tablas volcadas
@@ -3195,6 +3262,12 @@ ALTER TABLE `proyecto_linea`
   ADD KEY `proyecto_linea_id_linea_investigacion_fkey` (`id_linea_investigacion`);
 
 --
+-- Indices de la tabla `reportes`
+--
+ALTER TABLE `reportes`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indices de la tabla `resolucion_indecopi`
 --
 ALTER TABLE `resolucion_indecopi`
@@ -3432,7 +3505,7 @@ ALTER TABLE `actividad_cati`
 -- AUTO_INCREMENT de la tabla `administrativo`
 --
 ALTER TABLE `administrativo`
-  MODIFY `id_administrativo` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=6;
+  MODIFY `id_administrativo` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT de la tabla `aer`
@@ -3648,7 +3721,7 @@ ALTER TABLE `instituciones_colaboradoras`
 -- AUTO_INCREMENT de la tabla `institucion_colaboradora`
 --
 ALTER TABLE `institucion_colaboradora`
-  MODIFY `id_institucion_colaboradora` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=95;
+  MODIFY `id_institucion_colaboradora` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=103;
 
 --
 -- AUTO_INCREMENT de la tabla `integrante`
@@ -3660,7 +3733,7 @@ ALTER TABLE `integrante`
 -- AUTO_INCREMENT de la tabla `integrantes`
 --
 ALTER TABLE `integrantes`
-  MODIFY `id_integrante` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=150;
+  MODIFY `id_integrante` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=171;
 
 --
 -- AUTO_INCREMENT de la tabla `jobs`
@@ -3792,13 +3865,13 @@ ALTER TABLE `presupuesto`
 -- AUTO_INCREMENT de la tabla `proyecto`
 --
 ALTER TABLE `proyecto`
-  MODIFY `id_proyecto` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=131;
+  MODIFY `id_proyecto` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=146;
 
 --
 -- AUTO_INCREMENT de la tabla `proyectos_subvencionados`
 --
 ALTER TABLE `proyectos_subvencionados`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de la tabla `proyecto_aer`
@@ -3837,6 +3910,12 @@ ALTER TABLE `proyecto_linea`
   MODIFY `id_proyecto_linea` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL';
 
 --
+-- AUTO_INCREMENT de la tabla `reportes`
+--
+ALTER TABLE `reportes`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de la tabla `resolucion_indecopi`
 --
 ALTER TABLE `resolucion_indecopi`
@@ -3846,7 +3925,7 @@ ALTER TABLE `resolucion_indecopi`
 -- AUTO_INCREMENT de la tabla `resumen_proyecto`
 --
 ALTER TABLE `resumen_proyecto`
-  MODIFY `id_resumen` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=42;
+  MODIFY `id_resumen` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT de la tabla `rol_permiso`
@@ -3936,7 +4015,7 @@ ALTER TABLE `tipo_evento`
 -- AUTO_INCREMENT de la tabla `tipo_persona`
 --
 ALTER TABLE `tipo_persona`
-  MODIFY `id_tipo_persona` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=5;
+  MODIFY `id_tipo_persona` int(11) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `tipo_proyecto`
@@ -3996,25 +4075,25 @@ ALTER TABLE `version_documento`
 -- AUTO_INCREMENT de la tabla `vinculacion`
 --
 ALTER TABLE `vinculacion`
-  MODIFY `id_vinculacion` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=47;
+  MODIFY `id_vinculacion` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT de la tabla `vinculacion_ods`
 --
 ALTER TABLE `vinculacion_ods`
-  MODIFY `id_vinculacion_ods` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=102;
+  MODIFY `id_vinculacion_ods` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=111;
 
 --
 -- AUTO_INCREMENT de la tabla `vinculacion_oer`
 --
 ALTER TABLE `vinculacion_oer`
-  MODIFY `id_vinculacion_oer` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=51;
+  MODIFY `id_vinculacion_oer` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=56;
 
 --
 -- AUTO_INCREMENT de la tabla `vinculacion_oer_aer`
 --
 ALTER TABLE `vinculacion_oer_aer`
-  MODIFY `id_vinculacion_oer_aer` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=66;
+  MODIFY `id_vinculacion_oer_aer` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'TRIAL', AUTO_INCREMENT=75;
 
 --
 -- Restricciones para tablas volcadas

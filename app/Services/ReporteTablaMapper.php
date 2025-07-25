@@ -20,14 +20,14 @@ class ReporteTablaMapper
     {
         $modelos = self::obtenerModelosDisponibles();
         $resultado = [];
-        
+
         foreach ($modelos as $clave => $info) {
             $resultado[$clave] = $info['nombre_display'];
         }
-        
+
         return $resultado;
     }
-    
+
     /**
      * Obtiene un mapeo de las tablas disponibles para reportes
      * @return array
@@ -76,7 +76,7 @@ class ReporteTablaMapper
             ],
             'Integrante' => [
                 'modelo' => \App\Models\Integrante::class,
-                'tabla' => 'proyecto_integrante',
+                'tabla' => 'integrantes',
                 'llave_primaria' => 'id',
                 'nombre_display' => 'Integrantes',
                 'icono' => 'fa-user-friends',
@@ -109,7 +109,29 @@ class ReporteTablaMapper
                 'icono' => 'fa-university',
                 'color' => 'secondary',
                 'descripcion' => 'Catálogo de escuelas/facultades'
-            ]
+            ],
+            'Subvenciones' => [
+                'modelo' => \App\Models\Subvenciones::class,
+                'tabla' => 'proyectos_subvencionados',
+                'llave_primaria' => 'id_proyecto_subvencionado',
+                'nombre_display' => 'Proyectos Subvencionados',
+                'icono' => 'fa-project-diagram',
+                'color' => 'primary',
+                'descripcion' => 'Proyectos subvencionados'
+            ],
+            'resumen_proyecto' => [
+                'modelo' => \App\Models\ResumenProyecto::class,
+                'tabla' => 'resumen_proyecto',
+                'llave_primaria' => 'id_resumen',
+                'nombre_display' => 'Resumen de Proyectos',
+                'icono' => 'fa-project-diagram',
+                'color' => 'primary',
+                'descripcion' => 'Resumen de proyectos'
+            ],
+
+
+
+
         ];
     }
 
@@ -147,31 +169,31 @@ class ReporteTablaMapper
             if ($method->class === Model::class || $method->isStatic()) {
                 continue;
             }
-            
+
             // Excluir getters, scopes, métodos comunes y métodos que requieren argumentos obligatorios
             if (
                 Str::startsWith($method->name, 'get') ||
-                Str::startsWith($method->name, 'scope') || 
+                Str::startsWith($method->name, 'scope') ||
                 in_array($method->name, ['boot', 'booted', 'save', 'delete', 'update']) ||
                 $method->getNumberOfRequiredParameters() > 0
             ) {
                 continue;
             }
-            
+
             try {
                 $relacion = $modelo->{$method->name}();
-                
+
                 // Verificar que la relación sea un objeto y no un boolean u otro tipo
                 if (!is_object($relacion)) {
                     continue;
                 }
-                
+
                 // Si es una relación Eloquent
                 if (method_exists($relacion, 'getRelated')) {
                     $tipoRelacion = class_basename(get_class($relacion));
                     $modeloRelacionado = get_class($relacion->getRelated());
                     $nombreTabla = $relacion->getRelated()->getTable();
-                    
+
                     // Excluir relaciones específicas o tablas pivot
                     if (Str::contains($method->name, ['scope', 'attribute'])) {
                         continue;
@@ -191,10 +213,10 @@ class ReporteTablaMapper
                 continue;
             }
         }
-        
+
         return $relaciones;
     }
-    
+
     /**
      * Obtener columnas de una tabla con sus tipos
      * @param string $tabla
@@ -205,23 +227,23 @@ class ReporteTablaMapper
         try {
             $columnas = [];
             $esquema = DB::getSchemaBuilder();
-            
+
             if (!$esquema->hasTable($tabla)) {
                 return [];
             }
-            
+
             $columnasInfo = $esquema->getColumnListing($tabla);
-            
+
             foreach ($columnasInfo as $columna) {
                 $tipo = $esquema->getColumnType($tabla, $columna);
-                
+
                 // Nombres amigables para el usuario
                 $nombreDisplay = ucfirst(str_replace('_', ' ', $columna));
-                
+
                 // Detectar llaves foráneas (normalmente terminan en _id)
-                $esLlaveForanea = Str::endsWith($columna, '_id') || 
+                $esLlaveForanea = Str::endsWith($columna, '_id') ||
                                  Str::startsWith($columna, 'id_');
-                
+
                 $columnas[$columna] = [
                     'nombre' => $columna,
                     'nombre_display' => $nombreDisplay,
@@ -229,14 +251,14 @@ class ReporteTablaMapper
                     'es_llave_foranea' => $esLlaveForanea
                 ];
             }
-            
+
             return $columnas;
         } catch (\Exception $e) {
             Log::error("Error al obtener columnas de tabla {$tabla}: " . $e->getMessage());
             return [];
         }
     }
-    
+
     /**
      * Obtiene columnas disponibles para un modelo (solo columnas directas)
      * @param string $modeloClave
@@ -246,21 +268,21 @@ class ReporteTablaMapper
     {
         $resultado = [];
         $modeloInfo = self::obtenerModelo($modeloClave);
-        
+
         if (!$modeloInfo) {
             return [];
         }
-        
+
         $tabla = $modeloInfo['tabla'];
         $columnas = self::obtenerColumnasDeTabla($tabla);
-        
+
         foreach ($columnas as $columna => $info) {
             $resultado[] = $columna;
         }
-        
+
         return $resultado;
     }
-    
+
     /**
      * Obtiene relaciones disponibles para un modelo
      * @param string $modeloClave
@@ -270,7 +292,7 @@ class ReporteTablaMapper
     {
         return self::obtenerRelaciones($modeloClave);
     }
-    
+
     /**
      * Obtiene columnas disponibles para una relación específica
      * @param string $modeloClave
@@ -280,22 +302,22 @@ class ReporteTablaMapper
     public static function getColumnasRelacion($modeloClave, $relacion)
     {
         $relaciones = self::obtenerRelaciones($modeloClave);
-        
+
         if (!isset($relaciones[$relacion])) {
             return [];
         }
-        
+
         $tablaRelacion = $relaciones[$relacion]['tabla'];
         $columnas = self::obtenerColumnasDeTabla($tablaRelacion);
-        
+
         $resultado = [];
         foreach ($columnas as $columna => $info) {
             $resultado[] = $columna;
         }
-        
+
         return $resultado;
     }
-    
+
     /**
      * Obtener columnas disponibles para un modelo incluyendo sus relaciones
      * @param string $modeloClave
@@ -305,7 +327,7 @@ class ReporteTablaMapper
     {
         $modeloInfo = self::obtenerModelo($modeloClave);
         if (!$modeloInfo) return [];
-        
+
         $tabla = $modeloInfo['tabla'];
         $resultado = [
             'base' => [
@@ -314,7 +336,7 @@ class ReporteTablaMapper
                 'columnas' => self::obtenerColumnasDeTabla($tabla)
             ]
         ];
-        
+
         // Obtener relaciones y sus columnas
         $relaciones = self::obtenerRelaciones($modeloClave);
         foreach ($relaciones as $nombreRelacion => $infoRelacion) {
@@ -322,7 +344,7 @@ class ReporteTablaMapper
             if (!Schema::hasTable($infoRelacion['tabla'])) {
                 continue;
             }
-            
+
             $resultado['relaciones'][$nombreRelacion] = [
                 'tabla' => $infoRelacion['tabla'],
                 'nombre_display' => $infoRelacion['nombre_display'],
@@ -330,10 +352,10 @@ class ReporteTablaMapper
                 'columnas' => self::obtenerColumnasDeTabla($infoRelacion['tabla'])
             ];
         }
-        
+
         return $resultado;
     }
-    
+
     /**
      * Aplicar filtros a una consulta de base de datos
      * @param \Illuminate\Database\Eloquent\Builder $query
@@ -345,20 +367,20 @@ class ReporteTablaMapper
         if (empty($filtros)) {
             return $query;
         }
-        
+
         foreach ($filtros as $filtro) {
             if (!isset($filtro['campo']) || !isset($filtro['operador']) || !isset($filtro['valor'])) {
                 continue;
             }
-            
+
             $campo = $filtro['campo'];
             $operador = $filtro['operador'];
             $valor = $filtro['valor'];
-            
+
             // Si el campo incluye un punto, es una relación
             if (Str::contains($campo, '.')) {
                 [$relacion, $campoRelacion] = explode('.', $campo, 2);
-                
+
                 $query->whereHas($relacion, function($q) use ($campoRelacion, $operador, $valor) {
                     self::aplicarCondicion($q, $campoRelacion, $operador, $valor);
                 });
@@ -366,10 +388,10 @@ class ReporteTablaMapper
                 self::aplicarCondicion($query, $campo, $operador, $valor);
             }
         }
-        
+
         return $query;
     }
-    
+
     /**
      * Aplicar una condición específica a la consulta
      * @param \Illuminate\Database\Eloquent\Builder $query
@@ -389,18 +411,18 @@ class ReporteTablaMapper
             case '<=':
                 $query->where($campo, $operador, $valor);
                 break;
-                
+
             case 'like':
                 $query->where($campo, 'LIKE', "%{$valor}%");
                 break;
-                
+
             case 'in':
                 if (is_string($valor)) {
                     $valor = explode(',', $valor);
                 }
                 $query->whereIn($campo, $valor);
                 break;
-                
+
             case 'between':
                 if (is_string($valor)) {
                     $valor = explode(',', $valor);
@@ -409,17 +431,17 @@ class ReporteTablaMapper
                     $query->whereBetween($campo, $valor);
                 }
                 break;
-                
+
             case 'null':
                 $query->whereNull($campo);
                 break;
-                
+
             case 'not_null':
                 $query->whereNotNull($campo);
                 break;
         }
     }
-    
+
     /**
      * Genera una consulta para el reporte en base a parámetros
      * @param string $modeloClave
@@ -444,7 +466,7 @@ class ReporteTablaMapper
         if (!$modeloInfo) {
             return ['resultados' => collect([]), 'total' => 0];
         }
-        
+
         $modeloClass = $modeloInfo['modelo'];
         $modeloInstancia = new $modeloClass();
         $query = $modeloInstancia->newQuery();
@@ -487,7 +509,7 @@ class ReporteTablaMapper
 
             $camposRelacion = $info['campos'];
             $relacionObj = $modeloInstancia->$nombreRelacion();
-            
+
             $withCargar[$nombreRelacion] = function ($queryRelacion) use ($camposRelacion, $relacionObj) {
                 $clavesRelacion = [];
                 if ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
@@ -503,26 +525,26 @@ class ReporteTablaMapper
         if (!empty($withCargar)) {
             $query->with($withCargar);
         }
-        
+
         // Aplicar filtros
         $query = self::aplicarFiltros($query, $filtros);
-        
+
         // Aplicar seguridad por rol
         $user = Auth::user();
         $query = self::aplicarSeguridadPorRol($query, $modeloClave, $user->id, $user->rol);
-        
+
         // Obtener total antes de paginar
         $total = $query->count();
-        
+
         // Ordenar resultados
         if ($ordenarPor) {
             // Si el orden es por un campo de relación, necesitamos una estrategia diferente
             if (strpos($ordenarPor, '.') !== false) {
                 [$relacion, $campoRelacion] = explode('.', $ordenarPor, 2);
                 $query->join(
-                    $relacion, 
-                    $modeloInfo['tabla'].'.'.$modeloInfo['llave_primaria'], 
-                    '=', 
+                    $relacion,
+                    $modeloInfo['tabla'].'.'.$modeloInfo['llave_primaria'],
+                    '=',
                     $relacion.'.'.$modeloInfo['tabla'].'_id'
                 )
                 ->orderBy($relacion.'.'.$campoRelacion, $ordenDireccion);
@@ -530,7 +552,7 @@ class ReporteTablaMapper
                 $query->orderBy($ordenarPor, $ordenDireccion);
             }
         }
-        
+
         // Aplicar paginación y obtener resultados
         $resultados = $query->skip(($pagina - 1) * $porPagina)
                           ->take($porPagina)
@@ -540,28 +562,28 @@ class ReporteTablaMapper
                               foreach ($columnas as $columna) {
                                   // Usar data_get para acceder tanto a propiedades directas como a relaciones
                                   $valor = data_get($item, $columna);
-                                  
+
                                   // Si es un objeto de relación, convertirlo a string
                                   if (is_object($valor) && method_exists($valor, '__toString')) {
                                       $valor = (string) $valor;
                                   }
-                                  
+
                                   // Si es un array u objeto, convertirlo a JSON
                                   if (is_array($valor) || is_object($valor)) {
                                       $valor = json_encode($valor);
                                   }
-                                  
+
                                   $result[$columna] = $valor;
                               }
                               return $result;
                           });
-        
+
         return [
             'resultados' => $resultados,
             'total' => $total
         ];
     }
-    
+
     /**
      * Aplicar seguridad por rol de usuario
      * @param \Illuminate\Database\Eloquent\Builder $query
@@ -576,7 +598,7 @@ class ReporteTablaMapper
         if ($userRole === 'admin' || $userRole === 'super_admin') {
             return $query;
         }
-        
+
         // Seguridad específica por modelo
         switch ($modeloClave) {
             case 'Proyecto':
@@ -597,7 +619,7 @@ class ReporteTablaMapper
                     }
                 }
                 break;
-                
+
             case 'Persona':
                 // Si es de una escuela, mostrar solo personas de su escuela
                 if (in_array($userRole, ['director_escuela', 'coordinador'])) {
@@ -632,7 +654,7 @@ class ReporteTablaMapper
                     });
                 }
                 break;
-                
+
             // Añadir más modelos según necesidad
             default:
                 // Para otros modelos, por defecto no se aplican restricciones adicionales
@@ -641,10 +663,10 @@ class ReporteTablaMapper
                 // defina una regla específica.
                 break;
         }
-        
+
         return $query;
     }
-    
+
     /**
      * Prepara nombres de columnas para encabezados legibles
      * @param array $columnas
@@ -653,7 +675,7 @@ class ReporteTablaMapper
     public static function prepararEncabezados($columnas)
     {
         $encabezados = [];
-        
+
         foreach ($columnas as $columna) {
             if (strpos($columna, '.') !== false) {
                 $partes = explode('.', $columna);
@@ -664,10 +686,10 @@ class ReporteTablaMapper
                 $encabezados[$columna] = ucwords(str_replace('_', ' ', $columna));
             }
         }
-        
+
         return $encabezados;
     }
-    
+
     /**
      * Guarda una configuración de reporte personalizado
      * @param array $datos
@@ -687,10 +709,10 @@ class ReporteTablaMapper
                 'es_publico' => $datos['es_publico'] ? 1 : 0
             ]
         );
-        
+
         return $reporte;
     }
-    
+
     /**
      * Obtiene reportes guardados por usuario o públicos
      * @param int $usuarioId
