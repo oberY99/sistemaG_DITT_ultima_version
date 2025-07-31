@@ -23,6 +23,7 @@ class ReporteBuilder extends Component
     public $modelosDisponibles = [];
     public $resultados = [];
     public $totalRegistros = 0;
+    public $filaExpandida = null;
 
     // Propiedades para relaciones
     public $relacionesDisponibles = [];
@@ -205,17 +206,6 @@ class ReporteBuilder extends Component
 
         if ($value) {
             $this->cargarColumnasYRelaciones();
-
-            // --- Lógica de Reporte Experto ---
-            $modeloInfo = ReporteTablaMapper::obtenerModelo($value);
-
-            if ($modeloInfo && !empty($modeloInfo['es_reporte_experto'])) {
-                // Si es un reporte experto, cargamos sus columnas predefinidas
-                $this->columnasSeleccionadas = array_keys($modeloInfo['columnas_predeterminadas']);
-
-                // Generamos el reporte automáticamente para una experiencia fluida
-                $this->generarReporte();
-            }
         } else {
             $this->resetearSelecciones();
         }
@@ -231,16 +221,14 @@ class ReporteBuilder extends Component
             $this->columnasDisponibles = ReporteTablaMapper::getColumnasDisponibles($this->modeloSeleccionado);
             $this->relacionesDisponibles = ReporteTablaMapper::getRelacionesDisponibles($this->modeloSeleccionado);
 
-            // Limpiar selecciones previas si no estamos cargando un reporte guardado
+            // SIEMPRE limpiar selecciones previas (excepto cuando se carga un reporte guardado)
             if (!$this->reporteId) {
                 $this->columnasSeleccionadas = [];
                 $this->relacionesSeleccionadas = [];
                 $this->columnasRelacion = [];
-            }
-
-            // Reiniciar resultados si no estamos cargando un reporte guardado
-            if (!$this->reporteId) {
                 $this->resultados = [];
+                $this->totalRegistros = 0;
+                $this->filaExpandida = null;
             }
         } catch (\Exception $e) {
             $this->dispatch('mostrar-alerta', [
@@ -262,6 +250,7 @@ class ReporteBuilder extends Component
         $this->columnasRelacion = [];
         $this->resultados = [];
         $this->totalRegistros = 0;
+        $this->filaExpandida = null;
         $this->filtros = [['campo' => '', 'operador' => '=', 'valor' => '']];
         $this->ordenarPor = null;
         $this->ordenDireccion = 'asc';
@@ -270,16 +259,47 @@ class ReporteBuilder extends Component
     /**
      * Evento que se dispara al cambiar una relación seleccionada
      */
+    public function updatedColumnasSeleccionadas($value)
+    {
+        // Nos aseguramos de que estamos trabajando con el array completo.
+        // Livewire a veces puede pasar un valor individual aquí, lo que causa un error.
+        $columnas = is_array($value) ? $value : $this->columnasSeleccionadas;
+        $this->columnasSeleccionadas = array_values($columnas);
+
+        // Lógica de UX: Si se selecciona una columna de una relación (ej: 'integrantes.nombre'),
+        // nos aseguramos de que la relación completa ('integrantes') no esté seleccionada.
+        foreach ($this->columnasSeleccionadas as $columna) {
+            if (strpos($columna, '.') !== false) {
+                $nombreRelacion = explode('.', $columna)[0];
+                if (in_array($nombreRelacion, $this->relacionesSeleccionadas)) {
+                    $this->relacionesSeleccionadas = array_diff($this->relacionesSeleccionadas, [$nombreRelacion]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Evento que se dispara al cambiar una relación seleccionada
+     */
     public function updatedRelacionesSeleccionadas($value)
     {
+        // Defensive coding: Livewire can pass a string when only one item is selected.
+        // We rely on the already-updated public property, which will be an array.
+        $this->relacionesSeleccionadas = array_values($this->relacionesSeleccionadas);
+
+        // Lógica de UX: Si se selecciona una relación completa, deseleccionar sus columnas individuales
+        foreach ($this->relacionesSeleccionadas as $relacion) {
+            $this->columnasSeleccionadas = array_filter($this->columnasSeleccionadas, function ($columna) use ($relacion) {
+                return strpos($columna, $relacion . '.') !== 0;
+            });
+        }
+
+        // Lógica original: Cargar las columnas de las relaciones seleccionadas
+        $this->columnasRelacion = []; // Limpiar para reconstruir
         if (!empty($this->relacionesSeleccionadas)) {
-            // Obtener columnas para cada relación seleccionada usando método estático
             foreach ($this->relacionesSeleccionadas as $relacion) {
-                $columnas = ReporteTablaMapper::getColumnasRelacion($this->modeloSeleccionado, $relacion);
-                $this->columnasRelacion[$relacion] = $columnas;
+                $this->columnasRelacion[$relacion] = ReporteTablaMapper::getColumnasRelacion($this->modeloSeleccionado, $relacion);
             }
-        } else {
-            $this->columnasRelacion = [];
         }
     }
 

@@ -7,7 +7,7 @@
                     <button wire:click="refrescarModelos" class="btn btn-sm btn-primary">
                         <i class="fas fa-sync-alt"></i> Refrescar Modelos
                     </button>
-                    
+
                     {{-- Menú de reportes guardados --}}
                     @if(!empty($reportesGuardados))
                         <div class="dropdown">
@@ -30,7 +30,7 @@
                         </div>
                     @endif
                 </div>
-                
+
                 <div class="card-body">
                     {{-- Paso 1: Selección del Módulo --}}
                     <div class="step-container mb-4">
@@ -45,7 +45,7 @@
                             <small class="form-text text-muted">El módulo principal determina qué tipo de registros aparecerán en su reporte.</small>
                         </div>
                     </div>
-                    
+
                     @if($modeloSeleccionado)
                         <div class="row">
                             {{-- Columnas principales --}}
@@ -58,7 +58,7 @@
                                         @if(!empty($columnasDisponibles))
                                             @foreach($columnasDisponibles as $columna)
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" value="{{ $columna }}" 
+                                                    <input class="form-check-input" type="checkbox" value="{{ $columna }}"
                                                         id="col-{{ $columna }}" wire:model.live="columnasSeleccionadas">
                                                     <label class="form-check-label" for="col-{{ $columna }}">
                                                         {{ Str::title(str_replace('_', ' ', $columna)) }}
@@ -71,7 +71,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             {{-- Relaciones disponibles --}}
                             <div class="col-md-6">
                                 <div class="card mb-3">
@@ -82,10 +82,10 @@
                                         @if(!empty($relacionesDisponibles))
                                             @foreach($relacionesDisponibles as $relacion => $info)
                                                 <div class="form-check mb-2">
-                                                    <input class="form-check-input" type="checkbox" value="{{ $relacion }}" 
+                                                    <input class="form-check-input" type="checkbox" value="{{ $relacion }}"
                                                         id="rel-{{ $relacion }}" wire:model.live="relacionesSeleccionadas">
                                                     <label class="form-check-label" for="rel-{{ $relacion }}">
-                                                        <strong>{{ Str::title(str_replace('_', ' ', $relacion)) }}</strong> 
+                                                        <strong>{{ Str::title(str_replace('_', ' ', $relacion)) }}</strong>
                                                         <span class="text-muted">({{ $info['tipo'] }})</span>
                                                     </label>
                                                 </div>
@@ -97,7 +97,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         {{-- Columnas de relaciones seleccionadas --}}
                         @if(!empty($relacionesSeleccionadas))
                             <div class="card mb-3">
@@ -113,9 +113,9 @@
                                                 @if(isset($columnasRelacion[$relacion]) && !empty($columnasRelacion[$relacion]))
                                                     @foreach($columnasRelacion[$relacion] as $columnaRel)
                                                         <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox" 
-                                                                value="{{ $relacion }}.{{ $columnaRel }}" 
-                                                                id="rel-{{ $relacion }}-{{ $columnaRel }}" 
+                                                            <input class="form-check-input" type="checkbox"
+                                                                value="{{ $relacion }}.{{ $columnaRel }}"
+                                                                id="rel-{{ $relacion }}-{{ $columnaRel }}"
                                                                 wire:model.live="columnasSeleccionadas">
                                                             <label class="form-check-label" for="rel-{{ $relacion }}-{{ $columnaRel }}">
                                                                 {{ Str::title(str_replace('_', ' ', $columnaRel)) }}
@@ -131,7 +131,7 @@
                                 </div>
                             </div>
                         @endif
-                        
+
                         {{-- Filtros --}}
                         <div class="card mb-3">
                             <div class="card-header bg-light d-flex justify-content-between align-items-center">
@@ -171,7 +171,7 @@
                                         </div>
                                         <div class="col-md-4">
                                             <label>Valor</label>
-                                            <input type="text" class="form-control" wire:model.live="filtros.{{ $index }}.valor" 
+                                            <input type="text" class="form-control" wire:model.live="filtros.{{ $index }}.valor"
                                                 placeholder="Valor de comparación">
                                         </div>
                                         <div class="col-md-1">
@@ -185,7 +185,7 @@
                                 @endforeach
                             </div>
                         </div>
-                        
+
                         {{-- Botones de acciones --}}
                         @if(!empty($columnasSeleccionadas))
                             <div class="d-flex justify-content-between mb-4">
@@ -205,7 +205,7 @@
                                     </button>
                                 </div>
                             </div>
-                            
+
                             {{-- Formulario para guardar el reporte --}}
                             @if($mostrarFormGuardar)
                                 <div class="card mb-4">
@@ -249,7 +249,7 @@
             </div>
         </div>
     </div>
-    
+
     {{-- Mensaje de Error --}}
     @if($errorMensaje)
         <div class="alert alert-danger mt-4">
@@ -267,8 +267,8 @@
                 <div class="card">
                     <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">
-                            <i class="fas fa-table mr-1"></i> 
-                            {{ $tituloReporte ?: 'Resultados del Reporte' }} 
+                            <i class="fas fa-table mr-1"></i>
+                            {{ $tituloReporte ?: 'Resultados del Reporte' }}
                             <span class="badge badge-light ml-2">{{ $totalRegistros }} {{ $totalRegistros == 1 ? 'registro' : 'registros' }}</span>
                         </h5>
                         <div>
@@ -287,10 +287,10 @@
                                     <tr>
                                         @foreach($columnasSeleccionadas as $columna)
                                             <th wire:click="ordenar('{{ $columna }}')" style="cursor:pointer">
-                                                {{ strpos($columna, '.') !== false ? 
-                                                    Str::title(str_replace('_', ' ', explode('.', $columna)[0])).': '.Str::title(str_replace('_', ' ', explode('.', $columna)[1])) : 
+                                                {{ strpos($columna, '.') !== false ?
+                                                    Str::title(str_replace('_', ' ', explode('.', $columna)[0])).': '.Str::title(str_replace('_', ' ', explode('.', $columna)[1])) :
                                                     Str::title(str_replace('_', ' ', $columna)) }}
-                                                
+
                                                 @if($ordenarPor === $columna)
                                                     <i class="fas fa-sort-{{ $ordenDireccion === 'asc' ? 'up' : 'down' }} ml-1"></i>
                                                 @else
@@ -300,46 +300,89 @@
                                         @endforeach
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @forelse($resultados as $resultado)
-                                        <tr>
-                                            @foreach($columnasSeleccionadas as $columna)
-                                                <td>
-                                                    @if(is_array($resultado))
-                                                        {!! $resultado[$columna] ?? '' !!}
-                                                    @else
+                                @if(count($resultados) > 0)
+                                    @foreach ($resultados as $index => $resultado)
+                                        <tbody x-data="{ expanded: {} }" wire:key="resultado-{{ $index }}">
+                                            <tr class="hover:bg-gray-100">
+                                                @foreach ($columnasSeleccionadas as $columna)
+                                                    <td class="p-2 align-middle">
                                                         @php
-                                                            if (strpos($columna, '.') !== false) {
-                                                                $partes = explode('.', $columna);
-                                                                $relacion = $partes[0];
-                                                                $campo = $partes[1];
-                                                                $valor = $resultado->$relacion->$campo ?? '';
-                                                            } else {
-                                                                $valor = $resultado->$columna ?? '';
-                                                            }
+                                                            $valor = $resultado[$columna] ?? null;
+                                                            $esColeccion = $valor instanceof \Illuminate\Support\Collection && $valor->isNotEmpty();
                                                         @endphp
-                                                        {!! $valor !!}
-                                                    @endif
-                                                </td>
+
+                                                        @if ($esColeccion)
+                                                            <button @click="expanded['{{ $columna }}'] = !expanded['{{ $columna }}']" type="button" class="btn btn-sm btn-outline-primary">
+                                                                <i class="fas fa-plus-circle mr-1" x-show="!expanded['{{ $columna }}']"></i>
+                                                                <i class="fas fa-minus-circle mr-1" x-show="expanded['{{ $columna }}']"></i>
+                                                                Ver {{ Str::title(str_replace('_', ' ', $columna)) }} ({{ $valor->count() }})
+                                                            </button>
+                                                        @else
+                                                            {!! is_array($valor) ? json_encode($valor) : $valor ?? 'N/A' !!}
+                                                        @endif
+                                                    </td>
+                                                @endforeach
+                                            </tr>
+                                            @foreach ($columnasSeleccionadas as $columna)
+                                                @php
+                                                    $valor = $resultado[$columna] ?? null;
+                                                    $esColeccion = $valor instanceof \Illuminate\Support\Collection && $valor->isNotEmpty();
+                                                @endphp
+                                                @if($esColeccion)
+                                                    <tr x-show="expanded['{{ $columna }}']" x-cloak class="bg-light">
+                                                        <td colspan="{{ count($columnasSeleccionadas) }}" class="p-3">
+                                                            @php
+                                                                $items = $valor;
+                                                                $subColumnas = $items->isNotEmpty() ? array_keys((array)$items->first()) : [];
+                                                            @endphp
+                                                            <h6 class="font-weight-bold mb-2">Detalles de {{ Str::title(str_replace('_', ' ', $columna)) }}:</h6>
+                                                            <div class="table-responsive">
+                                                                <table class="table table-sm table-bordered table-striped mb-0">
+                                                                    <thead class="thead-light">
+                                                                        <tr>
+                                                                            @foreach($subColumnas as $subCol)
+                                                                                <th class="p-2">{{ Str::title(str_replace('_', ' ', $subCol)) }}</th>
+                                                                            @endforeach
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @foreach($items as $item)
+                                                                            <tr>
+                                                                                @foreach($subColumnas as $subCol)
+                                                                                    <td class="p-2">{{ data_get($item, $subCol, 'N/A') }}</td>
+                                                                                @endforeach
+                                                                            </tr>
+                                                                        @endforeach
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endif
                                             @endforeach
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="{{ count($columnasSeleccionadas) }}" class="text-center py-4">
-                                                <i class="fas fa-search mr-1"></i> No se encontraron resultados para su selección.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                        </tbody>
+                                    @endforeach
+                                @else
+                                <tbody>
+                                    <tr>
+                                        <td colspan="{{ count($columnasSeleccionadas) > 0 ? count($columnasSeleccionadas) : 1 }}" class="text-center p-4">
+                                            @if(empty($modeloSeleccionado))
+                                                <i class="fas fa-info-circle mr-1"></i> Seleccione un módulo para empezar.
+                                            @else
+                                                <i class="fas fa-search mr-1"></i> No se encontraron resultados.
+                                            @endif
+                                        </td>
+                                    </tr>
                                 </tbody>
+                                @endif
                             </table>
                         </div>
-                        
+
                         {{-- Paginación --}}
                         @if($totalRegistros > 0)
                             <div class="d-flex justify-content-between align-items-center bg-light p-2">
                                 <div>
-                                    <span class="text-muted">Mostrando registros {{ ($paginaActual - 1) * $porPagina + 1 }} a 
-                                        {{ min($paginaActual * $porPagina, $totalRegistros) }} de {{ $totalRegistros }}</span>
+                                    <span class="text-muted">Mostrando registros {{ ($paginaActual - 1) * $porPagina + 1 }} a {{ min($paginaActual * $porPagina, $totalRegistros) }} de {{ $totalRegistros }}</span>
                                 </div>
                                 <div>
                                     <nav>
@@ -347,19 +390,19 @@
                                             @php
                                                 $totalPaginas = ceil($totalRegistros / $porPagina);
                                             @endphp
-                                            
+
                                             <li class="page-item {{ $paginaActual <= 1 ? 'disabled' : '' }}">
                                                 <a class="page-link" href="#" wire:click.prevent="cambiarPagina({{ $paginaActual - 1 }})">
                                                     <i class="fas fa-chevron-left"></i>
                                                 </a>
                                             </li>
-                                            
+
                                             @for($i = max(1, $paginaActual - 2); $i <= min($totalPaginas, $paginaActual + 2); $i++)
                                                 <li class="page-item {{ $paginaActual == $i ? 'active' : '' }}">
                                                     <a class="page-link" href="#" wire:click.prevent="cambiarPagina({{ $i }})">{{ $i }}</a>
                                                 </li>
                                             @endfor
-                                            
+
                                             <li class="page-item {{ $paginaActual >= $totalPaginas ? 'disabled' : '' }}">
                                                 <a class="page-link" href="#" wire:click.prevent="cambiarPagina({{ $paginaActual + 1 }})">
                                                     <i class="fas fa-chevron-right"></i>

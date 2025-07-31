@@ -6,7 +6,6 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
 
@@ -199,14 +198,29 @@ class ReporteTablaMapper
                         continue;
                     }
 
-                    $relaciones[$method->name] = [
+                    $infoRelacion = [
                         'tipo' => $tipoRelacion,
                         'modelo' => $modeloRelacionado,
                         'tabla' => $nombreTabla,
-                        'nombre_display' => ucfirst(str_replace('_', ' ', $method->name)),
-                        'columna_local' => $relacion->getQualifiedForeignKeyName() ?? null,
-                        'columna_remota' => $relacion->getQualifiedOwnerKeyName() ?? null
+                        'nombre_display' => ucfirst(str_replace('_', ' ', $method->name))
                     ];
+
+                    if ($relacion instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
+                        $infoRelacion['columna_local'] = $relacion->getQualifiedForeignKeyName(); // Clave en la tabla actual
+                        $infoRelacion['columna_remota'] = $relacion->getQualifiedOwnerKeyName(); // Clave en la tabla remota
+                    } elseif ($relacion instanceof \Illuminate\Database\Eloquent\Relations\HasMany) {
+                        $infoRelacion['columna_local'] = $relacion->getQualifiedParentKeyName(); // Clave en la tabla actual
+                        $infoRelacion['columna_remota'] = $relacion->getQualifiedForeignKeyName(); // Clave en la tabla remota
+                    } elseif ($relacion instanceof \Illuminate\Database\Eloquent\Relations\BelongsToMany) {
+                        $infoRelacion['tabla_pivote'] = $relacion->getTable();
+                        $infoRelacion['columna_local'] = $relacion->getQualifiedForeignPivotKeyName();
+                        $infoRelacion['columna_remota'] = $relacion->getQualifiedRelatedPivotKeyName();
+                    } else { // Fallback para HasOne y otras
+                        $infoRelacion['columna_local'] = $relacion->getQualifiedParentKeyName() ?? null;
+                        $infoRelacion['columna_remota'] = $relacion->getQualifiedForeignKeyName() ?? null;
+                    }
+
+                    $relaciones[$method->name] = $infoRelacion;
                 }
             } catch (\Exception $e) {
                 // Ignorar métodos que no son relaciones
@@ -254,7 +268,7 @@ class ReporteTablaMapper
 
             return $columnas;
         } catch (\Exception $e) {
-            Log::error("Error al obtener columnas de tabla {$tabla}: " . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error("Error al obtener columnas de tabla {$tabla}: " . $e->getMessage());
             return [];
         }
     }
@@ -554,29 +568,57 @@ class ReporteTablaMapper
         }
 
         // Aplicar paginación y obtener resultados
-        $resultados = $query->skip(($pagina - 1) * $porPagina)
+        $registros = $query->skip(($pagina - 1) * $porPagina)
                           ->take($porPagina)
-                          ->get()
-                          ->map(function($item) use ($columnas) {
-                              $result = [];
-                              foreach ($columnas as $columna) {
-                                  // Usar data_get para acceder tanto a propiedades directas como a relaciones
-                                  $valor = data_get($item, $columna);
+                          ->get();
 
-                                  // Si es un objeto de relación, convertirlo a string
-                                  if (is_object($valor) && method_exists($valor, '__toString')) {
-                                      $valor = (string) $valor;
-                                  }
-
-                                  // Si es un array u objeto, convertirlo a JSON
-                                  if (is_array($valor) || is_object($valor)) {
-                                      $valor = json_encode($valor);
-                                  }
-
-                                  $result[$columna] = $valor;
-                              }
-                              return $result;
-                          });
+        // Transformar los resultados para el formato esperado
+        $resultados = $registros->map(function($registro) use ($columnas) {
+            $resultado = [];
+            
+            foreach ($columnas as $columna) {
+                if (strpos($columna, '.') !== false) {
+                    // Campo de una relación
+                    list($relacion, $campo) = explode('.', $columna, 2);
+                    
+                    // Si la relación está cargada
+                    if ($registro->relationLoaded($relacion)) {
+                        $relacionObj = $registro->$relacion;
+                        
+                        // Si es una colección (HasMany o BelongsToMany), tomamos el primer elemento
+                        if ($relacionObj instanceof \Illuminate\Database\Eloquent\Collection) {
+                            $valor = $relacionObj->first() ? $relacionObj->first()->$campo : null;
+                        } else {
+                            // Si es un modelo único (HasOne o BelongsTo)
+                            $valor = $relacionObj ? $relacionObj->$campo : null;
+                        }
+                    } else {
+                        $valor = null;
+                    }
+                } else {
+                    // Campo directo del modelo principal
+                    $valor = $registro->$columna;
+                }
+                
+                // Formatear valor si es necesario, PERO mantener las colecciones como arrays
+                if (is_object($valor)) {
+                    if (method_exists($valor, '__toString')) {
+                        $valor = (string) $valor;
+                    } else {
+                        // No convertir colecciones a JSON, se manejarán en la vista
+                        if (!($valor instanceof \Illuminate\Support\Collection)) {
+                            $valor = json_encode($valor);
+                        }
+                    }
+                } elseif (is_array($valor)) {
+                    // No convertir a JSON para que la vista pueda iterar
+                }
+                
+                $resultado[$columna] = $valor;
+            }
+            
+            return $resultado;
+        });
 
         return [
             'resultados' => $resultados,
