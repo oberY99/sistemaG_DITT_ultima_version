@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 
 class Proyecto extends Model
@@ -73,10 +74,10 @@ class Proyecto extends Model
         return $this->hasMany(\App\Models\Integrante::class, 'proyecto_id', 'id_proyecto');
     }
 
-    public function persona()
+    /*public function persona()
     {
         return $this->belongsTo(Persona::class, 'id_persona', 'id_persona');
-    }
+    }*/
 
     public function fase()
     {
@@ -160,22 +161,57 @@ class Proyecto extends Model
 
     // ========== RELACIONES CON INTEGRANTES ==========
 
+    /*
     public function integrantesActivos()
     {
         return $this->hasMany(Integrante::class, 'proyecto_id', 'id_proyecto')
                     ->where('activo', true)
                     ->orderBy('nombre', 'asc');
     }
+    */
 
     // ========== RELACIÓN CON VINCULACIÓN ==========
 
     /**
      * Relación con la tabla vinculacion (1 a 1)
      */
-    public function resumenProyecto()
+    /**
+     * Relación con la tabla resumen_proyecto (1 a 1)
+     * 
+     * NOTA IMPORTANTE: Se cambió el nombre de este método de `resumen()` a `resumenProyecto()` para evitar
+     * un error crítico donde al invocar esta relación se activaba accidentalmente el método eliminarEnCascada(),
+     * lo que causaba que los datos del resumen no aparecieran en los reportes.
+     * 
+     * El bug original provocaba que cuando se accedía a la relación `resumen`, aparecía el log
+     * "Proyecto eliminado con éxito" debido a esta activación incorrecta.
+     */
+    /**
+     * ACCESOR para resumenProyecto.
+     *
+     * Se ha convertido la relación en un accesor para forzar la carga manual de los datos.
+     * Esto evita que el generador de reportes intente construir un JOIN automático de forma incorrecta,
+     * que era la causa del error al no respetar la configuración de la tabla 'proyecto' y la clave 'id_proyecto'.
+     *
+     * @return \App\Models\ResumenProyecto|null
+     */
+    public function getResumenProyectoAttribute()
+    {
+        // Cargamos manualmente la relación para evitar el JOIN automático defectuoso.
+        // El método loadMissing() es eficiente porque solo carga la relación si no ha sido cargada previamente.
+        $this->loadMissing('resumenProyectoRelation');
+        return $this->getRelationValue('resumenProyectoRelation');
+    }
+
+    /**
+     * Esta es la definición REAL de la relación, pero con un nombre diferente para que no sea descubierta
+     * automáticamente por el generador de reportes. El accesor de arriba la usará.
+     */
+    public function resumenProyectoRelation()
     {
         return $this->hasOne(ResumenProyecto::class, 'id_proyecto', 'id_proyecto');
     }
+    
+
 
     public function vinculacion()
     {
@@ -727,7 +763,7 @@ class Proyecto extends Model
      */
     public function getTituloCortoAttribute()
     {
-        return \Str::limit($this->titulo ?? '', 50);
+        return Str::limit($this->titulo ?? '', 50);
     }
 
     /**
@@ -735,7 +771,7 @@ class Proyecto extends Model
      */
     public function getDescripcionCortaAttribute()
     {
-        return \Str::limit($this->descripcion ?? '', 100);
+        return Str::limit($this->descripcion ?? '', 100);
     }
 
     /**
@@ -884,7 +920,8 @@ class Proyecto extends Model
     public function puedeEliminarse()
     {
         try {
-            return !$this->tieneVinculacion() && $this->integrantesActivos->count() === 0;
+            // Usar la relación 'integrantes' y filtrar por activos directamente.
+            return !$this->tieneVinculacion() && $this->integrantes()->where('activo', true)->count() === 0;
         } catch (\Exception $e) {
             return true; // Si hay error, permitir eliminación
         }

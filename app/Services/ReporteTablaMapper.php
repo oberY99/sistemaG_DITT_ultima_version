@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Collection;
 
 class ReporteTablaMapper
@@ -141,17 +142,23 @@ class ReporteTablaMapper
      */
     public static function obtenerModelo($modeloClave)
     {
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] obtenerModelo - Inicio', [
+            'modelo_clave' => $modeloClave
+        ]);
         $modelos = self::obtenerModelosDisponibles();
         return $modelos[$modeloClave] ?? null;
     }
 
     /**
-     * Obtiene las relaciones disponibles para un modelo
+     * Obtiene relaciones disponibles para un modelo
      * @param string $modeloClave
      * @return array
      */
     public static function obtenerRelaciones($modeloClave)
     {
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] obtenerRelaciones - Inicio', [
+            'modelo_clave' => $modeloClave
+        ]);
         $modeloInfo = self::obtenerModelo($modeloClave);
         if (!$modeloInfo) return [];
 
@@ -208,6 +215,9 @@ class ReporteTablaMapper
                     if ($relacion instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
                         $infoRelacion['columna_local'] = $relacion->getQualifiedForeignKeyName(); // Clave en la tabla actual
                         $infoRelacion['columna_remota'] = $relacion->getQualifiedOwnerKeyName(); // Clave en la tabla remota
+                    } elseif ($relacion instanceof \Illuminate\Database\Eloquent\Relations\HasOne) {
+                        $infoRelacion['columna_local'] = $relacion->getQualifiedParentKeyName(); // Clave en la tabla actual
+                        $infoRelacion['columna_remota'] = $relacion->getQualifiedForeignKeyName(); // Clave en la tabla remota
                     } elseif ($relacion instanceof \Illuminate\Database\Eloquent\Relations\HasMany) {
                         $infoRelacion['columna_local'] = $relacion->getQualifiedParentKeyName(); // Clave en la tabla actual
                         $infoRelacion['columna_remota'] = $relacion->getQualifiedForeignKeyName(); // Clave en la tabla remota
@@ -232,7 +242,7 @@ class ReporteTablaMapper
     }
 
     /**
-     * Obtener columnas de una tabla con sus tipos
+     * Obtiene columnas de una tabla con sus tipos
      * @param string $tabla
      * @return array
      */
@@ -392,7 +402,7 @@ class ReporteTablaMapper
             $valor = $filtro['valor'];
 
             // Si el campo incluye un punto, es una relación
-            if (Str::contains($campo, '.')) {
+            if (strpos($campo, '.') !== false) {
                 [$relacion, $campoRelacion] = explode('.', $campo, 2);
 
                 $query->whereHas($relacion, function($q) use ($campoRelacion, $operador, $valor) {
@@ -476,6 +486,15 @@ class ReporteTablaMapper
         $pagina = 1,
         $porPagina = 25
     ) {
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] generarConsulta - Inicio', [
+            'modelo_clave' => $modeloClave,
+            'columnas' => $columnas,
+            'filtros' => $filtros,
+            'ordenar_por' => $ordenarPor,
+            'orden_direccion' => $ordenDireccion,
+            'pagina' => $pagina,
+            'por_pagina' => $porPagina
+        ]);
         $modeloInfo = self::obtenerModelo($modeloClave);
         if (!$modeloInfo) {
             return ['resultados' => collect([]), 'total' => 0];
@@ -537,6 +556,7 @@ class ReporteTablaMapper
         }
 
         if (!empty($withCargar)) {
+            Log::info('[REPORTE_DEBUG] generarConsulta - Relaciones para Eager Loading', ['withCargar' => array_keys($withCargar)]);
             $query->with($withCargar);
         }
 
@@ -574,17 +594,28 @@ class ReporteTablaMapper
 
         // Transformar los resultados para el formato esperado
         $resultados = $registros->map(function($registro) use ($columnas) {
+            Log::info('[REPORTE_DEBUG] formatearResultados - Procesando registro', ['id' => $registro->id, 'relations_loaded' => array_keys($registro->getRelations())]);
+
+            // Verificamos si la relación resumen está cargada y si tiene datos
+            if ($registro->relationLoaded('resumenProyecto')) {
+                $resumenData = $registro->getRelationValue('resumenProyecto');
+                Log::info('[REPORTE_DEBUG] formatearResultados - Relación `resumenProyecto` está cargada.', ['resumen_data' => $resumenData ? $resumenData->toArray() : null]);
+            } else {
+                Log::info('[REPORTE_DEBUG] formatearResultados - Relación `resumenProyecto` NO está cargada.');
+            }
+
             $resultado = [];
-            
+
             foreach ($columnas as $columna) {
                 if (strpos($columna, '.') !== false) {
                     // Campo de una relación
                     list($relacion, $campo) = explode('.', $columna, 2);
-                    
+
                     // Si la relación está cargada
                     if ($registro->relationLoaded($relacion)) {
-                        $relacionObj = $registro->$relacion;
-                        
+                        // Usamos getRelationValue para obtener la relación ya cargada de forma segura
+                        $relacionObj = $registro->getRelationValue($relacion);
+
                         // Si es una colección (HasMany o BelongsToMany), tomamos el primer elemento
                         if ($relacionObj instanceof \Illuminate\Database\Eloquent\Collection) {
                             $valor = $relacionObj->first() ? $relacionObj->first()->$campo : null;
@@ -593,13 +624,25 @@ class ReporteTablaMapper
                             $valor = $relacionObj ? $relacionObj->$campo : null;
                         }
                     } else {
+                        // Si la relación no está cargada, evitamos el acceso para prevenir errores
                         $valor = null;
                     }
+
+                    // LOG: Buscando columnas para relación específica
+                    \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Buscando columnas para relación ' . $relacion, [
+                        'total_columnas' => count($columnas),
+                        'columnas' => $columnas
+                    ]);
+
+                    // LOG: Encontrada columna para esta relación
+                    \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Columna encontrada para relación ' . $relacion, [
+                        'columna' => $columna
+                    ]);
                 } else {
                     // Campo directo del modelo principal
                     $valor = $registro->$columna;
                 }
-                
+
                 // Formatear valor si es necesario, PERO mantener las colecciones como arrays
                 if (is_object($valor)) {
                     if (method_exists($valor, '__toString')) {
@@ -613,10 +656,16 @@ class ReporteTablaMapper
                 } elseif (is_array($valor)) {
                     // No convertir a JSON para que la vista pueda iterar
                 }
-                
+
                 $resultado[$columna] = $valor;
+
+                // LOG: Valor asignado a columna de relación
+                \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Valor asignado para columna ' . $columna, [
+                    'valor' => $valor,
+                    'tipo' => gettype($valor)
+                ]);
             }
-            
+
             return $resultado;
         });
 

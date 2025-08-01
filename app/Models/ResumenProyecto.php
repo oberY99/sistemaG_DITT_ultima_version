@@ -41,6 +41,12 @@ class ResumenProyecto extends Model
      */
     public function proyecto()
     {
+        // LOG: Acceso a la relación inversa desde ResumenProyecto hacia Proyecto
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ResumenProyecto - Accediendo a relación proyecto', [
+            'resumen_id' => $this->id_resumen ?? 'no disponible',
+            'proyecto_id' => $this->id_proyecto ?? 'no disponible'
+        ]);
+        
         return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 }

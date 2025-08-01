@@ -204,6 +204,12 @@ class ReporteBuilder extends Component
      */
     public function updatedModeloSeleccionado($value)
     {
+        // LOG: Cambio de modelo seleccionado
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - updatedModeloSeleccionado', [
+            'modelo_anterior' => $this->modeloSeleccionado,
+            'modelo_nuevo' => $value
+        ]);
+        
         $this->resetearSelecciones();
 
         if ($value) {
@@ -269,40 +275,21 @@ class ReporteBuilder extends Component
      */
     public function updatedColumnasSeleccionadas($value)
     {
-        Log::channel('daily')->info('--- INICIO updatedColumnasSeleccionadas (UX Mejorada) ---');
-        Log::channel('daily')->info('Valor recibido:', is_array($value) ? $value : [$value]);
-        Log::channel('daily')->info('Estado ANTES - columnasSeleccionadas:', $this->columnasSeleccionadas);
-        Log::channel('daily')->info('Estado ANTES - relacionesSeleccionadas (lógica reporte):', $this->relacionesSeleccionadas);
-        Log::channel('daily')->info('Estado ANTES - relacionesParaSeleccion (UI):', $this->relacionesParaSeleccion);
+        // LOG: Registro de cambio en columnas seleccionadas
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - updatedColumnasSeleccionadas', [
+            'columnas_seleccionadas' => $this->columnasSeleccionadas,
+            'nuevo_valor' => $value
+        ]);
 
         // Defensive coding: Aseguramos que siempre sea un array limpio.
         $this->columnasSeleccionadas = array_values(is_array($this->columnasSeleccionadas) ? $this->columnasSeleccionadas : []);
 
-        // Lógica de UX: Si se selecciona una columna individual, deseleccionar su relación padre de la lógica del reporte,
-        // pero NO de la lista para la UI, para que la caja de selección siga visible.
-        $relacionesAntes = $this->relacionesSeleccionadas;
-        foreach ($this->columnasSeleccionadas as $columna) {
-            if (strpos($columna, '.') !== false) {
-                $nombreRelacion = explode('.', $columna)[0];
-                // Solo afectamos la lista de la lógica del reporte.
-                if (($key = array_search($nombreRelacion, $this->relacionesSeleccionadas)) !== false) {
-                    unset($this->relacionesSeleccionadas[$key]);
-                }
-            }
-        }
-        $this->relacionesSeleccionadas = array_values($this->relacionesSeleccionadas); // Re-indexar
+        // LOG: Después de limpieza
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - columnasSeleccionadas después de limpieza', [
+            'columnas_finales' => $this->columnasSeleccionadas
+        ]);
 
-        if (count($relacionesAntes) !== count($this->relacionesSeleccionadas)) {
-            Log::channel('daily')->info('Conflicto UX resuelto: Relación deseleccionada de la lógica del reporte, pero mantenida en UI.', [
-                'relaciones_reporte_antes' => $relacionesAntes,
-                'relaciones_reporte_despues' => $this->relacionesSeleccionadas
-            ]);
-        }
-
-        Log::channel('daily')->info('Estado FINAL - columnasSeleccionadas:', $this->columnasSeleccionadas);
-        Log::channel('daily')->info('Estado FINAL - relacionesSeleccionadas (lógica reporte):', $this->relacionesSeleccionadas);
-        Log::channel('daily')->info('Estado FINAL - relacionesParaSeleccion (UI):', $this->relacionesParaSeleccion);
-        Log::channel('daily')->info('--- FIN updatedColumnasSeleccionadas ---');
+        // Lógica de UX eliminada. El ReporteTablaMapper ahora es responsable de manejar la precarga de relaciones.
     }
 
     /**
@@ -310,10 +297,12 @@ class ReporteBuilder extends Component
      */
     public function updatedRelacionesSeleccionadas($value)
     {
-        Log::channel('daily')->info('--- INICIO updatedRelacionesSeleccionadas (Lógica Restaurada) ---');
-        Log::channel('daily')->info('Valor recibido:', is_array($value) ? $value : [$value]);
-        Log::channel('daily')->info('Estado ANTES - columnasSeleccionadas:', $this->columnasSeleccionadas);
-        Log::channel('daily')->info('Estado ANTES - relacionesSeleccionadas:', $this->relacionesSeleccionadas);
+        // LOG: Registro de cambio en relaciones seleccionadas
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - updatedRelacionesSeleccionadas', [
+            'relaciones_seleccionadas' => $this->relacionesSeleccionadas,
+            'nuevo_valor' => $value,
+            'tiene_resumen' => is_array($this->relacionesSeleccionadas) && in_array('resumen', $this->relacionesSeleccionadas)
+        ]);
 
         // Sincronizamos la lista de relaciones para la UI con la selección actual.
         $this->relacionesParaSeleccion = $this->relacionesSeleccionadas;
@@ -321,19 +310,27 @@ class ReporteBuilder extends Component
         // Defensive coding: Aseguramos que siempre sea un array limpio.
         $this->relacionesSeleccionadas = array_values(is_array($this->relacionesSeleccionadas) ? $this->relacionesSeleccionadas : []);
 
-        // Lógica de UX: Si se selecciona una relación completa, deseleccionar sus columnas individuales
-        $columnasAntes = $this->columnasSeleccionadas;
-        foreach ($this->relacionesSeleccionadas as $relacion) {
-            $this->columnasSeleccionadas = array_filter($this->columnasSeleccionadas, function ($columna) use ($relacion) {
-                return strpos($columna, $relacion . '.') !== 0;
-            });
-        }
+        // LOG: Después de limpieza
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - relacionesSeleccionadas después de limpieza', [
+            'relaciones_finales' => $this->relacionesSeleccionadas,
+            'para_seleccion' => $this->relacionesParaSeleccion
+        ]);
 
-        if (count($columnasAntes) !== count($this->columnasSeleccionadas)) {
-            Log::channel('daily')->info('Conflicto detectado: Se eliminaron columnas individuales.', [
-                'columnas_antes' => $columnasAntes,
-                'columnas_despues' => array_values($this->columnasSeleccionadas)
-            ]);
+        // Lógica de UX mejorada: Solo deseleccionar columnas individuales para relaciones de tipo colección (HasMany, etc.)
+        // que se renderizan como tablas anidadas. Las relaciones HasOne/BelongsTo deben conservar sus columnas.
+        $relacionesDisponibles = ReporteTablaMapper::obtenerRelaciones($this->modeloSeleccionado);
+
+        foreach ($this->relacionesSeleccionadas as $relacion) {
+            if (isset($relacionesDisponibles[$relacion])) {
+                $tipoRelacion = $relacionesDisponibles[$relacion]['tipo'];
+
+                // Solo para relaciones que son colecciones, eliminamos las columnas individuales para no duplicar datos
+                if (in_array($tipoRelacion, ['HasMany', 'BelongsToMany', 'HasManyThrough'])) {
+                    $this->columnasSeleccionadas = array_filter($this->columnasSeleccionadas, function ($columna) use ($relacion) {
+                        return strpos($columna, $relacion . '.') !== 0;
+                    });
+                }
+            }
         }
 
         // Lógica original: Cargar las columnas de las relaciones seleccionadas para la UI
@@ -343,10 +340,6 @@ class ReporteBuilder extends Component
                 $this->columnasRelacion[$relacion] = ReporteTablaMapper::getColumnasRelacion($this->modeloSeleccionado, $relacion);
             }
         }
-
-        Log::channel('daily')->info('Estado FINAL - columnasSeleccionadas:', $this->columnasSeleccionadas);
-        Log::channel('daily')->info('Estado FINAL - relacionesSeleccionadas:', $this->relacionesSeleccionadas);
-        Log::channel('daily')->info('--- FIN updatedRelacionesSeleccionadas ---');
     }
 
     /**
@@ -473,6 +466,13 @@ class ReporteBuilder extends Component
      */
     public function generarReporte()
     {
+        // LOG: Inicio de generación de reporte
+        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - generarReporte - Inicio', [
+            'modelo_seleccionado' => $this->modeloSeleccionado,
+            'columnas_seleccionadas' => $this->columnasSeleccionadas,
+            'relaciones_seleccionadas' => $this->relacionesSeleccionadas,
+            'filtros' => $this->filtros
+        ]);
         // 🕰️ Iniciar medición de tiempo
         $tiempoInicio = microtime(true);
 
@@ -513,6 +513,12 @@ class ReporteBuilder extends Component
             ]);
 
             // Llamar al servicio para generar la consulta
+            // LOG: Antes de generar consulta
+            \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] ReporteBuilder - generarReporte - Antes de generarConsulta', [
+                'columnas_seleccionadas' => $this->columnasSeleccionadas,
+                'relaciones_seleccionadas' => $this->relacionesSeleccionadas
+            ]);
+            
             $resultado = ReporteTablaMapper::generarConsulta(
                 $this->modeloSeleccionado,
                 $this->columnasSeleccionadas,
