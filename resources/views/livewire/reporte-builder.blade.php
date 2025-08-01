@@ -99,14 +99,14 @@
                         </div>
 
                         {{-- Columnas de relaciones seleccionadas --}}
-                        @if(!empty($relacionesSeleccionadas))
+                        @if(!empty($relacionesParaSeleccion))
                             <div class="card mb-3">
                                 <div class="card-header bg-light">
                                     <h6 class="mb-0"><i class="fas fa-link mr-1"></i> Columnas de Relaciones</h6>
                                 </div>
                                 <div class="card-body">
                                     <div class="row">
-                                        @foreach($relacionesSeleccionadas as $relacion)
+                                        @foreach($relacionesParaSeleccion as $relacion)
                                             <div class="col-md-6 mb-3">
                                                 <h6>{{ Str::title(str_replace('_', ' ', $relacion)) }}</h6>
                                                 <hr class="my-2">
@@ -142,7 +142,7 @@
                             </div>
                             <div class="card-body">
                                 @foreach($filtros as $index => $filtro)
-                                    <div class="row align-items-end mb-2">
+                                    <div class="row align-items-end mb-2" wire:key="filtro-{{ $index }}">
                                         <div class="col-md-4">
                                             <label>Campo</label>
                                             <select class="form-control" wire:model.live="filtros.{{ $index }}.campo">

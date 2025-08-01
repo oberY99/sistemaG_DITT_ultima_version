@@ -13,6 +13,7 @@ use App\Services\ReporteTablaMapper;
 use App\Models\Reporte;
 use App\Exports\ReporteExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Log;
 
 class ReporteBuilder extends Component
 {
@@ -28,6 +29,7 @@ class ReporteBuilder extends Component
     // Propiedades para relaciones
     public $relacionesDisponibles = [];
     public $relacionesSeleccionadas = [];
+    public $relacionesParaSeleccion = [];
     public $columnasRelacion = [];
 
     // Propiedades para filtros
@@ -259,48 +261,92 @@ class ReporteBuilder extends Component
     /**
      * Evento que se dispara al cambiar una relación seleccionada
      */
+    /**
+     * Método que se ejecuta cuando se actualiza columnasSeleccionadas
+     * 
+     * NOTA: Esta función NO debe alterar columnasSeleccionadas directamente
+     * Solo debe actualizar relacionesSeleccionadas si hay conflictos
+     */
     public function updatedColumnasSeleccionadas($value)
     {
-        // Nos aseguramos de que estamos trabajando con el array completo.
-        // Livewire a veces puede pasar un valor individual aquí, lo que causa un error.
-        $columnas = is_array($value) ? $value : $this->columnasSeleccionadas;
-        $this->columnasSeleccionadas = array_values($columnas);
+        Log::channel('daily')->info('--- INICIO updatedColumnasSeleccionadas (UX Mejorada) ---');
+        Log::channel('daily')->info('Valor recibido:', is_array($value) ? $value : [$value]);
+        Log::channel('daily')->info('Estado ANTES - columnasSeleccionadas:', $this->columnasSeleccionadas);
+        Log::channel('daily')->info('Estado ANTES - relacionesSeleccionadas (lógica reporte):', $this->relacionesSeleccionadas);
+        Log::channel('daily')->info('Estado ANTES - relacionesParaSeleccion (UI):', $this->relacionesParaSeleccion);
 
-        // Lógica de UX: Si se selecciona una columna de una relación (ej: 'integrantes.nombre'),
-        // nos aseguramos de que la relación completa ('integrantes') no esté seleccionada.
+        // Defensive coding: Aseguramos que siempre sea un array limpio.
+        $this->columnasSeleccionadas = array_values(is_array($this->columnasSeleccionadas) ? $this->columnasSeleccionadas : []);
+
+        // Lógica de UX: Si se selecciona una columna individual, deseleccionar su relación padre de la lógica del reporte,
+        // pero NO de la lista para la UI, para que la caja de selección siga visible.
+        $relacionesAntes = $this->relacionesSeleccionadas;
         foreach ($this->columnasSeleccionadas as $columna) {
             if (strpos($columna, '.') !== false) {
                 $nombreRelacion = explode('.', $columna)[0];
-                if (in_array($nombreRelacion, $this->relacionesSeleccionadas)) {
-                    $this->relacionesSeleccionadas = array_diff($this->relacionesSeleccionadas, [$nombreRelacion]);
+                // Solo afectamos la lista de la lógica del reporte.
+                if (($key = array_search($nombreRelacion, $this->relacionesSeleccionadas)) !== false) {
+                    unset($this->relacionesSeleccionadas[$key]);
                 }
             }
         }
+        $this->relacionesSeleccionadas = array_values($this->relacionesSeleccionadas); // Re-indexar
+
+        if (count($relacionesAntes) !== count($this->relacionesSeleccionadas)) {
+            Log::channel('daily')->info('Conflicto UX resuelto: Relación deseleccionada de la lógica del reporte, pero mantenida en UI.', [
+                'relaciones_reporte_antes' => $relacionesAntes,
+                'relaciones_reporte_despues' => $this->relacionesSeleccionadas
+            ]);
+        }
+
+        Log::channel('daily')->info('Estado FINAL - columnasSeleccionadas:', $this->columnasSeleccionadas);
+        Log::channel('daily')->info('Estado FINAL - relacionesSeleccionadas (lógica reporte):', $this->relacionesSeleccionadas);
+        Log::channel('daily')->info('Estado FINAL - relacionesParaSeleccion (UI):', $this->relacionesParaSeleccion);
+        Log::channel('daily')->info('--- FIN updatedColumnasSeleccionadas ---');
     }
 
     /**
-     * Evento que se dispara al cambiar una relación seleccionada
+     * Método que se ejecuta cuando se actualiza relacionesSeleccionadas
      */
     public function updatedRelacionesSeleccionadas($value)
     {
-        // Defensive coding: Livewire can pass a string when only one item is selected.
-        // We rely on the already-updated public property, which will be an array.
-        $this->relacionesSeleccionadas = array_values($this->relacionesSeleccionadas);
+        Log::channel('daily')->info('--- INICIO updatedRelacionesSeleccionadas (Lógica Restaurada) ---');
+        Log::channel('daily')->info('Valor recibido:', is_array($value) ? $value : [$value]);
+        Log::channel('daily')->info('Estado ANTES - columnasSeleccionadas:', $this->columnasSeleccionadas);
+        Log::channel('daily')->info('Estado ANTES - relacionesSeleccionadas:', $this->relacionesSeleccionadas);
+
+        // Sincronizamos la lista de relaciones para la UI con la selección actual.
+        $this->relacionesParaSeleccion = $this->relacionesSeleccionadas;
+
+        // Defensive coding: Aseguramos que siempre sea un array limpio.
+        $this->relacionesSeleccionadas = array_values(is_array($this->relacionesSeleccionadas) ? $this->relacionesSeleccionadas : []);
 
         // Lógica de UX: Si se selecciona una relación completa, deseleccionar sus columnas individuales
+        $columnasAntes = $this->columnasSeleccionadas;
         foreach ($this->relacionesSeleccionadas as $relacion) {
             $this->columnasSeleccionadas = array_filter($this->columnasSeleccionadas, function ($columna) use ($relacion) {
                 return strpos($columna, $relacion . '.') !== 0;
             });
         }
 
-        // Lógica original: Cargar las columnas de las relaciones seleccionadas
+        if (count($columnasAntes) !== count($this->columnasSeleccionadas)) {
+            Log::channel('daily')->info('Conflicto detectado: Se eliminaron columnas individuales.', [
+                'columnas_antes' => $columnasAntes,
+                'columnas_despues' => array_values($this->columnasSeleccionadas)
+            ]);
+        }
+
+        // Lógica original: Cargar las columnas de las relaciones seleccionadas para la UI
         $this->columnasRelacion = []; // Limpiar para reconstruir
         if (!empty($this->relacionesSeleccionadas)) {
             foreach ($this->relacionesSeleccionadas as $relacion) {
                 $this->columnasRelacion[$relacion] = ReporteTablaMapper::getColumnasRelacion($this->modeloSeleccionado, $relacion);
             }
         }
+
+        Log::channel('daily')->info('Estado FINAL - columnasSeleccionadas:', $this->columnasSeleccionadas);
+        Log::channel('daily')->info('Estado FINAL - relacionesSeleccionadas:', $this->relacionesSeleccionadas);
+        Log::channel('daily')->info('--- FIN updatedRelacionesSeleccionadas ---');
     }
 
     /**
