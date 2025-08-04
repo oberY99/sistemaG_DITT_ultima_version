@@ -118,37 +118,49 @@ class ProyectosInformes extends Component
         $rutaBase = "documentos/informes/informe_{$fecha}_{$informeId}";
         $fullPath = storage_path("app/public/{$rutaBase}");
 
-        // Crear la carpeta si no existe
+        // Crear la carpeta si no existe con permisos adecuados
         if (!File::exists($fullPath)) {
-            File::makeDirectory($fullPath, 0755, true);
-            File::makeDirectory("{$fullPath}/principal", 0755, true);
-            File::makeDirectory("{$fullPath}/anexos", 0755, true);
+            File::makeDirectory($fullPath, 0777, true);
+            File::makeDirectory("{$fullPath}/principal", 0777, true);
+            File::makeDirectory("{$fullPath}/anexos", 0777, true);
             Log::info('Carpeta creada: ' . $fullPath);
         }
 
-        // Procesar archivo principal
+        // Procesar archivo principal con depuración mejorada
         $rutaArchivoPrincipal = null;
         if ($this->enlace_drive_principal) {
-            $rutaArchivoPrincipal = $this->enlace_drive_principal->store("public/{$rutaBase}/principal");
-            if ($rutaArchivoPrincipal) {
-                $rutaArchivoPrincipal = str_replace('public/', '', $rutaArchivoPrincipal);
-                Log::info('Archivo principal guardado en: ' . $rutaArchivoPrincipal);
-            } else {
-                Log::error('Fallo al guardar el archivo principal. Ruta base: ' . $rutaBase);
+            try {
+                $rutaArchivoPrincipal = $this->enlace_drive_principal->store("public/{$rutaBase}/principal");
+                if ($rutaArchivoPrincipal) {
+                    $rutaArchivoPrincipal = str_replace('public/', '', $rutaArchivoPrincipal);
+                    Log::info('Archivo principal guardado en: ' . $rutaArchivoPrincipal);
+                } else {
+                    Log::error('Fallo al guardar el archivo principal. Ruta base: ' . $rutaBase . '. Error: ' . json_encode(error_get_last()));
+                }
+            } catch (\Exception $e) {
+                Log::error('Excepción al guardar archivo principal: ' . $e->getMessage());
+                session()->flash('error', 'Error al subir el archivo principal: ' . $e->getMessage());
+                return;
             }
         }
 
-        // Procesar documentos anexos
+        // Procesar documentos anexos con depuración mejorada
         $rutasAnexos = [];
         if ($this->documentos_anexos && is_array($this->documentos_anexos)) {
             foreach ($this->documentos_anexos as $anexo) {
-                $rutaAnexo = $anexo->store("public/{$rutaBase}/anexos");
-                if ($rutaAnexo) {
-                    $rutaAnexo = str_replace('public/', '', $rutaAnexo);
-                    $rutasAnexos[] = $rutaAnexo;
-                    Log::info('Anexo guardado en: ' . $rutaAnexo);
-                } else {
-                    Log::error('Fallo al guardar un anexo. Ruta base: ' . $rutaBase);
+                try {
+                    $rutaAnexo = $anexo->store("public/{$rutaBase}/anexos");
+                    if ($rutaAnexo) {
+                        $rutaAnexo = str_replace('public/', '', $rutaAnexo);
+                        $rutasAnexos[] = $rutaAnexo;
+                        Log::info('Anexo guardado en: ' . $rutaAnexo);
+                    } else {
+                        Log::error('Fallo al guardar un anexo. Ruta base: ' . $rutaBase . '. Error: ' . json_encode(error_get_last()));
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Excepción al guardar anexo: ' . $e->getMessage());
+                    session()->flash('error', 'Error al subir un anexo: ' . $e->getMessage());
+                    return;
                 }
             }
         }
@@ -237,63 +249,82 @@ class ProyectosInformes extends Component
         $rutasAnexos = $informe->documentos_anexos ? explode(',', $informe->documentos_anexos) : [];
         $fullPath = storage_path("app/public/{$informe->carpeta_drive}");
 
-        // Crear la carpeta si no existe
+        // Crear la carpeta si no existe con permisos adecuados
         if (!File::exists($fullPath)) {
-            File::makeDirectory($fullPath, 0755, true);
-            File::makeDirectory("{$fullPath}/principal", 0755, true);
-            File::makeDirectory("{$fullPath}/anexos", 0755, true);
+            File::makeDirectory($fullPath, 0777, true);
+            File::makeDirectory("{$fullPath}/principal", 0777, true);
+            File::makeDirectory("{$fullPath}/anexos", 0777, true);
             Log::info('Carpeta recreada: ' . $fullPath);
         }
 
+        // Procesar archivo principal con depuración mejorada
         if ($this->enlace_drive_principal) {
             if ($rutaArchivoPrincipal) {
                 Storage::delete('public/' . $rutaArchivoPrincipal);
             }
-            $rutaArchivoPrincipal = $this->enlace_drive_principal->store("public/{$informe->carpeta_drive}/principal");
-            if ($rutaArchivoPrincipal) {
-                $rutaArchivoPrincipal = str_replace('public/', '', $rutaArchivoPrincipal);
-                Log::info('Archivo principal actualizado en: ' . $rutaArchivoPrincipal);
-            } else {
-                Log::error('Fallo al actualizar el archivo principal. Ruta base: ' . $informe->carpeta_drive);
+            try {
+                $rutaArchivoPrincipal = $this->enlace_drive_principal->store("public/{$informe->carpeta_drive}/principal");
+                if ($rutaArchivoPrincipal) {
+                    $rutaArchivoPrincipal = str_replace('public/', '', $rutaArchivoPrincipal);
+                    Log::info('Archivo principal actualizado en: ' . $rutaArchivoPrincipal);
+                } else {
+                    Log::error('Fallo al actualizar el archivo principal. Ruta base: ' . $informe->carpeta_drive . '. Error: ' . json_encode(error_get_last()));
+                }
+            } catch (\Exception $e) {
+                Log::error('Excepción al actualizar archivo principal: ' . $e->getMessage());
+                session()->flash('error', 'Error al subir el archivo principal: ' . $e->getMessage());
+                return;
             }
         }
 
+        // Procesar documentos anexos con depuración mejorada
         if ($this->documentos_anexos) {
             foreach ($rutasAnexos as $anexo) {
                 Storage::delete('public/' . $anexo);
             }
             $nuevasRutasAnexos = [];
             foreach ($this->documentos_anexos as $anexo) {
-                $rutaAnexo = $anexo->store("public/{$informe->carpeta_drive}/anexos");
-                if ($rutaAnexo) {
-                    $rutaAnexo = str_replace('public/', '', $rutaAnexo);
-                    $nuevasRutasAnexos[] = $rutaAnexo;
-                    Log::info('Anexo actualizado en: ' . $rutaAnexo);
-                } else {
-                    Log::error('Fallo al actualizar un anexo. Ruta base: ' . $informe->carpeta_drive);
+                try {
+                    $rutaAnexo = $anexo->store("public/{$informe->carpeta_drive}/anexos");
+                    if ($rutaAnexo) {
+                        $rutaAnexo = str_replace('public/', '', $rutaAnexo);
+                        $nuevasRutasAnexos[] = $rutaAnexo;
+                        Log::info('Anexo actualizado en: ' . $rutaAnexo);
+                    } else {
+                        Log::error('Fallo al actualizar un anexo. Ruta base: ' . $informe->carpeta_drive . '. Error: ' . json_encode(error_get_last()));
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Excepción al actualizar anexo: ' . $e->getMessage());
+                    session()->flash('error', 'Error al subir un anexo: ' . $e->getMessage());
+                    return;
                 }
             }
             $rutasAnexos = $nuevasRutasAnexos;
         }
 
-        $informe->update([
-            'id_cumplimiento' => $this->id_cumplimiento,
-            'id_proyecto' => $this->id_proyecto,
-            'mes' => $this->mes,
-            'informes_tecnicos' => $this->informes_tecnicos,
-            'informes_financieros' => $this->informes_financieros,
-            'responsable' => $this->responsable,
-            'gasto' => $this->gasto,
-            'estado' => $this->estado,
-            'comentarios' => $this->comentarios,
-            'fecha_informe' => $this->fecha_informe,
-            'enlace_drive_principal' => $rutaArchivoPrincipal,
-            'documentos_anexos' => $rutasAnexos ? implode(',', $rutasAnexos) : null,
-            'carpeta_drive' => $informe->carpeta_drive,
-        ]);
+        try {
+            $informe->update([
+                'id_cumplimiento' => $this->id_cumplimiento,
+                'id_proyecto' => $this->id_proyecto,
+                'mes' => $this->mes,
+                'informes_tecnicos' => $this->informes_tecnicos,
+                'informes_financieros' => $this->informes_financieros,
+                'responsable' => $this->responsable,
+                'gasto' => $this->gasto,
+                'estado' => $this->estado,
+                'comentarios' => $this->comentarios,
+                'fecha_informe' => $this->fecha_informe,
+                'enlace_drive_principal' => $rutaArchivoPrincipal,
+                'documentos_anexos' => $rutasAnexos ? implode(',', $rutasAnexos) : null,
+                'carpeta_drive' => $informe->carpeta_drive,
+            ]);
 
-        $this->cerrarModalEditar();
-        session()->flash('message', 'Informe actualizado exitosamente.');
+            $this->cerrarModalEditar();
+            session()->flash('message', 'Informe actualizado exitosamente.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error al actualizar informe: ' . $e->getMessage());
+            Log::error('Error al actualizar informe: ' . $e->getMessage());
+        }
     }
 
     public function confirmarEliminar($id, $titulo = '')
