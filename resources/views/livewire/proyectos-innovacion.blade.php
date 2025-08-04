@@ -200,7 +200,8 @@
     @endif
 
     <!-- ===== MODAL CREAR PROYECTO ===== -->
-    @if($showCreateModal)
+    
+    <!--@if($showCreateModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
@@ -215,7 +216,7 @@
                     </div>
                     <div class="modal-body modal-form">
                         <div class="row">
-                            <!-- Código -->
+                          
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -233,7 +234,7 @@
                                 </div>
                             </div>
 
-                            <!-- Estado -->
+                          
                             <div class="col-md-4 mb-3">
                                 <div class="form-floating">
                                     <select 
@@ -256,7 +257,6 @@
                                 </div>
                             </div>
 
-                            <!-- Tipo de Proyecto -->
                             <div class="col-md-4 mb-3">
                                 <div class="form-floating">
                                     <select 
@@ -279,7 +279,7 @@
                                 </div>
                             </div>
 
-                            <!-- Título -->
+                       
                             <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -297,7 +297,7 @@
                                 </div>
                             </div>
 
-                            <!-- Nombre Comercial -->
+                        
                             <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -311,7 +311,7 @@
                                 </div>
                             </div>
 
-                            <!-- Escuela -->
+                         
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <select 
@@ -334,7 +334,7 @@
                                 </div>
                             </div>
 
-                            <!-- Presupuesto -->
+                       
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -350,7 +350,7 @@
                                 </div>
                             </div>
 
-                            <!-- Fecha Inicio -->
+                        
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -367,7 +367,7 @@
                                 </div>
                             </div>
 
-                            <!-- Fecha Fin -->
+                           
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input 
@@ -383,7 +383,7 @@
                                 </div>
                             </div>
 
-                            <!-- Descripción -->
+                          
                             <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <textarea 
@@ -401,7 +401,7 @@
                                 </div>
                             </div>
 
-                            <!-- Resumen Ejecutivo -->
+                          
                             <div class="col-12 mb-3">
                                 <div class="form-floating">
                                     <textarea 
@@ -428,236 +428,42 @@
             </div>
         </div>
     @endif
-
-    <!-- ===== MODAL EDITAR PROYECTO ===== -->
-    @if($showEditModal)
+    -->
+      {{-- MODAL PARA CREAR --}}
+    @if($showCreateModal)
         <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-xl">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-edit"></i>
-                            Editar Proyecto
-                        </h5>
-                        <button wire:click="cerrarModalEditar" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Proyecto</h5>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear"><i class="fas fa-times"></i></button>
                     </div>
-                    <div class="modal-body modal-form">
-                        <div class="row">
-                            <!-- Código -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="text" 
-                                        wire:model="codigo" 
-                                        class="form-control @error('codigo') is-invalid @enderror" 
-                                        id="codigo_edit" 
-                                        placeholder="Código"
-                                        required
-                                    >
-                                    <label for="codigo_edit">Código *</label>
-                                    @error('codigo')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Estado -->
-                            <div class="col-md-4 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="id_estado_proyecto" 
-                                        class="form-select @error('id_estado_proyecto') is-invalid @enderror" 
-                                        id="id_estado_proyecto_edit"
-                                        required
-                                    >
-                                        <option value="">Seleccionar estado</option>
-                                        @foreach($estadosDisponibles as $estado)
-                                            <option value="{{ $estado->id_estado_proyecto }}">
-                                                {{ $estado->nombre }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label for="id_estado_proyecto_edit">Estado *</label>
-                                    @error('id_estado_proyecto')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Tipo de Proyecto -->
-                            <div class="col-md-4 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="id_tipo_proyecto" 
-                                        class="form-select @error('id_tipo_proyecto') is-invalid @enderror" 
-                                        id="id_tipo_proyecto_edit"
-                                        required
-                                    >
-                                        <option value="">Seleccionar tipo</option>
-                                        @foreach($tiposDisponibles as $tipo)
-                                            <option value="{{ $tipo->id_tipo_proyecto }}">
-                                                {{ $tipo->nombre }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label for="id_tipo_proyecto_edit">Tipo de Proyecto *</label>
-                                    @error('id_tipo_proyecto')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Título -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="text" 
-                                        wire:model="titulo" 
-                                        class="form-control @error('titulo') is-invalid @enderror" 
-                                        id="titulo_edit" 
-                                        placeholder="Título del proyecto"
-                                        required
-                                    >
-                                    <label for="titulo_edit">Título del Proyecto *</label>
-                                    @error('titulo')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Nombre Comercial -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="text" 
-                                        wire:model="nombre_comercial" 
-                                        class="form-control" 
-                                        id="nombre_comercial_edit" 
-                                        placeholder="Nombre comercial"
-                                    >
-                                    <label for="nombre_comercial_edit">Nombre Comercial</label>
-                                </div>
-                            </div>
-
-                            <!-- Escuela -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <select 
-                                        wire:model="id_escuela" 
-                                        class="form-select @error('id_escuela') is-invalid @enderror" 
-                                        id="id_escuela_edit"
-                                        required
-                                    >
-                                        <option value="">Seleccionar escuela</option>
-                                        @foreach($escuelasDisponibles as $escuela)
-                                            <option value="{{ $escuela->id_escuela }}">
-                                                {{ $escuela->nombre }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label for="id_escuela_edit">Escuela *</label>
-                                    @error('id_escuela')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Presupuesto -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="number" 
-                                        wire:model="presupuesto" 
-                                        class="form-control" 
-                                        id="presupuesto_edit" 
-                                        placeholder="0.00"
-                                        step="0.01"
-                                        min="0"
-                                    >
-                                    <label for="presupuesto_edit">Presupuesto (S/.)</label>
-                                </div>
-                            </div>
-
-                            <!-- Fecha Inicio -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="date" 
-                                        wire:model="fecha_inicio" 
-                                        class="form-control @error('fecha_inicio') is-invalid @enderror" 
-                                        id="fecha_inicio_edit"
-                                        required
-                                    >
-                                    <label for="fecha_inicio_edit">Fecha de Inicio *</label>
-                                    @error('fecha_inicio')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Fecha Fin -->
-                            <div class="col-md-6 mb-3">
-                                <div class="form-floating">
-                                    <input 
-                                        type="date" 
-                                        wire:model="fecha_fin" 
-                                        class="form-control @error('fecha_fin') is-invalid @enderror" 
-                                        id="fecha_fin_edit"
-                                    >
-                                    <label for="fecha_fin_edit">Fecha de Fin</label>
-                                    @error('fecha_fin')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Descripción -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="descripcion" 
-                                        class="form-control @error('descripcion') is-invalid @enderror" 
-                                        id="descripcion_edit" 
-                                        placeholder="Descripción del proyecto"
-                                        style="height: 120px"
-                                        required
-                                    ></textarea>
-                                    <label for="descripcion_edit">Descripción *</label>
-                                    @error('descripcion')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Resumen Ejecutivo -->
-                            <div class="col-12 mb-3">
-                                <div class="form-floating">
-                                    <textarea 
-                                        wire:model="resumen_ejecutivo" 
-                                        class="form-control" 
-                                        id="resumen_ejecutivo_edit" 
-                                        placeholder="Resumen ejecutivo"
-                                        style="height: 100px"
-                                    ></textarea>
-                                    <label for="resumen_ejecutivo_edit">Resumen Ejecutivo</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalEditar" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cancelar
-                        </button>
-                        <button wire:click="actualizarProyecto" class="btn-save">
-                            <i class="fas fa-save me-2"></i> Actualizar Proyecto
-                        </button>
+                    <div class="modal-body">
+                        {{-- Aquí puedes incluir el formulario de creación igual que innovación --}}
+                        @livewire('wizard-proyecto', ['modo' => 'crear'], 'crear-wizard')
                     </div>
                 </div>
             </div>
         </div>
     @endif
+  {{-- MODAL PARA EDITAR --}}
+    @if($showEditModal && $selectedProyecto)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Proyecto</h5>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        {{-- Aquí puedes incluir el formulario de edición igual que innovación --}}
+                        @livewire('wizard-proyecto', ['modo' => 'editar', 'proyectoId' => $selectedProyecto->id_proyecto], 'editar-wizard-'.$selectedProyecto->id_proyecto)
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
 
     <!-- ===== MODAL VER PROYECTO ===== -->
     @if($showViewModal && $selectedProyecto)

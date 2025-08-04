@@ -287,13 +287,6 @@
                                             >
                                                 <option value="">Seleccionar estado</option>
                                                 <option value="Activo">✅ Activo</option>
-                                                <option value="PENDIENTE">⏳ Pendiente</option>
-                                                <option value="EN_EVALUACION">📋 En Evaluación</option>
-                                                <option value="APROBADA">✅ Aprobada</option>
-                                                <option value="RECHAZADA">❌ Rechazada</option>
-                                                <option value="CANCELADA">⏹️ Cancelada</option>
-                                                <option value="EN_EJECUCION">🚀 En Ejecución</option>
-                                                <option value="FINALIZADA">🏁 Finalizada</option>
                                             </select>
                                             <label for="estado_subvencion">
                                                 <i class="fas fa-flag me-2"></i>Estado de la Subvención
@@ -372,32 +365,35 @@
                                     </div>
 
                                     <!-- Entidad Financiadora -->
-                                    <div class="col-md-6 mb-3">
-                                        <div class="form-floating">
-                                            <input 
-                                                type="text" 
-                                                wire:model="entidad_financiadora" 
-                                                class="form-control @error('entidad_financiadora') is-invalid @enderror" 
-                                                id="entidad_financiadora" 
-                                                placeholder="Nombre de la entidad"
-                                                list="entidades_existentes"
-                                                required
-                                            >
-                                            <label for="entidad_financiadora">
-                                                <i class="fas fa-university me-2"></i>Entidad Financiadora *
-                                            </label>
-                                            <datalist id="entidades_existentes">
-                                                @foreach($entidadesFinanciadoras as $entidad)
-                                                    <option value="{{ $entidad }}">
-                                                @endforeach
-                                            </datalist>
-                                            @error('entidad_financiadora')
-                                                <div class="invalid-feedback">
-                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
-                                                </div>
-                                            @enderror
+                               <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <select 
+                                        wire:model="entidad_financiadora" 
+                                        class="form-control @error('entidad_financiadora') is-invalid @enderror" 
+                                        id="entidad_financiadora" 
+                                        required
+                                        list="entidades_existentes"
+                                    >
+                                        <option value="">Seleccione una opción</option>
+                                        <option value="Ditt">Dirección de Innovación y transferencia tecnologica</option>
+                                        <option value="Otros">Otros</option>
+                                       
+                                    </select>
+                                    <label for="entidad_financiadora">
+                                        <i class="fas fa-university me-2"></i>Entidad Financiadora *
+                                    </label>
+                                    <datalist id="entidades_existentes">
+                                        @foreach($entidadesFinanciadoras as $entidad)
+                                            <option value="{{ $entidad }}">
+                                        @endforeach
+                                    </datalist>
+                                    @error('entidad_financiadora')
+                                        <div class="invalid-feedback">
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
                                         </div>
-                                    </div>
+                                    @enderror
+                                </div>
+                            </div>
 
                                     <!-- Monto de la Subvención -->
                                     <div class="col-md-6 mb-3">
@@ -562,13 +558,7 @@
                                                 id="estado_subvencion_edit"
                                             >
                                                 <option value="Activo">Activo</option>
-                                                <option value="PENDIENTE">Pendiente</option>
-                                                <option value="EN_EVALUACION">En Evaluación</option>
-                                                <option value="APROBADA">Aprobada</option>
-                                                <option value="RECHAZADA">Rechazada</option>
-                                                <option value="CANCELADA">Cancelada</option>
-                                                <option value="EN_EJECUCION">En Ejecución</option>
-                                                <option value="FINALIZADA">Finalizada</option>
+                        
                                             </select>
                                             <label for="estado_subvencion_edit">
                                                 <i class="fas fa-flag me-1"></i>Estado

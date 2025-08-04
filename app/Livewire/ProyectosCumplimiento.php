@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Models\ProyectoCumplimiento;
+use App\Models\Proyecto; // Importar el modelo Proyecto
 use Illuminate\Support\Facades\Log;
 
 class ProyectosCumplimiento extends Component
@@ -22,9 +23,6 @@ class ProyectosCumplimiento extends Component
     // Campos del formulario
     public $id_proyecto_subvencionado, $titulo, $descripcion, $estado, $prioridad, $fecha_inicio, $fecha_vencimiento, $fecha_completado, $porcentaje_avance, $observaciones;
 
-    // Campos adicionales (opcionales, eliminados si no se usan)
-    // Nota: $id_proyecto, $porcentaje_cumplimiento, $fecha_entrega no parecen necesarios y se eliminan por ahora
-
     protected $messages = [
         'id_proyecto_subvencionado.required' => 'Debe ingresar un ID de proyecto.',
         'porcentaje_avance.required' => 'El porcentaje de cumplimiento es obligatorio.',
@@ -42,7 +40,6 @@ class ProyectosCumplimiento extends Component
 
     public function mount()
     {
-        // Inicialización opcional, por ahora vacío
         $this->reset([
             'id_proyecto_subvencionado', 'titulo', 'descripcion', 'estado', 'prioridad', 'fecha_inicio', 'fecha_vencimiento',
             'fecha_completado', 'porcentaje_avance', 'observaciones'
@@ -64,12 +61,15 @@ class ProyectosCumplimiento extends Component
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10);
 
-        // Lista simple de proyectos (sin modelo)
-        $proyectosDisponibles = collect([
-            (object)['id_proyecto' => 1, 'titulo' => 'Proyecto 1'],
-            (object)['id_proyecto' => 2, 'titulo' => 'Proyecto 2'],
-            (object)['id_proyecto' => 42, 'titulo' => 'BOYA INTELIGENTE'],
-        ]);
+        // Filtrar proyectos disponibles con id_fase = 1
+        $proyectosDisponibles = Proyecto::where('id_fase', 1)
+            ->get()
+            ->map(function ($proyecto) {
+                return (object)[
+                    'id_proyecto' => $proyecto->id_proyecto,
+                    'titulo' => $proyecto->titulo ?? 'Sin título',
+                ];
+            });
 
         $estadisticas = [
             'total' => $cumplimientos->total()
@@ -104,9 +104,8 @@ class ProyectosCumplimiento extends Component
 
     public function guardarCumplimiento()
     {
-        // Validación
         $this->validate([
-            'id_proyecto_subvencionado' => 'required|numeric',
+            'id_proyecto_subvencionado' => 'required|numeric|exists:proyecto,id_proyecto', // Cambiar de 'proyectos' a 'proyecto'
             'titulo' => 'nullable|string|max:255',
             'descripcion' => 'nullable|string',
             'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
@@ -130,8 +129,8 @@ class ProyectosCumplimiento extends Component
                 'fecha_completado' => $this->fecha_completado,
                 'porcentaje_avance' => $this->porcentaje_avance,
                 'observaciones' => $this->observaciones,
-                'riesgos_identificados' => null, // Dejado como null
-                'acciones_correctivas' => null, // Dejado como null
+                'riesgos_identificados' => null,
+                'acciones_correctivas' => null,
             ]);
 
             Log::info('Cumplimiento creado:', [
@@ -158,7 +157,6 @@ class ProyectosCumplimiento extends Component
     {
         $this->selectedCumplimiento = ProyectoCumplimiento::findOrFail($id);
 
-        // Asignar campos
         $this->id_proyecto_subvencionado = $this->selectedCumplimiento->id_proyecto_subvencionado;
         $this->titulo = $this->selectedCumplimiento->titulo;
         $this->descripcion = $this->selectedCumplimiento->descripcion;
@@ -177,7 +175,7 @@ class ProyectosCumplimiento extends Component
     public function actualizarCumplimiento()
     {
         $this->validate([
-            'id_proyecto_subvencionado' => 'required|numeric',
+            'id_proyecto_subvencionado' => 'required|numeric|exists:proyecto,id_proyecto', // Cambiar de 'proyectos' a 'proyecto'
             'titulo' => 'nullable|string|max:255',
             'descripcion' => 'nullable|string',
             'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
@@ -201,8 +199,8 @@ class ProyectosCumplimiento extends Component
                 'fecha_completado' => $this->fecha_completado,
                 'porcentaje_avance' => $this->porcentaje_avance,
                 'observaciones' => $this->observaciones,
-                'riesgos_identificados' => null, // Mantenido como null
-                'acciones_correctivas' => null, // Mantenido como null
+                'riesgos_identificados' => null,
+                'acciones_correctivas' => null,
             ]);
 
             Log::info('Cumplimiento actualizado:', [
@@ -262,7 +260,6 @@ class ProyectosCumplimiento extends Component
         $this->reset(['search', 'filtroEstado', 'filtroProyecto']);
     }
 
-    // Métodos para cerrar modales
     public function cerrarModalCrear()
     {
         $this->showCreateModal = false;

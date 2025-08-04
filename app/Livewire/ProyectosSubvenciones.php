@@ -462,16 +462,14 @@ class ProyectosSubvenciones extends Component
     {
         return Subvenciones::obtenerEntidadesFinanciadoras()->toArray();
     }
-
     public function getProyectosDisponiblesProperty()
     {
         try {
-            return Proyecto::orderBy('titulo')->get();
+            return Proyecto::where('id_fase', 1)->orderBy('titulo')->get();
         } catch (\Exception $e) {
             return collect([]);
         }
     }
-
     // ===== RENDER =====
     public function render()
     {
