@@ -83,7 +83,7 @@ use Carbon\Carbon;
                         </th>
                         <th>
                             <a href="#" wire:click.prevent="sortBy('titulo')">
-                                Proyecto
+                                Proyecto y Subvención
                                 @if($sortField === 'titulo')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                 @else
@@ -115,9 +115,16 @@ use Carbon\Carbon;
                             </td>
                             <td>
                                 <div class="fw-bold text-dark">
-                                    {{ Str::limit($cumplimiento->titulo ?? ($cumplimiento->proyecto->titulo ?? 'Sin título'), 40) }}
+                                    {{ Str::limit($cumplimiento->proyecto->titulo ?? 'Sin título', 40) }}
+                                    @if($cumplimiento->proyecto->subvencion->nombre ?? null)
+                                        <small class="text-muted d-block">
+                                            Subvención: {{ Str::limit($cumplimiento->proyecto->subvencion->nombre, 40) }}
+                                        </small>
+                                    @else
+                                        <small class="text-muted d-block">Sin subvención</small>
+                                    @endif
                                 </div>
-                                @if($cumplimiento->descripcion || $cumplimiento->proyecto->descripcion ?? null)
+                                @if($cumplimiento->descripcion || ($cumplimiento->proyecto->descripcion ?? null))
                                     <small class="text-muted">
                                         {{ Str::limit($cumplimiento->descripcion ?? $cumplimiento->proyecto->descripcion, 60) }}
                                     </small>
@@ -230,11 +237,11 @@ use Carbon\Carbon;
                                             <option value="">Seleccionar proyecto</option>
                                             @foreach($proyectosDisponibles as $proyecto)
                                                 <option value="{{ $proyecto->id_proyecto }}">
-                                                    {{ $proyecto->titulo }}
+                                                    {{ $proyecto->titulo }} @if($proyecto->subvencion->nombre ?? null) - {{ $proyecto->subvencion->nombre }} @endif
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <label for="id_proyecto_subvencionado">Proyecto *</label>
+                                        <label for="id_proyecto_subvencionado">Proyecto y Subvención *</label>
                                         @error('id_proyecto_subvencionado')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -449,11 +456,11 @@ use Carbon\Carbon;
                                             <option value="">Seleccionar proyecto</option>
                                             @foreach($proyectosDisponibles as $proyecto)
                                                 <option value="{{ $proyecto->id_proyecto }}">
-                                                    {{ $proyecto->titulo }}
+                                                    {{ $proyecto->titulo }} @if($proyecto->subvencion->nombre ?? null) - {{ $proyecto->subvencion->nombre }} @endif
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <label for="id_proyecto_subvencionado_edit">Proyecto *</label>
+                                        <label for="id_proyecto_subvencionado_edit">Proyecto y Subvención *</label>
                                         @error('id_proyecto_subvencionado')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -666,6 +673,11 @@ use Carbon\Carbon;
                         </div>
                         
                         <div class="mb-4">
+                            <label class="form-label fw-bold">Subvención:</label>
+                            <div><span class="badge bg-info fs-6 px-3 py-2">{{ $selectedCumplimiento->proyecto->subvencion->nombre ?? 'Sin subvención' }}</span></div>
+                        </div>
+                        
+                        <div class="mb-4">
                             <label class="form-label fw-bold">Porcentaje de Cumplimiento:</label>
                             <h5 class="text-dark fw-bold">{{ $selectedCumplimiento->porcentaje_avance ?? 0 }}%</h5>
                         </div>
@@ -745,6 +757,9 @@ use Carbon\Carbon;
                         <p class="text-muted mb-0">
                             Esta acción no se puede deshacer. El registro será eliminado permanentemente.<br>
                             <span class="fw-bold">{{ $selectedCumplimiento->titulo ?? $selectedCumplimiento->proyecto->titulo ?? 'Sin título' }}</span>
+                            @if($selectedCumplimiento->proyecto->subvencion->nombre ?? null)
+                                <br><small class="text-muted">Subvención: {{ $selectedCumplimiento->proyecto->subvencion->nombre }}</small>
+                            @endif
                         </p>
                     </div>
                     <div class="modal-footer">

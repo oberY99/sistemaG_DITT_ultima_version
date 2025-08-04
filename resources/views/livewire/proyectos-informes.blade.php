@@ -22,14 +22,12 @@ use Carbon\Carbon;
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                <!-- Botón Crear -->
                 <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
                     <i class="fas fa-plus"></i>
                     Nuevo Informe
                 </button>
             </div>
             
-            <!-- Buscador -->
             <div class="search-section-solo">
                 <div class="search-container">
                     <div class="search-input-group">
@@ -48,14 +46,12 @@ use Carbon\Carbon;
                 </div>
             </div>
             
-            <!-- Estadísticas -->
             <div class="stats-card">
                 <div class="stats-number">{{ $informes->total() }}</div>
                 <div class="stats-label">Informes de Proyectos</div>
             </div>
         </div>
         
-        <!-- Filtros Activos -->
         @if($filtroEstado)
             <div class="filters-active">
                 <strong>Filtros activos:</strong>
@@ -113,7 +109,7 @@ use Carbon\Carbon;
                                 @endif
                             </a>
                         </th>
-                        <th style="width: 120px;">Acciones</th>
+                        <th style="width: 150px;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -165,6 +161,15 @@ use Carbon\Carbon;
                                         title="Ver Detalles">
                                         <i class="fas fa-eye"></i>
                                     </button>
+                                    @if($informe->enlace_drive_principal)
+                                        <button 
+                                            type="button"
+                                            class="btn btn-outline-info"
+                                            wire:click="verPDF({{ $informe->id }})"
+                                            title="Ver PDF">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </button>
+                                    @endif
                                     <button 
                                         type="button"
                                         class="btn btn-outline-warning"
@@ -187,7 +192,6 @@ use Carbon\Carbon;
             </table>
         </div>
 
-        <!-- Paginación -->
         @if($informes->hasPages())
             <div class="pagination-section">
                 <div class="pagination-info">
@@ -198,7 +202,6 @@ use Carbon\Carbon;
             </div>
         @endif
     @else
-        <!-- Estado vacío -->
         <div class="empty-state">
             <i class="fas fa-lightbulb"></i>
             <h6>No hay registros de informes</h6>
@@ -256,28 +259,8 @@ use Carbon\Carbon;
                                     </div>
                                 </div>
 
-                                <!-- Proyecto (Solo lectura - se llena automáticamente) -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="id_proyecto" 
-                                            class="form-select @error('id_proyecto') is-invalid @enderror" 
-                                            id="id_proyecto"
-                                            disabled
-                                        >
-                                            <option value="">Proyecto se selecciona automáticamente</option>
-                                            @foreach($proyectosDisponibles as $proyecto)
-                                                <option value="{{ $proyecto->id_proyecto }}">
-                                                    {{ $proyecto->titulo }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="id_proyecto">Proyecto (automático)</label>
-                                        @error('id_proyecto')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
+                                <!-- Proyecto (Oculto - se llena automáticamente) -->
+                                <input type="hidden" wire:model="id_proyecto">
 
                                 <!-- Mes -->
                                 <div class="col-md-6 mb-3">
@@ -432,8 +415,6 @@ use Carbon\Carbon;
                                         @enderror
                                         @if($enlace_drive_principal && is_object($enlace_drive_principal))
                                             <small class="text-success">Archivo seleccionado: {{ $enlace_drive_principal->getClientOriginalName() }}</small>
-                                        @elseif($enlace_drive_principal && is_string($enlace_drive_principal))
-                                            <small class="text-info">Archivo actual: {{ basename($enlace_drive_principal) }}</small>
                                         @endif
                                     </div>
                                 </div>
@@ -454,19 +435,11 @@ use Carbon\Carbon;
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                         @if($documentos_anexos && is_array($documentos_anexos) && count($documentos_anexos) > 0)
-                                            @php
-                                                $isFileObjects = is_object($documentos_anexos[0]);
-                                            @endphp
-                                            @if($isFileObjects)
-                                                <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
-                                            @else
-                                                <small class="text-info">Archivos actuales: {{ count(explode(',', $selectedInforme->documentos_anexos ?? '')) }}</small>
-                                            @endif
-                                        @elseif($selectedInforme && $selectedInforme->documentos_anexos)
-                                            <small class="text-info">Archivos actuales: {{ count(explode(',', $selectedInforme->documentos_anexos)) }}</small>
+                                            <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
                                         @endif
                                     </div>
                                 </div>
+
                                 <!-- Comentarios -->
                                 <div class="col-12 mb-3">
                                     <div class="form-floating">
@@ -539,28 +512,8 @@ use Carbon\Carbon;
                                     </div>
                                 </div>
 
-                                <!-- Proyecto (Solo lectura) -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="id_proyecto" 
-                                            class="form-select @error('id_proyecto') is-invalid @enderror" 
-                                            id="id_proyecto_edit"
-                                            disabled
-                                        >
-                                            <option value="">Proyecto se selecciona automáticamente</option>
-                                            @foreach($proyectosDisponibles as $proyecto)
-                                                <option value="{{ $proyecto->id_proyecto }}">
-                                                    {{ $proyecto->titulo }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="id_proyecto_edit">Proyecto (automático)</label>
-                                        @error('id_proyecto')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
+                                <!-- Proyecto (Oculto - se llena automáticamente) -->
+                                <input type="hidden" wire:model="id_proyecto">
 
                                 <!-- Mes -->
                                 <div class="col-md-6 mb-3">
@@ -886,6 +839,39 @@ use Carbon\Carbon;
                         </button>
                         <button wire:click="editarInforme({{ $selectedInforme->id }})" class="btn-save">
                             <i class="fas fa-edit me-2"></i> Editar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- ===== MODAL VER PDF ===== -->
+    @if($showViewModal && $selectedInforme && $selectedInforme->enlace_drive_principal)
+        <div class="livewire-modal-overlay" wire:ignore>
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-file-pdf"></i>
+                            Visualizar Documento Principal
+                        </h5>
+                        <button wire:click="cerrarModalVer" class="btn-close-custom">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe 
+                            src="{{ asset('storage/' . $selectedInforme->enlace_drive_principal) }}" 
+                            width="100%" 
+                            height="600px" 
+                            style="border: none;"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="modal-footer">
+                        <button wire:click="cerrarModalVer" class="btn-cancel">
+                            <i class="fas fa-times me-2"></i> Cerrar
                         </button>
                     </div>
                 </div>
