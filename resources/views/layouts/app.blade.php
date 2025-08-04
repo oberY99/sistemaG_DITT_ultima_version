@@ -267,6 +267,7 @@
 
                 <!-- Gestión Administrativa -->
                 @if (in_array('gestion-administrativa', $allowedSections[$userRole]))
+                <!--
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
                             <div class="nav-link-content">
@@ -289,7 +290,7 @@
                                 Unidades Académicas
                             </a>
                         </div>
-                    </div>
+                    </div>-->
                 @endif
 
                 <!-- Vinculación y Colaboraciones -->
@@ -348,6 +349,7 @@
 
                 <!-- Indicadores y KPIs -->
                 @if (in_array('indicadores', $allowedSections[$userRole]))
+                <!--
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
                             <div class="nav-link-content">
@@ -374,24 +376,24 @@
                                 Cumplimiento de Metas
                             </a>
                         </div>
-                    </div>
+                    </div> -->
                 @endif
 
                 <!-- Reportes y Analytics -->
                 @if (in_array('reportes', $allowedSections[$userRole]))
-                    <div class="nav-item">
+                    <!--<div class="nav-item">
                         <a href="{{ route('reportes.analytics') }}" class="nav-link">
                             <div class="nav-link-content">
                                 <i class="fas fa-chart-area nav-icon"></i>
                                 Reportes y Analytics
                             </div>
                         </a>
-                    </div>
+                    </div>-->
                     <div class="nav-item">
                         <a href="{{ route('reportes.builder') }}" class="nav-link">
                             <div class="nav-link-content">
                                 <i class="fas fa-file-excel nav-icon"></i>
-                                Reportes Personalizados
+                                Reportes y Analytics Personalizados 
                             </div>
                         </a>
                     </div>
