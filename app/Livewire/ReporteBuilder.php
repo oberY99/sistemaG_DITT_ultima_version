@@ -603,23 +603,34 @@ class ReporteBuilder extends Component
     public function prepararDatosExportacion()
     {
         // Filtrar filtros vacíos
-        $filtrosValidos = array_filter($this->filtros, function($filtro) {
+        $filtrosValidos = array_filter($this->filtros, function ($filtro) {
             return !empty($filtro['campo']);
         });
 
-        // Obtener todos los resultados sin paginación
+        // Obtener todos los resultados sin paginación, activando el modo exportación
         $resultado = ReporteTablaMapper::generarConsulta(
             $this->modeloSeleccionado,
             $this->columnasSeleccionadas,
             $filtrosValidos,
             $this->ordenarPor,
             $this->ordenDireccion,
-            1, // Página inicial
-            9999 // Número muy grande para obtener todos
+            1,    // Página inicial
+            -1,   // Sin paginación para obtener todos los registros
+            true  // ¡Activar modo exportación!
         );
 
-        // Preparar encabezados legibles para las columnas
-        $encabezados = ReporteTablaMapper::prepararEncabezados($this->columnasSeleccionadas);
+        // Preparar encabezados legibles para las columnas que realmente existen en los datos exportados
+        $columnasParaExportar = $this->columnasSeleccionadas;
+        if (isset($resultado['resultados']) && $resultado['resultados']->isNotEmpty()) {
+            $primerResultado = $resultado['resultados']->first();
+            // Asegurarnos que el primer resultado sea un array para usar array_key_exists
+            $primerResultadoArray = is_object($primerResultado) ? (array)$primerResultado : $primerResultado;
+
+            $columnasParaExportar = array_filter($this->columnasSeleccionadas, function ($col) use ($primerResultadoArray) {
+                return array_key_exists($col, $primerResultadoArray);
+            });
+        }
+        $encabezados = ReporteTablaMapper::prepararEncabezados($columnasParaExportar);
 
         return [
             'datos' => $resultado['resultados'],
@@ -700,6 +711,8 @@ class ReporteBuilder extends Component
                         $value = json_encode($value);
                     }
                     $sheet->setCellValue($col . $fila, $value);
+                    // Aplicar ajuste de texto para que los saltos de línea (\n) funcionen
+                    $sheet->getStyle($col . $fila)->getAlignment()->setWrapText(true);
                     $col++;
                 }
                 $fila++;

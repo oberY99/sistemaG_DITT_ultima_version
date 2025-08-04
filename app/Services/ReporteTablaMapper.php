@@ -63,7 +63,13 @@ class ReporteTablaMapper
                 'nombre_display' => 'Proyectos',
                 'icono' => 'fa-project-diagram',
                 'color' => 'primary',
-                'descripcion' => 'Proyectos registrados en el sistema'
+                'descripcion' => 'Proyectos registrados en el sistema',
+                'mapeo_relaciones' => [
+                    'id_escuela' => ['relacion' => 'escuela', 'campo' => 'nombre'],
+                    'id_estado_proyecto' => ['relacion' => 'estadoProyecto', 'campo' => 'nombre'],
+                    'id_fase' => ['relacion' => 'fase', 'campo' => 'nombre'],
+                    'id_asesor' => ['relacion' => 'asesor', 'campo' => 'nombres'],
+                ]
             ],
             'Persona' => [
                 'modelo' => \App\Models\Persona::class,
@@ -72,16 +78,23 @@ class ReporteTablaMapper
                 'nombre_display' => 'Personas',
                 'icono' => 'fa-users',
                 'color' => 'success',
-                'descripcion' => 'Catálogo de personas (estudiantes, docentes, externos)'
+                'descripcion' => 'Catálogo de personas (estudiantes, docentes, externos)',
+                'mapeo_relaciones' => [
+                    'id_escuela' => ['relacion' => 'docenteEscuela', 'campo' => 'nombre'],
+                ]
             ],
             'Integrante' => [
                 'modelo' => \App\Models\Integrante::class,
                 'tabla' => 'integrantes',
-                'llave_primaria' => 'id',
+                'llave_primaria' => 'id_integrante',
                 'nombre_display' => 'Integrantes',
                 'icono' => 'fa-user-friends',
                 'color' => 'info',
-                'descripcion' => 'Integrantes asignados a proyectos'
+                'descripcion' => 'Integrantes asignados a proyectos',
+                'mapeo_relaciones' => [
+                    'id_proyecto' => ['relacion' => 'proyecto', 'campo' => 'titulo'],
+                    'id_persona' => ['relacion' => 'persona', 'campo' => 'nombres'],
+                ]
             ],
             'Presupuesto' => [
                 'modelo' => \App\Models\Presupuesto::class,
@@ -90,7 +103,10 @@ class ReporteTablaMapper
                 'nombre_display' => 'Presupuestos',
                 'icono' => 'fa-money-bill-wave',
                 'color' => 'warning',
-                'descripcion' => 'Presupuestos asignados a proyectos'
+                'descripcion' => 'Presupuestos asignados a proyectos',
+                'mapeo_relaciones' => [
+                    'id_proyecto' => ['relacion' => 'proyecto', 'campo' => 'titulo'],
+                ]
             ],
             'Vinculacion' => [
                 'modelo' => \App\Models\Vinculacion::class,
@@ -99,7 +115,31 @@ class ReporteTablaMapper
                 'nombre_display' => 'Vinculaciones',
                 'icono' => 'fa-handshake',
                 'color' => 'danger',
-                'descripcion' => 'Vinculaciones de proyectos con organizaciones'
+                'descripcion' => 'Vinculaciones de proyectos con ODS, OER, etc.',
+                'mapeo_relaciones' => [
+                    'id_proyecto' => ['relacion' => 'proyecto', 'campo' => 'titulo'],
+                    'ods' => [
+                        'relacion' => 'ods',
+                        'campo' => 'nombre',
+                        'tipo' => 'belongsToMany',
+                        'agregado' => 'implode',
+                        'nombre_display' => 'ODS Vinculados'
+                    ],
+                    'oer' => [
+                        'relacion' => 'oer',
+                        'campo' => 'nombre',
+                        'tipo' => 'belongsToMany',
+                        'agregado' => 'implode',
+                        'nombre_display' => 'OER Vinculados'
+                    ],
+                    'aer' => [
+                        'relacion' => 'aer',
+                        'campo' => 'nombre',
+                        'tipo' => 'belongsToMany',
+                        'agregado' => 'implode',
+                        'nombre_display' => 'AER Vinculados'
+                    ],
+                ]
             ],
             'Escuela' => [
                 'modelo' => \App\Models\Escuela::class,
@@ -484,195 +524,208 @@ class ReporteTablaMapper
         $ordenarPor = null,
         $ordenDireccion = 'asc',
         $pagina = 1,
-        $porPagina = 25
-    ) {
-        \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] generarConsulta - Inicio', [
-            'modelo_clave' => $modeloClave,
-            'columnas' => $columnas,
-            'filtros' => $filtros,
-            'ordenar_por' => $ordenarPor,
-            'orden_direccion' => $ordenDireccion,
-            'pagina' => $pagina,
-            'por_pagina' => $porPagina
-        ]);
-        $modeloInfo = self::obtenerModelo($modeloClave);
-        if (!$modeloInfo) {
-            return ['resultados' => collect([]), 'total' => 0];
-        }
-
-        $modeloClass = $modeloInfo['modelo'];
-        $modeloInstancia = new $modeloClass();
-        $query = $modeloInstancia->newQuery();
-
-        $columnasDirectas = [];
-        $relacionesACargar = [];
-
-        // 1. Separar columnas directas y de relaciones
-        foreach ($columnas as $columna) {
-            if (strpos($columna, '.') !== false) {
-                [$relacion, $campo] = explode('.', $columna, 2);
-                if (!isset($relacionesACargar[$relacion])) {
-                    $relacionesACargar[$relacion] = ['campos' => []];
-                }
-                $relacionesACargar[$relacion]['campos'][] = $campo;
-            } else {
-                $columnasDirectas[] = $columna;
-            }
-        }
-
-        // 2. Asegurar que las claves foráneas de las relaciones BelongsTo se seleccionen
-        // Esto es CRÍTICO para que el Eager Loading funcione.
-        foreach (array_keys($relacionesACargar) as $nombreRelacion) {
-            if (method_exists($modeloInstancia, $nombreRelacion)) {
-                $relacionObj = $modeloInstancia->$nombreRelacion();
-                if ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
-                    $columnasDirectas[] = $relacionObj->getForeignKeyName();
-                }
-            }
-        }
-
-        // 3. Añadir siempre la clave primaria del modelo principal y seleccionar columnas únicas
-        $columnasDirectas[] = $modeloInfo['llave_primaria'];
-        $query->select(array_unique($columnasDirectas));
-
-        // 4. Construir el with para Eager Loading con selección de campos optimizada
-        $withCargar = [];
-        foreach ($relacionesACargar as $nombreRelacion => $info) {
-            if (!method_exists($modeloInstancia, $nombreRelacion)) continue;
-
-            $camposRelacion = $info['campos'];
-            $relacionObj = $modeloInstancia->$nombreRelacion();
-
-            $withCargar[$nombreRelacion] = function ($queryRelacion) use ($camposRelacion, $relacionObj) {
-                $clavesRelacion = [];
-                if ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
-                    $clavesRelacion[] = $relacionObj->getOwnerKeyName(); // ej: 'id' en la tabla fases
-                } elseif ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\HasMany) {
-                    $clavesRelacion[] = $relacionObj->getForeignKeyName(); // ej: 'id_proyecto' en la tabla integrantes
-                }
-                $selectFinal = array_unique(array_merge($clavesRelacion, $camposRelacion));
-                $queryRelacion->select($selectFinal);
-            };
-        }
-
-        if (!empty($withCargar)) {
-            Log::info('[REPORTE_DEBUG] generarConsulta - Relaciones para Eager Loading', ['withCargar' => array_keys($withCargar)]);
-            $query->with($withCargar);
-        }
-
-        // Aplicar filtros
-        $query = self::aplicarFiltros($query, $filtros);
-
-        // Aplicar seguridad por rol
-        $user = Auth::user();
-        $query = self::aplicarSeguridadPorRol($query, $modeloClave, $user->id, $user->rol);
-
-        // Obtener total antes de paginar
-        $total = $query->count();
-
-        // Ordenar resultados
-        if ($ordenarPor) {
-            // Si el orden es por un campo de relación, necesitamos una estrategia diferente
-            if (strpos($ordenarPor, '.') !== false) {
-                [$relacion, $campoRelacion] = explode('.', $ordenarPor, 2);
-                $query->join(
-                    $relacion,
-                    $modeloInfo['tabla'].'.'.$modeloInfo['llave_primaria'],
-                    '=',
-                    $relacion.'.'.$modeloInfo['tabla'].'_id'
-                )
-                ->orderBy($relacion.'.'.$campoRelacion, $ordenDireccion);
-            } else {
-                $query->orderBy($ordenarPor, $ordenDireccion);
-            }
-        }
-
-        // Aplicar paginación y obtener resultados
-        $registros = $query->skip(($pagina - 1) * $porPagina)
-                          ->take($porPagina)
-                          ->get();
-
-        // Transformar los resultados para el formato esperado
-        $resultados = $registros->map(function($registro) use ($columnas) {
-            Log::info('[REPORTE_DEBUG] formatearResultados - Procesando registro', ['id' => $registro->id, 'relations_loaded' => array_keys($registro->getRelations())]);
-
-            // Verificamos si la relación resumen está cargada y si tiene datos
-            if ($registro->relationLoaded('resumenProyecto')) {
-                $resumenData = $registro->getRelationValue('resumenProyecto');
-                Log::info('[REPORTE_DEBUG] formatearResultados - Relación `resumenProyecto` está cargada.', ['resumen_data' => $resumenData ? $resumenData->toArray() : null]);
-            } else {
-                Log::info('[REPORTE_DEBUG] formatearResultados - Relación `resumenProyecto` NO está cargada.');
+        $porPagina = 25,
+        $paraExportar = false
+    )
+    {
+        try {
+            $modeloInfo = self::obtenerModelo($modeloClave);
+            if (!$modeloInfo) {
+                Log::error('[REPORTE_ERROR] Modelo no encontrado', ['modelo_clave' => $modeloClave]);
+                return ['resultados' => collect([]), 'total' => 0, 'error' => 'Modelo no configurado.'];
             }
 
-            $resultado = [];
+            $modeloClass = $modeloInfo['modelo'];
+            $modeloInstancia = new $modeloClass();
+            $query = $modeloInstancia->newQuery();
+
+            // Asegurar que las columnas de la tabla principal siempre se seleccionen
+            $query->select($modeloInfo['tabla'] . '.*');
+
+            $columnasDirectas = [];
+            $relacionesACargar = [];
 
             foreach ($columnas as $columna) {
-                if (strpos($columna, '.') !== false) {
-                    // Campo de una relación
-                    list($relacion, $campo) = explode('.', $columna, 2);
-
-                    // Si la relación está cargada
-                    if ($registro->relationLoaded($relacion)) {
-                        // Usamos getRelationValue para obtener la relación ya cargada de forma segura
-                        $relacionObj = $registro->getRelationValue($relacion);
-
-                        // Si es una colección (HasMany o BelongsToMany), tomamos el primer elemento
-                        if ($relacionObj instanceof \Illuminate\Database\Eloquent\Collection) {
-                            $valor = $relacionObj->first() ? $relacionObj->first()->$campo : null;
-                        } else {
-                            // Si es un modelo único (HasOne o BelongsTo)
-                            $valor = $relacionObj ? $relacionObj->$campo : null;
-                        }
-                    } else {
-                        // Si la relación no está cargada, evitamos el acceso para prevenir errores
-                        $valor = null;
+                if (str_contains($columna, '.')) {
+                    [$relacion, $campo] = explode('.', $columna, 2);
+                    if (!isset($relacionesACargar[$relacion])) {
+                        $relacionesACargar[$relacion] = ['campos' => []];
                     }
-
-                    // LOG: Buscando columnas para relación específica
-                    \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Buscando columnas para relación ' . $relacion, [
-                        'total_columnas' => count($columnas),
-                        'columnas' => $columnas
-                    ]);
-
-                    // LOG: Encontrada columna para esta relación
-                    \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Columna encontrada para relación ' . $relacion, [
-                        'columna' => $columna
-                    ]);
+                    $relacionesACargar[$relacion]['campos'][] = $campo;
                 } else {
-                    // Campo directo del modelo principal
-                    $valor = $registro->$columna;
+                    $columnasDirectas[] = $columna;
                 }
-
-                // Formatear valor si es necesario, PERO mantener las colecciones como arrays
-                if (is_object($valor)) {
-                    if (method_exists($valor, '__toString')) {
-                        $valor = (string) $valor;
-                    } else {
-                        // No convertir colecciones a JSON, se manejarán en la vista
-                        if (!($valor instanceof \Illuminate\Support\Collection)) {
-                            $valor = json_encode($valor);
-                        }
-                    }
-                } elseif (is_array($valor)) {
-                    // No convertir a JSON para que la vista pueda iterar
-                }
-
-                $resultado[$columna] = $valor;
-
-                // LOG: Valor asignado a columna de relación
-                \Illuminate\Support\Facades\Log::info('[REPORTE_DEBUG] formatearResultados - Valor asignado para columna ' . $columna, [
-                    'valor' => $valor,
-                    'tipo' => gettype($valor)
-                ]);
             }
 
-            return $resultado;
-        });
+            // Usar el mapeo para cargar relaciones automáticamente
+            $mapeoRelaciones = $modeloInfo['mapeo_relaciones'] ?? [];
+            foreach ($columnasDirectas as $columna) {
+                if (isset($mapeoRelaciones[$columna])) {
+                    $relacionNombre = $mapeoRelaciones[$columna]['relacion'];
+                    if (!isset($relacionesACargar[$relacionNombre])) {
+                        // Añadir la relación para que se cargue
+                        $relacionesACargar[$relacionNombre] = ['campos' => []];
+                    }
+                }
+            }
 
-        return [
-            'resultados' => $resultados,
-            'total' => $total
-        ];
+            foreach (array_keys($relacionesACargar) as $nombreRelacion) {
+                if (method_exists($modeloInstancia, $nombreRelacion)) {
+                    $relacionObj = $modeloInstancia->$nombreRelacion();
+                    if ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
+                        $columnasDirectas[] = $relacionObj->getForeignKeyName();
+                    }
+                }
+            }
+
+            $columnasDirectas[] = $modeloInfo['llave_primaria'];
+            $query->select(array_unique($columnasDirectas));
+
+            $withCargar = [];
+            foreach ($relacionesACargar as $nombreRelacion => $info) {
+                if (!method_exists($modeloInstancia, $nombreRelacion)) continue;
+
+                $camposRelacion = $info['campos'];
+                $relacionObj = $modeloInstancia->$nombreRelacion();
+
+                $withCargar[$nombreRelacion] = function ($queryRelacion) use ($camposRelacion, $relacionObj) {
+                    $clavesRelacion = [];
+                    if ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
+                        $clavesRelacion[] = $relacionObj->getOwnerKeyName(); // ej: 'id' en tabla remota
+                    } elseif ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\HasOne) {
+                        $clavesRelacion[] = $relacionObj->getForeignKeyName(); // ej: 'id_proyecto' en tabla remota
+                    } elseif ($relacionObj instanceof \Illuminate\Database\Eloquent\Relations\HasMany) {
+                        $clavesRelacion[] = $relacionObj->getForeignKeyName(); // ej: 'id_proyecto' en tabla remota
+                    }
+                    $selectFinal = array_unique(array_merge($clavesRelacion, $camposRelacion));
+                    $queryRelacion->select($selectFinal);
+                };
+            }
+
+            if (!empty($withCargar)) {
+                $query->with($withCargar);
+            }
+
+            self::aplicarFiltros($query, $filtros);
+
+            $user = Auth::user();
+            if ($user) {
+                self::aplicarSeguridadPorRol($query, $modeloClave, $user->id, $user->rol);
+            }
+
+            $total = $query->count();
+
+            if ($ordenarPor) {
+                if (str_contains($ordenarPor, '.')) {
+                    // Implementación de ordenamiento por relación
+                    try {
+                        [$nombreRelacion, $campoRelacion] = explode('.', $ordenarPor, 2);
+                        $relacionObj = $modeloInstancia->$nombreRelacion();
+                        $tablaRelacion = $relacionObj->getRelated()->getTable();
+                        $llaveForanea = $relacionObj->getForeignKeyName(); // Ej: 'id_usuario' en la tabla 'personas'
+                        $llavePropietaria = $relacionObj->getOwnerKeyName(); // Ej: 'id' en la tabla 'usuarios'
+
+                        $aliasTablaRelacion = 'orden_' . $nombreRelacion;
+
+                        $query->join("$tablaRelacion as $aliasTablaRelacion", "{$modeloInfo['tabla']}.$llaveForanea", '=', "$aliasTablaRelacion.$llavePropietaria")
+                              ->orderBy("$aliasTablaRelacion.$campoRelacion", $ordenDireccion);
+
+                    } catch (\Throwable $e) {
+                        Log::warning('[REPORTE_WARNING] Fallo al intentar ordenar por relación', [
+                            'ordenarPor' => $ordenarPor,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
+                } else {
+                    $query->orderBy($modeloInfo['tabla'].'.'.$ordenarPor, $ordenDireccion);
+                }
+            }
+
+            if ($porPagina > 0) {
+                $query->skip(($pagina - 1) * $porPagina)->take($porPagina);
+            }
+
+            $registros = $query->get();
+
+            $resultados = $registros->map(function ($registro) use ($columnas, $paraExportar, $mapeoRelaciones) {
+                $resultado = [];
+                $columnasPorRelacion = [];
+
+                // 1. Agrupar columnas por relación para un procesamiento eficiente
+                foreach ($columnas as $columna) {
+                    if (str_contains($columna, '.')) {
+                        [$relacion, $campo] = explode('.', $columna, 2);
+                        $columnasPorRelacion[$relacion][] = $campo;
+                    } else {
+                        // Columnas directas se procesan de inmediato
+                        if (isset($mapeoRelaciones[$columna]) && $registro->relationLoaded($mapeoRelaciones[$columna]['relacion'])) {
+                            $infoMapeo = $mapeoRelaciones[$columna];
+                            $relacion = $registro->{$infoMapeo['relacion']};
+                            $resultado[$columna] = $relacion ? $relacion->{$infoMapeo['campo']} : null;
+                        } else {
+                            $resultado[$columna] = $registro->{$columna};
+                        }
+                    }
+                }
+
+                // 2. Procesar cada relación agrupada
+                foreach ($columnasPorRelacion as $relacionNombre => $campos) {
+                    if ($registro->relationLoaded($relacionNombre) && $relacionValor = $registro->getRelationValue($relacionNombre)) {
+                        
+                        // Caso A: La relación es una COLECCIÓN (HasMany, etc.)
+                        if ($relacionValor instanceof \Illuminate\Support\Collection) {
+                            if ($relacionValor->isNotEmpty()) {
+                                $infoIntegrantes = $relacionValor->map(function ($item) use ($campos) {
+                                    $partes = [];
+                                    foreach ($campos as $campo) {
+                                        $partes[] = ucfirst($campo) . ': ' . ($item->{$campo} ?? 'N/A');
+                                    }
+                                    return implode(' - ', $partes);
+                                });
+
+                                $separador = $paraExportar ? "\n" : '<br>';
+                                $valorFinal = $infoIntegrantes->implode($separador);
+
+                                // Consolidar toda la info en la primera columna de la relación
+                                $resultado[$relacionNombre . '.' . $campos[0]] = $valorFinal;
+                                
+                                // Si no es para exportar, se mantienen las columnas de relleno.
+                                // Si es para exportar, estas columnas no se crearán, resultando en un excel más limpio.
+                                if (!$paraExportar) {
+                                    for ($i = 1; $i < count($campos); $i++) {
+                                        $resultado[$relacionNombre . '.' . $campos[$i]] = '...';
+                                    }
+                                }
+                            } else {
+                                $resultado[$relacionNombre . '.' . $campos[0]] = null;
+                            }
+
+                        // Caso B: La relación es un OBJETO ÚNICO (BelongsTo, HasOne)
+                        } else {
+                            foreach ($campos as $campo) {
+                                $resultado[$relacionNombre . '.' . $campo] = $relacionValor->{$campo};
+                            }
+                        }
+                    } else {
+                        // Si la relación no existe o está vacía, llenar todos sus campos con null
+                        foreach ($campos as $campo) {
+                            $resultado[$relacionNombre . '.' . $campo] = null;
+                        }
+                    }
+                }
+                return $resultado;
+            });
+
+            return ['resultados' => $resultados, 'total' => $total];
+
+        } catch (\Throwable $e) {
+            Log::error('[REPORTE_ERROR] Falla crítica en generarConsulta', [
+                'modelo_clave' => $modeloClave,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return ['resultados' => collect([]), 'total' => 0, 'error' => 'Ocurrió un error inesperado al generar el reporte.'];
+        }
     }
 
     /**
@@ -695,14 +748,14 @@ class ReporteTablaMapper
             case 'Proyecto':
                 // Si es de una escuela, mostrar solo proyectos de su escuela
                 if (in_array($userRole, ['director_escuela', 'coordinador'])) {
-                    $escuelaId = \App\Models\User::find($userId)->escuela_id ?? null;
+                    $escuelaId = \App\Models\Usuario::find($userId)->escuela_id ?? null;
                     if ($escuelaId) {
                         $query->where('id_escuela', $escuelaId);
                     }
                 }
                 // Si es docente o estudiante, mostrar solo proyectos donde participa
                 elseif (in_array($userRole, ['docente', 'estudiante'])) {
-                    $personaId = \App\Models\User::find($userId)->persona_id ?? null;
+                    $personaId = \App\Models\Usuario::find($userId)->persona_id ?? null;
                     if ($personaId) {
                         $query->whereHas('integrantes', function($q) use ($personaId) {
                             $q->where('persona_id', $personaId);
@@ -714,36 +767,21 @@ class ReporteTablaMapper
             case 'Persona':
                 // Si es de una escuela, mostrar solo personas de su escuela
                 if (in_array($userRole, ['director_escuela', 'coordinador'])) {
-                    $escuelaId = \App\Models\User::find($userId)->escuela_id ?? null;
+                    $escuelaId = \App\Models\Usuario::find($userId)->escuela_id ?? null;
                     if ($escuelaId) {
                         // Usa la relación para filtrar personas que pertenecen a una escuela específica
                         $query->whereHas('docenteEscuela', function($q) use ($escuelaId) {
                             $q->where('id_escuela', $escuelaId);
                         });
                     }
-                } elseif (!in_array($userRole, ['admin', 'super_admin'])) {
-                    // Para otros roles no-admin, limitar a ver solo su propio perfil por defecto
-                    $personaId = \App\Models\User::find($userId)->persona_id ?? null;
-                    $query->where('id_persona', $personaId ?? 0);
+                } else {
+                    // Para otros roles, no se aplica un filtro a nivel de persona, permitiendo ver todos los registros.
+                    // La seguridad se manejará en las relaciones si es necesario.
                 }
                 break;
 
             case 'Integrante':
-                // Mostrar solo integrantes de proyectos a los que el usuario tiene acceso
-                if (!in_array($userRole, ['admin', 'super_admin'])) {
-                    $escuelaId = \App\Models\User::find($userId)->escuela_id ?? null;
-                    $personaId = \App\Models\User::find($userId)->persona_id ?? null;
-
-                    $query->whereHas('proyecto', function ($q) use ($userRole, $escuelaId, $personaId) {
-                        if (in_array($userRole, ['director_escuela', 'coordinador']) && $escuelaId) {
-                            $q->where('id_escuela', $escuelaId);
-                        } elseif (in_array($userRole, ['docente', 'estudiante']) && $personaId) {
-                            $q->whereHas('integrantes', function ($q2) use ($personaId) {
-                                $q2->where('persona_id', $personaId);
-                            })->orWhere('id_asesor', $personaId);
-                        }
-                    });
-                }
+                // No se aplican filtros restrictivos para el rol de Integrante, se permite ver todo.
                 break;
 
             // Añadir más modelos según necesidad

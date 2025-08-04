@@ -8,52 +8,39 @@ use Illuminate\Database\Eloquent\Model;
 class Vinculacion extends Model
 {
     use HasFactory;
+
     protected $table = 'vinculacion';
     protected $primaryKey = 'id_vinculacion';
-    public $timestamps = true;
-    protected $guarded = [];
+    public $timestamps = true; // Asumiendo que usas timestamps
 
-    const CREATED_AT = 'created_at';
-    const UPDATED_AT = 'updated_at';
-
-    protected $fillable = [
-        'id_proyecto'
-    ];
-
-    protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
-    ];
-
-
+    protected $guarded = []; // O usa $fillable según prefieras
 
     // Relación con el proyecto
     public function proyecto()
     {
-        return $this->belongsTo(Proyecto::class, 'proyecto_id', 'id_proyecto');
+        return $this->belongsTo(Proyecto::class, 'id_proyecto');
     }
 
+    // --- RELACIONES BELONGS TO MANY PARA REPORTES ---
 
-
-    // --- NUEVAS RELACIONES ---
-
-    public function vinculacionOer()
+    public function ods()
     {
-        return $this->hasMany(VinculacionOer::class, 'id_vinculacion');
+        return $this->belongsToMany(Ods::class, 'vinculacion_ods', 'id_vinculacion', 'id_ods');
     }
 
-    public function vinculacionOds()
+    public function oer()
     {
-        return $this->hasMany(VinculacionOds::class, 'id_vinculacion');
+        return $this->belongsToMany(Oer::class, 'vinculacion_oer', 'id_vinculacion', 'id_oer');
     }
 
-    public function instituciones()
+    public function aer()
     {
-        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion');
+        // Corregido para usar la tabla pivote correcta según el archivo de migración.
+        return $this->belongsToMany(Aer::class, 'vinculacion_oer_aer', 'id_vinculacion', 'id_aer');
     }
+
     public function institucionesColaboradoras()
     {
-        // Una vinculación tiene MUCHAS instituciones. La relación correcta es hasMany.
-        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion', 'id_vinculacion');
+        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion');
     }
 }
