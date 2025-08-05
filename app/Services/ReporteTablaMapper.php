@@ -123,6 +123,7 @@ class ReporteTablaMapper
                         'campo' => 'nombre',
                         'tipo' => 'belongsToMany',
                         'agregado' => 'implode',
+                        'modelo' => 'App\Models\Ods',
                         'nombre_display' => 'ODS Vinculados'
                     ],
                     'oer' => [
@@ -130,6 +131,7 @@ class ReporteTablaMapper
                         'campo' => 'nombre',
                         'tipo' => 'belongsToMany',
                         'agregado' => 'implode',
+                        'modelo' => 'App\Models\Oer',
                         'nombre_display' => 'OER Vinculados'
                     ],
                     'aer' => [
@@ -137,6 +139,7 @@ class ReporteTablaMapper
                         'campo' => 'nombre',
                         'tipo' => 'belongsToMany',
                         'agregado' => 'implode',
+                        'modelo' => 'App\Models\Aer',
                         'nombre_display' => 'AER Vinculados'
                     ],
                 ]

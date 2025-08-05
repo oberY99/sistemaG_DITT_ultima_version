@@ -22,7 +22,6 @@ class UsuariosListado extends Component
     public $filtroRol = '';
     public $filtroEstado = '';
 
-
     // Propiedades para modales
     public $showCreateModal = false;
     public $showEditModal = false;
@@ -30,10 +29,8 @@ class UsuariosListado extends Component
     public $showDeleteModal = false;
     public $showChangePasswordModal = false;
 
-
     // Propiedad para el usuario seleccionado
     public $selectedUsuario = null;
-
 
     // Propiedades para el formulario
     public $usuario = [
@@ -89,6 +86,13 @@ class UsuariosListado extends Component
         }
     }
 
+    public function limpiarBusqueda()
+    {
+        $this->search = '';
+        $this->resetPage();
+        $this->dispatch('search-cleared');
+    }
+
     public function verUsuario($usuarioId)
     {
         try {
@@ -124,6 +128,7 @@ class UsuariosListado extends Component
     {
         $this->showCreateModal = false;
         $this->resetFormulario();
+        $this->dispatch('modal-closed');
     }
 
     public function abrirModalEditar($id)
@@ -144,6 +149,8 @@ class UsuariosListado extends Component
             'username' => $usuario->username,
             'id_rol_usuario' => $usuario->id_rol_usuario,
             'estado' => $usuario->estado ? 'Activo' : 'Pendiente',
+            'password' => '',
+            'password_confirmation' => '',
         ];
         
         // Si hay una persona asociada, cargarla
@@ -151,10 +158,12 @@ class UsuariosListado extends Component
             $persona = Persona::find($usuario->id_persona);
             if ($persona) {
                 $this->usuario['persona_nombre'] = $persona->nombres;
+                $this->personaSearch = $persona->nombres;
             }
         }
         
         $this->showEditModal = true;
+        $this->dispatch('modal-opened');
         
         Log::info('Editando usuario', [
             'id' => $id, 
@@ -166,12 +175,14 @@ class UsuariosListado extends Component
     {
         $this->showEditModal = false;
         $this->resetFormulario();
+        $this->dispatch('modal-closed');
     }
 
     public function cerrarModalVer()
     {
         $this->showViewModal = false;
         $this->selectedUsuario = null;
+        $this->dispatch('modal-closed');
     }
 
     public function abrirModalCambiarPassword($id)
@@ -192,12 +203,14 @@ class UsuariosListado extends Component
         $this->usuario['password_confirmation'] = '';
         
         $this->showChangePasswordModal = true;
+        $this->dispatch('modal-opened');
     }
 
     public function cerrarModalCambiarPassword()
     {
         $this->showChangePasswordModal = false;
         $this->resetPasswordFields();
+        $this->dispatch('modal-closed');
     }
 
     public function cambiarPassword()
@@ -239,6 +252,7 @@ class UsuariosListado extends Component
     {
         $this->selectedUsuario = Usuario::find($id);
         $this->showDeleteModal = true;
+        $this->dispatch('modal-opened');
     }
 
     public function eliminarUsuario()
@@ -261,6 +275,7 @@ class UsuariosListado extends Component
 
             $this->showDeleteModal = false;
             $this->selectedUsuario = null;
+            $this->dispatch('modal-closed');
         } catch (\Exception $e) {
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
@@ -269,31 +284,96 @@ class UsuariosListado extends Component
         }
     }
 
+    public function activarUsuario($id)
+    {
+        try {
+            $usuario = Usuario::find($id);
+            if (!$usuario) {
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Usuario no encontrado'
+                ]);
+                return;
+            }
+
+            $usuario->estado = true;
+            $usuario->updated_at = now();
+            $usuario->save();
+
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Usuario activado correctamente'
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Error al activar el usuario: ' . $e->getMessage()
+            ]);
+        }
+    }
+
     public function cancelarEliminar()
     {
         $this->showDeleteModal = false;
         $this->selectedUsuario = null;
+        $this->dispatch('modal-closed');
     }
 
     public function guardarUsuario()
     {
+        // Validaciones básicas
         $this->validate([
             'usuario.username' => 'required|string|max:30|unique:usuario,username,' . ($this->usuario['id_usuario'] ?? 'null') . ',id_usuario',
             'usuario.id_persona' => 'required|exists:persona,id_persona',
-            'usuario.id_rol_usuario' => 'required|exists:rol_usuario,id_rol_usuario',
+            'usuario.id_rol_usuario' => 'required',
         ]);
 
         try {
             $isNew = !$this->usuario['id_usuario'];
-            $passwordRules = $isNew ? ['required', 'min:8', 'confirmed'] : ['nullable', 'min:8', 'confirmed'];
             
+            // Validar contraseña solo si es necesario
             if ($isNew || !empty($this->usuario['password'])) {
+                $passwordRules = $isNew ? ['required', 'min:8', 'confirmed'] : ['nullable', 'min:8', 'confirmed'];
                 $this->validate([
                     'usuario.password' => $passwordRules,
                     'usuario.password_confirmation' => $isNew ? 'required' : 'nullable',
                 ]);
             }
 
+            // Verificar que la persona no tenga ya un usuario asignado
+            $usuarioExistente = Usuario::where('id_persona', $this->usuario['id_persona'])
+                ->when(!$isNew, function($query) {
+                    // Excluir el usuario actual si es edición
+                    $query->where('id_usuario', '!=', $this->usuario['id_usuario']);
+                })
+                ->first();
+
+            if ($usuarioExistente) {
+                $this->addError('usuario.id_persona', 'Esta persona ya tiene un usuario asignado.');
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Esta persona ya tiene un usuario asignado.'
+                ]);
+                return;
+            }
+
+            // Verificar que el username no exista (adicional a la validación de Laravel)
+            $usernameExistente = Usuario::where('username', $this->usuario['username'])
+                ->when(!$isNew, function($query) {
+                    $query->where('id_usuario', '!=', $this->usuario['id_usuario']);
+                })
+                ->first();
+
+            if ($usernameExistente) {
+                $this->addError('usuario.username', 'Este nombre de usuario ya está en uso.');
+                $this->dispatch('mostrar-alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Este nombre de usuario ya está en uso.'
+                ]);
+                return;
+            }
+
+            // Preparar datos para guardar
             $data = [
                 'id_persona' => $this->usuario['id_persona'],
                 'username' => $this->usuario['username'],
@@ -310,6 +390,7 @@ class UsuariosListado extends Component
                 $data['password_hash'] = Hash::make($this->usuario['password']);
             }
 
+            // Crear o actualizar usuario
             Usuario::updateOrCreate(
                 ['id_usuario' => $this->usuario['id_usuario']],
                 $data
@@ -323,12 +404,14 @@ class UsuariosListado extends Component
             $this->showCreateModal = false;
             $this->showEditModal = false;
             $this->resetFormulario();
+            $this->dispatch('modal-closed');
             $this->dispatch('usuarioGuardado');
 
         } catch (\Exception $e) {
             Log::error('Error al guardar usuario', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
+                'usuario_data' => $this->usuario
             ]);
             
             $this->dispatch('mostrar-alerta', [
@@ -340,16 +423,25 @@ class UsuariosListado extends Component
 
     public function buscarPersonas()
     {
-        if (strlen($this->personaSearch) < 3) {
+        if (strlen($this->personaSearch) < 2) {
             $this->personas = [];
             $this->showPersonaResults = false;
             return;
         }
 
-        $this->personas = Persona::where('nombres', 'like', '%' . $this->personaSearch . '%')
-            ->orWhere('nro_doc', 'like', '%' . $this->personaSearch . '%')
-            ->limit(5)
-            ->get();
+        // Buscar personas que NO tengan usuario asignado (excepto si estamos editando)
+        $this->personas = Persona::where(function($query) {
+            $query->where('nombres', 'like', '%' . $this->personaSearch . '%')
+                  ->orWhere('nro_doc', 'like', '%' . $this->personaSearch . '%');
+        })
+        ->whereDoesntHave('usuario', function($query) {
+            // Si estamos editando, excluir el usuario actual
+            if (!empty($this->usuario['id_usuario'])) {
+                $query->where('id_usuario', '!=', $this->usuario['id_usuario']);
+            }
+        })
+        ->limit(10)
+        ->get();
         
         $this->showPersonaResults = true;
     }
@@ -358,8 +450,41 @@ class UsuariosListado extends Component
     {
         $this->usuario['id_persona'] = $personaId;
         $this->usuario['persona_nombre'] = $personaNombre;
-        $this->showPersonaResults = false;
         $this->personaSearch = $personaNombre;
+        $this->showPersonaResults = false;
+        
+        // Limpiar errores previos relacionados con la persona
+        $this->resetErrorBag(['usuario.id_persona']);
+    }
+
+    public function limpiarPersona()
+    {
+        $this->usuario['id_persona'] = null;
+        $this->usuario['persona_nombre'] = '';
+        $this->personaSearch = '';
+        $this->personas = [];
+        $this->showPersonaResults = false;
+    }
+
+    public function updatedPersonaSearch()
+    {
+        // Si el usuario borra el campo, limpiar la selección
+        if (empty($this->personaSearch)) {
+            $this->limpiarPersona();
+            return;
+        }
+        
+        // Si el texto no coincide con la persona seleccionada, limpiar la selección
+        if (!empty($this->usuario['persona_nombre']) && 
+            $this->personaSearch !== $this->usuario['persona_nombre']) {
+            $this->usuario['id_persona'] = null;
+            $this->usuario['persona_nombre'] = '';
+        }
+        
+        // Buscar automáticamente si hay suficientes caracteres
+        if (strlen($this->personaSearch) >= 2) {
+            $this->buscarPersonas();
+        }
     }
 
     private function resetFormulario()
@@ -367,6 +492,7 @@ class UsuariosListado extends Component
         $this->usuario = [
             'id_usuario' => null,
             'id_persona' => null,
+            'nro_doc' => '',
             'username' => '',
             'password' => '',
             'password_confirmation' => '',
@@ -377,6 +503,10 @@ class UsuariosListado extends Component
         $this->personaSearch = '';
         $this->personas = [];
         $this->showPersonaResults = false;
+        $this->selectedUsuario = null;
+        
+        // Limpiar todos los errores
+        $this->resetErrorBag();
     }
 
     private function resetPasswordFields()
@@ -385,10 +515,27 @@ class UsuariosListado extends Component
         $this->usuario['password_confirmation'] = '';
     }
 
+    public function verificarPersonaExistente($personaId)
+    {
+        $usuarioExistente = Usuario::where('id_persona', $personaId)
+            ->when(!empty($this->usuario['id_usuario']), function($query) {
+                $query->where('id_usuario', '!=', $this->usuario['id_usuario']);
+            })
+            ->first();
+        
+        return $usuarioExistente ? true : false;
+    }
+
     public function render()
     {
         $query = Usuario::query()
-            ->with(['persona']);
+        ->join('persona', 'usuario.id_persona', '=', 'persona.id_persona')
+        ->select(
+            'usuario.*',
+            'persona.nombres as persona_nombres',
+            'persona.nro_doc as persona_nro_doc',
+            'persona.correo as persona_correo'
+        );
             
         // Filtros
         if (!empty($this->search)) {
@@ -408,7 +555,12 @@ class UsuariosListado extends Component
         }
         
         // Ordenación
-        $query->orderBy($this->sortField, $this->sortDirection);
+        $sortField = match($this->sortField) {
+            'persona.nro_doc' => 'persona_nro_doc',
+            'persona.nombres' => 'persona_nombres',
+            default => $this->sortField
+        };
+        $query->orderBy($sortField, $this->sortDirection);
         
         // Paginación
         $usuarios = $query->paginate($this->perPage);

@@ -14,6 +14,8 @@ use App\Models\Reporte;
 use App\Exports\ReporteExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Log;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ReporteBuilder extends Component
 {
@@ -659,7 +661,7 @@ class ReporteBuilder extends Component
             $datos = $this->prepararDatosExportacion();
 
             // Crear una nueva instancia de Spreadsheet
-            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+                        $spreadsheet = new Spreadsheet();
             $sheet = $spreadsheet->getActiveSheet();
 
             // Agregar título

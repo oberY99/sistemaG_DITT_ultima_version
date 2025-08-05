@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class VinculacionOds extends Model
 {
-    use HasFactory;
+        use HasFactory;
     protected $table = 'vinculacion_ods';
     protected $primaryKey = 'id_vinculacion_ods';
     public $timestamps = true;

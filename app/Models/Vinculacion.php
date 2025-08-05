@@ -8,39 +8,47 @@ use Illuminate\Database\Eloquent\Model;
 class Vinculacion extends Model
 {
     use HasFactory;
-
     protected $table = 'vinculacion';
     protected $primaryKey = 'id_vinculacion';
-    public $timestamps = true; // Asumiendo que usas timestamps
+    public $timestamps = true;
+    protected $guarded = [];
 
-    protected $guarded = []; // O usa $fillable según prefieras
+    const CREATED_AT = 'created_at';
+    const UPDATED_AT = 'updated_at';
+
+    protected $fillable = [
+        'id_proyecto'
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
+    ];
 
     // Relación con el proyecto
     public function proyecto()
     {
-        return $this->belongsTo(Proyecto::class, 'id_proyecto');
+        return $this->belongsTo(Proyecto::class, 'proyecto_id', 'id_proyecto');
     }
 
-    // --- RELACIONES BELONGS TO MANY PARA REPORTES ---
+    // --- RELACIONES ANTERIORES ---
 
-    public function ods()
+    public function vinculacionOer()
     {
-        return $this->belongsToMany(Ods::class, 'vinculacion_ods', 'id_vinculacion', 'id_ods');
+        return $this->hasMany(VinculacionOer::class, 'id_vinculacion');
     }
 
-    public function oer()
+    public function vinculacionOds()
     {
-        return $this->belongsToMany(Oer::class, 'vinculacion_oer', 'id_vinculacion', 'id_oer');
+        return $this->hasMany(VinculacionOds::class, 'id_vinculacion');
     }
 
-    public function aer()
-    {
-        // Corregido para usar la tabla pivote correcta según el archivo de migración.
-        return $this->belongsToMany(Aer::class, 'vinculacion_oer_aer', 'id_vinculacion', 'id_aer');
-    }
+
+
 
     public function institucionesColaboradoras()
     {
-        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion');
-    }
+        return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion', 'id_vinculacion');
+    }   
+
 }

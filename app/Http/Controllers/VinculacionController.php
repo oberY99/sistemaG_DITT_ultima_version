@@ -114,7 +114,7 @@ class VinculacionController extends Controller
                     ]);
                     \Log::info('GUARDANDO AER PARA OER', $oerData['aer']);
                     foreach ($oerData['aer'] as $id_aer) {
-                        $vOer->aer()->create([
+                        $vOer->vinculacionOerAer()->create([
                             'id_aer' => $id_aer,
                         ]);
                     }
@@ -134,14 +134,13 @@ class VinculacionController extends Controller
             if (isset($validated['instituciones']) && is_array($validated['instituciones']) && count($validated['instituciones']) > 0) {
                 foreach ($validated['instituciones'] as $inst) {
                     \Log::info('GUARDANDO INSTITUCION', $inst);
-                    $vinculacion->instituciones()->create([
+                    $vinculacion->institucionesColaboradoras()->create([
                         'tipo' => $inst['tipo'],
                         'nombre_institucion' => $inst['nombre_institucion'],
-                                                'nombre_representante' => $inst['nombre_representante'] ?? null,
+                        'nombre_representante' => $inst['nombre_representante'] ?? null,
                         'dni_representante' => $inst['dni_representante'] ?? null,
                         'cargo_representante' => $inst['cargo_representante'] ?? null,
-'correo_representante' => $inst['correo_representante'] ?? null,
-'correo_representante' => $inst['correo_representante'] ?? null,
+                        'correo_representante' => $inst['correo_representante'] ?? null,
                     ]);
                 }
             } else {
@@ -272,14 +271,14 @@ class VinculacionController extends Controller
             });
             $vinculacion->vinculacionOer()->delete();
             $vinculacion->vinculacionOds()->delete();
-            $vinculacion->instituciones()->delete();
+            $vinculacion->institucionesColaboradoras()->delete();
             // Guardar nuevos OER/AER
             foreach ($validated['oer'] as $oerData) {
                 $vOer = $vinculacion->vinculacionOer()->create([
                     'id_oer' => $oerData['id_oer'],
                 ]);
                 foreach ($oerData['aer'] as $id_aer) {
-                    $vOer->aer()->create([
+                    $vOer->vinculacionOerAer()->create([
                         'id_aer' => $id_aer,
                     ]);
                 }
@@ -297,7 +296,7 @@ class VinculacionController extends Controller
                     ['nro_doc' => $inst['dni_representante']],
                     ['nombres' => $inst['nombre_representante']]
                 );
-                $vinculacion->instituciones()->create([
+                $vinculacion->institucionesColaboradoras()->create([
                     'tipo' => $inst['tipo'],
                     'nombre_institucion' => $inst['nombre_institucion'],
                     'id_representante' => $persona->id_persona,
