@@ -156,7 +156,7 @@ class ReporteTablaMapper
             'Subvenciones' => [
                 'modelo' => \App\Models\Subvenciones::class,
                 'tabla' => 'proyectos_subvencionados',
-                'llave_primaria' => 'id_proyecto_subvencionado',
+                'llave_primaria' => 'id',
                 'nombre_display' => 'Proyectos Subvencionados',
                 'icono' => 'fa-project-diagram',
                 'color' => 'primary',
@@ -674,7 +674,7 @@ class ReporteTablaMapper
                 // 2. Procesar cada relación agrupada
                 foreach ($columnasPorRelacion as $relacionNombre => $campos) {
                     if ($registro->relationLoaded($relacionNombre) && $relacionValor = $registro->getRelationValue($relacionNombre)) {
-                        
+
                         // Caso A: La relación es una COLECCIÓN (HasMany, etc.)
                         if ($relacionValor instanceof \Illuminate\Support\Collection) {
                             if ($relacionValor->isNotEmpty()) {
@@ -691,7 +691,7 @@ class ReporteTablaMapper
 
                                 // Consolidar toda la info en la primera columna de la relación
                                 $resultado[$relacionNombre . '.' . $campos[0]] = $valorFinal;
-                                
+
                                 // Si no es para exportar, se mantienen las columnas de relleno.
                                 // Si es para exportar, estas columnas no se crearán, resultando en un excel más limpio.
                                 if (!$paraExportar) {

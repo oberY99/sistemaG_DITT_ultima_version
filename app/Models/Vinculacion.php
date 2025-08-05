@@ -49,6 +49,6 @@ class Vinculacion extends Model
     public function institucionesColaboradoras()
     {
         return $this->hasMany(InstitucionColaboradora::class, 'id_vinculacion', 'id_vinculacion');
-    }   
+    }
 
 }

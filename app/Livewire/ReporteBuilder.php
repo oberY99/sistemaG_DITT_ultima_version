@@ -211,7 +211,7 @@ class ReporteBuilder extends Component
             'modelo_anterior' => $this->modeloSeleccionado,
             'modelo_nuevo' => $value
         ]);
-        
+
         $this->resetearSelecciones();
 
         if ($value) {
@@ -271,7 +271,7 @@ class ReporteBuilder extends Component
      */
     /**
      * Método que se ejecuta cuando se actualiza columnasSeleccionadas
-     * 
+     *
      * NOTA: Esta función NO debe alterar columnasSeleccionadas directamente
      * Solo debe actualizar relacionesSeleccionadas si hay conflictos
      */
@@ -520,7 +520,7 @@ class ReporteBuilder extends Component
                 'columnas_seleccionadas' => $this->columnasSeleccionadas,
                 'relaciones_seleccionadas' => $this->relacionesSeleccionadas
             ]);
-            
+
             $resultado = ReporteTablaMapper::generarConsulta(
                 $this->modeloSeleccionado,
                 $this->columnasSeleccionadas,
