@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Transferencia\TransferenciaTecnologicaController;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\UsuarioController;
@@ -93,6 +94,7 @@ Route::get('/inicio', function () {
 
 // ✅ RUTAS PRINCIPALES PROTEGIDAS ✅
 Route::middleware(['auth'])->group(function () {
+
     // RUTA PARA LISTADO DE PROYECTOS
     Route::get('/proyectos/listado', function () {
         return view('proyectos.listado');
@@ -189,6 +191,13 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('usuarios', UsuarioController::class);
     });
+
+    // ===============================
+    // RUTAS DE TRANSFERENCIA TECNOLÓGICA
+    // ===============================
+    Route::resource('transferencia-tecnologica', TransferenciaTecnologicaController::class)
+        ->parameters(['transferencia-tecnologica' => 'transferenciaTecnologica']);
+
 
     // ===============================
     // RUTAS DE PRESUPUESTOS
@@ -615,5 +624,60 @@ Route::middleware(['auth'])->group(function () {
                 'message' => 'Posiblemente el modelo Subvenciones no existe aún.'
             ]);
         }
+    });
+
+    // ===============================
+    // RUTAS DE TRANSFERENCIA TECNOLÓGICA
+    // ===============================
+    Route::prefix('transferencia')->name('transferencia.')->group(function () {
+        // Transferencia Tecnológica Principal
+        Route::get('/tecnologica', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'index'])->name('tecnologica.index');
+        Route::get('/tecnologica/crear', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'create'])->name('tecnologica.create');
+        Route::post('/tecnologica', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'store'])->name('tecnologica.store');
+        Route::get('/tecnologica/{id}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'show'])->name('tecnologica.show');
+        Route::get('/tecnologica/{id}/editar', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'edit'])->name('tecnologica.edit');
+        Route::put('/tecnologica/{id}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'update'])->name('tecnologica.update');
+        Route::delete('/tecnologica/{id}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'destroy'])->name('tecnologica.destroy');
+
+        // Spin-offs
+        Route::get('/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'index'])->name('spin_offs.index');
+        Route::get('/spin-offs/crear', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'create'])->name('spin_offs.create');
+        Route::post('/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'store'])->name('spin_offs.store');
+        Route::get('/spin-offs/{id}', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'show'])->name('spin_offs.show');
+        Route::get('/spin-offs/{id}/editar', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'edit'])->name('spin_offs.edit');
+        Route::put('/spin-offs/{id}', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'update'])->name('spin_offs.update');
+        Route::delete('/spin-offs/{id}', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'destroy'])->name('spin_offs.destroy');
+
+        // Niveles TRL
+        Route::get('/nivel-trl', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'index'])->name('nivel_trl.index');
+        Route::get('/nivel-trl/{nivel}', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'show'])->name('nivel_trl.show');
+
+        // Contratos
+        Route::get('/contratos', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'index'])->name('contratos.index');
+        Route::get('/contratos/crear', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'create'])->name('contratos.create');
+        Route::post('/contratos', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'store'])->name('contratos.store');
+        Route::get('/contratos/{id}', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'show'])->name('contratos.show');
+        Route::get('/contratos/{id}/editar', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'edit'])->name('contratos.edit');
+        Route::put('/contratos/{id}', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'update'])->name('contratos.update');
+        Route::delete('/contratos/{id}', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'destroy'])->name('contratos.destroy');
+
+        // APIs para AJAX
+        Route::prefix('api')->name('api.')->group(function () {
+            Route::get('/transferencias', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'apiIndex']);
+            Route::get('/spin-offs-data', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'apiIndex']);
+            Route::get('/contratos-data', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'apiIndex']);
+            Route::get('/niveles-trl', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'apiIndex']);
+        });
+    });
+
+    // Rutas de navegación para el menú
+    Route::get('/transferencia-tecnologica', function () {
+        return redirect()->route('transferencia.tecnologica.index');
+    });
+    Route::get('/spin-offs', function () {
+        return redirect()->route('transferencia.spin_offs.index');
+    });
+    Route::get('/nivel-trl', function () {
+        return redirect()->route('transferencia.nivel_trl.index');
     });
 });

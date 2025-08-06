@@ -11,12 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('institucion_colaboradora')) {
-            Schema::create('institucion_colaboradora', function (Blueprint $table) {
+        Schema::create('spin_offs', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            });
-        }
+        });
     }
 
     /**
@@ -24,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('institucion_colaboradora');
+        Schema::dropIfExists('spin_offs');
     }
 };
