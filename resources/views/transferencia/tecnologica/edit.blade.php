@@ -10,7 +10,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
-                        <a href="{{ route('transferencia-tecnologica.index') }}">Transferencia Tecnológica</a>
+                        <a href="{{ route('transferencia.tecnologica.index') }}">Transferencia Tecnológica</a>
                     </li>
                     <li class="breadcrumb-item active">Editar Transferencia</li>
                 </ol>
@@ -20,7 +20,7 @@
                 Editar Transferencia Tecnológica
             </h1>
         </div>
-        <a href="{{ route('transferencia-tecnologica.index') }}" class="btn btn-secondary">
+        <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> Volver
         </a>
     </div>
@@ -126,7 +126,7 @@
                 </div>
             </div>
             <div class="card-footer text-end">
-                <a href="{{ route('transferencia-tecnologica.index') }}" class="btn btn-secondary">
+                <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Cancelar
                 </a>
                 <button type="submit" class="btn btn-primary">

@@ -176,6 +176,33 @@
                     </div>
                 @endif
 
+                <!-- Transferencia Tecnológica -->
+                @if (in_array('transferencia', $allowedSections[$userRole]))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-exchange-alt nav-icon"></i>
+                                Transferencia Tecnológica
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="transferencia-submenu">
+                            <a href="{{ route('transferencia.tecnologica.index') }}" class="submenu-item">
+                                <i class="fas fa-cogs"></i>
+                                Transferencias
+                            </a>
+                            <a href="{{ route('transferencia.spin_offs.index') }}" class="submenu-item">
+                                <i class="fas fa-building"></i>
+                                Spin-Offs / Startups
+                            </a>
+                            <a href="{{ route('transferencia.nivel_trl.index') }}" class="submenu-item">
+                                <i class="fas fa-chart-line"></i>
+                                Niveles TRL
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Propiedad Intelectual -->
                 @if (in_array('propiedad', $allowedSections[$userRole]))
                     <div class="nav-item has-submenu">
@@ -202,33 +229,6 @@
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('alertas-vencimientos')">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 Alertas y Vencimientos
-                            </a>
-                        </div>
-                    </div>
-                @endif
-
-                <!-- Transferencia -->
-                @if (in_array('transferencia', $allowedSections[$userRole]))
-                    <div class="nav-item has-submenu">
-                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
-                            <div class="nav-link-content">
-                                <i class="fas fa-exchange-alt nav-icon"></i>
-                                Transferencia
-                            </div>
-                            <i class="fas fa-chevron-down chevron"></i>
-                        </a>
-                        <div class="nav-submenu" id="transferencia-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('transferencia-tecnologica')">
-                                <i class="fas fa-share-alt"></i>
-                                Transferencia Tecnológica
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('spin-offs')">
-                                <i class="fas fa-industry"></i>
-                                Spin-offs
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('nivel-trl')">
-                                <i class="fas fa-chart-line"></i>
-                                Nivel TRL
                             </a>
                         </div>
                     </div>
@@ -320,6 +320,33 @@
                     </div>
                 @endif
 
+                <!-- Transferencia Tecnológica -->
+                @if (in_array('transferencia', $allowedSections[$userRole] ?? []))
+                    <div class="nav-item has-submenu">
+                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
+                            <div class="nav-link-content">
+                                <i class="fas fa-exchange-alt nav-icon"></i>
+                                Transferencia Tecnológica
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </a>
+                        <div class="nav-submenu" id="transferencia-submenu">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
+                                <i class="fas fa-satellite-dish"></i>
+                                Transferencia
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.spin_offs.index') }}')">
+                                <i class="fas fa-rocket"></i>
+                                Spin-Offs
+                            </a>
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.nivel_trl.index') }}')">
+                                <i class="fas fa-layer-group"></i>
+                                Niveles TRL
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Gestión de Evaluación -->
                 @if (in_array('evaluacion', $allowedSections[$userRole]))
                     <div class="nav-item has-submenu">
@@ -404,6 +431,21 @@
 
     <!-- Main Content -->
     <div class="main-content">
+        <div class="container-fluid pt-3">
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+        </div>
         <!-- Header -->
         <header class="header">
             <!-- Botón del Menú Hamburguesa -->

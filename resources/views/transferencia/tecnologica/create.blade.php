@@ -10,7 +10,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
-                        <a href="{{ route('transferencia-tecnologica.index') }}">Transferencia Tecnológica</a>
+                        <a href="{{ route('transferencia.tecnologica.index') }}">Transferencia Tecnológica</a>
                     </li>
                     <li class="breadcrumb-item active">Nueva Transferencia</li>
                 </ol>
@@ -20,13 +20,13 @@
                 Nueva Transferencia Tecnológica
             </h1>
         </div>
-        <a href="{{ route('transferencia-tecnologica.index') }}" class="btn btn-secondary">
+        <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> Volver
         </a>
     </div>
 
     <!-- Formulario -->
-    <form action="{{ route('transferencia-tecnologica.store') }}" method="POST">
+    <form action="{{ route('transferencia-tecnologica.store') }}" method="POST" data-ajax="false">
         @csrf
         
         <div class="card shadow mb-4">
@@ -89,43 +89,37 @@
                         @enderror
                     </div>
 
-                    <!-- Investigador Principal -->
-                    <div class="col-md-6 mb-3">
-                        <label for="id_investigador_principal" class="form-label">Investigador Principal <span class="text-danger">*</span></label>
-                        <select class="form-control @error('id_investigador_principal') is-invalid @enderror" 
-                                id="id_investigador_principal" name="id_investigador_principal" required>
-                            <option value="">Seleccione un investigador</option>
-                            @foreach($investigadores as $investigador)
-                                <option value="{{ $investigador->id }}" {{ old('id_investigador_principal') == $investigador->id ? 'selected' : '' }}>
-                                    {{ $investigador->nombres }} {{ $investigador->apellidos }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('id_investigador_principal')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
                     <!-- Proyecto Relacionado -->
                     <div class="col-md-6 mb-3">
-                        <label for="id_proyecto" class="form-label">Proyecto Relacionado (Opcional)</label>
+                        <label for="id_proyecto" class="form-label">Proyecto Relacionado <span class="text-danger">*</span></label>
                         <select class="form-control @error('id_proyecto') is-invalid @enderror" 
-                                id="id_proyecto" name="id_proyecto">
+                                id="id_proyecto" name="id_proyecto" required>
                             <option value="">Seleccione un proyecto</option>
                             @foreach($proyectos as $proyecto)
-                                <option value="{{ $proyecto->id }}" {{ old('id_proyecto') == $proyecto->id ? 'selected' : '' }}>
-                                    {{ $proyecto->titulo }}
-                                </option>
+                                <option value="{{ $proyecto->id_proyecto }}" {{ old('id_proyecto') == $proyecto->id_proyecto ? 'selected' : '' }}>{{ $proyecto->titulo }}</option>
                             @endforeach
                         </select>
                         @error('id_proyecto')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+
+                    <!-- Investigador Principal -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_investigador_principal" class="form-label">Investigador <span class="text-danger">*</span></label>
+                        <select class="form-control @error('id_investigador_principal') is-invalid @enderror" 
+                                id="id_investigador_principal" name="id_investigador_principal" required>
+                            <option value="">Seleccione primero un proyecto</option>
+                            {{-- Esta lista se llenará dinámicamente --}}
+                        </select>
+                        @error('id_investigador_principal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
             </div>
             <div class="card-footer text-end">
-                <a href="{{ route('transferencia-tecnologica.index') }}" class="btn btn-secondary">
+                <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Cancelar
                 </a>
                 <button type="submit" class="btn btn-primary">
@@ -136,3 +130,61 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const proyectoSelect = document.getElementById('id_proyecto');
+        const investigadorSelect = document.getElementById('id_investigador_principal');
+
+        proyectoSelect.addEventListener('change', function() {
+            console.log('Evento change detectado en proyecto.');
+            const proyectoId = this.value;
+            console.log('ID de Proyecto seleccionado:', proyectoId);
+
+            investigadorSelect.innerHTML = '<option value="">Cargando...</option>';
+
+            if (!proyectoId) {
+                investigadorSelect.innerHTML = '<option value="">Seleccione primero un proyecto</option>';
+                console.log('No hay proyecto seleccionado, abortando.');
+                return;
+            }
+
+            let url = `/transferencia/api/transferencia/integrantes/${proyectoId}`;
+            console.log('URL de la API que se va a consultar:', url);
+
+            fetch(url)
+                .then(response => {
+                    console.log('Respuesta recibida del servidor. Estado:', response.status);
+                    if (!response.ok) {
+                        throw new Error('La respuesta de la red no fue OK. Estado: ' + response.statusText);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Datos JSON recibidos:', data);
+                    investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
+                    if (data.length > 0) {
+                        data.forEach(function(integrante) {
+                            const option = document.createElement('option');
+                            option.value = integrante.id;
+                            option.textContent = integrante.nombre;
+                            investigadorSelect.appendChild(option);
+                        });
+                    } else {
+                        investigadorSelect.innerHTML = '<option value="">No hay investigadores para este proyecto</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error crítico en fetch:', error);
+                    investigadorSelect.innerHTML = '<option value="">Error al cargar datos</option>';
+                });
+        });
+
+        // Si hay un valor previo (en caso de error de validación), disparamos el evento para cargar los integrantes
+        if (proyectoSelect.value) {
+            proyectoSelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+@endpush

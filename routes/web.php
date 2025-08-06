@@ -151,8 +151,15 @@ Route::middleware(['auth'])->group(function () {
 
     // Ruta de compatibilidad para dashboard
     Route::get('/dashboard', function () {
-        return redirect('/inicio');
-    })->name('dashboard');
+        return view('dashboard');
+    })->middleware(['auth', 'verified'])->name('dashboard');
+
+    // Módulo de Transferencia Tecnológica
+    Route::middleware(['auth', 'verified'])->prefix('transferencia')->name('transferencia.')->group(function () {
+        Route::get('/', App\Livewire\Transferencia\TransferenciasListado::class)->name('listado');
+        Route::get('/spinoffs', App\Livewire\Transferencia\SpinOffsListado::class)->name('spinoffs');
+        Route::get('/trl', App\Livewire\Transferencia\NivelesTrlListado::class)->name('trl');
+    });
 
     // ===============================
     // RUTAS DE PROYECTOS
@@ -667,6 +674,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/spin-offs-data', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'apiIndex']);
             Route::get('/contratos-data', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'apiIndex']);
             Route::get('/niveles-trl', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'apiIndex']);
+            Route::get('/transferencia/integrantes/{proyectoId}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'getIntegrantesPorProyecto'])->name('transferencia.integrantes.porProyecto');
         });
     });
 
