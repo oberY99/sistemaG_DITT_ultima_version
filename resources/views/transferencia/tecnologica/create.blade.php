@@ -9,123 +9,191 @@
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('transferencia.tecnologica.index') }}">Transferencia Tecnológica</a>
-                    </li>
-                    <li class="breadcrumb-item active">Nueva Transferencia</li>
-                </ol>
-            </nav>
-            <h1 class="h3 mb-0 text-gray-800">
-                <i class="fas fa-plus text-primary"></i>
-                Nueva Transferencia Tecnológica
-            </h1>
-        </div>
-        <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver
         </a>
     </div>
 
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- Formulario -->
-    <form action="{{ route('transferencia-tecnologica.store') }}" method="POST" data-ajax="false">
+    <form action="{{ route('transferencia-tecnologica.store') }}" method="POST">
         @csrf
         
+        <!-- SECCIÓN 1: Información General -->
         <div class="card shadow mb-4">
             <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Información de la Transferencia</h6>
+                <h6 class="m-0 font-weight-bold text-primary">1. Información General</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="titulo_tecnologia">Título de la Tecnología <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="titulo" name="titulo" value="{{ old('titulo') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="resumen_tecnologia">Resumen de la Tecnología <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="resumen" name="resumen" rows="3" required>{{ old('resumen') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="problema_resuelve">Problema que Resuelve</label>
+                    <textarea class="form-control" id="problema_soluciona" name="problema_soluciona" rows="3">{{ old('problema_soluciona') }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: Detalles del Proyecto -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">2. Detalles del Proyecto</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="solucion_propuesta">Solución Propuesta</label>
+                    <textarea class="form-control" id="descripcion_tecnologia" name="descripcion_tecnologia" rows="3">{{ old('descripcion_tecnologia') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="metodologia">Metodología</label>
+                    <textarea class="form-control" id="metodologia" name="metodologia" rows="3">{{ old('metodologia') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="resultados_esperados">Resultados Esperados</label>
+                    <textarea class="form-control" id="resultados_esperados" name="resultados_esperados" rows="3">{{ old('resultados_esperados') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="impacto_esperado">Impacto Esperado</label>
+                    <textarea class="form-control" id="impacto_esperado" name="impacto_esperado" rows="3">{{ old('impacto_esperado') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="palabras_clave">Palabras Clave (separadas por coma)</label>
+                    <input type="text" class="form-control" id="palabras_clave" name="palabras_clave" value="{{ old('palabras_clave') }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: Vinculación y Clasificación -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">3. Vinculación y Clasificación</h6>
             </div>
             <div class="card-body">
                 <div class="row">
-                    <!-- Título -->
-                    <div class="col-md-12 mb-3">
-                        <label for="titulo" class="form-label">Título <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @error('titulo') is-invalid @enderror" 
-                               id="titulo" name="titulo" value="{{ old('titulo') }}" required>
-                        @error('titulo')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Resumen -->
-                    <div class="col-md-12 mb-3">
-                        <label for="resumen" class="form-label">Resumen <span class="text-danger">*</span></label>
-                        <textarea class="form-control @error('resumen') is-invalid @enderror" 
-                                  id="resumen" name="resumen" rows="4" required>{{ old('resumen') }}</textarea>
-                        @error('resumen')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Tipo de Transferencia -->
-                    <div class="col-md-6 mb-3">
-                        <label for="id_tipo_transferencia" class="form-label">Tipo de Transferencia <span class="text-danger">*</span></label>
-                        <select class="form-control @error('id_tipo_transferencia') is-invalid @enderror" 
-                                id="id_tipo_transferencia" name="id_tipo_transferencia" required>
-                            <option value="">Seleccione un tipo</option>
-                            @foreach($tiposTransferencia as $tipo)
-                                <option value="{{ $tipo->id }}" {{ old('id_tipo_transferencia') == $tipo->id ? 'selected' : '' }}>
-                                    {{ $tipo->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('id_tipo_transferencia')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Sector de Aplicación -->
-                    <div class="col-md-6 mb-3">
-                        <label for="id_sector_aplicacion" class="form-label">Sector de Aplicación <span class="text-danger">*</span></label>
-                        <select class="form-control @error('id_sector_aplicacion') is-invalid @enderror" 
-                                id="id_sector_aplicacion" name="id_sector_aplicacion" required>
-                            <option value="">Seleccione un sector</option>
-                            @foreach($sectoresAplicacion as $sector)
-                                <option value="{{ $sector->id }}" {{ old('id_sector_aplicacion') == $sector->id ? 'selected' : '' }}>
-                                    {{ $sector->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('id_sector_aplicacion')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Proyecto Relacionado -->
-                    <div class="col-md-6 mb-3">
-                        <label for="id_proyecto" class="form-label">Proyecto Relacionado <span class="text-danger">*</span></label>
-                        <select class="form-control @error('id_proyecto') is-invalid @enderror" 
-                                id="id_proyecto" name="id_proyecto" required>
+                    <div class="col-md-6 form-group">
+                        <label for="id_proyecto">Proyecto Vinculado <span class="text-danger">*</span></label>
+                        <select class="form-control" id="id_proyecto" name="id_proyecto" required>
                             <option value="">Seleccione un proyecto</option>
                             @foreach($proyectos as $proyecto)
-                                <option value="{{ $proyecto->id_proyecto }}" {{ old('id_proyecto') == $proyecto->id_proyecto ? 'selected' : '' }}>{{ $proyecto->titulo }}</option>
+                                <option value="{{ $proyecto->id_proyecto }}" {{ old('id_proyecto') == $proyecto->id_proyecto ? 'selected' : '' }}>
+                                    {{ $proyecto->titulo }}
+                                </option>
                             @endforeach
                         </select>
-                        @error('id_proyecto')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
                     </div>
-
-                    <!-- Investigador Principal -->
-                    <div class="col-md-6 mb-3">
-                        <label for="id_investigador_principal" class="form-label">Investigador <span class="text-danger">*</span></label>
-                        <select class="form-control @error('id_investigador_principal') is-invalid @enderror" 
-                                id="id_investigador_principal" name="id_investigador_principal" required>
-                            <option value="">Seleccione primero un proyecto</option>
-                            {{-- Esta lista se llenará dinámicamente --}}
+                    <div class="col-md-6 form-group">
+                        <label for="id_investigador_principal">Investigador Principal <span class="text-danger">*</span></label>
+                        <select class="form-control" id="id_investigador_principal" name="id_investigador_principal" required>
+                            <option value="">Seleccione un proyecto primero</option>
                         </select>
-                        @error('id_investigador_principal')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="tipo_transferencia">Tipo de Transferencia <span class="text-danger">*</span></label>
+                        <select class="form-select" id="id_tipo_transferencia" name="id_tipo_transferencia" required>
+                            <option value="">Seleccione un tipo</option>
+                            @foreach($tipos as $tipo)
+                                <option value="{{ $tipo->id }}" {{ old('id_tipo_transferencia') == $tipo->id ? 'selected' : '' }}>{{ $tipo->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="sector_aplicacion">Sector de Aplicación <span class="text-danger">*</span></label>
+                        <select class="form-select" id="id_sector_aplicacion" name="id_sector_aplicacion" required>
+                            <option value="">Seleccione un sector</option>
+                            @foreach($sectores as $sector)
+                                <option value="{{ $sector->id }}" {{ old('id_sector_aplicacion') == $sector->id ? 'selected' : '' }}>{{ $sector->nombre }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </div>
-            <div class="card-footer text-end">
-                <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-times"></i> Cancelar
-                </a>
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i> Crear Transferencia
-                </button>
+        </div>
+
+        <!-- SECCIÓN 4: Madurez y Planificación -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">4. Madurez y Planificación</h6>
             </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="nivel_trl_inicial">Nivel TRL Inicial <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="nivel_trl_inicial" name="nivel_trl_inicial" value="{{ old('nivel_trl_inicial') }}" readonly>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="presupuesto">Presupuesto (S/)</label>
+                        <input type="number" step="0.01" class="form-control" id="presupuesto" name="presupuesto" value="{{ old('presupuesto') }}">
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="fecha_inicio">Fecha de Inicio <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="fecha_solicitud" name="fecha_solicitud" value="{{ old('fecha_solicitud') }}" required>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="fecha_finalizacion">Fecha de Finalización</label>
+                        <input type="date" class="form-control" id="fecha_finalizacion" name="fecha_finalizacion" value="{{ old('fecha_finalizacion') }}" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: Clasificación y Estado -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">5. Clasificación y Estado</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="modalidad">Modalidad <span class="text-danger">*</span></label>
+                        <select class="form-select" id="modalidad" name="modalidad" required>
+                            <option value="">Seleccione una modalidad</option>
+                            @foreach($modalidades as $modalidad)
+                                <option value="{{ $modalidad }}" {{ old('modalidad') == $modalidad ? 'selected' : '' }}>{{ $modalidad }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="estado_actual">Estado Actual <span class="text-danger">*</span></label>
+                        <select class="form-select" id="estado" name="estado" required>
+                            <option value="">Seleccione un estado</option>
+                            <option value="En Evaluación" {{ old('estado') == 'En Evaluación' ? 'selected' : '' }}>En Evaluación</option>
+                            <option value="Aprobada" {{ old('estado') == 'Aprobada' ? 'selected' : '' }}>Aprobada</option>
+                            <option value="Rechazada" {{ old('estado') == 'Rechazada' ? 'selected' : '' }}>Rechazada</option>
+                            <option value="Finalizada" {{ old('estado') == 'Finalizada' ? 'selected' : '' }}>Finalizada</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea class="form-control" id="observaciones" name="observaciones" rows="3">{{ old('observaciones') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="hidden" name="activo" value="0">
+                        <input class="form-check-input" type="checkbox" name="activo" id="activo" value="1" {{ old('activo', true) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="activo">
+                            Activo
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right mb-4">
+            <button type="submit" class="btn btn-primary">Crear Transferencia</button>
         </div>
     </form>
 </div>
@@ -135,55 +203,79 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const proyectoSelect = document.getElementById('id_proyecto');
+        const nivelTrlInput = document.getElementById('nivel_trl_inicial');
+        const presupuestoInput = document.getElementById('presupuesto');
+        const fechaInicioInput = document.getElementById('fecha_inicio');
+        const fechaFinInput = document.getElementById('fecha_finalizacion');
         const investigadorSelect = document.getElementById('id_investigador_principal');
+        const oldInvestigador = '{{ old('id_investigador_principal') }}';
 
-        proyectoSelect.addEventListener('change', function() {
-            console.log('Evento change detectado en proyecto.');
-            const proyectoId = this.value;
-            console.log('ID de Proyecto seleccionado:', proyectoId);
-
-            investigadorSelect.innerHTML = '<option value="">Cargando...</option>';
-
+        function fetchProjectDetails(proyectoId) {
+            // Limpiar campos si no se selecciona ningún proyecto
             if (!proyectoId) {
-                investigadorSelect.innerHTML = '<option value="">Seleccione primero un proyecto</option>';
-                console.log('No hay proyecto seleccionado, abortando.');
+                nivelTrlInput.value = '';
+                presupuestoInput.value = '';
+                fechaInicioInput.value = '';
+                fechaFinInput.value = '';
+                investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
                 return;
             }
 
-            let url = `/transferencia/api/transferencia/integrantes/${proyectoId}`;
-            console.log('URL de la API que se va a consultar:', url);
+            const apiUrl = `/api/proyecto-transferencia/${proyectoId}`;
 
-            fetch(url)
+            // Realizar la solicitud a la API
+            fetch(apiUrl)
                 .then(response => {
-                    console.log('Respuesta recibida del servidor. Estado:', response.status);
                     if (!response.ok) {
-                        throw new Error('La respuesta de la red no fue OK. Estado: ' + response.statusText);
+                        throw new Error(`Error en la solicitud: ${response.statusText}`);
                     }
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Datos JSON recibidos:', data);
+                    const proyecto = data.proyecto;
+
+                    if (!proyecto) {
+                        alert('Error: La respuesta de la API no tiene el formato esperado.');
+                        return;
+                    }
+
+                    // Rellenar campos con los datos del proyecto
+                    document.getElementById('titulo').value = proyecto.titulo_tecnologia || '';
+                    document.getElementById('nivel_trl_inicial').value = proyecto.nivel_trl_inicial || '';
+                    document.getElementById('presupuesto').value = proyecto.presupuesto || '';
+                    document.getElementById('fecha_solicitud').value = proyecto.fecha_inicio ? proyecto.fecha_inicio.split('T')[0] : '';
+                    document.getElementById('fecha_finalizacion').value = proyecto.fecha_finalizacion ? proyecto.fecha_finalizacion.split('T')[0] : '';
+
+                    // Rellenar el select de investigadores
                     investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
-                    if (data.length > 0) {
-                        data.forEach(function(integrante) {
+                    if (proyecto.investigadores && proyecto.investigadores.length > 0) {
+                        proyecto.investigadores.forEach(investigador => {
                             const option = document.createElement('option');
-                            option.value = integrante.id;
-                            option.textContent = integrante.nombre;
+                            option.value = investigador.id;
+                            option.textContent = investigador.nombre_completo;
                             investigadorSelect.appendChild(option);
                         });
+                        if (oldInvestigador) {
+                            investigadorSelect.value = oldInvestigador;
+                        }
                     } else {
-                        investigadorSelect.innerHTML = '<option value="">No hay investigadores para este proyecto</option>';
+                        investigadorSelect.innerHTML = '<option value="" disabled>No hay investigadores asignados</option>';
                     }
                 })
                 .catch(error => {
-                    console.error('Error crítico en fetch:', error);
-                    investigadorSelect.innerHTML = '<option value="">Error al cargar datos</option>';
+                    console.error('Error al cargar datos del proyecto:', error);
+                    alert('No se pudieron cargar los datos del proyecto.');
                 });
+        }
+
+        // Evento para cuando el usuario cambia la selección
+        proyectoSelect.addEventListener('change', function() {
+            fetchProjectDetails(this.value);
         });
 
-        // Si hay un valor previo (en caso de error de validación), disparamos el evento para cargar los integrantes
+        // Cargar datos si ya hay un proyecto seleccionado al cargar la página
         if (proyectoSelect.value) {
-            proyectoSelect.dispatchEvent(new Event('change'));
+            fetchProjectDetails(proyectoSelect.value);
         }
     });
 </script>

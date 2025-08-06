@@ -39,11 +39,29 @@ class TransferenciaTecnologicaController extends Controller
                 ->get();
         }
 
+        $tipos = TipoTransferencia::where('activo', 1)->orderBy('nombre')->get();
+        $sectores = SectorAplicacion::where('activo', true)->orderBy('nombre')->get();
+        $investigadores = Persona::whereHas('docenteEscuela')->orderBy('nombres')->get();
+
+        $modalidades = [
+            'Licencia de Patente',
+            'Licencia de Software',
+            'Licencia de Marca',
+            'Consultoría Especializada',
+            'Asesoramiento Técnico',
+            'Acuerdo de Colaboración',
+            'Capacitación y Formación',
+            'Publicaciones y Divulgación',
+            'Creación de Spin-off',
+            'Creación de Startup',
+        ];
+
         return [
             'proyectos' => Proyecto::where('activo', true)->orderBy('titulo')->get(),
-            'tiposTransferencia' => TipoTransferencia::where('activo', true)->orderBy('nombre')->get(),
-            'sectoresAplicacion' => SectorAplicacion::where('activo', true)->orderBy('nombre')->get(),
+            'tipos' => $tipos,
+            'sectores' => $sectores,
             'investigadores' => $investigadores,
+            'modalidades' => $modalidades,
         ];
     }
 
@@ -53,49 +71,89 @@ class TransferenciaTecnologicaController extends Controller
         return view('transferencia.tecnologica.create', $data);
     }
 
-    // --- API Endpoint para obtener integrantes por proyecto ---
-        public function getIntegrantesPorProyecto($proyectoId)
+    // --- API Endpoint para obtener detalles completos del proyecto ---
+    public function getProjectDetails($proyectoId)
     {
-        Log::info('API: Solicitud para integrantes del proyecto ID: ' . $proyectoId);
+
         try {
-            // Paso 1: Encontrar el proyecto o fallar
-            $proyecto = Proyecto::with(['integrantes.persona'])->findOrFail($proyectoId);
+            $proyecto = Proyecto::with(['integrantes.persona', 'trl'])->find($proyectoId);
 
-            // Paso 2: Mapear los integrantes a la estructura deseada
-            $integrantesData = $proyecto->integrantes->map(function ($integrante) {
-                return [
-                    'id' => $integrante->id_integrante,
-                    'nombre' => $integrante->persona ? $integrante->persona->nombre_completo : 'Nombre no disponible',
-                ];
-            });
+            if (!$proyecto) {
+                Log::warning('API: Proyecto con ID ' . $proyectoId . ' no encontrado en la base de datos.');
+                return response()->json(['success' => false, 'error' => 'Proyecto no encontrado.'], 404);
+            }
 
-            Log::info('API: Integrantes encontrados.', $integrantesData->toArray());
-            return response()->json($integrantesData);
+            $investigadores = $proyecto->integrantes->map(function ($integrante) {
+                if ($integrante->persona) {
+                    return [
+                        'id' => $integrante->id_integrante,
+                        'nombre_completo' => $integrante->persona->nombre_completo ?? 'Nombre no disponible',
+                    ];
+                } else {
+                    Log::warning('API: Integrante ID: ' . $integrante->id_integrante . ' no tiene persona asociada (persona es null).');
+                }
+                return null;
+            })->filter();
 
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            Log::warning('API: Proyecto no encontrado con ID: ' . $proyectoId);
-            return response()->json(['error' => 'Proyecto no encontrado.'], 404);
+            $responseData = [
+                'success' => true,
+                'proyecto' => [
+                    'id_proyecto' => $proyecto->id_proyecto,
+                    'titulo_tecnologia' => $proyecto->titulo, // Clave actualizada
+                    'presupuesto' => $proyecto->presupuesto,
+                    'fecha_inicio' => $proyecto->fecha_inicio,
+                    'fecha_finalizacion' => $proyecto->fecha_fin, // Clave actualizada
+                    'nivel_trl_inicial' => $proyecto->trl->nivel ?? null, // Clave actualizada
+                    'investigadores' => $investigadores,
+                ]
+            ];
+
+            return response()->json($responseData);
+
         } catch (\Exception $e) {
-            Log::error('API: Error crítico al obtener integrantes. ' . $e->getMessage());
-            return response()->json(['error' => 'No se pudieron cargar los integrantes.'], 500);
+            Log::error('API: Error crítico al obtener detalles del proyecto. ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return response()->json(['success' => false, 'error' => 'No se pudieron cargar los detalles del proyecto.'], 500);
         }
     }
 
     public function store(StoreTransferenciaRequest $request)
     {
+        Log::info('--- INICIANDO PROCESO DE CREACIÓN DE TRANSFERENCIA ---');
+        Log::info('Datos recibidos del formulario:', $request->all());
+
         $validatedData = $request->validated();
+        Log::info('Datos validados:', $validatedData);
+
+        // Los datos validados ya coinciden con la estructura de la BD.
+        // Simplemente agregamos el 'creado_por' y 'activo' antes de guardar.
+        $dataToSave = $validatedData;
+
+
+
+        $dataToSave['creado_por'] = auth()->user()->id;
+        $dataToSave['activo'] = 1;
+
+        Log::info('Datos listos para la base de datos: ', $dataToSave);
 
         DB::beginTransaction();
         try {
-            $transferencia = TransferenciaTecnologica::create($validatedData);
+            Log::info('Intentando crear el registro en la base de datos...');
+            $transferencia = TransferenciaTecnologica::create($dataToSave);
+            Log::info('Registro creado exitosamente con ID: ' . $transferencia->id_transferencia);
 
             DB::commit();
+            Log::info('Transacción confirmada (commit). Redirigiendo con mensaje de éxito.');
 
             return redirect()->route('transferencia.tecnologica.index')
                 ->with('success', 'Transferencia tecnológica creada exitosamente.');
+
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error al crear transferencia: ' . $e->getMessage());
+            Log::error('--- ERROR CRÍTICO AL CREAR TRANSFERENCIA ---');
+            Log::error('Mensaje de error: ' . $e->getMessage());
+            Log::error('Stack Trace: ' . $e->getTraceAsString());
+            Log::info('--- FIN DEL REPORTE DE ERROR ---');
+
             return back()->withInput()->with('error', 'Error al crear la transferencia tecnológica.');
         }
     }
@@ -108,7 +166,10 @@ class TransferenciaTecnologicaController extends Controller
 
     public function edit(TransferenciaTecnologica $transferenciaTecnologica)
     {
-        $data = $this->getFormData();
+        $tiposTransferencia = TipoTransferencia::where('activo', 1)->orderBy('nombre')->get();
+        $sectoresAplicacion = SectorAplicacion::where('activo', '1')->orderBy('nombre')->get();
+        $investigadores = Persona::whereHas('docente')->orderBy('nombres')->get();
+        $proyectos = Proyecto::where('activo', '1')->get();
         $data['transferencia'] = $transferenciaTecnologica;
 
         return view('transferencia.tecnologica.edit', $data);

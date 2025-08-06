@@ -263,18 +263,34 @@ class ProyectoController extends Controller
     }
 
     /**
-     * Mostrar proyecto específico
+     * Devuelve los datos de un proyecto en formato JSON para la API.
      */
-    public function show($id)
+    public function getProyectoJson($id)
     {
         try {
-            $proyecto = Proyecto::with(['escuela', 'tipoProyecto', 'estadoProyecto', 'vinculacion', 'integrantesActivos'])
+            $proyecto = Proyecto::with(['trl', 'integrantes.persona'])
                                ->where('id_proyecto', $id)
                                ->firstOrFail();
 
-            return view('proyectos.show', compact('proyecto'));
+            // Formatear los investigadores para que el frontend los consuma fácilmente
+            $investigadores = $proyecto->integrantes->map(function ($integrante) {
+                return [
+                    'id' => $integrante->persona->id_persona, // ID de la persona
+                    'nombre_completo' => $integrante->persona->nombres . ' ' . $integrante->persona->apellido_paterno . ' ' . $integrante->persona->apellido_materno
+                ];
+            });
+
+            $data = $proyecto->toArray();
+            $data['investigadores'] = $investigadores;
+            // Asegurarnos de que el nivel TRL se envíe correctamente
+            $data['id_trl'] = $proyecto->trl ? $proyecto->trl->id : null;
+            $data['nombre_trl'] = $proyecto->trl ? $proyecto->trl->nombre : null;
+
+
+            return response()->json($data);
+
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Error al cargar proyecto: ' . $e->getMessage()]);
+            return response()->json(['error' => 'Proyecto no encontrado o error al cargar datos.'], 404);
         }
     }
 

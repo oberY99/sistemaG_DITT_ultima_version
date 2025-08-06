@@ -3,6 +3,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\OerController;
+use App\Http\Controllers\Transferencia\TransferenciaTecnologicaController;
 use App\Models\Oer;
 use App\Models\Aer;
 
@@ -13,7 +14,8 @@ Route::prefix('persona')->group(function () {
     Route::post('registro-rapido', [PersonaController::class, 'registroRapido']);
 });
 
+// Ruta para obtener los datos de un proyecto para autocompletado
+Route::get('/proyecto-transferencia/{proyecto}', [TransferenciaTecnologicaController::class, 'getProjectDetails'])->name('proyectos.details.transferencia');
+
 // Ruta para obtener los AERs de un OER específico
 Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
-
-

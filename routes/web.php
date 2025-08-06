@@ -138,6 +138,10 @@ Route::middleware(['auth'])->group(function () {
         return view('proyectos.informes');
     })->name('proyectos.informes');
 
+      Route::get('/configuracion/roles', function () {
+        return view('configuracion.roles');
+    })->name('configuracion.roles');
+
       Route::get('/proyectos/semilleros', function () {
         return view('proyectos.semilleros');
     })->name('proyectos.semilleros');
@@ -633,6 +637,7 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
+
     // ===============================
     // RUTAS DE TRANSFERENCIA TECNOLÓGICA
     // ===============================
@@ -675,6 +680,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/contratos-data', [\App\Http\Controllers\Transferencia\ContratoTransferenciaController::class, 'apiIndex']);
             Route::get('/niveles-trl', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'apiIndex']);
             Route::get('/transferencia/integrantes/{proyectoId}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'getIntegrantesPorProyecto'])->name('transferencia.integrantes.porProyecto');
+            Route::get('/api/proyectos/{id}/investigadores', [TransferenciaTecnologicaController::class, 'getInvestigadoresPorProyecto']);
         });
     });
 
@@ -689,3 +695,4 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('transferencia.nivel_trl.index');
     });
 });
+

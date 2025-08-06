@@ -138,7 +138,7 @@ class Proyecto extends Model
      */
     public function trl()
     {
-        return $this->belongsTo(Trl::class, 'id_trl', 'id');
+        return $this->belongsTo(NivelTrl::class, 'id_trl');
     }
 
     /**
