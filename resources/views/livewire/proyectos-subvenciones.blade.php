@@ -3,187 +3,239 @@ use Carbon\Carbon;
 @endphp
 
 <div>
-    <!-- Mensajes Flash -->
-    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
-        @if (session()->has('message'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
+    <style>
+        /* Estilos para centrar modales perfectamente */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        
+        .modal-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-container.modal-xl {
+            width: 1200px;
+        }
+        
+        .modal-container.modal-lg {
+            width: 900px;
+        }
+        
+        .modal-container.modal-md {
+            width: 600px;
+        }
+        
+        .modal-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body-custom {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .modal-footer-custom {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        
+        .btn-close-custom {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-close-custom:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .modal-container {
+                width: 95vw !important;
+                margin: 1rem;
+            }
+        }
+    </style>
 
-        @if (session()->has('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-    </div>
+    <!-- Mensajes Flash -->
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
     <!-- Controles superiores -->
-    <div class="controls-section">
-        <div class="controls-row">
-            <div class="d-flex align-items-center gap-4">
-                <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i>
-                    Nuevo Informe
-                </button>
-            </div>
-            
-            <div class="search-section-solo">
-                <div class="search-container">
-                    <div class="search-input-group">
-                        <i class="fas fa-search search-icon"></i>
-                        <input
-                            type="text"
-                            class="search-input"
-                            placeholder="Buscar por proyecto, mes, estado..."
-                            wire:model.live.debounce.300ms="search">
-                        @if($search)
-                            <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        @endif
-                    </div>
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <button type="button" class="btn btn-primary" wire:click="abrirModalCrear">
+                <i class="fas fa-plus"></i> Nueva Subvención
+            </button>
+        </div>
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="Buscar..." wire:model.live.debounce.300ms="search">
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body py-2">
+                    <h5 class="card-title mb-0">{{ $subvenciones->total() }}</h5>
+                    <small class="text-muted">Subvenciones</small>
                 </div>
             </div>
-            
-            <div class="stats-card">
-                <div class="stats-number">{{ $informes->total() }}</div>
-                <div class="stats-label">Informes de Proyectos</div>
-            </div>
         </div>
-        
-        @if($filtroEstado)
-            <div class="filters-active">
-                <strong>Filtros activos:</strong>
-                @if($filtroEstado)
-                    <span class="badge bg-primary me-2">
-                        Estado: {{ $filtroEstado }}
-                        <i wire:click="$set('filtroEstado', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
-                    </span>
-                @endif
-                <button wire:click="limpiarFiltros" class="btn btn-outline-secondary btn-sm ms-2">
-                    <i class="fas fa-filter-circle-xmark me-1"></i>
-                    Limpiar Filtros
-                </button>
-            </div>
-        @endif
     </div>
 
-    <!-- Tabla de informes -->
-    @if($informes->count() > 0)
+    <!-- Filtros activos -->
+    @if($filtroEstado || $filtroEntidad)
+        <div class="alert alert-info">
+            <strong>Filtros activos:</strong>
+            @if($filtroEstado)
+                <span class="badge bg-primary me-2">
+                    Estado: {{ $filtroEstado }}
+                    <i wire:click="$set('filtroEstado', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
+                </span>
+            @endif
+            @if($filtroEntidad)
+                <span class="badge bg-secondary me-2">
+                    Entidad: {{ $filtroEntidad }}
+                    <i wire:click="$set('filtroEntidad', '')" class="fas fa-times ms-1" style="cursor: pointer;"></i>
+                </span>
+            @endif
+            <button wire:click="limpiarFiltros" class="btn btn-sm btn-outline-secondary">Limpiar Filtros</button>
+        </div>
+    @endif
+
+    <!-- Tabla -->
+    @if($subvenciones->count() > 0)
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
                     <tr>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('id')">
-                                ID
-                                @if($sortField === 'id')
+                            <a href="#" wire:click.prevent="sortBy('codigo_subvencion')" class="text-white text-decoration-none">
+                                Código
+                                @if($sortField === 'codigo_subvencion')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
                                 @endif
                             </a>
                         </th>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('mes')">
-                                Mes
-                                @if($sortField === 'mes')
+                            <a href="#" wire:click.prevent="sortBy('nombre_subvencion')" class="text-white text-decoration-none">
+                                Nombre
+                                @if($sortField === 'nombre_subvencion')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
                                 @endif
                             </a>
                         </th>
                         <th>Proyecto</th>
-                        <th>Responsable</th>
-                        <th>Estado</th>
-                        <th>Gasto</th>
+                        <th>Entidad</th>
                         <th>
-                            <a href="#" wire:click.prevent="sortBy('fecha_informe')">
-                                Fecha Informe
-                                @if($sortField === 'fecha_informe')
+                            <a href="#" wire:click.prevent="sortBy('monto_subvencion')" class="text-white text-decoration-none">
+                                Monto
+                                @if($sortField === 'monto_subvencion')
                                     <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                                @else
-                                    <i class="fas fa-sort"></i>
                                 @endif
                             </a>
                         </th>
-                        <th style="width: 150px;">Acciones</th>
+                        <th>Estado</th>
+                        <th>Fechas</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($informes as $informe)
+                    @foreach($subvenciones as $subvencion)
                         <tr>
+                            <td><span class="badge bg-primary">{{ $subvencion->codigo_subvencion }}</span></td>
                             <td>
-                                <span class="badge bg-primary">INF-{{ $informe->id }}</span>
-                            </td>
-                            <td>
-                                <div class="fw-bold text-dark">
-                                    {{ $informe->mes }}
-                                </div>
-                                @if($informe->informes_tecnicos || $informe->informes_financieros)
-                                    <small class="text-muted">
-                                        @if($informe->informes_tecnicos) Téc: {{ Str::limit($informe->informes_tecnicos, 30) }} @endif
-                                        @if($informe->informes_financieros) | Fin: {{ Str::limit($informe->informes_financieros, 30) }} @endif
-                                    </small>
+                                <strong>{{ Str::limit($subvencion->nombre_subvencion, 40) }}</strong>
+                                @if($subvencion->observaciones)
+                                    <br><small class="text-muted">{{ Str::limit($subvencion->observaciones, 50) }}</small>
                                 @endif
                             </td>
                             <td>
-                                <div class="fw-bold text-dark">
-                                    {{ $informe->proyecto->titulo ?? 'Sin proyecto' }}
-                                </div>
-                            </td>
-                            <td>
-                                {{ $informe->responsable ?? '-' }}
-                            </td>
-                            <td>
-                                @if($informe->estado)
-                                    <span class="badge {{ $informe->estado === 'Listo' ? 'bg-success' : ($informe->estado === 'Borrador' ? 'bg-warning' : 'bg-info') }}">
-                                        {{ $informe->estado }}
-                                    </span>
+                                @if($subvencion->proyecto)
+                                    <strong>{{ Str::limit($subvencion->proyecto->titulo, 30) }}</strong>
+                                    <br><small class="text-muted">{{ $subvencion->proyecto->codigo }}</small>
                                 @else
-                                    <span class="badge bg-warning">Sin estado</span>
+                                    <span class="text-muted">Sin proyecto</span>
                                 @endif
                             </td>
+                            <td>{{ Str::limit($subvencion->entidad_financiadora, 30) }}</td>
+                            <td><strong class="text-success">S/. {{ number_format($subvencion->monto_subvencion, 2) }}</strong></td>
                             <td>
-                                {{ $informe->gasto ? 'S/. ' . number_format($informe->gasto, 2) : '-' }}
+                                <span class="badge {{ 
+                                    $subvencion->estado_subvencion === 'Activo' ? 'bg-success' : 
+                                    ($subvencion->estado_subvencion === 'Finalizado' ? 'bg-primary' : 
+                                    ($subvencion->estado_subvencion === 'Suspendido' ? 'bg-warning' : 
+                                    ($subvencion->estado_subvencion === 'Cancelado' ? 'bg-danger' : 'bg-secondary'))) 
+                                }}">{{ $subvencion->estado_subvencion }}</span>
                             </td>
                             <td>
-                                {{ $informe->fecha_informe ? Carbon::parse($informe->fecha_informe)->format('d/m/Y') : '-' }}
+                                <small>
+                                    <strong>Inicio:</strong> {{ $subvencion->fecha_inicio_subvencion ? Carbon::parse($subvencion->fecha_inicio_subvencion)->format('d/m/Y') : 'N/A' }}<br>
+                                    <strong>Fin:</strong> {{ $subvencion->fecha_fin_subvencion ? Carbon::parse($subvencion->fecha_fin_subvencion)->format('d/m/Y') : 'N/A' }}
+                                </small>
                             </td>
                             <td>
-                                <div class="btn-group-sm" role="group">
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-primary"
-                                        wire:click="verInforme({{ $informe->id }})"
-                                        title="Ver Detalles">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" wire:click="verSubvencion({{ $subvencion->id }})" title="Ver">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    @if($informe->enlace_drive_principal)
-                                        <button 
-                                            type="button"
-                                            class="btn btn-outline-info"
-                                            wire:click="verPDF({{ $informe->id }})"
-                                            title="Ver PDF">
-                                            <i class="fas fa-file-pdf"></i>
-                                        </button>
-                                    @endif
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-warning"
-                                        wire:click="editarInforme({{ $informe->id }})"
-                                        title="Editar">
+                                    <button class="btn btn-outline-warning" wire:click="abrirModalEditar({{ $subvencion->id }})" title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </button>
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-danger"
-                                        wire:click="confirmarEliminar({{ $informe->id }}, '{{ addslashes($informe->mes ?? 'Sin mes') }}')"
-                                        title="Eliminar">
+                                    <button class="btn btn-outline-danger" wire:click="confirmarEliminar({{ $subvencion->id }})" title="Eliminar">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -194,764 +246,367 @@ use Carbon\Carbon;
             </table>
         </div>
 
-        @if($informes->hasPages())
-            <div class="pagination-section">
-                <div class="pagination-info">
-                    Mostrando {{ $informes->firstItem() ?? 0 }} al {{ $informes->lastItem() ?? 0 }}
-                    de {{ $informes->total() }} registros
+        <!-- Paginación -->
+        @if($subvenciones->hasPages())
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div>
+                    <small class="text-muted">
+                        Mostrando {{ $subvenciones->firstItem() ?? 0 }} al {{ $subvenciones->lastItem() ?? 0 }}
+                        de {{ $subvenciones->total() }} registros
+                    </small>
                 </div>
-                {{ $informes->links() }}
+                <div>{{ $subvenciones->links() }}</div>
             </div>
         @endif
     @else
-        <div class="empty-state">
-            <i class="fas fa-lightbulb"></i>
-            <h6>No hay registros de informes</h6>
+        <div class="text-center py-5">
+            <i class="fas fa-hand-holding-usd fa-4x text-muted mb-3"></i>
+            <h5>No hay subvenciones registradas</h5>
             <p class="text-muted">
-                @if($search || $filtroEstado)
-                    No se encontraron registros que coincidan con los criterios de búsqueda.
-                    <br>
-                    <button wire:click="limpiarBusqueda" class="btn btn-link p-0">
-                        Limpiar búsqueda y filtros
-                    </button>
+                @if($search || $filtroEstado || $filtroEntidad)
+                    No se encontraron resultados para los criterios de búsqueda.
+                    <br><button wire:click="limpiarBusqueda" class="btn btn-link">Limpiar búsqueda</button>
                 @else
-                    Comienza agregando tu primer registro haciendo clic en "Nuevo Informe".
+                    Comienza agregando tu primera subvención.
                 @endif
             </p>
         </div>
     @endif
 
-    <!-- ===== MODAL CREAR INFORME ===== -->
+    <!-- MODAL CREAR - CENTRADO PERFECTAMENTE -->
     @if($showCreateModal)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-plus-circle"></i>
-                            Nuevo Informe
-                        </h5>
-                        <button wire:click="cerrarModalCrear" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <form wire:submit.prevent="guardarInforme">
-                        <div class="modal-body modal-form">
-                            @if ($errors->any())
-                                <div class="alert alert-danger">
-                                    <ul>
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-                            <div class="row">
-                                <!-- Cumplimiento -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="id_cumplimiento" 
-                                            class="form-select @error('id_cumplimiento') is-invalid @enderror" 
-                                            id="id_cumplimiento"
-                                            required
-                                        >
-                                            <option value="">Seleccionar cumplimiento</option>
-                                            @foreach($cumplimientosDisponibles as $cumplimiento)
-                                                <option value="{{ $cumplimiento->id }}">
-                                                    {{ $cumplimiento->nombre_completo }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="id_cumplimiento">Cumplimiento *</label>
-                                        @error('id_cumplimiento')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Proyecto (Oculto - se llena automáticamente) -->
-                                <input type="hidden" wire:model="id_proyecto">
-
-                                <!-- Mes -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="mes" 
-                                            class="form-select @error('mes') is-invalid @enderror" 
-                                            id="mes"
-                                            required
-                                        >
-                                            <option value="">Seleccionar mes</option>
-                                            <option value="ENERO">Enero</option>
-                                            <option value="FEBRERO">Febrero</option>
-                                            <option value="MARZO">Marzo</option>
-                                            <option value="ABRIL">Abril</option>
-                                            <option value="MAYO">Mayo</option>
-                                            <option value="JUNIO">Junio</option>
-                                            <option value="JULIO">Julio</option>
-                                            <option value="AGOSTO">Agosto</option>
-                                            <option value="SEPTIEMBRE">Septiembre</option>
-                                            <option value="OCTUBRE">Octubre</option>
-                                            <option value="NOVIEMBRE">Noviembre</option>
-                                            <option value="DICIEMBRE">Diciembre</option>
-                                        </select>
-                                        <label for="mes">Mes *</label>
-                                        @error('mes')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Estado -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="estado" 
-                                            class="form-select @error('estado') is-invalid @enderror" 
-                                            id="estado"
-                                            required
-                                        >
-                                            <option value="">Seleccionar estado</option>
-                                            <option value="Borrador">Borrador</option>
-                                            <option value="En Progreso">En Progreso</option>
-                                            <option value="Listo">Listo</option>
-                                            <option value="Enviado">Enviado</option>
-                                        </select>
-                                        <label for="estado">Estado *</label>
-                                        @error('estado')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Informes Técnicos -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="informes_tecnicos" 
-                                            class="form-control @error('informes_tecnicos') is-invalid @enderror" 
-                                            id="informes_tecnicos" 
-                                            placeholder="Informes técnicos"
-                                            style="height: 100px"
-                                        ></textarea>
-                                        <label for="informes_tecnicos">Informes Técnicos</label>
-                                        @error('informes_tecnicos')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Informes Financieros -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="informes_financieros" 
-                                            class="form-control @error('informes_financieros') is-invalid @enderror" 
-                                            id="informes_financieros" 
-                                            placeholder="Informes financieros"
-                                            style="height: 100px"
-                                        ></textarea>
-                                        <label for="informes_financieros">Informes Financieros</label>
-                                        @error('informes_financieros')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Responsable -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="text" 
-                                            wire:model.live="responsable" 
-                                            class="form-control @error('responsable') is-invalid @enderror" 
-                                            id="responsable" 
-                                            placeholder="Responsable"
-                                        >
-                                        <label for="responsable">Responsable</label>
-                                        @error('responsable')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Gasto -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="number" 
-                                            step="0.01"
-                                            wire:model.live="gasto" 
-                                            class="form-control @error('gasto') is-invalid @enderror" 
-                                            id="gasto" 
-                                            placeholder="0.00"
-                                        >
-                                        <label for="gasto">Gasto (S/.)</label>
-                                        @error('gasto')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Fecha Informe -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="date" 
-                                            wire:model.live="fecha_informe" 
-                                            class="form-control @error('fecha_informe') is-invalid @enderror" 
-                                            id="fecha_informe"
-                                        >
-                                        <label for="fecha_informe">Fecha del Informe</label>
-                                        @error('fecha_informe')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Enlace Drive Principal -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="file" 
-                                            wire:model="enlace_drive_principal" 
-                                            class="form-control @error('enlace_drive_principal') is-invalid @enderror" 
-                                            id="enlace_drive_principal" 
-                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                        >
-                                        <label for="enlace_drive_principal">Documento Principal (máx. 4MB)</label>
-                                        @error('enlace_drive_principal')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        @if($enlace_drive_principal && is_object($enlace_drive_principal))
-                                            <small class="text-success">Archivo seleccionado: {{ $enlace_drive_principal->getClientOriginalName() }}</small>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <!-- Documentos Anexos -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="file" 
-                                            wire:model="documentos_anexos" 
-                                            class="form-control @error('documentos_anexos') is-invalid @enderror" 
-                                            id="documentos_anexos" 
-                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                            multiple
-                                        >
-                                        <label for="documentos_anexos">Documentos Anexos - máx. 4MB c/u (múltiples)</label>
-                                        @error('documentos_anexos')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        @if($documentos_anexos && is_array($documentos_anexos) && count($documentos_anexos) > 0)
-                                            <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <!-- Comentarios -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="comentarios" 
-                                            class="form-control @error('comentarios') is-invalid @enderror" 
-                                            id="comentarios" 
-                                            placeholder="Comentarios"
-                                            style="height: 80px"
-                                        ></textarea>
-                                        <label for="comentarios">Comentarios</label>
-                                        @error('comentarios')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" wire:click="cerrarModalCrear" class="btn btn-secondary me-2">
-                                <i class="fas fa-times me-2"></i> Cancelar
-                            </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save me-2"></i> Guardar Informe
-                            </button>
-                        </div>
-                    </form>
+        <div class="modal-overlay">
+            <div class="modal-container modal-xl">
+                <div class="modal-header-custom">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Nueva Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
-            </div>
-        </div>
-    @endif
-
-    <!-- ===== MODAL EDITAR INFORME ===== -->
-    @if($showEditModal)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-edit"></i>
-                            Editar Informe
-                        </h5>
-                        <button wire:click="cerrarModalEditar" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <form wire:submit.prevent="actualizarInforme">
-                        <div class="modal-body modal-form">
-                            @if ($errors->any())
-                                <div class="alert alert-danger">
-                                    <ul>
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-                            <div class="row">
-                                <!-- Cumplimiento -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="id_cumplimiento" 
-                                            class="form-select @error('id_cumplimiento') is-invalid @enderror" 
-                                            id="id_cumplimiento_edit"
-                                            required
-                                        >
-                                            <option value="">Seleccionar cumplimiento</option>
-                                            @foreach($cumplimientosDisponibles as $cumplimiento)
-                                                <option value="{{ $cumplimiento->id }}">
-                                                    {{ $cumplimiento->nombre_completo }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="id_cumplimiento_edit">Cumplimiento *</label>
-                                        @error('id_cumplimiento')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Proyecto (Oculto - se llena automáticamente) -->
-                                <input type="hidden" wire:model="id_proyecto">
-
-                                <!-- Mes -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="mes" 
-                                            class="form-select @error('mes') is-invalid @enderror" 
-                                            id="mes_edit"
-                                            required
-                                        >
-                                            <option value="">Seleccionar mes</option>
-                                            <option value="ENERO">Enero</option>
-                                            <option value="FEBRERO">Febrero</option>
-                                            <option value="MARZO">Marzo</option>
-                                            <option value="ABRIL">Abril</option>
-                                            <option value="MAYO">Mayo</option>
-                                            <option value="JUNIO">Junio</option>
-                                            <option value="JULIO">Julio</option>
-                                            <option value="AGOSTO">Agosto</option>
-                                            <option value="SEPTIEMBRE">Septiembre</option>
-                                            <option value="OCTUBRE">Octubre</option>
-                                            <option value="NOVIEMBRE">Noviembre</option>
-                                            <option value="DICIEMBRE">Diciembre</option>
-                                        </select>
-                                        <label for="mes_edit">Mes *</label>
-                                        @error('mes')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Estado -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="estado" 
-                                            class="form-select @error('estado') is-invalid @enderror" 
-                                            id="estado_edit"
-                                            required
-                                        >
-                                            <option value="">Seleccionar estado</option>
-                                            <option value="Borrador">Borrador</option>
-                                            <option value="En Progreso">En Progreso</option>
-                                            <option value="Listo">Listo</option>
-                                            <option value="Enviado">Enviado</option>
-                                        </select>
-                                        <label for="estado_edit">Estado *</label>
-                                        @error('estado')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Informes Técnicos -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="informes_tecnicos" 
-                                            class="form-control @error('informes_tecnicos') is-invalid @enderror" 
-                                            id="informes_tecnicos_edit" 
-                                            placeholder="Informes técnicos"
-                                            style="height: 100px"
-                                        ></textarea>
-                                        <label for="informes_tecnicos_edit">Informes Técnicos</label>
-                                        @error('informes_tecnicos')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Informes Financieros -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="informes_financieros" 
-                                            class="form-control @error('informes_financieros') is-invalid @enderror" 
-                                            id="informes_financieros_edit" 
-                                            placeholder="Informes financieros"
-                                            style="height: 100px"
-                                        ></textarea>
-                                        <label for="informes_financieros_edit">Informes Financieros</label>
-                                        @error('informes_financieros')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Responsable -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="text" 
-                                            wire:model.live="responsable" 
-                                            class="form-control @error('responsable') is-invalid @enderror" 
-                                            id="responsable_edit" 
-                                            placeholder="Responsable"
-                                        >
-                                        <label for="responsable_edit">Responsable</label>
-                                        @error('responsable')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Gasto -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="number" 
-                                            step="0.01"
-                                            wire:model.live="gasto" 
-                                            class="form-control @error('gasto') is-invalid @enderror" 
-                                            id="gasto_edit" 
-                                            placeholder="0.00"
-                                        >
-                                        <label for="gasto_edit">Gasto (S/.)</label>
-                                        @error('gasto')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Fecha Informe -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="date" 
-                                            wire:model.live="fecha_informe" 
-                                            class="form-control @error('fecha_informe') is-invalid @enderror" 
-                                            id="fecha_informe_edit"
-                                        >
-                                        <label for="fecha_informe_edit">Fecha del Informe</label>
-                                        @error('fecha_informe')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Enlace Drive Principal -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="file" 
-                                            wire:model="enlace_drive_principal" 
-                                            class="form-control @error('enlace_drive_principal') is-invalid @enderror" 
-                                            id="enlace_drive_principal_edit" 
-                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                        >
-                                        <label for="enlace_drive_principal_edit">Documento Principal</label>
-                                        @error('enlace_drive_principal')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        @if($enlace_drive_principal && is_object($enlace_drive_principal))
-                                            <small class="text-success">Archivo seleccionado: {{ $enlace_drive_principal->getClientOriginalName() }}</small>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <!-- Documentos Anexos -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="file" 
-                                            wire:model="documentos_anexos" 
-                                            class="form-control @error('documentos_anexos') is-invalid @enderror" 
-                                            id="documentos_anexos_edit" 
-                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                            multiple
-                                        >
-                                        <label for="documentos_anexos_edit">Documentos Anexos (múltiples)</label>
-                                        @error('documentos_anexos')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        @if($documentos_anexos && is_array($documentos_anexos) && count($documentos_anexos) > 0)
-                                            <small class="text-success">{{ count($documentos_anexos) }} archivo(s) seleccionado(s)</small>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <!-- Comentarios -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <textarea 
-                                            wire:model.live="comentarios" 
-                                            class="form-control @error('comentarios') is-invalid @enderror" 
-                                            id="comentarios_edit" 
-                                            placeholder="Comentarios"
-                                            style="height: 80px"
-                                        ></textarea>
-                                        <label for="comentarios_edit">Comentarios</label>
-                                        @error('comentarios')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" wire:click="cerrarModalEditar" class="btn btn-secondary me-2">
-                                <i class="fas fa-times me-2"></i> Cancelar
-                            </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save me-2"></i> Actualizar Informe
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    <!-- ===== MODAL VER INFORME ===== -->
-    @if($showViewModal && $selectedInforme)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-eye"></i>
-                            Detalles del Informe
-                        </h5>
-                        <button wire:click="cerrarModalVer" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">ID:</label>
-                                <div><span class="badge bg-primary fs-6 px-3 py-2">INF-{{ $selectedInforme->id }}</span></div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Mes:</label>
-                                <div><span class="badge bg-info fs-6 px-3 py-2">{{ $selectedInforme->mes }}</span></div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4">
-                            <div class="col-md-12">
-                                <label class="form-label fw-bold">Proyecto:</label>
-                                <h6 class="text-dark">{{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</h6>
-                            </div>
-                        </div>
-                        
-                        @if($selectedInforme->informes_tecnicos)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Informes Técnicos:</label>
-                                <p class="text-muted">{{ $selectedInforme->informes_tecnicos }}</p>
-                            </div>
-                        @endif
-
-                        @if($selectedInforme->informes_financieros)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Informes Financieros:</label>
-                                <p class="text-muted">{{ $selectedInforme->informes_financieros }}</p>
-                            </div>
-                        @endif
-
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Responsable:</label>
-                                <div>{{ $selectedInforme->responsable ?? 'No asignado' }}</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Gasto:</label>
-                                <div>{{ $selectedInforme->gasto ? 'S/. ' . number_format($selectedInforme->gasto, 2) : 'No especificado' }}</div>
-                            </div>
-                        </div>
-
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Estado:</label>
-                                <div>
-                                    <span class="badge {{ $selectedInforme->estado === 'Listo' ? 'bg-success' : ($selectedInforme->estado === 'Borrador' ? 'bg-warning' : 'bg-info') }} fs-6 px-3 py-2">
-                                        {{ $selectedInforme->estado }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Fecha del Informe:</label>
-                                <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedInforme->fecha_informe ? Carbon::parse($selectedInforme->fecha_informe)->format('d/m/Y') : 'N/A' }}</span></div>
-                            </div>
-                        </div>
-
-                        @if($selectedInforme->enlace_drive_principal)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Documento Principal:</label>
-                                <div>
-                                    <a href="{{ asset('storage/' . $selectedInforme->enlace_drive_principal) }}" 
-                                       target="_blank" 
-                                       class="btn btn-outline-primary btn-sm">
-                                        <i class="fas fa-download me-1"></i> Descargar Documento
-                                    </a>
-                                </div>
-                            </div>
-                        @endif
-
-                        @if($selectedInforme->documentos_anexos)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Documentos Anexos:</label>
-                                <div>
-                                    @foreach(explode(',', $selectedInforme->documentos_anexos) as $anexo)
-                                        <a href="{{ asset('storage/' . $anexo) }}" 
-                                           target="_blank" 
-                                           class="btn btn-outline-secondary btn-sm me-2 mb-2">
-                                            <i class="fas fa-paperclip me-1"></i> {{ basename($anexo) }}
-                                        </a>
+                <form wire:submit.prevent="guardarSubvencion">
+                    <div class="modal-body-custom">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
                                     @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Código *</label>
+                                <input type="text" class="form-control @error('codigo_subvencion') is-invalid @enderror" 
+                                       wire:model="codigo_subvencion" readonly>
+                                @error('codigo_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Nombre de la Subvención *</label>
+                                <input type="text" class="form-control @error('nombre_subvencion') is-invalid @enderror" 
+                                       wire:model="nombre_subvencion" required>
+                                @error('nombre_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Entidad Financiadora *</label>
+                                <input type="text" class="form-control @error('entidad_financiadora') is-invalid @enderror" 
+                                       wire:model="entidad_financiadora" required>
+                                @error('entidad_financiadora')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Monto (S/.) *</label>
+                                <input type="number" step="0.01" class="form-control @error('monto_subvencion') is-invalid @enderror" 
+                                       wire:model="monto_subvencion" required>
+                                @error('monto_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Proyecto Asociado</label>
+                                <select class="form-select @error('id_proyecto_selected') is-invalid @enderror" 
+                                        wire:model="id_proyecto_selected" wire:change="seleccionarProyecto">
+                                    <option value="">Sin proyecto asociado</option>
+                                    @foreach($proyectosDisponibles as $proyecto)
+                                        <option value="{{ $proyecto->id_proyecto }}">
+                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 50) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('id_proyecto_selected')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estado *</label>
+                                <select class="form-select @error('estado_subvencion') is-invalid @enderror" 
+                                        wire:model="estado_subvencion" required>
+                                    @foreach($estadosSubvencion as $key => $valor)
+                                        <option value="{{ $key }}">{{ $valor }}</option>
+                                    @endforeach
+                                </select>
+                                @error('estado_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de Inicio *</label>
+                                <input type="date" class="form-control @error('fecha_inicio_subvencion') is-invalid @enderror" 
+                                       wire:model="fecha_inicio_subvencion" required>
+                                @error('fecha_inicio_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de Fin</label>
+                                <input type="date" class="form-control @error('fecha_fin_subvencion') is-invalid @enderror" 
+                                       wire:model="fecha_fin_subvencion">
+                                @error('fecha_fin_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Observaciones</label>
+                                <textarea class="form-control @error('observaciones') is-invalid @enderror" 
+                                          wire:model="observaciones" rows="3"></textarea>
+                                @error('observaciones')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer-custom">
+                        <button type="button" class="btn btn-secondary" wire:click="cerrarModalCrear">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Guardar Subvención
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL EDITAR - CENTRADO -->
+    @if($showEditModal && $selectedSubvencion)
+        <div class="modal-overlay">
+            <div class="modal-container modal-xl">
+                <div class="modal-header-custom">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Editar Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form wire:submit.prevent="actualizarSubvencion">
+                    <div class="modal-body-custom">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Código</label>
+                                <input type="text" class="form-control" wire:model="codigo_subvencion" readonly>
+                            </div>
+                            
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Nombre de la Subvención *</label>
+                                <input type="text" class="form-control @error('nombre_subvencion') is-invalid @enderror" 
+                                       wire:model="nombre_subvencion" required>
+                                @error('nombre_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Entidad Financiadora *</label>
+                                <input type="text" class="form-control @error('entidad_financiadora') is-invalid @enderror" 
+                                       wire:model="entidad_financiadora" required>
+                                @error('entidad_financiadora')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Monto (S/.) *</label>
+                                <input type="number" step="0.01" class="form-control @error('monto_subvencion') is-invalid @enderror" 
+                                       wire:model="monto_subvencion" required>
+                                @error('monto_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Proyecto Asociado</label>
+                                <select class="form-select @error('id_proyecto_selected') is-invalid @enderror" 
+                                        wire:model="id_proyecto_selected" wire:change="seleccionarProyecto">
+                                    <option value="">Sin proyecto asociado</option>
+                                    @foreach($proyectosDisponibles as $proyecto)
+                                        <option value="{{ $proyecto->id_proyecto }}">
+                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 50) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('id_proyecto_selected')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estado *</label>
+                                <select class="form-select @error('estado_subvencion') is-invalid @enderror" 
+                                        wire:model="estado_subvencion" required>
+                                    @foreach($estadosSubvencion as $key => $valor)
+                                        <option value="{{ $key }}">{{ $valor }}</option>
+                                    @endforeach
+                                </select>
+                                @error('estado_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de Inicio *</label>
+                                <input type="date" class="form-control @error('fecha_inicio_subvencion') is-invalid @enderror" 
+                                       wire:model="fecha_inicio_subvencion" required>
+                                @error('fecha_inicio_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de Fin</label>
+                                <input type="date" class="form-control @error('fecha_fin_subvencion') is-invalid @enderror" 
+                                       wire:model="fecha_fin_subvencion">
+                                @error('fecha_fin_subvencion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Observaciones</label>
+                                <textarea class="form-control @error('observaciones') is-invalid @enderror" 
+                                          wire:model="observaciones" rows="3"></textarea>
+                                @error('observaciones')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer-custom">
+                        <button type="button" class="btn btn-secondary" wire:click="cerrarModalEditar">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Actualizar Subvención
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL VER - CENTRADO -->
+    @if($showViewModal && $selectedSubvencion)
+        <div class="modal-overlay">
+            <div class="modal-container modal-lg">
+                <div class="modal-header-custom">
+                    <h5 class="mb-0"><i class="fas fa-eye"></i> Detalles de la Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalVer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body-custom">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Código:</strong><br>
+                            <span class="badge bg-primary fs-6">{{ $selectedSubvencion->codigo_subvencion }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Estado:</strong><br>
+                            <span class="badge bg-success fs-6">{{ $selectedSubvencion->estado_subvencion }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Nombre:</strong><br>
+                        <h6>{{ $selectedSubvencion->nombre_subvencion }}</h6>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Entidad Financiadora:</strong><br>
+                            {{ $selectedSubvencion->entidad_financiadora }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Monto:</strong><br>
+                            <span class="text-success fw-bold">S/. {{ number_format($selectedSubvencion->monto_subvencion, 2) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Fecha Inicio:</strong><br>
+                            {{ $selectedSubvencion->fecha_inicio_subvencion ? Carbon::parse($selectedSubvencion->fecha_inicio_subvencion)->format('d/m/Y') : 'N/A' }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Fecha Fin:</strong><br>
+                            {{ $selectedSubvencion->fecha_fin_subvencion ? Carbon::parse($selectedSubvencion->fecha_fin_subvencion)->format('d/m/Y') : 'N/A' }}
+                        </div>
+                    </div>
+
+                    @if($selectedSubvencion->proyecto)
+                        <div class="mb-3">
+                            <strong>Proyecto Asociado:</strong><br>
+                            <div class="card">
+                                <div class="card-body py-2">
+                                    <h6 class="mb-1">{{ $selectedSubvencion->proyecto->titulo }}</h6>
+                                    <small class="text-muted">{{ $selectedSubvencion->proyecto->codigo }}</small>
                                 </div>
                             </div>
-                        @endif
-
-                        @if($selectedInforme->comentarios)
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">Comentarios:</label>
-                                <p class="text-muted">{{ $selectedInforme->comentarios }}</p>
-                            </div>
-                        @endif
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalVer" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cerrar
-                        </button>
-                        <button wire:click="editarInforme({{ $selectedInforme->id }})" class="btn-save">
-                            <i class="fas fa-edit me-2"></i> Editar
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    <!-- ===== MODAL VER PDF ===== -->
-    @if($showPdfModal && $selectedInforme && $selectedInforme->enlace_drive_principal)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="fas fa-file-pdf"></i>
-                            Visualizar Documento Principal
-                        </h5>
-                        <button wire:click="cerrarModalVer" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <iframe 
-                            src="{{ asset('storage/' . $selectedInforme->enlace_drive_principal) }}" 
-                            width="100%" 
-                            height="600px" 
-                            style="border: none;"
-                            allowfullscreen>
-                        </iframe>
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalVer" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cerrar
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    <!-- ===== MODAL CONFIRMAR ELIMINAR ===== -->
-    @if($showDeleteModal && $selectedInforme)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header bg-danger">
-                        <h5 class="modal-title">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            Confirmar Eliminación
-                        </h5>
-                        <button wire:click="cerrarModalEliminar" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body text-center">
-                        <div class="mb-4">
-                            <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                         </div>
-                        <h5 class="mb-3 text-dark">¿Eliminar este informe?</h5>
-                        <p class="text-muted mb-0">
-                            Esta acción no se puede deshacer. El registro será eliminado permanentemente.<br>
-                            <span class="fw-bold">{{ $selectedInforme->mes ?? 'Sin mes' }} - {{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</span>
-                        </p>
+                    @endif
+
+                    @if($selectedSubvencion->observaciones)
+                        <div class="mb-3">
+                            <strong>Observaciones:</strong><br>
+                            {{ $selectedSubvencion->observaciones }}
+                        </div>
+                    @endif
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Creado:</strong><br>
+                            <small class="text-muted">{{ $selectedSubvencion->created_at ? Carbon::parse($selectedSubvencion->created_at)->format('d/m/Y H:i') : 'N/A' }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Actualizado:</strong><br>
+                            <small class="text-muted">{{ $selectedSubvencion->updated_at ? Carbon::parse($selectedSubvencion->updated_at)->format('d/m/Y H:i') : 'N/A' }}</small>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalEliminar" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cancelar
-                        </button>
-                        <button wire:click="eliminarInforme" class="btn-save bg-danger">
-                            <i class="fas fa-trash me-2"></i> Eliminar
-                        </button>
+                </div>
+                <div class="modal-footer-custom">
+                    <button type="button" class="btn btn-secondary" wire:click="cerrarModalVer">Cerrar</button>
+                    <button type="button" class="btn btn-primary" wire:click="abrirModalEditar({{ $selectedSubvencion->id }})">
+                        <i class="fas fa-edit me-2"></i>Editar
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL ELIMINAR - CENTRADO -->
+    @if($showDeleteModal && $selectedSubvencion)
+        <div class="modal-overlay">
+            <div class="modal-container modal-md">
+                <div class="modal-header-danger">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body-custom text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                     </div>
+                    <h5 class="mb-3">¿Eliminar esta subvención?</h5>
+                    <p class="text-muted mb-0">
+                        Esta acción no se puede deshacer. La subvención será eliminada permanentemente.<br><br>
+                        <strong>{{ $selectedSubvencion->codigo_subvencion }} - {{ $selectedSubvencion->nombre_subvencion }}</strong>
+                    </p>
+                </div>
+                <div class="modal-footer-custom">
+                    <button type="button" class="btn btn-secondary" wire:click="cerrarModalEliminar">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-danger" wire:click="eliminarSubvencion">
+                        <i class="fas fa-trash me-2"></i>Eliminar Subvención
+                    </button>
                 </div>
             </div>
         </div>
     @endif
 </div>
-
-@push('scripts')
-    <script>
-        document.addEventListener('livewire:initialized', () => {
-            Livewire.on('error', message => {
-                const flashMessages = document.getElementById('flash-messages');
-                const alert = document.createElement('div');
-                alert.className = 'alert alert-danger alert-dismissible fade show';
-                alert.role = 'alert';
-                alert.innerHTML = `
-                    <i class="fas fa-exclamation-circle me-2"></i>${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                `;
-                flashMessages.appendChild(alert);
-                setTimeout(() => alert.remove(), 5000);
-            });
-        });
-    </script>
-@endpush
