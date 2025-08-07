@@ -11,14 +11,16 @@ class Usuario extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $table = 'usuario';
+    public $incrementing = true;
+    protected $keyType = 'int';
     protected $primaryKey = 'id_usuario';
-    
+
     // Desactivar timestamps automáticos (ya que los manejas manualmente)
     public $timestamps = false;
-    
+
     protected $fillable = [
         'id_persona',
-        'username', 
+        'username',
         'password_hash',
         'id_rol_usuario',
         'created_at',
@@ -38,7 +40,7 @@ class Usuario extends Authenticatable
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-        'ultimo_acceso' => 'datetime', 
+        'ultimo_acceso' => 'datetime',
         'fecha_token' => 'datetime',
         'estado' => 'boolean',
         'intentos_fallidos' => 'integer',
@@ -62,7 +64,7 @@ class Usuario extends Authenticatable
             $key = 'password_hash';
             $value = bcrypt($value); // Asegúrate de hashear la contraseña
         }
-        
+
         return parent::setAttribute($key, $value);
     }
 
@@ -73,7 +75,7 @@ class Usuario extends Authenticatable
             $this->attributes['password_hash'] = bcrypt($this->attributes['password']);
             unset($this->attributes['password']);
         }
-        
+
         return parent::save($options);
     }
 
@@ -95,7 +97,7 @@ class Usuario extends Authenticatable
 
     public function scopeActive($query)
     {
-        return $query->where('estado', true);
+        return $query->where('estado', 'Activo');
     }
 
     public function scopeInactive($query)
@@ -106,5 +108,17 @@ class Usuario extends Authenticatable
     public function updateLastAccess()
     {
         $this->update(['ultimo_acceso' => now()]);
+    }
+
+    // Relación con POI Tareas
+    public function poiTareas()
+    {
+        return $this->hasMany(\App\Models\PoiTarea::class, 'usuario_id', 'id_usuario');
+    }
+
+    // Relación con áreas a través de una tabla pivote (se creará después)
+    public function areas()
+    {
+        return $this->belongsToMany(\App\Models\Area::class, 'area_usuario', 'usuario_id', 'area_id', 'id_usuario');
     }
 }

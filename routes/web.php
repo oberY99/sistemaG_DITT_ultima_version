@@ -1,3 +1,5 @@
+// Ruta para obtener tareas POI filtradas (AJAX dashboard)
+Route::get('/dashboard/gerencial/poi-tareas', [App\Http\Controllers\DashboardGerencialController::class, 'tareasPoiAjax'])->name('dashboard.gerencial.poi-tareas');
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -582,14 +584,209 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/eventos/dashboard', [\App\Http\Controllers\EventosPageController::class, 'dashboard'])->name('eventos.dashboard');
     Route::resource('/evento', \App\Http\Controllers\Evento\EventoController::class);
 
-    // ===============================
-    // RUTAS DEL DASHBOARD GERENCIAL
+        // ===============================
+    // RUTAS DEL DASHBOARD GERENCIAL POI
     // ===============================
     Route::get('/dashboard/gerencial', [\App\Http\Controllers\DashboardGerencialController::class, 'index'])->name('dashboard.gerencial');
     Route::post('/dashboard/gerencial/filtrar', [\App\Http\Controllers\DashboardGerencialController::class, 'filtrarDatos'])->name('dashboard.gerencial.filtrar');
     Route::post('/dashboard/gerencial/drilldown', [\App\Http\Controllers\DashboardGerencialController::class, 'getDrilldownData'])->name('dashboard.gerencial.drilldown');
     Route::post('/dashboard/datos-graficos', [\App\Http\Controllers\DashboardGerencialController::class, 'obtenerDatosGraficos'])->name('dashboard.datos.graficos');
     Route::post('/dashboard/gerencial/exportar-excel', [\App\Http\Controllers\DashboardGerencialController::class, 'exportarExcel'])->name('dashboard.gerencial.exportarExcel');
+
+    // RUTAS NUEVAS PARA POI
+    Route::prefix('poi')->name('poi.')->middleware('auth')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PoiTareaController::class, 'index'])->name('index');
+        Route::get('/crear', [\App\Http\Controllers\PoiTareaController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\PoiTareaController::class, 'store'])->name('store');
+        Route::get('/{poiTarea}', [\App\Http\Controllers\PoiTareaController::class, 'show'])->name('show');
+        Route::get('/{poiTarea}/editar', [\App\Http\Controllers\PoiTareaController::class, 'edit'])->name('edit');
+        Route::put('/{poiTarea}', [\App\Http\Controllers\PoiTareaController::class, 'update'])->name('update');
+        Route::delete('/{poiTarea}', [\App\Http\Controllers\PoiTareaController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::get('/dashboard/poi', function() {
+        $areasInternas = \App\Models\Area::whereIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->activas()->ordenadas()->get();
+        $areasTematicas = \App\Models\Area::whereNotIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->activas()->orderBy('nombre')->get();
+
+        // KPIs generales solo de áreas internas
+        $estadisticasGenerales = [
+            'total_tareas_poi' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->count(),
+            'tareas_completadas' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'completado')->count(),
+            'tareas_en_progreso' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'en_progreso')->count(),
+            'tareas_retrasadas' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('fecha_limite', '<', now())->where('estado', '!=', 'completado')->count(),
+            'promedio_cumplimiento_general' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->avg('porcentaje_cumplimiento') ?? 0,
+        ];
+
+        // Tareas importantes (solo áreas internas)
+        $tareasImportantes = [
+            'retrasadas' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))
+                ->where('fecha_limite', '<', now())
+                ->where('estado', '!=', 'completado')
+                ->with(['area', 'usuario.persona'])
+                ->orderBy('fecha_limite')
+                ->limit(5)
+                ->get(),
+            'proximas_vencer' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))
+                ->whereBetween('fecha_limite', [now(), now()->addDays(7)])
+                ->where('estado', '!=', 'completado')
+                ->with(['area', 'usuario.persona'])
+                ->orderBy('fecha_limite')
+                ->limit(5)
+                ->get()
+        ];
+
+        // Datos para gráficos avanzados
+        $coloresInternas = ['#007bff', '#28a745', '#ffc107'];
+        $coloresTematicas = ['#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#17a2b8', '#343a40', '#6610f2', '#dc3545'];
+        // Gráfico de barras apiladas: asegurar datos
+        $barrasApiladas = [
+            'labels' => $areasInternas->pluck('nombre')->toArray(),
+            'datasets' => []
+        ];
+        $hayDatosBarras = false;
+        foreach ($areasTematicas as $i => $tematica) {
+            $data = [];
+            foreach ($areasInternas as $areaInterna) {
+                $count = \App\Models\PoiTarea::where('area_id', $areaInterna->id)
+                    ->where('area_tematica_id', $tematica->id)
+                    ->count();
+                $data[] = $count;
+                if ($count > 0) $hayDatosBarras = true;
+            }
+            $barrasApiladas['datasets'][] = [
+                'label' => $tematica->nombre,
+                'backgroundColor' => $coloresTematicas[$i % count($coloresTematicas)],
+                'data' => $data
+            ];
+        }
+        if (!$hayDatosBarras) {
+            $barrasApiladas = [
+                'labels' => ['Sin datos'],
+                'datasets' => [[
+                    'label' => 'Sin datos',
+                    'backgroundColor' => '#e0e0e0',
+                    'data' => [0]
+                ]]
+            ];
+        }
+        // Gráfico de dona por área interna
+        $donaInternasData = $areasInternas->map(function($area) { return $area->getTotalTareasPoi(); })->toArray();
+        $donaInternas = [
+            'labels' => $areasInternas->pluck('nombre')->toArray(),
+            'datasets' => [[
+                'data' => $donaInternasData,
+                'backgroundColor' => $coloresInternas
+            ]]
+        ];
+        if (array_sum($donaInternasData) == 0) {
+            $donaInternas = [
+                'labels' => ['Sin datos'],
+                'datasets' => [[
+                    'data' => [1],
+                    'backgroundColor' => ['#e0e0e0']
+                ]]
+            ];
+        }
+        // Gráfico de dona por área temática
+        $donaTematicasData = $areasTematicas->map(function($area) { return \App\Models\PoiTarea::where('area_tematica_id', $area->id)->count(); })->toArray();
+        $donaTematicas = [
+            'labels' => $areasTematicas->pluck('nombre')->toArray(),
+            'datasets' => [[
+                'data' => $donaTematicasData,
+                'backgroundColor' => $coloresTematicas
+            ]]
+        ];
+        if (array_sum($donaTematicasData) == 0) {
+            $donaTematicas = [
+                'labels' => ['Sin datos'],
+                'datasets' => [[
+                    'data' => [1],
+                    'backgroundColor' => ['#e0e0e0']
+                ]]
+            ];
+        }
+        $graficosAvanzadosPoi = [
+            'barras_apiladas' => $barrasApiladas,
+            'dona_internas' => $donaInternas,
+            'dona_tematicas' => $donaTematicas
+        ];
+
+        // Convertir colecciones a arrays simples para Chart.js
+        $graficosAvanzadosPoi['barras_apiladas']['labels'] = $areasInternas->pluck('nombre')->toArray();
+        foreach ($graficosAvanzadosPoi['barras_apiladas']['datasets'] as &$ds) {
+            $ds['data'] = array_map('intval', $ds['data']);
+        }
+        $graficosAvanzadosPoi['dona_internas']['labels'] = $areasInternas->pluck('nombre')->toArray();
+        $graficosAvanzadosPoi['dona_internas']['datasets'][0]['data'] = $areasInternas->map(function($area) {
+            return $area->getTotalTareasPoi();
+        })->toArray();
+        $graficosAvanzadosPoi['dona_tematicas']['labels'] = $areasTematicas->pluck('nombre')->toArray();
+        $graficosAvanzadosPoi['dona_tematicas']['datasets'][0]['data'] = $areasTematicas->map(function($area) {
+            return \App\Models\PoiTarea::where('area_tematica_id', $area->id)->count();
+        })->toArray();
+
+        // Datos para tabla cruzada: áreas internas x áreas temáticas
+        $tablaCruzada = [];
+        foreach ($areasInternas as $areaInterna) {
+            $fila = ['area_interna' => $areaInterna->nombre, 'totales' => []];
+            foreach ($areasTematicas as $areaTematica) {
+                $tareas = \App\Models\PoiTarea::where('area_id', $areaInterna->id)
+                    ->where('area_tematica_id', $areaTematica->id)
+                    ->get();
+                $total = $tareas->count();
+                $avance = $tareas->avg('porcentaje_cumplimiento') ?? 0;
+                $fila['totales'][] = [
+                    'area_tematica' => $areaTematica->nombre,
+                    'total' => $total,
+                    'avance' => round($avance, 1)
+                ];
+            }
+            $tablaCruzada[] = $fila;
+        }
+
+        // Datos para cuadros comparativos (cards)
+        $cuadrosPorArea = $areasInternas->map(function ($area) {
+            $total = $area->getTotalTareasPoi();
+            $completadas = $area->getTareasCompletadas();
+            $avance = round($area->getPromedioAvance(), 1);
+            return [
+                'nombre' => $area->nombre,
+                'total' => $total,
+                'completadas' => $completadas,
+                'avance' => $avance
+            ];
+        });
+        $cuadrosPorTematica = $areasTematicas->map(function ($area) {
+            $total = \App\Models\PoiTarea::where('area_tematica_id', $area->id)->count();
+            $completadas = \App\Models\PoiTarea::where('area_tematica_id', $area->id)->where('estado', 'completado')->count();
+            $avance = \App\Models\PoiTarea::where('area_tematica_id', $area->id)->avg('porcentaje_cumplimiento') ?? 0;
+            return [
+                'nombre' => $area->nombre,
+                'total' => $total,
+                'completadas' => $completadas,
+                'avance' => round($avance, 1)
+            ];
+        });
+
+        return view('dashboard.gerencial.index', compact(
+            'areasInternas',
+            'areasTematicas',
+            'estadisticasGenerales',
+            'tablaCruzada',
+            'cuadrosPorArea',
+            'cuadrosPorTematica',
+            'tareasImportantes',
+            'graficosAvanzadosPoi'
+        ));
+    })->name('dashboard.poi');
 
     // ===============================
     // RUTAS DE PRUEBA - MEJORADAS
