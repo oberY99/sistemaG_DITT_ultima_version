@@ -14,12 +14,12 @@ class DatosInicialesSeeder extends Seeder
 
         // Insertar Estados de Proyecto
         $estadosProyecto = [
-            ['nombre' => 'En Planificación', 'descripcion' => 'Proyecto en etapa de planificación inicial', 'color' => '#ffc107', 'activo' => true],
-            ['nombre' => 'En Desarrollo', 'descripcion' => 'Proyecto en fase de desarrollo', 'color' => '#007bff', 'activo' => true],
-            ['nombre' => 'En Pruebas', 'descripcion' => 'Proyecto en fase de pruebas y validación', 'color' => '#fd7e14', 'activo' => true],
-            ['nombre' => 'Finalizado', 'descripcion' => 'Proyecto completado exitosamente', 'color' => '#28a745', 'activo' => true],
-            ['nombre' => 'Suspendido', 'descripcion' => 'Proyecto temporalmente suspendido', 'color' => '#6c757d', 'activo' => true],
-            ['nombre' => 'Cancelado', 'descripcion' => 'Proyecto cancelado', 'color' => '#dc3545', 'activo' => true],
+            ['nombre' => 'En Planificación', 'descripcion' => 'Proyecto en etapa de planificación inicial', 'color' => '#ffc107', 'activo' => true, 'orden' => 1],
+            ['nombre' => 'En Desarrollo', 'descripcion' => 'Proyecto en fase de desarrollo', 'color' => '#007bff', 'activo' => true, 'orden' => 2],
+            ['nombre' => 'En Pruebas', 'descripcion' => 'Proyecto en fase de pruebas y validación', 'color' => '#fd7e14', 'activo' => true, 'orden' => 3],
+            ['nombre' => 'Finalizado', 'descripcion' => 'Proyecto completado exitosamente', 'color' => '#28a745', 'activo' => true, 'orden' => 4],
+            ['nombre' => 'Suspendido', 'descripcion' => 'Proyecto temporalmente suspendido', 'color' => '#6c757d', 'activo' => true, 'orden' => 5],
+            ['nombre' => 'Cancelado', 'descripcion' => 'Proyecto cancelado', 'color' => '#dc3545', 'activo' => true, 'orden' => 6],
         ];
 
         foreach ($estadosProyecto as $estado) {
@@ -56,92 +56,92 @@ class DatosInicialesSeeder extends Seeder
         // Insertar Escuelas con campos exactos de tu BD
         $escuelas = [
             [
-                'codigo' => 'EIS', 
-                'nombre' => 'Escuela de Ingeniería de Sistemas e Informática', 
+                'codigo' => 'EIS',
+                'nombre' => 'Escuela de Ingeniería de Sistemas e Informática',
                 'abreviatura' => 'EIS',
                 'descripcion' => 'Escuela Profesional de Ingeniería de Sistemas e Informática'
             ],
             [
-                'codigo' => 'EII', 
-                'nombre' => 'Escuela de Ingeniería Industrial', 
+                'codigo' => 'EII',
+                'nombre' => 'Escuela de Ingeniería Industrial',
                 'abreviatura' => 'EII',
                 'descripcion' => 'Escuela Profesional de Ingeniería Industrial'
             ],
             [
-                'codigo' => 'EIC', 
-                'nombre' => 'Escuela de Ingeniería Civil', 
+                'codigo' => 'EIC',
+                'nombre' => 'Escuela de Ingeniería Civil',
                 'abreviatura' => 'EIC',
                 'descripcion' => 'Escuela Profesional de Ingeniería Civil'
             ],
             [
-                'codigo' => 'EIE', 
-                'nombre' => 'Escuela de Ingeniería Electrónica', 
+                'codigo' => 'EIE',
+                'nombre' => 'Escuela de Ingeniería Electrónica',
                 'abreviatura' => 'EIE',
                 'descripcion' => 'Escuela Profesional de Ingeniería Electrónica'
             ],
             [
-                'codigo' => 'EAR', 
-                'nombre' => 'Escuela de Arquitectura', 
+                'codigo' => 'EAR',
+                'nombre' => 'Escuela de Arquitectura',
                 'abreviatura' => 'EAR',
                 'descripcion' => 'Escuela Profesional de Arquitectura'
             ],
             [
-                'codigo' => 'EAD', 
-                'nombre' => 'Escuela de Administración', 
+                'codigo' => 'EAD',
+                'nombre' => 'Escuela de Administración',
                 'abreviatura' => 'EAD',
                 'descripcion' => 'Escuela Profesional de Administración'
             ],
             [
-                'codigo' => 'ECO', 
-                'nombre' => 'Escuela de Contabilidad', 
+                'codigo' => 'ECO',
+                'nombre' => 'Escuela de Contabilidad',
                 'abreviatura' => 'ECO',
                 'descripcion' => 'Escuela Profesional de Contabilidad'
             ],
             [
-                'codigo' => 'EEC', 
-                'nombre' => 'Escuela de Economía', 
+                'codigo' => 'EEC',
+                'nombre' => 'Escuela de Economía',
                 'abreviatura' => 'EEC',
                 'descripcion' => 'Escuela Profesional de Economía'
             ],
             [
-                'codigo' => 'EDE', 
-                'nombre' => 'Escuela de Derecho', 
+                'codigo' => 'EDE',
+                'nombre' => 'Escuela de Derecho',
                 'abreviatura' => 'EDE',
                 'descripcion' => 'Escuela Profesional de Derecho'
             ],
             [
-                'codigo' => 'EPS', 
-                'nombre' => 'Escuela de Psicología', 
+                'codigo' => 'EPS',
+                'nombre' => 'Escuela de Psicología',
                 'abreviatura' => 'EPS',
                 'descripcion' => 'Escuela Profesional de Psicología'
             ],
             [
-                'codigo' => 'EED', 
-                'nombre' => 'Escuela de Educación', 
+                'codigo' => 'EED',
+                'nombre' => 'Escuela de Educación',
                 'abreviatura' => 'EED',
                 'descripcion' => 'Escuela Profesional de Educación'
             ],
             [
-                'codigo' => 'EEN', 
-                'nombre' => 'Escuela de Enfermería', 
+                'codigo' => 'EEN',
+                'nombre' => 'Escuela de Enfermería',
                 'abreviatura' => 'EEN',
                 'descripcion' => 'Escuela Profesional de Enfermería'
             ],
             [
-                'codigo' => 'EME', 
-                'nombre' => 'Escuela de Medicina', 
+                'codigo' => 'EME',
+                'nombre' => 'Escuela de Medicina',
                 'abreviatura' => 'EME',
                 'descripcion' => 'Escuela Profesional de Medicina'
             ],
             [
-                'codigo' => 'EOD', 
-                'nombre' => 'Escuela de Odontología', 
+                'codigo' => 'EOD',
+                'nombre' => 'Escuela de Odontología',
                 'abreviatura' => 'EOD',
                 'descripcion' => 'Escuela Profesional de Odontología'
             ],
             [
-                'codigo' => 'EAG', 
-                'nombre' => 'Escuela de Agronomía', 
+                'codigo' => 'EAG',
+                'nombre' => 'Escuela de Agronomía',
                 'abreviatura' => 'EAG',
                 'descripcion' => 'Escuela Profesional de Agronomía'
             ]
@@ -154,6 +154,37 @@ class DatosInicialesSeeder extends Seeder
                     'id_director' => null,
                     'id_facultad' => 1, // Ajusta según tu tabla facultad
                     'activo' => true,
+                    'created_at' => $now,
+                    'updated_at' => $now
+                ])
+            );
+        }
+
+        // Insertar Áreas internas
+        $areasInternas = [
+            [
+                'nombre' => 'Innovación',
+                'descripcion' => 'Área de Innovación',
+                'activo' => true,
+                'orden' => 1
+            ],
+            [
+                'nombre' => 'Transferencia Tecnológica',
+                'descripcion' => 'Área de Transferencia Tecnológica',
+                'activo' => true,
+                'orden' => 2
+            ],
+            [
+                'nombre' => 'Propiedad Intelectual',
+                'descripcion' => 'Área de Propiedad Intelectual',
+                'activo' => true,
+                'orden' => 3
+            ],
+        ];
+        foreach ($areasInternas as $area) {
+            DB::table('areas')->updateOrInsert(
+                ['nombre' => $area['nombre']],
+                array_merge($area, [
                     'created_at' => $now,
                     'updated_at' => $now
                 ])

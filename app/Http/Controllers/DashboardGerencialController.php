@@ -1,3 +1,34 @@
+    /**
+     * Devuelve las tareas POI filtradas por área y estado para el dashboard (AJAX).
+     */
+    public function tareasPoiAjax(Request $request)
+    {
+        $areaId = $request->input('area_id');
+        $estado = $request->input('estado');
+
+        $query = \App\Models\TareaPoi::query();
+        if ($areaId) {
+            $query->where('area_id', $areaId);
+        }
+        if ($estado) {
+            $query->where('estado', $estado);
+        }
+        $tareas = $query->with(['area', 'usuario.persona'])->get();
+
+        $data = $tareas->map(function($t) {
+            return [
+                'area' => $t->area,
+                'area_tematica_nombre' => $t->area_tematica_nombre ?? null,
+                'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025,
+                'usuario' => $t->usuario,
+                'estado' => $t->estado,
+                'porcentaje_cumplimiento' => $t->porcentaje_cumplimiento,
+                'fecha_limite' => $t->fecha_limite,
+            ];
+        });
+
+        return response()->json(['data' => $data]);
+    }
 <?php
 
 namespace App\Http\Controllers;
