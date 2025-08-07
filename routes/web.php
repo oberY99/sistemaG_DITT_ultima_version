@@ -1,8 +1,10 @@
-// Ruta para obtener tareas POI filtradas (AJAX dashboard)
-Route::get('/dashboard/gerencial/poi-tareas', [App\Http\Controllers\DashboardGerencialController::class, 'tareasPoiAjax'])->name('dashboard.gerencial.poi-tareas');
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardGerencialController;
+
+// Ruta para obtener tareas POI filtradas (AJAX dashboard)
+Route::get('/dashboard/gerencial/poi-tareas', [DashboardGerencialController::class, 'tareasPoiAjax'])->name('dashboard.gerencial.poi-tareas');
 use App\Http\Controllers\Transferencia\TransferenciaTecnologicaController;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
