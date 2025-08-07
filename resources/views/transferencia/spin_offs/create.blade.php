@@ -26,7 +26,7 @@
     </div>
 
     <!-- Formulario -->
-    <form action="{{ route('transferencia.spin_offs.store') }}" method="POST" id="formSpinOff">
+    <form action="{{ route('transferencia.tecnologica.spin_offs.store') }}" method="POST" id="formSpinOff">
         @csrf
         
         <div class="row">
@@ -292,17 +292,17 @@
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <label for="id_investigador_lider" class="form-label">Investigador Líder <span class="text-danger">*</span></label>
-                            <select class="form-control @error('id_investigador_lider') is-invalid @enderror" 
-                                    id="id_investigador_lider" name="id_investigador_lider" required>
-                                <option value="">Seleccione un investigador</option>
-                                @foreach($investigadores as $investigador)
-                                    <option value="{{ $investigador->id_persona }}" {{ old('id_investigador_lider') == $investigador->id_persona ? 'selected' : '' }}>
-                                        {{ $investigador->nombres }} {{ $investigador->apellidos }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('id_investigador_lider')
+                            <label for="nombre_lider_emprendedor" class="form-label">Emprendedor Líder <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   id="nombre_lider_emprendedor" 
+                                   class="form-control @error('id_lider_emprendedor') is-invalid @enderror" 
+                                   value="Seleccione una transferencia primero" 
+                                   readonly>
+                            <input type="hidden" 
+                                   name="id_lider_emprendedor" 
+                                   id="id_lider_emprendedor" 
+                                   value="{{ old('id_lider_emprendedor') }}">
+                            @error('id_lider_emprendedor')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -324,17 +324,17 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_transferencia_tecnologica" class="form-label">Transferencia Tecnológica Relacionada</label>
-                            <select class="form-control @error('id_transferencia_tecnologica') is-invalid @enderror" 
-                                    id="id_transferencia_tecnologica" name="id_transferencia_tecnologica">
+                            <label for="id_transferencia_tecnologica" class="form-label">Transferencia Tecnológica Relacionada <span class="text-danger">*</span></label>
+                            <select class="form-control @error('id_transferencia') is-invalid @enderror" 
+                                    id="id_transferencia_tecnologica" name="id_transferencia" required>
                                 <option value="">Seleccione una transferencia</option>
                                 @foreach($transferencias as $transferencia)
-                                    <option value="{{ $transferencia->id_transferencia }}" {{ old('id_transferencia_tecnologica') == $transferencia->id_transferencia ? 'selected' : '' }}>
+                                    <option value="{{ $transferencia->id }}" {{ old('id_transferencia') == $transferencia->id ? 'selected' : '' }}>
                                         {{ $transferencia->titulo }}
                                     </option>
                                 @endforeach
                             </select>
-                            @error('id_transferencia_tecnologica')
+                            @error('id_transferencia')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -360,18 +360,15 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Validación de RUC
+    // Validación de RUC y otros campos que ya tenías...
     const rucInput = document.getElementById('ruc');
     if (rucInput) {
         rucInput.addEventListener('input', function() {
             this.value = this.value.replace(/\D/g, '').substring(0, 11);
         });
     }
-
-    // Auto-completar razón social si está vacía
     const nombreEmpresa = document.getElementById('nombre_empresa');
     const razonSocial = document.getElementById('razon_social');
-    
     if (nombreEmpresa && razonSocial) {
         nombreEmpresa.addEventListener('blur', function() {
             if (!razonSocial.value.trim() && this.value.trim()) {
@@ -379,13 +376,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
-    // Validación del formulario
     const form = document.getElementById('formSpinOff');
     form.addEventListener('submit', function(e) {
         const fechaInicio = new Date(document.getElementById('fecha_inicio').value);
         const fechaConstitucion = document.getElementById('fecha_constitucion').value;
-        
         if (fechaConstitucion) {
             const fechaConst = new Date(fechaConstitucion);
             if (fechaConst < fechaInicio) {
@@ -399,6 +393,57 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    // --- LÓGICA DE AUTOCOMPLETADO DEL LÍDER ---
+    const transferenciaSelect = document.getElementById('id_transferencia_tecnologica');
+    const nombreLiderInput = document.getElementById('nombre_lider_emprendedor');
+    const idLiderInput = document.getElementById('id_lider_emprendedor');
+
+    function cargarResponsableTransferencia(transferenciaId) {
+        // Si no hay ID, limpiar y salir
+        if (!transferenciaId) {
+            nombreLiderInput.value = 'Seleccione una transferencia primero';
+            idLiderInput.value = '';
+            return;
+        }
+
+        // Construir la URL de forma segura y llamar a la API
+        const url = `/api/transferencia-tecnologica/${transferenciaId}/responsable`;
+        
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error en la respuesta de la red. Código: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.responsable) {
+                    // Actualizar el nombre visible y el ID oculto
+                    nombreLiderInput.value = data.responsable.nombre_completo;
+                    idLiderInput.value = data.responsable.id_persona;
+                } else {
+                    nombreLiderInput.value = 'Responsable no encontrado';
+                    idLiderInput.value = '';
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar el responsable:', error);
+                nombreLiderInput.value = 'Error al cargar datos';
+                idLiderInput.value = '';
+            });
+    }
+
+    // Escuchar el evento 'change' en el selector de transferencias
+    transferenciaSelect.addEventListener('change', function() {
+        cargarResponsableTransferencia(this.value);
+    });
+
+    // Cargar el responsable si ya hay una transferencia seleccionada al cargar la página 
+    // (útil cuando hay un error de validación y la página se recarga con datos)
+    if (transferenciaSelect.value) {
+        cargarResponsableTransferencia(transferenciaSelect.value);
+    }
 });
 </script>
 @endpush

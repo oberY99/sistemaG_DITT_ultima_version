@@ -11,6 +11,7 @@ class TransferenciaTecnologica extends Model
     use HasFactory, SoftDeletes;
 
     protected $table = 'transferencias_tecnologicas';
+    protected $primaryKey = 'id'; // o no poner nada, ya que Laravel lo asume por defecto
 
     protected $fillable = [
         'titulo',
@@ -54,6 +55,11 @@ class TransferenciaTecnologica extends Model
     public function estado()
     {
         return $this->belongsTo(EstadoTransferencia::class, 'estado_id');
+    }
+
+    public function investigador()
+    {
+        return $this->belongsTo(Persona::class, 'id_investigador_principal', 'id_persona');
     }
 
     // --- Otras Relaciones ---

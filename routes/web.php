@@ -167,10 +167,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('spin-offs', \App\Http\Controllers\Transferencia\SpinOffController::class)->names('spin_offs');
         
         // Módulo de Niveles TRL (Solo lectura por ahora)
-        Route::resource('nivel-trl', NivelTrlController::class)->only(['index', 'show'])->names('nivel_trl');
+        Route::resource('nivel-trl', \App\Http\Controllers\Transferencia\NivelTrlController::class)->only(['index', 'show'])->names('nivel_trl');
 
         // Módulo de Contratos
-        Route::resource('contratos', ContratoTransferenciaController::class);
+        Route::resource('contratos', \App\Http\Controllers\Transferencia\ContratoTransferenciaController::class);
     
         Route::get('/trl', App\Livewire\Transferencia\NivelesTrlListado::class)->name('trl');
     });
@@ -637,7 +637,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // ===============================
-    // RUTAS DE TRANSFERENCIA TECNOLÓGICA
+    // RUTAS DE TRANSFERENCIA TECNOLÓGICA (SECCIÓN OBSOLETA, REEMPLAZADA POR Route::resource)
     // ===============================
     
     // Transferencia Tecnológica Principal
@@ -657,7 +657,6 @@ Route::middleware(['auth'])->group(function () {
 
     // Spin-offs
     Route::get('/transferencia-tecnologica/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'index'])->name('transferencia.tecnologica.spin_offs.index');
-    Route::get('/transferencia-tecnologica/spin-offs/crear', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'create'])->name('transferencia.tecnologica.spin_offs.create');
     Route::post('/transferencia-tecnologica/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'store'])->name('transferencia.tecnologica.spin_offs.store');
     Route::get('/transferencia-tecnologica/spin-offs/{id}', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'show'])->name('transferencia.tecnologica.spin_offs.show');
     Route::get('/transferencia-tecnologica/spin-offs/{id}/editar', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'edit'])->name('transferencia.tecnologica.spin_offs.edit');
@@ -684,6 +683,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transferencia-tecnologica/api/niveles-trl', [\App\Http\Controllers\Transferencia\NivelTrlController::class, 'apiIndex'])->name('transferencia.tecnologica.api.niveles_trl');
     Route::get('/transferencia-tecnologica/api/transferencia/integrantes/{proyectoId}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'getIntegrantesPorProyecto'])->name('transferencia.tecnologica.api.transferencia.integrantes.porProyecto');
     Route::get('/transferencia-tecnologica/api/proyectos/{id}/investigadores', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'getInvestigadoresPorProyecto'])->name('transferencia.tecnologica.api.proyectos.investigadores');
+    Route::get('/api/transferencia-tecnologica/{id}/responsable', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'getResponsableTransferencia'])->name('api.transferencia.responsable');
+    
 
     // Rutas de navegación para el menú
     Route::get('/spin-offs', function () {

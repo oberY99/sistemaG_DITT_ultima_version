@@ -11,7 +11,7 @@ class SpinOff extends Model
     use HasFactory;
 
     protected $table = 'spin_offs';
-    protected $primaryKey = 'id_spin_off'; // Especificar la clave primaria no estándar
+    protected $primaryKey = 'id'; // Especificar la clave primaria no estándar
 
     /**
      * The attributes that are mass assignable.

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Transferencia;
 
 use App\Http\Controllers\Controller;
+use App\Models\EstadoSpinOff;
 use App\Models\SpinOff;
 use App\Models\TransferenciaTecnologica;
+use App\Models\TipoTransferencia;
 use App\Models\Persona;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,299 +16,126 @@ use Illuminate\Validation\Rule;
 
 class SpinOffController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    private function getFormData()
+    {
+        $transferencias = \App\Models\TransferenciaTecnologica::with('investigadorPrincipal')->orderBy('titulo')->get();
+        $estados = EstadoSpinOff::orderBy('orden')->get();
+        $investigadores = \App\Models\Persona::whereHas('tipoPersona', fn($q) => $q->whereIn('descripcion', ['Docente', 'Investigador']))
+            ->orderBy('nombres')
+            ->get();
+        $escuelas = \App\Models\Escuela::orderBy('nombre')->get();
+        return compact('transferencias', 'estados', 'investigadores', 'escuelas');
+    }
+
     public function index(Request $request)
     {
-        try {
-            $query = SpinOff::with([
-                'transferencia.investigadorPrincipal',
-                'transferencia.escuela',
-                'investigadorLider'
-            ]);
+        $query = SpinOff::query();
 
-            // Aplicar filtros
-            if ($request->filled('estado')) {
-                $query->where('estado_desarrollo', $request->estado);
+        if ($request->filled('estado_spin_off_id')) {
+            $query->where('estado_spin_off_id', $request->estado_spin_off_id);
             }
 
             if ($request->filled('buscar')) {
                 $buscar = $request->buscar;
-                $query->where(function($q) use ($buscar) {
-                    $q->where('nombre_empresa', 'like', "%{$buscar}%")
-                      ->orWhere('razon_social', 'like', "%{$buscar}%")
-                      ->orWhere('ruc', 'like', "%{$buscar}%");
-                });
-            }
-
-            // Aplicar seguridad por rol
-            $user = Auth::user();
-            if ($user->rol === 'director_escuela' || $user->rol === 'coordinador') {
-                $query->whereHas('transferencia', function($q) use ($user) {
-                    $q->where('id_escuela', $user->escuela_id);
-                });
-            } elseif ($user->rol === 'docente' || $user->rol === 'estudiante') {
-                $query->where('id_investigador_lider', $user->persona_id);
-            }
-
-            $spinOffs = $query->orderBy('created_at', 'desc')->paginate(15);
-
-            return view('transferencia.spin_offs.index', compact('spinOffs'));
-        } catch (\Exception $e) {
-            Log::error('Error en SpinOffController@index: ' . $e->getMessage());
-            return back()->with('error', 'Error al cargar los spin-offs.');
+            $query->where(fn($q) => $q->where('nombre_empresa', 'like', "%{$buscar}%")
+                ->orWhere('ruc', 'like', "%{$buscar}%"));
         }
+
+        // --- KPIs ---
+        $kpis = [
+            'total' => SpinOff::count(),
+            'constituidas' => SpinOff::whereHas('estado', fn($q) => $q->where('nombre', 'Constitución'))->count(),
+            'operativas' => SpinOff::whereHas('estado', fn($q) => $q->where('nombre', 'Operación'))->count(),
+            'empleos' => 0 // Columna empleos_generados no existe en la tabla spin_offs
+        ];
+        
+        $spinOffs = $query->with(['estado', 'transferencia', 'liderEmprendedor'])->latest()->paginate(15);
+        $estados = EstadoSpinOff::orderBy('orden')->get();
+
+        return view('transferencia.spin_offs.index', compact('spinOffs', 'estados', 'kpis'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        try {
-            $transferencias = TransferenciaTecnologica::where('tipo_transferencia', 
-                TransferenciaTecnologica::TIPO_EMPRESA_SPIN_OFF)
-                ->with('investigadorPrincipal')
-                ->orderBy('titulo')
-                ->get();
-
-            $investigadores = Persona::whereHas('tipoPersona', function($q) {
-                $q->whereIn('nombre', ['Docente', 'Investigador']);
-            })->orderBy('nombres')->get();
-
-            return view('transferencia.spin_offs.create', compact(
-                'transferencias',
-                'investigadores'
-            ));
-        } catch (\Exception $e) {
-            Log::error('Error en SpinOffController@create: ' . $e->getMessage());
-            return back()->with('error', 'Error al cargar el formulario de creación.');
-        }
+        $data = $this->getFormData();
+        return view('transferencia.spin_offs.create', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'id_transferencia' => 'required|exists:transferencias_tecnologicas,id_transferencia',
-            'nombre_empresa' => 'required|string|max:255',
-            'descripcion_negocio' => 'required|string',
-            'propuesta_valor' => 'required|string',
-            'id_investigador_lider' => 'required|exists:persona,id_persona',
-            'estado_desarrollo' => [
-                'required',
-                Rule::in([
-                    SpinOff::ESTADO_IDEA,
-                    SpinOff::ESTADO_PROTOTIPO,
-                    SpinOff::ESTADO_VALIDACION,
-                    SpinOff::ESTADO_CONSTITUCION,
-                    SpinOff::ESTADO_OPERACION,
-                    SpinOff::ESTADO_ESCALAMIENTO,
-                    SpinOff::ESTADO_CONSOLIDADO
-                ])
-            ],
-            'mercado_objetivo' => 'required|string',
-            'ruc' => 'nullable|string|max:20|unique:spin_offs,ruc',
-            'capital_inicial' => 'nullable|numeric|min:0',
-            'porcentaje_participacion_universidad' => 'nullable|numeric|between:0,100',
-            'porcentaje_participacion_investigador' => 'nullable|numeric|between:0,100'
+        $validated = $request->validate([
+            'id' => 'required|exists:transferencias_tecnologicas,id|unique:spin_offs,id',
+            'nombre_empresa' => 'required|string|max:255|unique:spin_offs,nombre_empresa',
+            'ruc' => 'nullable|string|max:11|unique:spin_offs,ruc',
+            'fecha_creacion' => 'required|date',
+            'id_lider_emprendedor' => 'required|exists:persona,id_persona',
+            'estado_spin_off_id' => 'required|exists:estados_spin_off,id',
+            'descripcion_actividades' => 'required|string',
+            'sector_industrial' => 'required|string|max:255',
         ]);
+        
+        $validated['creado_por'] = Auth::id();
 
-        try {
-            DB::beginTransaction();
-
-            $spinOff = SpinOff::create($request->all());
-
-            DB::commit();
-
-            Log::info('Spin-off creado', [
-                'id' => $spinOff->id_spin_off,
-                'nombre' => $spinOff->nombre_empresa,
-                'usuario' => Auth::id()
-            ]);
-
-            return redirect()->route('transferencia.spin_offs.show', $spinOff->id_spin_off)
-                ->with('success', 'Spin-off creado exitosamente.');
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Error al crear spin-off: ' . $e->getMessage());
-            return back()->withInput()->with('error', 'Error al crear el spin-off.');
-        }
+        SpinOff::create($validated);
+        return redirect()->route('transferencia.tecnologica.spin_offs.index')->with('success', 'Spin-Off/Startup creada exitosamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
+    public function show(SpinOff $spinOff)
     {
-        try {
-            $spinOff = SpinOff::with([
-                'transferencia.investigadorPrincipal',
-                'transferencia.escuela',
-                'transferencia.proyecto',
-                'investigadorLider',
-                'creadoPor',
-                'actualizadoPor'
-            ])->findOrFail($id);
-
+        $spinOff->load(['estado', 'transferencia.proyecto', 'liderEmprendedor']);
             return view('transferencia.spin_offs.show', compact('spinOff'));
-        } catch (\Exception $e) {
-            Log::error('Error en SpinOffController@show: ' . $e->getMessage());
-            return back()->with('error', 'Spin-off no encontrado.');
-        }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
+    public function edit(SpinOff $spinOff)
     {
-        try {
-            $spinOff = SpinOff::findOrFail($id);
-
-            $transferencias = TransferenciaTecnologica::where('tipo_transferencia', 
-                TransferenciaTecnologica::TIPO_EMPRESA_SPIN_OFF)
-                ->with('investigadorPrincipal')
-                ->orderBy('titulo')
-                ->get();
-
-            $investigadores = Persona::whereHas('tipoPersona', function($q) {
-                $q->whereIn('nombre', ['Docente', 'Investigador']);
-            })->orderBy('nombres')->get();
-
-            return view('transferencia.spin_offs.edit', compact(
-                'spinOff',
-                'transferencias',
-                'investigadores'
-            ));
-        } catch (\Exception $e) {
-            Log::error('Error en SpinOffController@edit: ' . $e->getMessage());
-            return back()->with('error', 'Error al cargar el formulario de edición.');
+        $data = $this->getFormData();
+        if (!$data['transferencias']->contains('id_transferencia', $spinOff->id_transferencia)) {
+            $data['transferencias']->push($spinOff->transferencia);
         }
+        return view('transferencia.spin_offs.edit', array_merge($data, ['spinOff' => $spinOff]));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
+    public function update(Request $request, SpinOff $spinOff)
     {
-        $request->validate([
-            'nombre_empresa' => 'required|string|max:255',
-            'descripcion_negocio' => 'required|string',
-            'propuesta_valor' => 'required|string',
-            'estado_desarrollo' => [
-                'required',
-                Rule::in([
-                    SpinOff::ESTADO_IDEA,
-                    SpinOff::ESTADO_PROTOTIPO,
-                    SpinOff::ESTADO_VALIDACION,
-                    SpinOff::ESTADO_CONSTITUCION,
-                    SpinOff::ESTADO_OPERACION,
-                    SpinOff::ESTADO_ESCALAMIENTO,
-                    SpinOff::ESTADO_CONSOLIDADO
-                ])
-            ],
-            'ruc' => 'nullable|string|max:20|unique:spin_offs,ruc,' . $id . ',id_spin_off',
-            'capital_inicial' => 'nullable|numeric|min:0',
-            'inversion_recibida' => 'nullable|numeric|min:0',
-            'facturacion_anual' => 'nullable|numeric|min:0',
-            'empleos_generados' => 'nullable|integer|min:0'
+        $validated = $request->validate([
+            'id_transferencia' => ['required', Rule::exists('transferencias_tecnologicas', 'id_transferencia'), Rule::unique('spin_offs')->ignore($spinOff->id_spin_off, 'id_spin_off')],
+            'nombre_empresa' => ['required', 'string', 'max:255', Rule::unique('spin_offs')->ignore($spinOff->id_spin_off, 'id_spin_off')],
+            'ruc' => ['nullable', 'string', 'max:11', Rule::unique('spin_offs')->ignore($spinOff->id_spin_off, 'id_spin_off')],
+            'fecha_creacion' => 'required|date',
+            'id_lider_emprendedor' => 'required|exists:personas,id_persona',
+            'estado_spin_off_id' => 'required|exists:estados_spin_off,id',
+            'descripcion_actividades' => 'required|string',
+            'sector_industrial' => 'required|string|max:255',
         ]);
-
-        try {
-            $spinOff = SpinOff::findOrFail($id);
-
-            DB::beginTransaction();
-
-            $spinOff->update($request->all());
-
-            DB::commit();
-
-            Log::info('Spin-off actualizado', [
-                'id' => $spinOff->id_spin_off,
-                'nombre' => $spinOff->nombre_empresa,
-                'usuario' => Auth::id()
-            ]);
-
-            return redirect()->route('transferencia.spin_offs.show', $spinOff->id_spin_off)
-                ->with('success', 'Spin-off actualizado exitosamente.');
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Error al actualizar spin-off: ' . $e->getMessage());
-            return back()->withInput()->with('error', 'Error al actualizar el spin-off.');
-        }
+        
+        $spinOff->update($validated);
+        return redirect()->route('transferencia.tecnologica.spin_offs.show', $spinOff)->with('success', 'Spin-Off/Startup actualizada exitosamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
+    public function destroy(SpinOff $spinOff)
     {
         try {
-            $spinOff = SpinOff::findOrFail($id);
-
-            DB::beginTransaction();
-
             $spinOff->delete();
-
-            DB::commit();
-
-            Log::info('Spin-off eliminado', [
-                'id' => $id,
-                'nombre' => $spinOff->nombre_empresa,
-                'usuario' => Auth::id()
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Spin-off eliminado exitosamente.'
-            ]);
+            return redirect()->route('transferencia.tecnologica.spin_offs.index')->with('success', 'Spin-Off/Startup eliminada exitosamente.');
         } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Error al eliminar spin-off: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al eliminar el spin-off.'
-            ], 500);
+            Log::error("Error al eliminar Spin-Off: " . $e->getMessage());
+            return back()->with('error', 'Ocurrió un error al eliminar.');
         }
     }
 
-    /**
-     * API para obtener spin-offs (AJAX)
-     */
-    public function apiIndex(Request $request)
+    // API para obtener el investigador principal de una transferencia tecnológica
+    public function getResponsableTransferencia($id)
     {
-        try {
-            $query = SpinOff::with([
-                'transferencia.investigadorPrincipal',
-                'investigadorLider'
-            ]);
-
-            // Aplicar filtros de seguridad
-            $user = Auth::user();
-            if ($user->rol === 'director_escuela' || $user->rol === 'coordinador') {
-                $query->whereHas('transferencia', function($q) use ($user) {
-                    $q->where('id_escuela', $user->escuela_id);
-                });
-            } elseif ($user->rol === 'docente' || $user->rol === 'estudiante') {
-                $query->where('id_investigador_lider', $user->persona_id);
-            }
-
-            $spinOffs = $query->orderBy('created_at', 'desc')->get();
-
-            return response()->json([
-                'success' => true,
-                'data' => $spinOffs
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error en SpinOffController@apiIndex: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al obtener los spin-offs.'
-            ], 500);
+        $transferencia = \App\Models\TransferenciaTecnologica::with('investigadorPrincipal')->find($id);
+        if (!$transferencia || !$transferencia->investigadorPrincipal) {
+            return response()->json(['success' => false, 'error' => 'No se encontró responsable.']);
         }
+        return response()->json([
+            'success' => true,
+            'responsable' => [
+                'id_persona' => $transferencia->investigadorPrincipal->id_persona,
+                'nombre_completo' => $transferencia->investigadorPrincipal->nombres . ' ' . $transferencia->investigadorPrincipal->apellidos,
+            ]
+        ]);
     }
 }
