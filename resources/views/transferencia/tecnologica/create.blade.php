@@ -100,10 +100,11 @@
                 .then(data => {
                 if (data.success && data.proyecto) {
                     const proyecto = data.proyecto;
-                    // Autocompletar campos de Madurez y Planificación
-                    if(document.getElementById('titulo')) document.getElementById('titulo').value = proyecto.titulo_tecnologia || '';
-                    if(document.getElementById('resumen')) document.getElementById('resumen').value = proyecto.resumen || '';
-                    if(document.getElementById('nivel_trl')) document.getElementById('nivel_trl').value = proyecto.nivel_trl || 'N/A';
+                    // Autocompletar campos de Detalles de la Tecnología
+                    if(document.getElementById('problema_soluciona')) document.getElementById('problema_soluciona').value = proyecto.problema_soluciona || '';
+                    if(document.getElementById('descripcion_tecnologia')) document.getElementById('descripcion_tecnologia').value = proyecto.descripcion_tecnologia || '';
+                    if(document.getElementById('antecedentes')) document.getElementById('antecedentes').value = proyecto.antecedentes || '';
+                    if(document.getElementById('nivel_trl')) document.getElementById('nivel_trl').value = proyecto.nivel_trl || '';
 
                     // Cargar investigadores
                     investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
@@ -126,10 +127,13 @@
 
     // --- Lógica para visibilidad de Propiedad Intelectual ---
     function toggleSolicitudPiVisibility() {
-        if (propiedadIntelectualSelect.value !== 'Sin Protección') {
+        // ID 1 = 'Sin Protección'. Si no es 1, se muestra la sección.
+        if (propiedadIntelectualSelect.value && propiedadIntelectualSelect.value != '1') {
             campoSolicitudPi.style.display = 'block';
         } else {
             campoSolicitudPi.style.display = 'none';
+            if (solicitudPiSelect) solicitudPiSelect.value = '';
+            if (infoSolicitudPi) infoSolicitudPi.style.display = 'none';
         }
     }
 

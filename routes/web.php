@@ -130,19 +130,19 @@ Route::middleware(['auth'])->group(function () {
         return view('proyectos.subvenciones');
     })->name('proyectos.subvenciones');
 
-      Route::get('/proyectos/cumplimiento', function () {
+    Route::get('/proyectos/cumplimiento', function () {
         return view('proyectos.cumplimiento');
     })->name('proyectos.cumplimiento');
 
-      Route::get('/proyectos/informes', function () {
+    Route::get('/proyectos/informes', function () {
         return view('proyectos.informes');
     })->name('proyectos.informes');
 
-      Route::get('/configuracion/roles', function () {
+    Route::get('/configuracion/roles', function () {
         return view('configuracion.roles');
     })->name('configuracion.roles');
 
-      Route::get('/proyectos/semilleros', function () {
+    Route::get('/proyectos/semilleros', function () {
         return view('proyectos.semilleros');
     })->name('proyectos.semilleros');
 
@@ -158,10 +158,20 @@ Route::middleware(['auth'])->group(function () {
         return view('dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
 
-    // Módulo de Transferencia Tecnológica
-    Route::middleware(['auth', 'verified'])->prefix('transferencia')->name('transferencia.')->group(function () {
-        Route::get('/', App\Livewire\Transferencia\TransferenciasListado::class)->name('listado');
-        Route::get('/spinoffs', App\Livewire\Transferencia\SpinOffsListado::class)->name('spinoffs');
+    // Módulo de Transferencia Tecnológica (Corregido y centralizado)
+    Route::prefix('transferencia-tecnologica')->name('transferencia.')->group(function () {
+        // Módulo Principal de Transferencias
+        Route::resource('tecnologicas', TransferenciaTecnologicaController::class)->names('tecnologica');
+
+        // Módulo de Spin-Offs
+        Route::resource('spin-offs', \App\Http\Controllers\Transferencia\SpinOffController::class)->names('spin_offs');
+        
+        // Módulo de Niveles TRL (Solo lectura por ahora)
+        Route::resource('nivel-trl', NivelTrlController::class)->only(['index', 'show'])->names('nivel_trl');
+
+        // Módulo de Contratos
+        Route::resource('contratos', ContratoTransferenciaController::class);
+    
         Route::get('/trl', App\Livewire\Transferencia\NivelesTrlListado::class)->name('trl');
     });
 
@@ -185,7 +195,6 @@ Route::middleware(['auth'])->group(function () {
         })->name('wizard');
     });
 
-
     // ===============================
     // RUTAS DE VINCULACIONES
     // ===============================
@@ -202,6 +211,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('usuarios', UsuarioController::class);
     });
+    
     // ===============================
     // RUTAS DE PRESUPUESTOS
     // ===============================
@@ -400,8 +410,6 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
-
-
     // Ruta para la gestión de equipos y participantes
     Route::get('/equipos-tabla', function () {
         return view('equipos.listado');
@@ -411,7 +419,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/presupuestos-tabla', function () {
         try {
             $proyectos = \App\Models\Proyecto::all();
-            return view('components.presupuestos-tabla', data: compact('proyectos'))->render();
+            return view('components.presupuestos-tabla', compact('proyectos'))->render();
         } catch (\Exception $e) {
             return response()->json(['error' => 'Error al cargar presupuestos'], 500);
         }
@@ -587,7 +595,6 @@ Route::middleware(['auth'])->group(function () {
     // RUTAS DE PRUEBA - MEJORADAS
     // ===============================
 
-
     Route::get('/presupuestos', [\App\Http\Controllers\PresupuestoProyectoController::class, 'index'])->name('presupuestos.index');
 
     // ✅ RUTAS DE PRUEBA ✅
@@ -628,7 +635,6 @@ Route::middleware(['auth'])->group(function () {
             ]);
         }
     });
-
 
     // ===============================
     // RUTAS DE TRANSFERENCIA TECNOLÓGICA
@@ -683,6 +689,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/spin-offs', function () {
         return redirect()->route('transferencia.tecnologica.spin_offs.index');
     });
+    
     Route::get('/nivel-trl', function () {
         return redirect()->route('transferencia.tecnologica.nivel_trl.index');
     });

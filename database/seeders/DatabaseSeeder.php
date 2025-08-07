@@ -14,9 +14,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            TipoTransferenciaSeeder::class,
             EstadoDesarrolloSeeder::class,
             TipoPropiedadIntelectualSeeder::class,
             EstadoTransferenciaSeeder::class,
+            EstadoSpinOffSeeder::class,
         ]);
     }
 }

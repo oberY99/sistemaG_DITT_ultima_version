@@ -36,21 +36,32 @@ class TransferenciaTecnologicaController extends Controller
 
     private function getFormData($transferencia = null)
     {
+        // 1. Obtener los tipos de la base de datos PRIMERO.
+        $tiposFromDB = TipoTransferencia::where('activo', 1)->orderBy('nombre')->get();
+
+        // 2. Definir el mapa base de modalidades.
         $modalidadesPorTipo = [
-            '1' => ['Licencia', 'Consultoría', 'Asesoramiento'], // ID 1 -> Comercial
-            '2' => ['Acuerdos de colaboración', 'Capacitación y formación', 'Publicaciones y divulgación'], // ID 2 -> No Comercial
-            '3' => ['Spin-off', 'Startups'], // ID 3 -> Generación de Empresa
+            '1' => ['Licencias', 'Consultoría', 'Asesoramiento'],
+            '2' => ['Acuerdos de colaboración', 'Capacitación y formación', 'Publicaciones y divulgación'],
+            '3' => ['Spin-off', 'Startups'],
         ];
         
+        // 3. Preparar el mapa para JavaScript, asegurando que todas las claves sean strings.
+        $modalidadesPorTipoJs = [];
+        foreach ($tiposFromDB as $tipo) {
+            $modalidadesPorTipoJs[(string)$tipo->id] = $modalidadesPorTipo[$tipo->id] ?? [];
+        }
+
+        // 4. Retornar todos los datos a la vista.
         return [
             'proyectos' => Proyecto::where('activo', true)->orderBy('titulo')->get(),
-            'tipos' => TipoTransferencia::where('activo', 1)->orderBy('nombre')->get(),
+            'tipos' => $tiposFromDB,
             'sectores' => SectorAplicacion::where('activo', true)->orderBy('nombre')->get(),
             'solicitudesPi' => SolicitudPi::where('activo', 1)->get(),
             'estadosDesarrollo' => EstadoDesarrollo::all(),
             'tiposPropiedad' => TipoPropiedadIntelectual::all(),
             'estadosTransferencia' => EstadoTransferencia::all(),
-            'modalidadesPorTipo' => $modalidadesPorTipo,
+            'modalidadesPorTipo' => $modalidadesPorTipoJs,
         ];
     }
     
@@ -93,8 +104,11 @@ class TransferenciaTecnologicaController extends Controller
                 'proyecto' => [
                     'id_proyecto' => $proyecto->id_proyecto,
                     'titulo_tecnologia' => $proyecto->titulo,
-                    'resumen' => $proyecto->resumen_ejecutivo, // Asegúrate que 'resumen_ejecutivo' exista en tu modelo Proyecto
-                    'nivel_trl' => $proyecto->trl->id ?? null, // Asegúrate que la relación 'trl' exista
+                    'resumen' => $proyecto->resumen_ejecutivo,
+                    'problema_soluciona' => $proyecto->problema_a_solucionar, // Asegúrate que estos campos existan
+                    'descripcion_tecnologia' => $proyecto->descripcion_propuesta,
+                    'antecedentes' => $proyecto->antecedentes,
+                    'nivel_trl' => $proyecto->trl->id_nivel_trl ?? null,
                     'investigadores' => $investigadores,
                 ]
             ];
@@ -110,7 +124,8 @@ class TransferenciaTecnologicaController extends Controller
     public function store(StoreTransferenciaRequest $request)
     {
         $validatedData = $request->validated();
-        $validatedData['creado_por'] = auth()->id();
+        // Asignar el ID numérico del usuario autenticado. auth()->id() puede devolver el username si está configurado así.
+        $validatedData['creado_por'] = auth()->user()->id;
 
         TransferenciaTecnologica::create($validatedData);
 
@@ -143,8 +158,32 @@ class TransferenciaTecnologicaController extends Controller
 
     public function destroy(TransferenciaTecnologica $transferencia)
     {
-        $transferencia->delete();
-        return redirect()->route('transferencia.tecnologica.index')
-            ->with('success', 'Transferencia tecnológica eliminada exitosamente.');
+        // Cargar relaciones para verificar dependencias
+        $transferencia->load(['spinOffs', 'contratos']);
+
+        // Verificar si existen dependencias que impidan el borrado
+        if ($transferencia->spinOffs->isNotEmpty() || $transferencia->contratos->isNotEmpty()) {
+            $errors = [];
+            if ($transferencia->spinOffs->isNotEmpty()) {
+                $errors[] = 'tiene ' . $transferencia->spinOffs->count() . ' Spin-Offs/Startups asociados';
+            }
+            if ($transferencia->contratos->isNotEmpty()) {
+                $errors[] = 'tiene ' . $transferencia->contratos->count() . ' contratos asociados';
+            }
+            $errorMessage = 'No se puede eliminar la transferencia porque ' . implode(' y ', $errors) . '.';
+            
+            return redirect()->route('transferencia.tecnologica.show', $transferencia->id)
+                ->with('error', $errorMessage);
+        }
+
+        try {
+            $transferencia->delete();
+            return redirect()->route('transferencia.tecnologica.index')
+                ->with('success', 'Transferencia tecnológica eliminada exitosamente.');
+        } catch (\Exception $e) {
+            Log::error("Error al eliminar transferencia: " . $e->getMessage());
+            return redirect()->route('transferencia.tecnologica.show', $transferencia->id)
+                ->with('error', 'Ocurrió un error inesperado al intentar eliminar la transferencia.');
+        }
     }
 }

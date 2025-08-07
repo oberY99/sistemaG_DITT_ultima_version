@@ -51,7 +51,33 @@
                                 <td>{{ Str::limit($transferencia->proyecto->titulo ?? 'N/A', 40) }}</td>
                                 <td>{{ $transferencia->investigadorPrincipal->nombre_completo ?? 'N/A' }}</td>
                                 <td>
-                                    <span class="badge bg-primary text-white">{{ $transferencia->estado->nombre ?? 'N/A' }}</span>
+                                    @php
+                                        $estadoNombre = $transferencia->estado->nombre ?? 'N/A';
+                                        $badgeClass = '';
+                                        switch ($estadoNombre) {
+                                            case 'Aprobada':
+                                                $badgeClass = 'bg-success';
+                                                break;
+                                            case 'Activa':
+                                                $badgeClass = 'bg-primary';
+                                                break;
+                                            case 'En Revisión':
+                                                $badgeClass = 'bg-warning text-dark';
+                                                break;
+                                            case 'Finalizada':
+                                                $badgeClass = 'bg-secondary';
+                                                break;
+                                            case 'Cancelada':
+                                                $badgeClass = 'bg-danger';
+                                                break;
+                                            case 'Borrador':
+                                                $badgeClass = 'bg-light text-dark';
+                                                break;
+                                            default:
+                                                $badgeClass = 'bg-dark';
+                                        }
+                                    @endphp
+                                    <span class="badge {{ $badgeClass }}">{{ $estadoNombre }}</span>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group" role="group">

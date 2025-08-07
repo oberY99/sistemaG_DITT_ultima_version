@@ -14,8 +14,8 @@ return new class extends Migration
         if (!Schema::hasTable('cache')) {
             Schema::create('cache', function (Blueprint $table) {
                 $table->string('key')->primary();
-                $table->timestamp('expiration');
-                $table->primary('key');
+                $table->longText('value');
+                $table->integer('expiration');
             });
         }
 

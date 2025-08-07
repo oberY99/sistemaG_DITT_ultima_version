@@ -104,9 +104,11 @@
     <div class="card-body">
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label for="nivel_trl" class="form-label">Nivel de Madurez (TRL) del Proyecto</label>
-                <input type="text" class="form-control" id="nivel_trl" value="N/A" readonly>
-                <input type="hidden" id="nivel_trl_hidden" name="nivel_trl">
+                <label for="nivel_trl" class="form-label">Nivel de Madurez (TRL)</label>
+                <input type="number" class="form-control @error('nivel_trl') is-invalid @enderror" id="nivel_trl" name="nivel_trl" value="{{ old('nivel_trl', $transferencia->nivel_trl ?? '') }}" min="1" max="9">
+                @error('nivel_trl')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="col-md-6 mb-3">
                 <label for="estado_desarrollo_id" class="form-label">Estado de Desarrollo</label>
