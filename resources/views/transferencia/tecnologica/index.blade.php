@@ -13,7 +13,7 @@
             </h1>
             <p class="text-muted mb-0">Gestión de transferencias de tecnología y conocimiento</p>
         </div>
-        <a href="{{ route('transferencia-tecnologica.create') }}" class="btn btn-primary">
+        <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Nueva Transferencia
         </a>
     </div>
@@ -26,15 +26,16 @@
         <div class="card-body">
             @if($transferencias->count() > 0)
                 <div class="table-responsive">
-                    <table class="table table-bordered" width="100%" cellspacing="0">
-                        <thead>
+                    <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                        <thead class="table-light">
                             <tr>
                                 <th>ID</th>
                                 <th>Título</th>
                                 <th>Tipo</th>
+                                <th>Proyecto</th>
                                 <th>Investigador Principal</th>
-                                <th>Fecha Creación</th>
-                                <th>Acciones</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,32 +43,24 @@
                             <tr>
                                 <td>{{ $transferencia->id }}</td>
                                 <td>
-                                    <a href="{{ route('transferencia-tecnologica.show', $transferencia->id) }}" class="text-decoration-none">
-                                        {{ Str::limit($transferencia->titulo, 70) }}
+                                    <a href="{{ route('transferencia.tecnologica.show', $transferencia->id) }}" class="text-decoration-none fw-bold">
+                                        {{ Str::limit($transferencia->titulo, 60) }}
                                     </a>
                                 </td>
                                 <td>{{ $transferencia->tipoTransferencia->nombre ?? 'N/A' }}</td>
+                                <td>{{ Str::limit($transferencia->proyecto->titulo ?? 'N/A', 40) }}</td>
+                                <td>{{ $transferencia->investigadorPrincipal->nombre_completo ?? 'N/A' }}</td>
                                 <td>
-                                    {{ $transferencia->investigadorPrincipal->nombres ?? 'N/A' }}
-                                    {{ $transferencia->investigadorPrincipal->apellidos ?? '' }}
+                                    <span class="badge bg-primary text-white">{{ $transferencia->estado->nombre ?? 'N/A' }}</span>
                                 </td>
-                                <td>{{ $transferencia->created_at->format('d/m/Y') }}</td>
-                                <td>
+                                <td class="text-center">
                                     <div class="btn-group" role="group">
-                                        <a href="{{ route('transferencia-tecnologica.show', $transferencia->id) }}" 
-                                           class="btn btn-sm btn-outline-primary" title="Ver">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="{{ route('transferencia-tecnologica.edit', $transferencia->id) }}" 
-                                           class="btn btn-sm btn-outline-warning" title="Editar">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <form action="{{ route('transferencia-tecnologica.destroy', $transferencia->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Está seguro de que desea eliminar esta transferencia?');">
+                                        <a href="{{ route('transferencia.tecnologica.show', $transferencia->id) }}" class="btn btn-sm btn-outline-primary" title="Ver"><i class="fas fa-eye"></i></a>
+                                        <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>
+                                        <form action="{{ route('transferencia.tecnologica.destroy', $transferencia->id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar esta transferencia?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button>
                                         </form>
                                     </div>
                                 </td>
@@ -86,7 +79,7 @@
                     <i class="fas fa-share-alt fa-3x text-gray-300 mb-3"></i>
                     <h5 class="text-gray-600">No hay transferencias registradas</h5>
                     <p class="text-gray-500">Comience creando su primera transferencia tecnológica.</p>
-                    <a href="{{ route('transferencia-tecnologica.create') }}" class="btn btn-primary">
+                    <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Nueva Transferencia
                     </a>
                 </div>

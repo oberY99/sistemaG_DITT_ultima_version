@@ -10,7 +10,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
-                        <a href="{{ route('transferencia.spin_offs.index') }}">Spin-offs</a>
+                        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}">Spin-offs</a>
                     </li>
                     <li class="breadcrumb-item active">Nuevo Spin-off</li>
                 </ol>
@@ -20,7 +20,7 @@
                 Nuevo Spin-off
             </h1>
         </div>
-        <a href="{{ route('transferencia.spin_offs.index') }}" class="btn btn-secondary">
+        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> Volver
         </a>
     </div>
@@ -347,7 +347,7 @@
                         <button type="submit" class="btn btn-primary btn-block">
                             <i class="fas fa-save"></i> Crear Spin-off
                         </button>
-                        <a href="{{ route('transferencia.spin_offs.index') }}" class="btn btn-secondary btn-block mt-2">
+                        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn btn-secondary btn-block mt-2">
                             <i class="fas fa-times"></i> Cancelar
                         </a>
                     </div>

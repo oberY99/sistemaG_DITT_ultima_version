@@ -124,7 +124,7 @@
                                 <i class="fas fa-folder-open"></i>
                                 Equipos y Participantes
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('transferencia-tecnologica')">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
                                 <i class="fas fa-share-alt"></i>
                                 Presupuesto y Recursos
                             </a>
@@ -191,11 +191,11 @@
                                 <i class="fas fa-cogs"></i>
                                 Transferencias
                             </a>
-                            <a href="{{ route('transferencia.spin_offs.index') }}" class="submenu-item">
+                            <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="submenu-item">
                                 <i class="fas fa-building"></i>
                                 Spin-Offs / Startups
                             </a>
-                            <a href="{{ route('transferencia.nivel_trl.index') }}" class="submenu-item">
+                            <a href="{{ route('transferencia.tecnologica.nivel_trl.index') }}" class="submenu-item">
                                 <i class="fas fa-chart-line"></i>
                                 Niveles TRL
                             </a>
@@ -335,11 +335,11 @@
                                 <i class="fas fa-satellite-dish"></i>
                                 Transferencia
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.spin_offs.index') }}')">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.spin_offs.index') }}')">
                                 <i class="fas fa-rocket"></i>
                                 Spin-Offs
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.nivel_trl.index') }}')">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.nivel_trl.index') }}')">
                                 <i class="fas fa-layer-group"></i>
                                 Niveles TRL
                             </a>

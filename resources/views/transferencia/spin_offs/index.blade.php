@@ -24,7 +24,7 @@
             <h6 class="m-0 font-weight-bold text-primary">Filtros de Búsqueda</h6>
         </div>
         <div class="card-body">
-            <form method="GET" action="{{ route('transferencia.spin_offs.index') }}">
+            <form method="GET" action="{{ route('transferencia.tecnologica.spin_offs.index') }}">
                 <div class="row">
                     <div class="col-md-4">
                         <label for="buscar" class="form-label">Buscar</label>
@@ -48,7 +48,7 @@
                         <button type="submit" class="btn btn-primary me-2">
                             <i class="fas fa-search"></i> Buscar
                         </button>
-                        <a href="{{ route('transferencia.spin_offs.index') }}" class="btn btn-secondary">
+                        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn btn-secondary">
                             <i class="fas fa-times"></i> Limpiar
                         </a>
                     </div>

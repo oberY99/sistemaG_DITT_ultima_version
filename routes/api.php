@@ -17,5 +17,8 @@ Route::prefix('persona')->group(function () {
 // Ruta para obtener los datos de un proyecto para autocompletado
 Route::get('/proyecto-transferencia/{proyecto}', [TransferenciaTecnologicaController::class, 'getProjectDetails'])->name('proyectos.details.transferencia');
 
+// Ruta para obtener los detalles de una solicitud de PI
+Route::get('/solicitud-pi/{solicitudPi}', [TransferenciaTecnologicaController::class, 'getSolicitudPiDetails'])->name('solicitud-pi.details');
+
 // Ruta para obtener los AERs de un OER específico
 Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
