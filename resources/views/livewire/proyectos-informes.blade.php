@@ -236,7 +236,7 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL CREAR INFORME ===== -->
     @if($showCreateModal)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -252,7 +252,7 @@ use Carbon\Carbon;
                         <div class="modal-body modal-form">
                             @if ($errors->any())
                                 <div class="alert alert-danger">
-                                    <ul>
+                                    <ul class="mb-0">
                                         @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
@@ -448,10 +448,10 @@ use Carbon\Carbon;
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" wire:click="cerrarModalCrear" class="btn btn-secondary me-2">
+                            <button type="button" wire:click="cerrarModalCrear" class="btn-cancel">
                                 <i class="fas fa-times me-2"></i> Cancelar
                             </button>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn-save">
                                 <i class="fas fa-save me-2"></i> Guardar Informe
                             </button>
                         </div>
@@ -463,7 +463,7 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL EDITAR INFORME ===== -->
     @if($showEditModal)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -479,7 +479,7 @@ use Carbon\Carbon;
                         <div class="modal-body modal-form">
                             @if ($errors->any())
                                 <div class="alert alert-danger">
-                                    <ul>
+                                    <ul class="mb-0">
                                         @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
@@ -675,10 +675,10 @@ use Carbon\Carbon;
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" wire:click="cerrarModalEditar" class="btn btn-secondary me-2">
+                            <button type="button" wire:click="cerrarModalEditar" class="btn-cancel">
                                 <i class="fas fa-times me-2"></i> Cancelar
                             </button>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn-save">
                                 <i class="fas fa-save me-2"></i> Actualizar Informe
                             </button>
                         </div>
@@ -690,7 +690,7 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL VER INFORME ===== -->
     @if($showViewModal && $selectedInforme)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -795,7 +795,7 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL VER DOCUMENTO TÉCNICO ===== -->
     @if($showPdfDocumentoModal && $selectedInforme && $selectedInforme->informes_tecnicos)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -828,7 +828,7 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL VER ANEXO FINANCIERO ===== -->
     @if($showPdfAnexoModal && $selectedInforme && $selectedInforme->informes_financieros)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -861,11 +861,11 @@ use Carbon\Carbon;
 
     <!-- ===== MODAL CONFIRMAR ELIMINAR ===== -->
     @if($showDeleteModal && $selectedInforme)
-        <div class="modal fade show d-block livewire-modal-overlay" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="livewire-modal-overlay">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header bg-danger">
-                        <h5 class="modal-title">
+                        <h5 class="modal-title text-white">
                             <i class="fas fa-exclamation-triangle"></i>
                             Confirmar Eliminación
                         </h5>
@@ -897,21 +897,247 @@ use Carbon\Carbon;
     @endif
 </div>
 
+@push('styles')
+<style>
+/* CSS para modales de Livewire - SOLUCIÓN QUE FUNCIONA */
+.livewire-modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: rgba(0, 0, 0, 0.5) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 1050 !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+}
+
+.modal-dialog {
+    max-width: 90vw !important;
+    width: 100% !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    min-height: 100% !important;
+}
+
+.modal-dialog.modal-xl {
+    max-width: 1200px !important;
+}
+
+.modal-dialog.modal-lg {
+    max-width: 800px !important;
+}
+
+.modal-content {
+    width: 100% !important;
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+    max-height: 90vh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.modal-header {
+    padding: 1rem 1.5rem !important;
+    background: #f8f9fa !important;
+    border-bottom: 1px solid #dee2e6 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-shrink: 0 !important;
+}
+
+.modal-header.bg-danger {
+    background: #dc3545 !important;
+    color: white !important;
+}
+
+.modal-title {
+    margin: 0 !important;
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.modal-body {
+    padding: 1.5rem !important;
+    overflow-y: auto !important;
+    flex: 1 !important;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem !important;
+    background: #f8f9fa !important;
+    border-top: 1px solid #dee2e6 !important;
+    display: flex !important;
+    gap: 0.5rem !important;
+    justify-content: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+.btn-close-custom {
+    background: none !important;
+    border: none !important;
+    font-size: 1.2rem !important;
+    color: #6c757d !important;
+    cursor: pointer !important;
+    padding: 0.5rem !important;
+    border-radius: 4px !important;
+    transition: all 0.2s !important;
+}
+
+.btn-close-custom:hover {
+    background: rgba(0, 0, 0, 0.1) !important;
+    color: #000 !important;
+}
+
+.bg-danger .btn-close-custom {
+    color: white !important;
+}
+
+.bg-danger .btn-close-custom:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.btn-cancel {
+    background: #6c757d !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.btn-cancel:hover {
+    background: #545b62 !important;
+}
+
+.btn-save {
+    background: #0d6efd !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.btn-save:hover {
+    background: #0b5ed7 !important;
+}
+
+.btn-save.bg-danger {
+    background: #dc3545 !important;
+}
+
+.btn-save.bg-danger:hover {
+    background: #bb2d3b !important;
+}
+
+/* Formularios */
+.modal-form .form-floating {
+    margin-bottom: 1rem !important;
+}
+
+.modal-form .form-control,
+.modal-form .form-select {
+    border-radius: 4px !important;
+    border: 1px solid #ced4da !important;
+}
+
+.modal-form .form-control:focus,
+.modal-form .form-select:focus {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .modal-dialog {
+        max-width: 95vw !important;
+        padding: 0.5rem !important;
+    }
+    
+    .modal-content {
+        max-height: 95vh !important;
+    }
+    
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 1rem !important;
+    }
+}
+</style>
+@endpush
+
 @push('scripts')
-    <script>
-        document.addEventListener('livewire:initialized', () => {
-            Livewire.on('error', message => {
-                const flashMessages = document.getElementById('flash-messages');
-                const alert = document.createElement('div');
-                alert.className = 'alert alert-danger alert-dismissible fade show';
-                alert.role = 'alert';
-                alert.innerHTML = `
-                    <i class="fas fa-exclamation-circle me-2"></i>${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                `;
-                flashMessages.appendChild(alert);
-                setTimeout(() => alert.remove(), 5000);
-            });
-        });
-    </script>
+<script>
+document.addEventListener('livewire:initialized', () => {
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if (@json($showCreateModal)) {
+                @this.call('cerrarModalCrear');
+            }
+            if (@json($showEditModal)) {
+                @this.call('cerrarModalEditar');
+            }
+            if (@json($showViewModal)) {
+                @this.call('cerrarModalVer');
+            }
+            if (@json($showDeleteModal)) {
+                @this.call('cerrarModalEliminar');
+            }
+        }
+    });
+    
+    // Cerrar modal al hacer click fuera
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('livewire-modal-overlay')) {
+            if (@json($showCreateModal)) {
+                @this.call('cerrarModalCrear');
+            }
+            if (@json($showEditModal)) {
+                @this.call('cerrarModalEditar');
+            }
+            if (@json($showViewModal)) {
+                @this.call('cerrarModalVer');
+            }
+            if (@json($showDeleteModal)) {
+                @this.call('cerrarModalEliminar');
+            }
+        }
+    });
+
+    // Manejo de errores de Livewire
+    Livewire.on('error', message => {
+        const flashMessages = document.getElementById('flash-messages');
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger alert-dismissible fade show';
+        alert.role = 'alert';
+        alert.innerHTML = `
+            <i class="fas fa-exclamation-circle me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        flashMessages.appendChild(alert);
+        setTimeout(() => alert.remove(), 5000);
+    });
+});
+</script>
 @endpush
