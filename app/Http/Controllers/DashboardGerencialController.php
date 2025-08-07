@@ -1,34 +1,3 @@
-    /**
-     * Devuelve las tareas POI filtradas por área y estado para el dashboard (AJAX).
-     */
-    public function tareasPoiAjax(Request $request)
-    {
-        $areaId = $request->input('area_id');
-        $estado = $request->input('estado');
-
-        $query = \App\Models\TareaPoi::query();
-        if ($areaId) {
-            $query->where('area_id', $areaId);
-        }
-        if ($estado) {
-            $query->where('estado', $estado);
-        }
-        $tareas = $query->with(['area', 'usuario.persona'])->get();
-
-        $data = $tareas->map(function($t) {
-            return [
-                'area' => $t->area,
-                'area_tematica_nombre' => $t->area_tematica_nombre ?? null,
-                'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025,
-                'usuario' => $t->usuario,
-                'estado' => $t->estado,
-                'porcentaje_cumplimiento' => $t->porcentaje_cumplimiento,
-                'fecha_limite' => $t->fecha_limite,
-            ];
-        });
-
-        return response()->json(['data' => $data]);
-    }
 <?php
 
 namespace App\Http\Controllers;
@@ -60,7 +29,7 @@ class DashboardGerencialController extends Controller
         $proyectosPorEstado = DashboardService::obtenerProyectosPorEstado($fechaInicio, $fechaFin);
         $evolucionProyectos = DashboardService::obtenerEvolucionProyectosPorMes($fechaInicio, $fechaFin);
         $topProyectos = DashboardService::obtenerTopProyectosPorPresupuesto($fechaInicio, $fechaFin, 5);
-        
+
         // La tabla de proyectos también debe respetar los filtros iniciales
         $proyectos = $this->obtenerProyectosFiltrados($request);
 
@@ -68,11 +37,11 @@ class DashboardGerencialController extends Controller
         $escuelas = Escuela::orderBy('nombre')->get();
         $estados = EstadoProyecto::orderBy('nombre')->get();
         $facultades = Facultad::orderBy('nombre')->get();
-        
+
         return view('dashboards.gerencial', compact(
-            'kpis', 
-            'proyectosPorEscuela', 
-            'proyectosPorEstado', 
+            'kpis',
+            'proyectosPorEscuela',
+            'proyectosPorEstado',
             'evolucionProyectos',
             'topProyectos',
             'proyectos',
@@ -83,7 +52,7 @@ class DashboardGerencialController extends Controller
             'fechaFin'
         ));
     }
-    
+
     /**
      * Endpoint AJAX para filtrar todos los datos del dashboard dinámicamente.
      */
@@ -109,7 +78,7 @@ class DashboardGerencialController extends Controller
             $proyectosPorEscuela = DashboardService::obtenerProyectosPorEscuela($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
             $evolucionProyectos = DashboardService::obtenerEvolucionProyectosPorMes($fechaInicio, $fechaFin, $crossFilterEscuela, $crossFilterEstado);
             $topProyectos = DashboardService::obtenerTopProyectosPorPresupuesto($fechaInicio, $fechaFin, 5, $crossFilterEscuela, $crossFilterEstado);
-            
+
             // Obtener proyectos filtrados
             $proyectos = $this->obtenerProyectosFiltrados($request);
 
@@ -159,10 +128,10 @@ class DashboardGerencialController extends Controller
         $crossFilterEstado = data_get($crossFilters, 'estado.value');
 
         $proyectosQuery = \App\Services\DashboardService::obtenerDetalleKpi(
-            $kpiId, 
-            $fechaInicio, 
-            $fechaFin, 
-            $crossFilterEscuela, 
+            $kpiId,
+            $fechaInicio,
+            $fechaFin,
+            $crossFilterEscuela,
             $crossFilterEstado
         );
 
@@ -215,7 +184,7 @@ class DashboardGerencialController extends Controller
             $fechaInicio = $request->input('fecha_inicio');
             $fechaFin = $request->input('fecha_fin');
             $periodo = $request->input('periodo', '30');
-            
+
             // Si no se proporcionan fechas, calcularlas según el período
             if (!$fechaInicio || !$fechaFin) {
                 $fechaFin = now()->format('Y-m-d');
@@ -239,10 +208,10 @@ class DashboardGerencialController extends Controller
                         $fechaInicio = now()->subDays(30)->format('Y-m-d');
                 }
             }
-            
+
             // 📊 OBTENER KPIs EJECUTIVOS COMPLETOS
             $kpisEjecutivos = DashboardService::obtenerKpisEjecutivos($fechaInicio, $fechaFin);
-            
+
             // 🔄 FORMATEAR DATOS PARA DASHBOARD INTERACTIVO
             $data = [
                 // 📈 PROYECTOS POR FASE (FLUJO PRINCIPAL)
@@ -252,7 +221,7 @@ class DashboardGerencialController extends Controller
                     'presupuestos' => array_column($kpisEjecutivos['proyectos_por_fase'], 'presupuesto_total'),
                     'backgroundColor' => ['#3B82F6', '#10B981', '#F59E0B', '#EF4444']
                 ],
-                
+
                 // 💰 PROYECTOS FINANCIADOS (CRÍTICO)
                 'proyectos_financiados' => [
                     'labels' => ['Subvencionados', 'Con Presupuesto'],
@@ -266,7 +235,7 @@ class DashboardGerencialController extends Controller
                     ],
                     'backgroundColor' => ['#059669', '#0D9488']
                 ],
-                
+
                 // 🏆 RESULTADOS DE CONCURSOS
                 'resultados_concursos' => [
                     'labels' => array_column($kpisEjecutivos['resultados_concursos'], 'nombre_programa_concurso'),
@@ -274,7 +243,7 @@ class DashboardGerencialController extends Controller
                     'ganadores' => array_column($kpisEjecutivos['resultados_concursos'], 'ganadores'),
                     'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['resultados_concursos']))
                 ],
-                
+
                 // 📊 DISTRIBUCIÓN TRL
                 'distribucion_trl' => [
                     'labels' => array_column($kpisEjecutivos['distribucion_trl'], 'nivel_trl'),
@@ -282,7 +251,7 @@ class DashboardGerencialController extends Controller
                     'porcentajes' => array_column($kpisEjecutivos['distribucion_trl'], 'porcentaje'),
                     'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['distribucion_trl']))
                 ],
-                
+
                 // 🎓 IMPACTO POR ESCUELA
                 'impacto_escuelas' => [
                     'labels' => array_column($kpisEjecutivos['impacto_escuelas'], 'escuela'),
@@ -291,14 +260,14 @@ class DashboardGerencialController extends Controller
                     'transferencia' => array_column($kpisEjecutivos['impacto_escuelas'], 'proyectos_transferencia'),
                     'backgroundColor' => DashboardService::generarColores(count($kpisEjecutivos['impacto_escuelas']))
                 ],
-                
+
                 // 💼 MÉTRICAS DE PRESUPUESTO
                 'metricas_presupuesto' => $kpisEjecutivos['metricas_presupuesto'],
-                
+
                 // ⚠️ ALERTAS DE SEGUIMIENTO
                 'alertas_seguimiento' => $kpisEjecutivos['alertas_seguimiento']
             ];
-            
+
             return response()->json([
                 'success' => true,
                 'data' => $data,
@@ -309,10 +278,10 @@ class DashboardGerencialController extends Controller
                     'fin' => $fechaFin
                 ]
             ]);
-            
+
         } catch (\Exception $e) {
             \Log::error('Error obteniendo datos ejecutivos: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'error' => 'Error interno del servidor',
