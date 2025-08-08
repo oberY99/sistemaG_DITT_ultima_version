@@ -75,7 +75,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                             @endif
                         </a>
                     </th>
-                    <th> // **Modificación: Agrega esta nueva columna en la cabecera**
+                    <th>
                         <a href="#" wire:click.prevent="sortBy('titulo')">
                             <span>Título del Cumplimiento</span>
                             @if ($sortField === 'titulo')
@@ -108,9 +108,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                     <tr>
                         <td><span class="badge bg-primary">{{ $cumplimiento->id_proyecto_subvencionado }}</span></td>
                         <td>{{ $cumplimiento->proyecto->titulo ?? 'Sin título' }}</td>
-                        <td> // **Modificación: Agrega esta nueva columna en el cuerpo de la tabla**
-                            {{ $cumplimiento->titulo ?? 'Sin título' }}
-                        </td>
+                        <td>{{ $cumplimiento->titulo ?? '' }}</td> <!-- Modificación: Cambia 'Sin título' por '' -->
                         <td>
                             <span class="badge {{ $cumplimiento->estado === 'Completado' ? 'bg-success' : 'bg-primary' }}">
                                 {{ $cumplimiento->estado }}
@@ -139,7 +137,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center">No hay cumplimientos registrados</td> // **Modificación: Cambia de 6 a 7 por la nueva columna**
+                        <td colspan="7" class="text-center">No hay cumplimientos registrados</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -183,9 +181,9 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                                         <th>Proyecto</th>
                                         <td>{{ $selectedCumplimiento->proyecto->titulo ?? 'ID: ' . $selectedCumplimiento->id_proyecto_subvencionado }}</td>
                                     </tr>
-                                    <tr> // **Modificación: Agrega esta nueva fila en el modal de detalles**
+                                    <tr>
                                         <th>Título del Cumplimiento</th>
-                                        <td>{{ $selectedCumplimiento->titulo ?? 'Sin título' }}</td>
+                                        <td>{{ $selectedCumplimiento->titulo ?? '' }}</td> <!-- Modificación: Cambia 'Sin título' por '' -->
                                     </tr>
                                     <tr>
                                         <th>Estado</th>
@@ -266,7 +264,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="mb-3"> // **Modificación: Agrega este nuevo campo en el formulario**
+                            <div class="mb-3">
                                 <label class="form-label">Título del Cumplimiento *</label>
                                 <input type="text" class="form-control @error('titulo') is-invalid @enderror" wire:model.live="titulo" required>
                                 @error('titulo')
@@ -336,7 +334,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                     </div>
                     <div class="modal-body text-center">
                         @if($selectedCumplimiento)
-                            <p>¿Está seguro de que desea eliminar el cumplimiento <strong>{{ $selectedCumplimiento->titulo ?? 'Sin título' }}</strong> del proyecto <strong>{{ $selectedCumplimiento->proyecto->titulo ?? $selectedCumplimiento->id_proyecto_subvencionado }}</strong>?</p> // **Modificación: Agrega el título del cumplimiento aquí**
+                            <p>¿Está seguro de que desea eliminar el cumplimiento <strong>{{ $selectedCumplimiento->titulo ?? '' }}</strong> del proyecto <strong>{{ $selectedCumplimiento->proyecto->titulo ?? $selectedCumplimiento->id_proyecto_subvencionado }}</strong>?</p> <!-- Modificación: Cambia 'Sin título' por '' -->
                             <p>Esta acción no se puede deshacer.</p>
                         @else
                             <p>No se ha seleccionado ningún cumplimiento.</p>

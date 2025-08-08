@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon; // Agregar esta línea para importar Carbon
+use Carbon\Carbon;
 
 class ProyectoCumplimiento extends Model
 {
@@ -31,6 +31,7 @@ class ProyectoCumplimiento extends Model
      */
     protected $fillable = [
         'id_proyecto_subvencionado',
+        'titulo', // Agregar este campo para permitir su asignación masiva
         'porcentaje_avance',
         'estado',
         'fecha_inicio',
@@ -131,6 +132,7 @@ class ProyectoCumplimiento extends Model
         return $query->where(function ($q) use ($termino) {
             $q->where('estado', 'like', '%' . $termino . '%')
               ->orWhere('id_proyecto_subvencionado', 'like', '%' . $termino . '%')
+              ->orWhere('titulo', 'like', '%' . $termino . '%') // Asegura que busque por título
               ->orWhereHas('proyecto', function ($q) use ($termino) {
                   $q->where('titulo', 'like', '%' . $termino . '%');
               });

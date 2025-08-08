@@ -22,9 +22,9 @@ class ProyectosCumplimiento extends Component
     public $sortField = 'id_proyecto_subvencionado';
     public $sortDirection = 'asc';
 
-    // Propiedades del formulario simplificado
+    // Propiedades del formulario
     public $id_proyecto_subvencionado = '';
-    public $titulo = ''; // **Modificación: Agrega esta nueva propiedad**
+    public $titulo = '';
     public $porcentaje_avance = 0;
     public $estado = '';
     public $fecha_vencimiento = '';
@@ -44,7 +44,7 @@ class ProyectosCumplimiento extends Component
 
     protected $rules = [
         'id_proyecto_subvencionado' => 'required|exists:proyecto,id_proyecto',
-        'titulo' => 'required|string|max:255', // **Modificación: Agrega esta nueva regla**
+        'titulo' => 'required|string|max:255',
         'porcentaje_avance' => 'required|numeric|min:0|max:100',
         'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
         'fecha_vencimiento' => 'required|date',
@@ -54,7 +54,7 @@ class ProyectosCumplimiento extends Component
     protected $messages = [
         'id_proyecto_subvencionado.required' => 'Debe seleccionar un proyecto.',
         'id_proyecto_subvencionado.exists' => 'El proyecto seleccionado no existe.',
-        'titulo.required' => 'El título del cumplimiento es obligatorio.', // **Modificación: Agrega este mensaje**
+        'titulo.required' => 'El título del cumplimiento es obligatorio.',
         'titulo.string' => 'El título debe ser un texto.',
         'titulo.max' => 'El título no puede exceder los 255 caracteres.',
         'porcentaje_avance.required' => 'El porcentaje de cumplimiento es obligatorio.',
@@ -92,12 +92,12 @@ class ProyectosCumplimiento extends Component
         $query = ProyectoCumplimiento::with('proyecto');
 
         if ($this->search) {
-            $query->where(function($q) {
+            $query->where(function ($q) {
                 $q->where('id', 'like', '%' . $this->search . '%')
                   ->orWhere('estado', 'like', '%' . $this->search . '%')
                   ->orWhere('id_proyecto_subvencionado', 'like', '%' . $this->search . '%')
-                  ->orWhere('titulo', 'like', '%' . $this->search . '%') // **Modificación: Agrega búsqueda por título**
-                  ->orWhereHas('proyecto', function($q) {
+                  ->orWhere('titulo', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('proyecto', function ($q) {
                       $q->where('titulo', 'like', '%' . $this->search . '%');
                   });
             });
@@ -186,7 +186,7 @@ class ProyectosCumplimiento extends Component
 
         $data = [
             'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
-            'titulo' => $this->titulo, // **Modificación: Agrega el título al array de datos**
+            'titulo' => $this->titulo,
             'porcentaje_avance' => $this->porcentaje_avance,
             'estado' => $this->estado,
             'fecha_vencimiento' => $this->fecha_vencimiento,
@@ -228,7 +228,7 @@ class ProyectosCumplimiento extends Component
 
         $this->cumplimientoEditandoId = $id;
         $this->id_proyecto_subvencionado = $cumplimiento->id_proyecto_subvencionado;
-        $this->titulo = $cumplimiento->titulo; // **Modificación: Carga el título existente**
+        $this->titulo = $cumplimiento->titulo ?? ''; // Asegura que sea '' si es null
         $this->porcentaje_avance = $cumplimiento->porcentaje_avance;
         $this->estado = $cumplimiento->estado;
         $this->fecha_vencimiento = $cumplimiento->fecha_vencimiento;
@@ -252,7 +252,7 @@ class ProyectosCumplimiento extends Component
             
             $cumplimiento->update([
                 'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
-                'titulo' => $this->titulo, // **Modificación: Actualiza el título**
+                'titulo' => $this->titulo,
                 'porcentaje_avance' => $this->porcentaje_avance,
                 'estado' => $this->estado,
                 'fecha_vencimiento' => $this->fecha_vencimiento,
@@ -295,7 +295,7 @@ class ProyectosCumplimiento extends Component
         $this->showViewModal = true;
     }
 
-    public function confirmarEliminar($id, $titulo = null)
+    public function confirmarEliminar($id)
     {
         $this->selectedCumplimiento = ProyectoCumplimiento::find($id);
         
@@ -351,7 +351,7 @@ class ProyectosCumplimiento extends Component
         $this->filtroAno = '';
         $this->filtroEstado = '';
         $this->resetPage();
-        $this->calcularEstadísticas();
+        $this->calcularEstadisticas();
     }
 
     public function obtenerNombreMes($numeroMes)
@@ -368,7 +368,7 @@ class ProyectosCumplimiento extends Component
     private function resetearFormulario()
     {
         $this->id_proyecto_subvencionado = '';
-        $this->titulo = ''; // **Modificación: Resetea el título**
+        $this->titulo = '';
         $this->porcentaje_avance = 0;
         $this->estado = '';
         $this->fecha_vencimiento = '';
