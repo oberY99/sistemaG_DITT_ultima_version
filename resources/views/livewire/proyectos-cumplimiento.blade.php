@@ -1,29 +1,37 @@
 @php
-use Carbon\Carbon;
+use Carbon\Carbon; // Importar Carbon al inicio de la vista
 @endphp
 
-<!-- COMPONENTE LIVEWIRE SIMPLE - CUMPLIMIENTO DE PROYECTOS -->
 <div>
+    <!-- Mensajes Flash -->
+    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        @if (session()->has('message'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+        @if (session()->has('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+    </div>
+
     <!-- Controles superiores -->
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                <!-- Botón Crear -->
-                <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i>
-                    Nuevo Cumplimiento
+                <button type="button" class="btn btn-new-user" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus"></i> Nuevo Cumplimiento
                 </button>
             </div>
-            
-            <!-- Buscador -->
             <div class="search-section-solo">
                 <div class="search-container">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
-                        <input
-                            type="text"
-                            class="search-input"
-                            placeholder="Buscar por proyecto, ID, estado..."
+                        <input type="text" class="search-input" placeholder="Buscar por proyecto, ID, estado..."
                             wire:model.live.debounce.300ms="search">
                         @if($search)
                             <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda">
@@ -33,391 +41,313 @@ use Carbon\Carbon;
                     </div>
                 </div>
             </div>
-            
-            <!-- Estadísticas -->
             <div class="stats-card">
                 <div class="stats-number">{{ $estadisticas['total'] ?? 0 }}</div>
-                <div class="stats-label">Proyectos en Cumplimiento</div>
+                <div class="stats-label">
+                    @if($search)
+                        Resultados para "{{ Str::limit($search, 15) }}"
+                    @else
+                        Proyectos en Cumplimiento
+                    @endif
+                </div>
             </div>
-        </div>
-        
-        <!-- Filtros por Año -->
-        <div class="filters-section mt-3">
-            <select wire:model.live="filtroAno" class="form-select" style="width: 200px;">
-                <option value="">Todos los años</option>
-                @for($year = date('Y'); $year >= date('Y') - 5; $year--)
-                    <option value="{{ $year }}">{{ $year }}</option>
-                @endfor
-            </select>
-            
-            <select wire:model.live="filtroEstado" class="form-select ms-3" style="width: 200px;">
-                <option value="">Todos los estados</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="En Progreso">En Progreso</option>
-                <option value="Completado">Completado</option>
-                <option value="Retrasado">Retrasado</option>
-                <option value="En Riesgo">En Riesgo</option>
-            </select>
-
-            @if($filtroAno || $filtroEstado)
-                <button wire:click="limpiarFiltros" class="btn btn-outline-secondary btn-sm ms-2">
-                    <i class="fas fa-filter-circle-xmark me-1"></i>
-                    Limpiar Filtros
-                </button>
-            @endif
         </div>
     </div>
 
-    <!-- Cronograma de Cumplimiento por Meses -->
-    @if($proyectosAgrupados && $proyectosAgrupados->count() > 0)
-        <div class="cronograma-container">
-            <div class="table-responsive">
-                <table class="table table-hover cronograma-table">
-                    <thead>
-                        <tr>
-                            <th class="proyecto-col">PROYECTO</th>
-                            <th class="mes-col">ENE</th>
-                            <th class="mes-col">FEB</th>
-                            <th class="mes-col">MAR</th>
-                            <th class="mes-col">ABR</th>
-                            <th class="mes-col">MAY</th>
-                            <th class="mes-col">JUN</th>
-                            <th class="mes-col">JUL</th>
-                            <th class="mes-col">AGO</th>
-                            <th class="mes-col">SEP</th>
-                            <th class="mes-col">OCT</th>
-                            <th class="mes-col">NOV</th>
-                            <th class="mes-col">DIC</th>
-                            <th class="acciones-col">ACCIONES</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($proyectosAgrupados as $proyecto)
-                            <tr>
-                                <td class="proyecto-info">
-                                    <div class="fw-bold text-dark">
-                                        {{ Str::limit($proyecto['titulo'], 30) }}
-                                    </div>
-                                    <small class="text-muted">ID: {{ $proyecto['id'] }}</small>
-                                </td>
-                                
-                                @for($mes = 1; $mes <= 12; $mes++)
-                                    <td class="mes-celda">
-                                        @if(isset($proyecto['meses'][$mes]))
-                                            @php
-                                                $cumplimiento = $proyecto['meses'][$mes];
-                                                $porcentaje = $cumplimiento['porcentaje_avance'];
-                                                $estado = $cumplimiento['estado'];
-                                                
-                                                // Usar if-else en lugar de match para compatibilidad
-                                                if($estado === 'Completado') {
-                                                    $claseEstado = 'completado';
-                                                } elseif($estado === 'En Progreso') {
-                                                    $claseEstado = 'en-progreso';
-                                                } elseif($estado === 'Retrasado') {
-                                                    $claseEstado = 'retrasado';
-                                                } elseif($estado === 'En Riesgo') {
-                                                    $claseEstado = 'en-riesgo';
-                                                } else {
-                                                    $claseEstado = 'pendiente';
-                                                }
-                                            @endphp
-                                            <div class="cumplimiento-celda {{ $claseEstado }}" 
-                                                 title="{{ $estado }} - {{ $porcentaje }}%"
-                                                 wire:click="verCumplimiento({{ $cumplimiento['id'] }})">
-                                                <div class="porcentaje">{{ $porcentaje }}%</div>
-                                                <div class="estado-mini">{{ substr($estado, 0, 3) }}</div>
-                                            </div>
-                                        @else
-                                            <div class="cumplimiento-vacio">
-                                                <span class="texto-vacio">---</span>
-                                            </div>
-                                        @endif
-                                    </td>
-                                @endfor
-                                
-                                <td class="acciones-celda">
-                                    <div class="btn-group-sm" role="group">
-                                        <button 
-                                            type="button"
-                                            class="btn btn-outline-success btn-sm"
-                                            wire:click="agregarCumplimiento({{ $proyecto['id'] }})"
-                                            title="Agregar Cumplimiento">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <!-- Tabla de cumplimientos -->
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 140px;">
+                        <a href="#" wire:click.prevent="sortBy('id_proyecto_subvencionado')">
+                            <span>ID Proyecto</span>
+                            @if ($sortField === 'id_proyecto_subvencionado')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th style="width: 250px;">
+                        <a href="#" wire:click.prevent="sortBy('proyecto.titulo')">
+                            <span>Proyecto</span>
+                            @if ($sortField === 'proyecto.titulo')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th> // **Modificación: Agrega esta nueva columna en la cabecera**
+                        <a href="#" wire:click.prevent="sortBy('titulo')">
+                            <span>Título del Cumplimiento</span>
+                            @if ($sortField === 'titulo')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th>
+                        <a href="#" wire:click.prevent="sortBy('estado')">
+                            <span>Estado</span>
+                            @if ($sortField === 'estado')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th>
+                        <a href="#" wire:click.prevent="sortBy('porcentaje_avance')">
+                            <span>Porcentaje Avance</span>
+                            @if ($sortField === 'porcentaje_avance')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th>Fechas</th>
+                    <th style="width: 160px;" class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($cumplimientos as $cumplimiento)
+                    <tr>
+                        <td><span class="badge bg-primary">{{ $cumplimiento->id_proyecto_subvencionado }}</span></td>
+                        <td>{{ $cumplimiento->proyecto->titulo ?? 'Sin título' }}</td>
+                        <td> // **Modificación: Agrega esta nueva columna en el cuerpo de la tabla**
+                            {{ $cumplimiento->titulo ?? 'Sin título' }}
+                        </td>
+                        <td>
+                            <span class="badge {{ $cumplimiento->estado === 'Completado' ? 'bg-success' : 'bg-primary' }}">
+                                {{ $cumplimiento->estado }}
+                            </span>
+                        </td>
+                        <td>{{ $cumplimiento->porcentaje_avance }}%</td>
+                        <td>
+                            <div>
+                                <small>{{ $cumplimiento->nombreMes }}</small><br>
+                                {{ $cumplimiento->fecha_vencimiento ? Carbon::parse($cumplimiento->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-primary" wire:click="verCumplimiento({{ $cumplimiento->id }})" title="Ver cumplimiento">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-warning" wire:click="editarCumplimiento({{ $cumplimiento->id }})" title="Editar cumplimiento">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger" wire:click="confirmarEliminar({{ $cumplimiento->id }})" title="Eliminar cumplimiento">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center">No hay cumplimientos registrados</td> // **Modificación: Cambia de 6 a 7 por la nueva columna**
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <!-- Leyenda -->
-        <div class="leyenda mt-3">
-            <span class="leyenda-item">
-                <div class="color-muestra completado"></div> Completado
-            </span>
-            <span class="leyenda-item">
-                <div class="color-muestra en-progreso"></div> En Progreso
-            </span>
-            <span class="leyenda-item">
-                <div class="color-muestra retrasado"></div> Retrasado
-            </span>
-            <span class="leyenda-item">
-                <div class="color-muestra en-riesgo"></div> En Riesgo
-            </span>
-            <span class="leyenda-item">
-                <div class="color-muestra pendiente"></div> Pendiente
-            </span>
-        </div>
-    @else
-        <!-- Estado vacío -->
-        <div class="empty-state">
-            <i class="fas fa-calendar-check"></i>
-            <h6>No hay registros de cumplimiento</h6>
-            <p class="text-muted">
-                @if($search || $filtroAno || $filtroEstado)
-                    No se encontraron registros que coincidan con los criterios de búsqueda.
-                    <br>
-                    <button wire:click="limpiarBusqueda" class="btn btn-link p-0">
-                        Limpiar búsqueda y filtros
-                    </button>
-                @else
-                    Comienza agregando tu primer registro haciendo clic en "Nuevo Cumplimiento".
-                @endif
-            </p>
+    <!-- Paginación -->
+    @if($cumplimientos->hasPages())
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Mostrando {{ $cumplimientos->firstItem() ?? 0 }} al {{ $cumplimientos->lastItem() ?? 0 }}
+                de {{ $cumplimientos->total() }} cumplimientos
+            </div>
+            <div>
+                {{ $cumplimientos->links() }}
+            </div>
         </div>
     @endif
 
-    <!-- ===== MODAL CREAR/EDITAR CUMPLIMIENTO SIMPLIFICADO ===== -->
-    @if($showCreateModal || $showEditModal)
+    <!-- Modal para ver detalles del cumplimiento -->
+    @if($showViewModal)
         <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
+            <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
-                            <i class="fas fa-{{ $showCreateModal ? 'plus-circle' : 'edit' }}"></i>
-                            {{ $showCreateModal ? 'Nuevo' : 'Editar' }} Cumplimiento
+                            <i class="fas fa-clipboard-list"></i> Detalles del Cumplimiento
                         </h5>
-                        <button wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalVer"><i class="fas fa-times"></i></button>
                     </div>
-                    <form wire:submit.prevent="{{ $showCreateModal ? 'guardarCumplimiento' : 'actualizarCumplimiento' }}">
-                        <div class="modal-body modal-form">
-                            <div class="row">
-                                <!-- Proyecto -->
-                                <div class="col-12 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="id_proyecto_subvencionado" 
-                                            class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
-                                            id="id_proyecto_subvencionado"
-                                            required
-                                        >
-                                            <option value="">Seleccionar proyecto</option>
-                                            @foreach($proyectosDisponibles as $proyecto)
-                                                <option value="{{ $proyecto->id_proyecto }}">
-                                                    {{ $proyecto->titulo }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="id_proyecto_subvencionado">Proyecto *</label>
-                                        @error('id_proyecto_subvencionado')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Porcentaje de Cumplimiento -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="number" 
-                                            wire:model.live="porcentaje_avance" 
-                                            class="form-control @error('porcentaje_avance') is-invalid @enderror" 
-                                            id="porcentaje_avance" 
-                                            placeholder="0"
-                                            min="0"
-                                            max="100"
-                                            required
-                                        >
-                                        <label for="porcentaje_avance">Porcentaje de Cumplimiento (%)*</label>
-                                        @error('porcentaje_avance')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Estado -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <select 
-                                            wire:model.live="estado" 
-                                            class="form-select @error('estado') is-invalid @enderror" 
-                                            id="estado"
-                                            required
-                                        >
-                                            <option value="">Seleccionar estado</option>
-                                            <option value="Pendiente">Pendiente</option>
-                                            <option value="En Progreso">En Progreso</option>
-                                            <option value="Completado">Completado</option>
-                                            <option value="Retrasado">Retrasado</option>
-                                            <option value="En Riesgo">En Riesgo</option>
-                                        </select>
-                                        <label for="estado">Estado *</label>
-                                        @error('estado')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Fecha Vencimiento -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="date" 
-                                            wire:model.live="fecha_vencimiento" 
-                                            class="form-control @error('fecha_vencimiento') is-invalid @enderror" 
-                                            id="fecha_vencimiento"
-                                            required
-                                        >
-                                        <label for="fecha_vencimiento">Fecha de Vencimiento *</label>
-                                        @error('fecha_vencimiento')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Mes del Cumplimiento (Auto-calculado) -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input 
-                                            type="text" 
-                                            class="form-control" 
-                                            value="{{ $mes_cumplimiento ? $this->obtenerNombreMes($mes_cumplimiento) : 'Se calculará automáticamente' }}"
-                                            readonly
-                                        >
-                                        <label>Mes del Cumplimiento</label>
-                                    </div>
-                                </div>
+                    <div class="modal-body">
+                        @if($selectedCumplimiento)
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th>ID Cumplimiento</th>
+                                        <td>{{ $selectedCumplimiento->id }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Proyecto</th>
+                                        <td>{{ $selectedCumplimiento->proyecto->titulo ?? 'ID: ' . $selectedCumplimiento->id_proyecto_subvencionado }}</td>
+                                    </tr>
+                                    <tr> // **Modificación: Agrega esta nueva fila en el modal de detalles**
+                                        <th>Título del Cumplimiento</th>
+                                        <td>{{ $selectedCumplimiento->titulo ?? 'Sin título' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Estado</th>
+                                        <td>
+                                            <span class="badge {{ $selectedCumplimiento->estado === 'Completado' ? 'bg-success' : 'bg-primary' }}">
+                                                {{ $selectedCumplimiento->estado }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Avance</th>
+                                        <td>{{ $selectedCumplimiento->porcentaje_avance }}%</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Fecha de Inicio</th>
+                                        <td>{{ $selectedCumplimiento->fecha_inicio ? Carbon::parse($selectedCumplimiento->fecha_inicio)->format('d/m/Y') : 'N/A' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Fecha de Vencimiento</th>
+                                        <td>{{ $selectedCumplimiento->fecha_vencimiento ? Carbon::parse($selectedCumplimiento->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}</td>
+                                    </tr>
+                                </table>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}" class="btn-cancel">
-                                <i class="fas fa-times me-2"></i> Cancelar
-                            </button>
-                            <button type="submit" class="btn-save">
-                                <i class="fas fa-save me-2"></i> {{ $showCreateModal ? 'Guardar' : 'Actualizar' }} Cumplimiento
-                            </button>
-                        </div>
-                    </form>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-warning" wire:click="editarCumplimiento({{ $selectedCumplimiento->id }})">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                            </div>
+                        @else
+                            <p>No hay información disponible</p>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- ===== MODAL VER CUMPLIMIENTO ===== -->
-    @if($showViewModal && $selectedCumplimiento)
+    <!-- Modal para crear/editar cumplimiento -->
+    @if($showCreateModal || $showEditModal)
         <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-lg">
+            <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
-                            <i class="fas fa-eye"></i>
-                            Detalles del Cumplimiento
+                            <i class="fas fa-clipboard-list"></i> {{ $showEditModal ? 'Editar Cumplimiento' : 'Nuevo Cumplimiento' }}
                         </h5>
-                        <button wire:click="cerrarModalVer" class="btn-close-custom">
+                        <button type="button" class="btn-close-custom" wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="modal-body">
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">ID:</label>
-                                <div><span class="badge bg-primary fs-6 px-3 py-2">CUMP-{{ $selectedCumplimiento->id }}</span></div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Mes:</label>
-                                <div><span class="badge bg-info fs-6 px-3 py-2">{{ $this->obtenerNombreMes(Carbon::parse($selectedCumplimiento->fecha_vencimiento)->month) }}</span></div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Proyecto:</label>
-                            <h6 class="text-dark">ID: {{ $selectedCumplimiento->id_proyecto_subvencionado }}</h6>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Porcentaje de Cumplimiento:</label>
-                            <h5 class="text-dark fw-bold">{{ $selectedCumplimiento->porcentaje_avance ?? 0 }}%</h5>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Estado:</label>
-                            <div>
-                                <span class="badge {{ $selectedCumplimiento->estado === 'Completado' ? 'bg-success' : ($selectedCumplimiento->estado === 'En Riesgo' ? 'bg-warning' : 'bg-info') }} fs-6 px-3 py-2">
-                                    {{ $selectedCumplimiento->estado }}
-                                </span>
-                            </div>
+                        <!-- Mensajes Flash dentro del modal -->
+                        <div id="flash-messages" class="mb-3">
+                            @if (session()->has('message'))
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            @endif
+                            @if (session()->has('error'))
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            @endif
                         </div>
 
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Fecha de Vencimiento:</label>
-                            <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedCumplimiento->fecha_vencimiento ? Carbon::parse($selectedCumplimiento->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}</span></div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Última Actualización:</label>
-                            <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedCumplimiento->updated_at ? Carbon::parse($selectedCumplimiento->updated_at)->format('d/m/Y H:i') : 'N/A' }}</span></div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button wire:click="cerrarModalVer" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cerrar
-                        </button>
-                        <button wire:click="editarCumplimiento({{ $selectedCumplimiento->id }})" class="btn-save">
-                            <i class="fas fa-edit me-2"></i> Editar
-                        </button>
+                        <form wire:submit.prevent="{{ $showCreateModal ? 'guardarCumplimiento' : 'actualizarCumplimiento' }}">
+                            <div class="mb-3">
+                                <label class="form-label">Proyecto *</label>
+                                <select class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" wire:model.live="id_proyecto_subvencionado" required>
+                                    <option value="">Seleccionar proyecto</option>
+                                    @foreach($proyectosDisponibles as $proyecto)
+                                        <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->titulo }}</option>
+                                    @endforeach
+                                </select>
+                                @error('id_proyecto_subvencionado')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3"> // **Modificación: Agrega este nuevo campo en el formulario**
+                                <label class="form-label">Título del Cumplimiento *</label>
+                                <input type="text" class="form-control @error('titulo') is-invalid @enderror" wire:model.live="titulo" required>
+                                @error('titulo')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Porcentaje de Avance (%) *</label>
+                                <input type="number" class="form-control @error('porcentaje_avance') is-invalid @enderror" wire:model.live="porcentaje_avance" min="0" max="100" required>
+                                @error('porcentaje_avance')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Estado *</label>
+                                <select class="form-select @error('estado') is-invalid @enderror" wire:model.live="estado" required>
+                                    <option value="">Seleccionar estado</option>
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="En Progreso">En Progreso</option>
+                                    <option value="Completado">Completado</option>
+                                    <option value="Retrasado">Retrasado</option>
+                                    <option value="En Riesgo">En Riesgo</option>
+                                </select>
+                                @error('estado')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Fecha de Inicio</label>
+                                <input type="date" class="form-control @error('fecha_inicio') is-invalid @enderror" wire:model.live="fecha_inicio">
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Fecha de Vencimiento *</label>
+                                <input type="date" class="form-control @error('fecha_vencimiento') is-invalid @enderror" wire:model.live="fecha_vencimiento" required>
+                                @error('fecha_vencimiento')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> {{ $showEditModal ? 'Actualizar' : 'Guardar' }}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- ===== MODAL CONFIRMAR ELIMINAR ===== -->
-    @if($showDeleteModal && $selectedCumplimiento)
+    <!-- Modal para confirmar eliminación -->
+    @if($showDeleteModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header bg-danger">
-                        <h5 class="modal-title">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            Confirmar Eliminación
+                        <h5 class="modal-title text-white">
+                            <i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación
                         </h5>
-                        <button wire:click="cerrarModalEliminar" class="btn-close-custom">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar"><i class="fas fa-times"></i></button>
                     </div>
                     <div class="modal-body text-center">
-                        <div class="mb-4">
-                            <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
-                        </div>
-                        <h5 class="mb-3 text-dark">¿Eliminar este cumplimiento?</h5>
-                        <p class="text-muted mb-0">
-                            Esta acción no se puede deshacer. El registro será eliminado permanentemente.<br>
-                            <span class="fw-bold">Proyecto ID: {{ $selectedCumplimiento->id_proyecto_subvencionado }}</span>
-                            <br><small class="text-muted">{{ $this->obtenerNombreMes(Carbon::parse($selectedCumplimiento->fecha_vencimiento)->month) }} - {{ $selectedCumplimiento->porcentaje_avance }}%</small>
-                        </p>
+                        @if($selectedCumplimiento)
+                            <p>¿Está seguro de que desea eliminar el cumplimiento <strong>{{ $selectedCumplimiento->titulo ?? 'Sin título' }}</strong> del proyecto <strong>{{ $selectedCumplimiento->proyecto->titulo ?? $selectedCumplimiento->id_proyecto_subvencionado }}</strong>?</p> // **Modificación: Agrega el título del cumplimiento aquí**
+                            <p>Esta acción no se puede deshacer.</p>
+                        @else
+                            <p>No se ha seleccionado ningún cumplimiento.</p>
+                        @endif
                     </div>
                     <div class="modal-footer">
-                        <button wire:click="cerrarModalEliminar" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i> Cancelar
+                        <button type="button" class="btn btn-secondary" wire:click="cerrarModalEliminar">
+                            <i class="fas fa-times"></i> Cancelar
                         </button>
-                        <button wire:click="eliminarCumplimiento" class="btn-save bg-danger">
-                            <i class="fas fa-trash me-2"></i> Eliminar
+                        <button type="button" class="btn btn-danger" wire:click="eliminarCumplimiento">
+                            <i class="fas fa-trash-alt"></i> Eliminar
                         </button>
                     </div>
                 </div>
@@ -426,195 +356,192 @@ use Carbon\Carbon;
     @endif
 </div>
 
+@push('styles')
 <style>
-/* Estilos para el cronograma */
-.cronograma-container {
-    margin-top: 20px;
+.livewire-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.modal-dialog {
+    max-width: 500px;
+    width: 100%;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    min-height: 100%;
+}
+
+.modal-content {
+    width: 100%;
+    background: white;
     border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-height: 90vh;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.cronograma-table {
-    margin-bottom: 0;
-    font-size: 12px;
-}
-
-.cronograma-table th {
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #dee2e6;
-    text-align: center;
-    font-weight: 600;
-    padding: 12px 8px;
-}
-
-.cronograma-table th.proyecto-col {
-    width: 200px;
-    text-align: left;
-}
-
-.cronograma-table th.mes-col {
-    width: 80px;
-}
-
-.cronograma-table th.acciones-col {
-    width: 100px;
-}
-
-.proyecto-info {
-    padding: 12px;
-    border-right: 1px solid #dee2e6;
-}
-
-.mes-celda {
-    text-align: center;
-    padding: 4px;
-    border-right: 1px solid #dee2e6;
-    vertical-align: middle;
-}
-
-.cumplimiento-celda {
-    background-color: #f8f9fa;
-    border-radius: 4px;
-    padding: 8px 4px;
-    margin: 2px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-height: 50px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+}
+
+.modal-header {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
 }
 
-.cumplimiento-celda:hover {
-    transform: scale(1.05);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+.modal-header.bg-danger {
+    background: #dc3545;
+    color: white;
 }
 
-.cumplimiento-celda.completado {
-    background-color: #d4edda;
-    border: 1px solid #c3e6cb;
-    color: #155724;
+.modal-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-.cumplimiento-celda.en-progreso {
-    background-color: #d1ecf1;
-    border: 1px solid #bee5eb;
-    color: #0c5460;
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
 }
 
-.cumplimiento-celda.retrasado {
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-    color: #721c24;
+.modal-footer {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    flex-shrink: 0;
 }
 
-.cumplimiento-celda.en-riesgo {
-    background-color: #fff3cd;
-    border: 1px solid #ffeaa7;
-    color: #856404;
-}
-
-.cumplimiento-celda.pendiente {
-    background-color: #e2e3e5;
-    border: 1px solid #d6d8db;
+.btn-close-custom {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
     color: #6c757d;
-}
-
-.cumplimiento-vacio {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 50px;
-}
-
-.texto-vacio {
-    color: #6c757d;
-    font-size: 14px;
-}
-
-.porcentaje {
-    font-weight: bold;
-    font-size: 12px;
-}
-
-.estado-mini {
-    font-size: 9px;
-    opacity: 0.8;
-}
-
-.acciones-celda {
-    text-align: center;
-    padding: 8px;
-}
-
-/* Leyenda */
-.leyenda {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    padding: 15px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    margin-top: 15px;
-}
-
-.leyenda-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-}
-
-.color-muestra {
-    width: 20px;
-    height: 20px;
+    cursor: pointer;
+    padding: 0.5rem;
     border-radius: 4px;
-    border: 1px solid #dee2e6;
+    transition: all 0.2s;
 }
 
-.color-muestra.completado {
-    background-color: #d4edda;
+.btn-close-custom:hover {
+    background: rgba(0, 0, 0, 0.1);
+    color: #000;
 }
 
-.color-muestra.en-progreso {
-    background-color: #d1ecf1;
+.bg-danger .btn-close-custom {
+    color: white;
 }
 
-.color-muestra.retrasado {
-    background-color: #f8d7da;
+.bg-danger .btn-close-custom:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
-.color-muestra.en-riesgo {
-    background-color: #fff3cd;
+.btn-secondary, .btn-primary, .btn-danger {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-.color-muestra.pendiente {
-    background-color: #e2e3e5;
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    border: none;
 }
 
-/* Responsive */
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.btn-primary {
+    background: #0d6efd;
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #0b5ed7;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+    border: none;
+}
+
+.btn-danger:hover {
+    background: #bb2d3b;
+}
+
 @media (max-width: 768px) {
-    .cronograma-table {
-        font-size: 10px;
+    .modal-dialog {
+        max-width: 95vw;
+        padding: 0.5rem;
     }
-    
-    .cronograma-table th.mes-col {
-        width: 60px;
+    .modal-content {
+        max-height: 95vh;
     }
-    
-    .cumplimiento-celda {
-        min-height: 40px;
-        padding: 4px 2px;
-    }
-    
-    .porcentaje {
-        font-size: 10px;
-    }
-    
-    .estado-mini {
-        font-size: 8px;
+    .modal-header, .modal-body, .modal-footer {
+        padding: 1rem;
     }
 }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+document.addEventListener('livewire:initialized', () => {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
+            if (@json($showEditModal)) @this.call('cerrarModalEditar');
+            if (@json($showViewModal)) @this.call('cerrarModalVer');
+            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('livewire-modal-overlay')) {
+            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
+            if (@json($showEditModal)) @this.call('cerrarModalEditar');
+            if (@json($showViewModal)) @this.call('cerrarModalVer');
+            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
+        }
+    });
+
+    Livewire.on('error', (message) => {
+        const flashMessages = document.getElementById('flash-messages');
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger alert-dismissible fade show';
+        alert.role = 'alert';
+        alert.innerHTML = `<i class="fas fa-exclamation-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        flashMessages.appendChild(alert);
+        setTimeout(() => alert.remove(), 5000);
+    });
+});
+</script>
+@endpush
