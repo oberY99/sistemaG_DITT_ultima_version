@@ -124,4 +124,24 @@ class PoiTareaController extends Controller
         $tareas = $query->paginate(15);
         return response()->json($tareas);
     }
+    public function dashboard()
+    {
+        \Log::info('Dashboard POI: Iniciando carga de tareas');
+        $tareas = PoiTarea::with([
+            'area',
+            'areaTematica',
+            'usuario.persona',
+            'responsableSeguimiento.persona'
+        ])
+        ->where('activo', 1)
+        ->orderByDesc('id')
+        ->get();
+        \Log::info('Dashboard POI: Tareas cargadas', ['total' => $tareas->count()]);
+        \Log::debug('Dashboard POI: Datos de tareas', ['tareas' => $tareas]);
+
+        // Si usas paginación en el dashboard, puedes cambiar get() por paginate(15)
+        // $tareas = PoiTarea::with([...])->where('activo', 1)->orderByDesc('id')->paginate(15);
+
+        return view('dashboard.poi', compact('tareas'));
+    }
 }

@@ -19,22 +19,22 @@ class DashboardService
             return [
                 // 📊 PROYECTOS POR FASE (FLUJO PRINCIPAL)
                 'proyectos_por_fase' => self::obtenerProyectosPorFase($fechaInicio, $fechaFin),
-                
+
                 // 💰 PROYECTOS CON FINANCIAMIENTO (CRÍTICO PARA SEGUIMIENTO)
                 'proyectos_financiados' => self::obtenerProyectosFinanciados($fechaInicio, $fechaFin),
-                
+
                 // 🏆 RESULTADOS DE CONCURSOS
                 'resultados_concursos' => self::obtenerResultadosConcursos($fechaInicio, $fechaFin),
-                
+
                 // 📈 NIVEL TRL (MADUREZ TECNOLÓGICA)
                 'distribucion_trl' => self::obtenerDistribucionTRL($fechaInicio, $fechaFin),
-                
+
                 // 💼 PRESUPUESTO Y ROI
                 'metricas_presupuesto' => self::obtenerMetricasPresupuesto($fechaInicio, $fechaFin),
-                
+
                 // 🎓 IMPACTO POR ESCUELA
                 'impacto_escuelas' => self::obtenerImpactoPorEscuela($fechaInicio, $fechaFin),
-                
+
                 // ⚠️ ALERTAS Y SEGUIMIENTO
                 'alertas_seguimiento' => self::obtenerAlertasSeguimiento($fechaInicio, $fechaFin)
             ];
@@ -177,7 +177,7 @@ class DashboardService
                 'colors' => $colors
             ];
         } catch (\Exception $e) {
-            \Log::error('Error en obtenerProyectosPorEstado: ' . $e->getMessage());
+            Log::error('Error en obtenerProyectosPorEstado: ' . $e->getMessage());
             return [
                 'labels' => [],
                 'values' => [],
@@ -220,7 +220,7 @@ class DashboardService
                 'colors' => $colors
             ];
         } catch (\Exception $e) {
-            \Log::error('Error en obtenerProyectosPorEscuela: ' . $e->getMessage());
+            Log::error('Error en obtenerProyectosPorEscuela: ' . $e->getMessage());
             return [
                 'labels' => [],
                 'values' => [],
@@ -274,15 +274,15 @@ class DashboardService
                 $year = $fechaActual->year;
                 $month = $fechaActual->month;
                 $label = $fechaActual->format('M Y');
-                
+
                 $total = $resultados->where('year', $year)
                                   ->where('month', $month)
                                   ->first();
-                
+
                 $labels[] = $label;
                 $values[] = $total ? (int)$total->total : 0;
                 $colors[] = '#4e73df'; // Mismo color para todos los puntos
-                
+
                 $fechaActual->addMonth();
             }
 
@@ -292,7 +292,7 @@ class DashboardService
                 'colors' => $colors
             ];
         } catch (\Exception $e) {
-            \Log::error('Error en obtenerEvolucionProyectosPorMes: ' . $e->getMessage());
+            Log::error('Error en obtenerEvolucionProyectosPorMes: ' . $e->getMessage());
             return [
                 'labels' => [],
                 'values' => [],
@@ -330,14 +330,14 @@ class DashboardService
 
             return $query->get();
         } catch (\Exception $e) {
-            \Log::error('Error en obtenerTopProyectosPorPresupuesto: ' . $e->getMessage());
+            Log::error('Error en obtenerTopProyectosPorPresupuesto: ' . $e->getMessage());
             return collect();
         }
     }
 
 
 
-    private static function generarColores($cantidad)
+    public static function generarColores($cantidad)
     {
         $coloresBase = [
             'rgba(54, 162, 235, 0.7)', 'rgba(255, 99, 132, 0.7)', 'rgba(255, 206, 86, 0.7)',
@@ -362,7 +362,7 @@ class DashboardService
         try {
             $query = DB::table('proyecto as p')
                 ->select(
-                    DB::raw('CASE 
+                    DB::raw('CASE
                         WHEN p.id_fase = 1 THEN "Innovación"
                         WHEN p.id_fase = 2 THEN "Desarrollo"
                         WHEN p.id_fase = 3 THEN "Transferencia"
@@ -435,7 +435,7 @@ class DashboardService
             $totalSubvencionados = DB::table('proyectos_subvencionados')
                 ->where('estado_subvencion', 'Activo')
                 ->sum('monto_subvencion') ?? 0;
-                
+
             $totalPresupuesto = DB::table('proyecto as p')
                 ->leftJoin('proyectos_subvencionados as ps', 'p.id_proyecto', '=', DB::raw('CAST(ps.id_proyecto AS UNSIGNED)'))
                 ->where('p.activo', 1)
@@ -493,7 +493,7 @@ class DashboardService
             $resumen = [
                 'total_participaciones' => array_sum(array_column($resultados, 'participaciones')),
                 'total_ganadores' => array_sum(array_column($resultados, 'ganadores')),
-                'tasa_exito_general' => count($resultados) > 0 ? 
+                'tasa_exito_general' => count($resultados) > 0 ?
                     round((array_sum(array_column($resultados, 'ganadores')) * 100.0 / array_sum(array_column($resultados, 'participaciones'))), 2) : 0,
                 'concursos_activos' => count($resultados)
             ];
@@ -521,7 +521,7 @@ class DashboardService
         try {
             $query = DB::table('proyecto as p')
                 ->select(
-                    DB::raw('CASE 
+                    DB::raw('CASE
                         WHEN p.id_trl = 1 THEN "TRL 1 - Investigación Básica"
                         WHEN p.id_trl = 2 THEN "TRL 2 - Concepto Formulado"
                         WHEN p.id_trl = 3 THEN "TRL 3 - Prueba de Concepto"
@@ -577,7 +577,7 @@ class DashboardService
                 'financiamiento_externo' => $financiamientoExterno,
                 'gastos_ejecutados' => $gastosEjecutados,
                 'presupuesto_disponible' => ($presupuestoAsignado + $financiamientoExterno) - $gastosEjecutados,
-                'porcentaje_ejecucion' => $presupuestoAsignado > 0 ? 
+                'porcentaje_ejecucion' => $presupuestoAsignado > 0 ?
                     round(($gastosEjecutados / ($presupuestoAsignado + $financiamientoExterno)) * 100, 2) : 0
             ];
         } catch (\Exception $e) {

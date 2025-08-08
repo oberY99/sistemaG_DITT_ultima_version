@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardGerencialController;
 
+// Ruta para obtener tareas POI vía AJAX
+Route::post('/dashboard/tareas-poi-ajax', [DashboardGerencialController::class, 'tareasPoiAjax'])
+    ->name('dashboard.tareasPoiAjax')
+    ->middleware('auth');
+
 // Ruta para obtener tareas POI filtradas (AJAX dashboard)
 Route::get('/dashboard/gerencial/poi-tareas', [DashboardGerencialController::class, 'tareasPoiAjax'])->name('dashboard.gerencial.poi-tareas');
 use App\Http\Controllers\Transferencia\TransferenciaTecnologicaController;
@@ -715,25 +720,53 @@ Route::middleware(['auth'])->group(function () {
                 ]]
             ];
         }
+        // Gráficos principales para el dashboard
         $graficosAvanzadosPoi = [
             'barras_apiladas' => $barrasApiladas,
             'dona_internas' => $donaInternas,
             'dona_tematicas' => $donaTematicas
         ];
 
-        // Convertir colecciones a arrays simples para Chart.js
-        $graficosAvanzadosPoi['barras_apiladas']['labels'] = $areasInternas->pluck('nombre')->toArray();
-        foreach ($graficosAvanzadosPoi['barras_apiladas']['datasets'] as &$ds) {
-            $ds['data'] = array_map('intval', $ds['data']);
+        // Gráfico de barras horizontal por área
+        $graficosAvanzadosPoi['por_area'] = $areasInternas->map(function($area, $i) use ($coloresInternas) {
+            $pendiente = \App\Models\PoiTarea::where('area_id', $area->id)->where('estado', 'pendiente')->count();
+            $en_proceso = \App\Models\PoiTarea::where('area_id', $area->id)->where('estado', 'en_proceso')->count();
+            $completada = \App\Models\PoiTarea::where('area_id', $area->id)->where('estado', 'completado')->count();
+            $retrasada = \App\Models\PoiTarea::where('area_id', $area->id)->where('estado', 'retrasada')->count();
+            return [
+                'area' => $area->nombre,
+                'pendiente' => $pendiente,
+                'en_proceso' => $en_proceso,
+                'completada' => $completada,
+                'retrasada' => $retrasada,
+                'color' => $coloresInternas[$i % count($coloresInternas)]
+            ];
+        })->toArray();
+
+        // Gráfico polar por estado
+        $graficosAvanzadosPoi['por_estado'] = [
+            'pendiente' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'pendiente')->count(),
+            'en_proceso' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'en_proceso')->count(),
+            'completada' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'completado')->count(),
+            'retrasada' => \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))->where('estado', 'retrasada')->count()
+        ];
+
+        // Gráfico de línea por mes (tareas completadas)
+        $meses = [
+            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 5 => 'Mayo', 6 => 'Junio',
+            7 => 'Julio', 8 => 'Agosto', 9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+        ];
+        $graficosAvanzadosPoi['por_mes'] = [];
+        foreach ($meses as $num => $nombre) {
+            $completadas = \App\Models\PoiTarea::whereIn('area_id', $areasInternas->pluck('id'))
+                ->where('estado', 'completado')
+                ->whereMonth('fecha_limite', $num)
+                ->count();
+            $graficosAvanzadosPoi['por_mes'][] = [
+                'mes' => $nombre,
+                'completadas' => $completadas
+            ];
         }
-        $graficosAvanzadosPoi['dona_internas']['labels'] = $areasInternas->pluck('nombre')->toArray();
-        $graficosAvanzadosPoi['dona_internas']['datasets'][0]['data'] = $areasInternas->map(function($area) {
-            return $area->getTotalTareasPoi();
-        })->toArray();
-        $graficosAvanzadosPoi['dona_tematicas']['labels'] = $areasTematicas->pluck('nombre')->toArray();
-        $graficosAvanzadosPoi['dona_tematicas']['datasets'][0]['data'] = $areasTematicas->map(function($area) {
-            return \App\Models\PoiTarea::where('area_tematica_id', $area->id)->count();
-        })->toArray();
 
         // Datos para tabla cruzada: áreas internas x áreas temáticas
         $tablaCruzada = [];
@@ -778,6 +811,30 @@ Route::middleware(['auth'])->group(function () {
             ];
         });
 
+        // LOGS DE DEPURACIÓN (ubicados correctamente antes del return)
+        Log::info('DASHBOARD_POI: areasInternas', ['ids' => $areasInternas->pluck('id')->toArray(), 'nombres' => $areasInternas->pluck('nombre')->toArray()]);
+        Log::info('DASHBOARD_POI: areasTematicas', ['ids' => $areasTematicas->pluck('id')->toArray(), 'nombres' => $areasTematicas->pluck('nombre')->toArray()]);
+        Log::info('DASHBOARD_POI: estadisticasGenerales', $estadisticasGenerales);
+        Log::info('DASHBOARD_POI: por_area', $graficosAvanzadosPoi['por_area']);
+        Log::info('DASHBOARD_POI: por_estado', $graficosAvanzadosPoi['por_estado']);
+        Log::info('DASHBOARD_POI: por_mes', $graficosAvanzadosPoi['por_mes']);
+        Log::info('DASHBOARD_POI: graficosAvanzadosPoi', $graficosAvanzadosPoi);
+        // Validación extra para frontend
+        if (empty($graficosAvanzadosPoi['por_area']) || empty($graficosAvanzadosPoi['por_estado']) || empty($graficosAvanzadosPoi['por_mes'])) {
+            Log::warning('DASHBOARD_POI: Algún gráfico está vacío', [
+                'por_area' => $graficosAvanzadosPoi['por_area'],
+                'por_estado' => $graficosAvanzadosPoi['por_estado'],
+                'por_mes' => $graficosAvanzadosPoi['por_mes']
+            ]);
+        }
+        if (!isset($graficosAvanzadosPoi) || !is_array($graficosAvanzadosPoi)) {
+            Log::error('DASHBOARD_POI: graficosAvanzadosPoi no está definido o no es array', ['graficosAvanzadosPoi' => $graficosAvanzadosPoi]);
+        }
+        // Log resumen para Blade
+        Log::info('DASHBOARD_POI: resumen para Blade', [
+            'graficosAvanzadosPoi' => $graficosAvanzadosPoi,
+            'keys' => array_keys($graficosAvanzadosPoi)
+        ]);
         return view('dashboard.gerencial.index', compact(
             'areasInternas',
             'areasTematicas',

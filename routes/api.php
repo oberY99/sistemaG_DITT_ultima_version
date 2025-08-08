@@ -6,6 +6,7 @@ use App\Http\Controllers\OerController;
 use App\Http\Controllers\Transferencia\TransferenciaTecnologicaController;
 use App\Models\Oer;
 use App\Models\Aer;
+use App\Http\Controllers\DashboardGerencialController;
 
 Route::get('ping', function(){ return 'pong'; });
 
@@ -22,3 +23,5 @@ Route::get('/solicitud-pi/{solicitudPi}', [TransferenciaTecnologicaController::c
 
 // Ruta para obtener los AERs de un OER específico
 Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
+
+

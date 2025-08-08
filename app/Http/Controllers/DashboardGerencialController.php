@@ -7,14 +7,99 @@ use App\Services\DashboardService;
 use App\Exports\DashboardExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use App\Models\Proyecto;
 use App\Models\Escuela;
 use App\Models\EstadoProyecto;
 use App\Models\Facultad;
 use Carbon\Carbon;
 
+
+
+
+
 class DashboardGerencialController extends Controller
 {
+    /**
+     * Endpoint AJAX para Listado de Tareas POI en el dashboard gerencial.
+     */
+    public function tareasPoiAjax(Request $request)
+    {
+        try {
+            $areaId = $request->input('area_id');
+            $estado = $request->input('estado');
+
+            // Log de depuración
+            Log::info('DashboardGerencialController::tareasPoiAjax', [
+                'area_id' => $areaId,
+                'estado' => $estado
+            ]);
+
+            // Construir query base para tareas POI
+
+            $query = DB::table('poi_tareas')
+                ->leftJoin('areas', 'poi_tareas.area_id', '=', 'areas.id')
+                ->leftJoin('usuarios', 'poi_tareas.usuario_id', '=', 'usuarios.id')
+                ->leftJoin('persona', 'usuarios.id_persona', '=', 'persona.id_persona');
+
+
+            if ($areaId) {
+                $query->where('poi_tareas.area_id', $areaId);
+            }
+            if ($estado) {
+                $query->where('poi_tareas.estado', $estado);
+            }
+
+            $tareas = $query->select(
+                'poi_tareas.id',
+                'areas.nombre as area_nombre',
+                'poi_tareas.area_tematica_nombre',
+                'poi_tareas.tarea_operativa_poi_2025',
+                'poi_tareas.estado',
+                'poi_tareas.porcentaje_cumplimiento',
+                'poi_tareas.fecha_limite',
+                'usuarios.id as usuario_id',
+                'persona.nombres as responsable_nombre'
+            )->orderBy('poi_tareas.fecha_limite', 'asc')->get();
+
+            // Formatear datos para el frontend
+            $data = $tareas->map(function($t) {
+                return [
+                    'id' => $t->id,
+                    'area' => ['nombre' => $t->area_nombre],
+                    'area_tematica_nombre' => $t->area_tematica_nombre,
+                    'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025,
+                    'estado' => $t->estado,
+                    'porcentaje_cumplimiento' => $t->porcentaje_cumplimiento,
+                    'fecha_limite' => $t->fecha_limite,
+                    'usuario' => [
+                        'id' => $t->usuario_id,
+                        'persona' => [
+                            'nombres' => $t->responsable_nombre
+                        ]
+                    ]
+                ];
+            });
+
+            // Log de resultado
+            Log::info('DashboardGerencialController::tareasPoiAjax resultado', [
+                'total' => $data->count(),
+                'data' => $data
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data' => $data
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error en tareasPoiAjax: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error' => 'Error al obtener tareas POI',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
     /**
      * Muestra el dashboard gerencial con los gráficos y estadísticas iniciales.
      */
@@ -22,6 +107,8 @@ class DashboardGerencialController extends Controller
     {
         $fechaInicio = $request->input('fecha_inicio');
         $fechaFin = $request->input('fecha_fin');
+
+        $graficosAvanzadosPoi = DashboardService::obtenerKpisEjecutivos();
 
         // Obtener todos los datos necesarios para la carga inicial
         $kpis = DashboardService::obtenerKPIs($fechaInicio, $fechaFin);
@@ -65,7 +152,7 @@ class DashboardGerencialController extends Controller
             $crossFilterEstado = $request->input('cross_filter_estado');
 
             // Debug: Registrar los parámetros recibidos
-            \Log::info('Parámetros recibidos en filtrarDatos:', [
+            Log::info('Parámetros recibidos en filtrarDatos:', [
                 'fecha_inicio' => $fechaInicio,
                 'fecha_fin' => $fechaFin,
                 'cross_filter_escuela' => $crossFilterEscuela,
@@ -99,13 +186,13 @@ class DashboardGerencialController extends Controller
                 ],
             ];
 
-            \Log::info('Estructura de respuesta:', $responseData);
+            Log::info('Estructura de respuesta:', $responseData);
 
             return response()->json($responseData);
 
         } catch (\Exception $e) {
-            \Log::error('Error en filtrarDatos: ' . $e->getMessage());
-            \Log::error($e->getTraceAsString());
+            Log::error('Error en filtrarDatos: ' . $e->getMessage());
+            Log::error($e->getTraceAsString());
             return response()->json([
                 'error' => 'Error al procesar la solicitud',
                 'message' => $e->getMessage()
@@ -280,7 +367,7 @@ class DashboardGerencialController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Error obteniendo datos ejecutivos: ' . $e->getMessage());
+            Log::error('Error obteniendo datos ejecutivos: ' . $e->getMessage());
 
             return response()->json([
                 'success' => false,
