@@ -111,8 +111,8 @@ use Carbon\Carbon;
                                 @endif
                             </a>
                         </th>
-                        <th>Documentos</th>
-                        <th>Anexos</th>
+                        <th>Informe tecnico</th>
+                        <th>Informe Financiero</th>
                         <th style="width: 150px;">Acciones</th>
                     </tr>
                 </thead>

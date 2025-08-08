@@ -11,7 +11,7 @@ use Carbon\Carbon;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
+            background-color: rgba(0, 0, 0, 0.5);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -20,25 +20,26 @@ use Carbon\Carbon;
         
         .modal-container {
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
             max-width: 90vw;
-            max-height: 90vh;
+            max-height: 85vh;
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
         
         .modal-container.modal-xl {
-            width: 1200px;
+            width: 800px;
         }
         
         .modal-container.modal-lg {
-            width: 900px;
+            width: 700px;
         }
         
         .modal-container.modal-md {
-            width: 600px;
+            width: 500px;
         }
         
         .modal-header-custom {
@@ -48,6 +49,7 @@ use Carbon\Carbon;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
         }
         
         .modal-header-danger {
@@ -57,6 +59,7 @@ use Carbon\Carbon;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
         }
         
         .modal-body-custom {
@@ -71,50 +74,153 @@ use Carbon\Carbon;
             display: flex;
             justify-content: flex-end;
             gap: 0.5rem;
+            background-color: #f8f9fa;
         }
         
         .btn-close-custom {
+            position: absolute;
+            top: 15px;
+            right: 15px;
             background: none;
             border: none;
             color: white;
-            font-size: 1.5rem;
+            font-size: 20px;
             cursor: pointer;
-            padding: 0.25rem;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
+            padding: 0;
+            width: 30px;
+            height: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+            z-index: 1;
         }
         
         .btn-close-custom:hover {
             background-color: rgba(255, 255, 255, 0.2);
         }
         
+        .btn-close-custom:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Estilo para el estado vacío como en la imagen 2 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            background-color: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state-icon i {
+            font-size: 2.5rem;
+            color: #adb5bd;
+        }
+
+        .empty-state h5 {
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 0;
+            font-size: 0.875rem;
+        }
+
+        /* Estilos adicionales para el layout */
+        .table th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 0.75rem 0.5rem;
+        }
+        
+        .table td {
+            padding: 0.75rem 0.5rem;
+            vertical-align: middle;
+        }
+        
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            margin-right: 2px;
+        }
+        
+        /* Responsive */
         @media (max-width: 768px) {
             .modal-container {
                 width: 95vw !important;
                 margin: 1rem;
+                max-height: 90vh;
+            }
+            
+            .modal-container.modal-xl,
+            .modal-container.modal-lg,
+            .modal-container.modal-md {
+                width: 95vw !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .modal-header-custom,
+            .modal-header-danger {
+                padding: 0.75rem 1rem;
+            }
+            
+            .modal-body-custom {
+                padding: 1rem;
+            }
+            
+            .modal-footer-custom {
+                padding: 0.75rem 1rem;
+            }
+            
+            .btn-close-custom {
+                top: 10px;
+                right: 10px;
+                width: 25px;
+                height: 25px;
+                font-size: 16px;
             }
         }
     </style>
 
     <!-- Mensajes Flash -->
-    @if (session()->has('message'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if (session()->has('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 1060;">
+        @if (session()->has('message'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+        @if (session()->has('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+    </div>
 
     <!-- Controles superiores -->
     <div class="row mb-3">
@@ -273,14 +379,14 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- MODAL CREAR - CENTRADO PERFECTAMENTE -->
+    <!-- MODAL CREAR - TAMAÑO OPTIMIZADO -->
     @if($showCreateModal)
         <div class="modal-overlay">
             <div class="modal-container modal-xl">
                 <div class="modal-header-custom">
-                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Nueva Subvención</h5>
-                    <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear">
-                        <i class="fas fa-times"></i>
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Nueva Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear" title="Cerrar">
+                        ×
                     </button>
                 </div>
                 <form wire:submit.prevent="guardarSubvencion">
@@ -312,8 +418,12 @@ use Carbon\Carbon;
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Entidad Financiadora *</label>
-                                <input type="text" class="form-control @error('entidad_financiadora') is-invalid @enderror" 
-                                       wire:model="entidad_financiadora" required>
+                                <select class="form-select @error('entidad_financiadora') is-invalid @enderror" 
+                                        wire:model="entidad_financiadora" required>
+                                    <option value="">Seleccione una entidad</option>
+                                    <option value="UNHEVAL-DITT">UNHEVAL-DITT</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
                                 @error('entidad_financiadora')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
@@ -331,11 +441,12 @@ use Carbon\Carbon;
                                     <option value="">Sin proyecto asociado</option>
                                     @foreach($proyectosDisponibles as $proyecto)
                                         <option value="{{ $proyecto->id_proyecto }}">
-                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 50) }}
+                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 40) }}
                                         </option>
                                     @endforeach
                                 </select>
                                 @error('id_proyecto_selected')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                <small class="text-muted">Solo proyectos en Fase 1</small>
                             </div>
 
                             <div class="col-md-6 mb-3">
@@ -382,14 +493,14 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- MODAL EDITAR - CENTRADO -->
+    <!-- MODAL EDITAR - TAMAÑO OPTIMIZADO -->
     @if($showEditModal && $selectedSubvencion)
         <div class="modal-overlay">
             <div class="modal-container modal-xl">
                 <div class="modal-header-custom">
-                    <h5 class="mb-0"><i class="fas fa-edit"></i> Editar Subvención</h5>
-                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar">
-                        <i class="fas fa-times"></i>
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Editar Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar" title="Cerrar">
+                        ×
                     </button>
                 </div>
                 <form wire:submit.prevent="actualizarSubvencion">
@@ -419,8 +530,12 @@ use Carbon\Carbon;
                             
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Entidad Financiadora *</label>
-                                <input type="text" class="form-control @error('entidad_financiadora') is-invalid @enderror" 
-                                       wire:model="entidad_financiadora" required>
+                                <select class="form-select @error('entidad_financiadora') is-invalid @enderror" 
+                                        wire:model="entidad_financiadora" required>
+                                    <option value="">Seleccione una entidad</option>
+                                    <option value="UNHEVAL-DITT">UNHEVAL-DITT</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
                                 @error('entidad_financiadora')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
@@ -438,11 +553,12 @@ use Carbon\Carbon;
                                     <option value="">Sin proyecto asociado</option>
                                     @foreach($proyectosDisponibles as $proyecto)
                                         <option value="{{ $proyecto->id_proyecto }}">
-                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 50) }}
+                                            {{ $proyecto->codigo }} - {{ Str::limit($proyecto->titulo, 40) }}
                                         </option>
                                     @endforeach
                                 </select>
                                 @error('id_proyecto_selected')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                <small class="text-muted">Solo proyectos en Fase 1</small>
                             </div>
 
                             <div class="col-md-6 mb-3">
@@ -489,14 +605,14 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- MODAL VER - CENTRADO -->
+    <!-- MODAL VER - TAMAÑO OPTIMIZADO -->
     @if($showViewModal && $selectedSubvencion)
         <div class="modal-overlay">
             <div class="modal-container modal-lg">
                 <div class="modal-header-custom">
-                    <h5 class="mb-0"><i class="fas fa-eye"></i> Detalles de la Subvención</h5>
-                    <button type="button" class="btn-close-custom" wire:click="cerrarModalVer">
-                        <i class="fas fa-times"></i>
+                    <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Detalles de la Subvención</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalVer" title="Cerrar">
+                        ×
                     </button>
                 </div>
                 <div class="modal-body-custom">
@@ -578,19 +694,19 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- MODAL ELIMINAR - CENTRADO -->
+    <!-- MODAL ELIMINAR - TAMAÑO OPTIMIZADO -->
     @if($showDeleteModal && $selectedSubvencion)
         <div class="modal-overlay">
             <div class="modal-container modal-md">
                 <div class="modal-header-danger">
-                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación</h5>
-                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar">
-                        <i class="fas fa-times"></i>
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar" title="Cerrar">
+                        ×
                     </button>
                 </div>
                 <div class="modal-body-custom text-center">
                     <div class="mb-4">
-                        <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
+                        <i class="fas fa-trash-alt text-danger" style="font-size: 3rem; opacity: 0.7;"></i>
                     </div>
                     <h5 class="mb-3">¿Eliminar esta subvención?</h5>
                     <p class="text-muted mb-0">

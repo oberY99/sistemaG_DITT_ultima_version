@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class ProyectoCumplimiento extends Model
 {
@@ -30,22 +31,16 @@ class ProyectoCumplimiento extends Model
      */
     protected $fillable = [
         'id_proyecto_subvencionado',
-        'titulo',
-        'descripcion',
+        'titulo', // Agregar este campo para permitir su asignación masiva
+        'porcentaje_avance',
         'estado',
-        'prioridad',
         'fecha_inicio',
         'fecha_vencimiento',
         'fecha_completado',
-        'porcentaje_avance',
-        'observaciones',
-        'riesgos_identificados',
-        'acciones_correctivas',
     ];
 
     /**
      * Los atributos que deben ser convertidos a tipos específicos.
-     * ⚠️ CORREGIDO: En Laravel 9+ se usa $casts en lugar de $dates
      *
      * @var array
      */
@@ -53,10 +48,22 @@ class ProyectoCumplimiento extends Model
         'fecha_inicio' => 'date',
         'fecha_vencimiento' => 'date',
         'fecha_completado' => 'date',
-        'porcentaje_avance' => 'decimal:2',
+        'porcentaje_avance' => 'decimal',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    // Mutador para asegurar el formato de porcentaje_avance
+    public function setPorcentajeAvanceAttribute($value)
+    {
+        $this->attributes['porcentaje_avance'] = $value !== null ? number_format((float)$value, 2, '.', '') : null;
+    }
+
+    // Accesor para formatear el valor al recuperarlo
+    public function getPorcentajeAvanceAttribute($value)
+    {
+        return $value !== null && is_numeric($value) ? (float)$value : 0.00;
+    }
 
     /**
      * Relación con el modelo Proyecto.
@@ -69,7 +76,9 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVA: Relación con informes
+     * Relación con los informes.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function informes()
     {
@@ -77,19 +86,57 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVO: Scope para cumplimientos activos
+     * Scope para cumplimientos activos.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActivos($query)
     {
-        return $query->whereIn('estado', ['Pendiente', 'En Progreso', 'En Revisión']);
+        return $query->whereIn('estado', ['Pendiente', 'En Progreso', 'En Riesgo']);
     }
 
     /**
-     * ✅ NUEVO: Scope por estado
+     * Scope por estado.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param string $estado
+     * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopePorEstado($query, $estado)
     {
         return $query->where('estado', $estado);
+    }
+
+    /**
+     * Scope para filtrar por año.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param int $ano
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeDelAno($query, $ano)
+    {
+        return $query->whereYear('fecha_vencimiento', $ano);
+    }
+
+    /**
+     * Scope para buscar.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param string $termino
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeBuscar($query, $termino)
+    {
+        return $query->where(function ($q) use ($termino) {
+            $q->where('estado', 'like', '%' . $termino . '%')
+              ->orWhere('id_proyecto_subvencionado', 'like', '%' . $termino . '%')
+              ->orWhere('titulo', 'like', '%' . $termino . '%') // Asegura que busque por título
+              ->orWhereHas('proyecto', function ($q) use ($termino) {
+                  $q->where('titulo', 'like', '%' . $termino . '%');
+              });
+        });
     }
 
     /**
@@ -113,7 +160,9 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVO: Obtener el nombre completo para mostrar en select
+     * Obtener el nombre completo para mostrar en select.
+     *
+     * @return string
      */
     public function getNombreCompletoAttribute()
     {
@@ -122,15 +171,18 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVO: Obtener color del estado para UI
+     * Obtener color del estado para UI (compatible con Bootstrap).
+     *
+     * @return string
      */
     public function getEstadoColorAttribute()
     {
         $colores = [
             'Pendiente' => 'warning',
-            'En Progreso' => 'primary', 
-            'En Revisión' => 'info',
+            'En Progreso' => 'primary',
+            'En Riesgo' => 'warning',
             'Completado' => 'success',
+            'Retrasado' => 'danger',
             'Vencido' => 'danger',
             'Cancelado' => 'secondary',
         ];
@@ -139,11 +191,13 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVO: Verificar si está vencido
+     * Verificar si está vencido.
+     *
+     * @return bool
      */
     public function getEstaVencidoAttribute()
     {
-        if (!$this->fecha_vencimiento || $this->estado === 'Completado') {
+        if (!$this->fecha_vencimiento || in_array($this->estado, ['Completado', 'Cancelado'])) {
             return false;
         }
 
@@ -151,14 +205,80 @@ class ProyectoCumplimiento extends Model
     }
 
     /**
-     * ✅ NUEVO: Obtener días restantes
+     * Obtener días restantes.
+     *
+     * @return int|null
      */
     public function getDiasRestantesAttribute()
     {
-        if (!$this->fecha_vencimiento || $this->estado === 'Completado') {
+        if (!$this->fecha_vencimiento || in_array($this->estado, ['Completado', 'Cancelado'])) {
             return null;
         }
 
         return now()->diffInDays($this->fecha_vencimiento, false);
+    }
+
+    /**
+     * Obtener el mes del cumplimiento para el cronograma.
+     *
+     * @return int|null
+     */
+    public function getMesCumplimientoAttribute()
+    {
+        return $this->fecha_vencimiento ? Carbon::parse($this->fecha_vencimiento)->month : null;
+    }
+
+    /**
+     * Obtener el nombre del mes en español.
+     *
+     * @return string
+     */
+    public function getNombreMesAttribute()
+    {
+        $meses = [
+            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+            5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+        ];
+
+        return $meses[$this->mes_cumplimiento] ?? 'Sin mes';
+    }
+
+    /**
+     * Obtener clase CSS para la barra de progreso.
+     *
+     * @return string
+     */
+    public function getProgressClassAttribute()
+    {
+        return match ($this->estado) {
+            'Completado' => 'bg-success',
+            'En Progreso' => 'bg-primary',
+            'Retrasado' => 'bg-danger',
+            'En Riesgo' => 'bg-warning',
+            default => 'bg-secondary'
+        };
+    }
+
+    /**
+     * Verificar si el cumplimiento necesita atención urgente.
+     *
+     * @return bool
+     */
+    public function getNecesitaAtencionAttribute()
+    {
+        if ($this->esta_vencido) {
+            return true;
+        }
+
+        if ($this->dias_restantes !== null && $this->dias_restantes <= 3 && $this->dias_restantes >= 0) {
+            return true;
+        }
+
+        if (in_array($this->estado, ['En Riesgo', 'Retrasado'])) {
+            return true;
+        }
+
+        return false;
     }
 }
