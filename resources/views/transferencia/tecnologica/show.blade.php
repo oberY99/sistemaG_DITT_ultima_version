@@ -17,9 +17,9 @@
                 <i class="fas fa-eye text-primary"></i> Detalle de Transferencia
             </h1>
         </div>
-        <div>
-            <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver</a>
-            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn btn-primary"><i class="fas fa-edit"></i> Editar</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('transferencia.tecnologica.index') }}" class="btn-icon view" title="Volver"><i class="bi bi-arrow-left"></i></a>
+            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn-icon edit" title="Editar"><i class="bi bi-pencil"></i></a>
         </div>
     </div>
 

@@ -8,7 +8,7 @@
             </h4>
             <p class="text-muted mb-0">Gestión de procesos de transferencia de tecnología y conocimiento</p>
         </div>
-        <button type="button" class="btn btn-primary" wire:click="nuevaTransferencia">
+        <button type="button" class="btn btn-register" wire:click="nuevaTransferencia">
             <i class="fas fa-plus me-2"></i>Nueva Transferencia
         </button>
     </div>
@@ -178,13 +178,13 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-warning" 
                                                     wire:click="editarTransferencia({{ $transferencia->id_transferencia }})"
                                                     title="Editar">
                                                 <i class="fas fa-edit"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            <button type="button" class="btn btn-outline-danger" 
                                                     wire:click="confirmarEliminacion({{ $transferencia->id_transferencia }})"
                                                     title="Eliminar">
                                                 <i class="fas fa-trash"></i>
@@ -203,7 +203,7 @@
                         Mostrando {{ $transferencias->firstItem() }} a {{ $transferencias->lastItem() }} 
                         de {{ $transferencias->total() }} resultados
                     </div>
-                    {{ $transferencias->links() }}
+                    <x-ui.pagination-modern :paginator="$transferencias" :livewire="true" />
                 </div>
             @else
                 <div class="text-center py-5">
@@ -223,7 +223,7 @@
 
     {{-- Modal de formulario --}}
     @if($mostrarModal)
-        <div class="modal fade show" style="display: block;" tabindex="-1">
+        <div class="livewire-modal-overlay" x-data x-transition.opacity>
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -231,7 +231,7 @@
                             <i class="fas fa-exchange-alt me-2"></i>
                             {{ $editando ? 'Editar' : 'Nueva' }} Transferencia Tecnológica
                         </h5>
-                        <button type="button" class="btn-close" wire:click="cerrarModal"></button>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModal">✕</button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="guardar">
@@ -431,18 +431,12 @@
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="cerrarModal">
-                            <i class="fas fa-times me-2"></i>Cancelar
-                        </button>
-                        <button type="button" class="btn btn-primary" wire:click="guardar">
-                            <i class="fas fa-save me-2"></i>
-                            {{ $editando ? 'Actualizar' : 'Guardar' }}
-                        </button>
+                        <button type="button" class="btn btn-cancel" wire:click="cerrarModal">Cancelar</button>
+                        <button type="button" class="btn btn-save" wire:click="guardar">{{ $editando ? 'Actualizar' : 'Guardar' }}</button>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="modal-backdrop fade show"></div>
     @endif
 
     {{-- Scripts para confirmación --}}

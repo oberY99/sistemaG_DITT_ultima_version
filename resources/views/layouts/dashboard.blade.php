@@ -111,9 +111,9 @@
                 <i class="fas fa-project-diagram"></i>
                 <h3>No hay proyectos registrados</h3>
                 <p>Los proyectos aparecerán aquí una vez que sean registrados en el sistema.</p>
-                <button onclick="nuevoProyecto()" class="btn btn-primary" style="margin-top: 20px;">
-                    <i class="fas fa-plus"></i>
-                    Registrar Primer Proyecto
+                <button onclick="nuevoProyecto()" class="btn btn-success rounded-pill px-4" style="margin-top: 20px;">
+                    <i class="fas fa-plus me-2"></i>
+                    NUEVO PROYECTO
                 </button>
             </div>
         @endif

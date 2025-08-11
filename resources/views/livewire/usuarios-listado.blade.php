@@ -4,8 +4,8 @@
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                <button type="button" class="btn btn-new-user" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i> Nuevo Usuario
+                <button type="button" class="btn btn-success rounded-pill px-4 py-2 shadow-sm" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus me-2"></i> NUEVO USUARIO
                 </button>
             </div>
             {{-- Buscador en su propia sección --}}

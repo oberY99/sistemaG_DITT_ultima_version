@@ -346,9 +346,9 @@
                         <i class="fas fa-arrow-left"></i>
                         Volver
                     </a>
-                    <a href="{{ route('admin.usuarios.create') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i>
-                        Nuevo Usuario
+                    <a href="{{ route('admin.usuarios.create') }}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
+                        <i class="fas fa-plus me-2"></i>
+                        NUEVO USUARIO
                     </a>
                 </div>
             </div>
@@ -498,9 +498,9 @@
                                     <i class="fas fa-users"></i>
                                     <h3>No hay usuarios registrados</h3>
                                     <p>Comienza agregando tu primer usuario al sistema.</p>
-                                    <a href="{{ route('admin.usuarios.create') }}" class="btn btn-primary" style="margin-top: 16px;">
-                                        <i class="fas fa-plus"></i>
-                                        Crear Usuario
+                                    <a href="{{ route('admin.usuarios.create') }}" class="btn btn-success rounded-pill px-4" style="margin-top: 16px;">
+                                        <i class="fas fa-plus me-2"></i>
+                                        NUEVO USUARIO
                                     </a>
                                 </div>
                             </td>

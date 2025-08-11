@@ -8,7 +8,7 @@
             </h4>
             <p class="text-muted mb-0">Gestión de empresas derivadas de la investigación universitaria</p>
         </div>
-        <button type="button" class="btn btn-success" wire:click="nuevoSpinOff">
+        <button type="button" class="btn btn-register" wire:click="nuevoSpinOff">
             <i class="fas fa-plus me-2"></i>Nuevo Spin-off
         </button>
     </div>
@@ -187,17 +187,13 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-warning" 
                                                     wire:click="editarSpinOff({{ $spinoff->id_spinoff }})"
-                                                    title="Editar">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                    title="Editar"><i class="bi bi-pencil"></i></button>
+                                            <button type="button" class="btn btn-outline-danger" 
                                                     wire:click="confirmarEliminacion({{ $spinoff->id_spinoff }})"
-                                                    title="Eliminar">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                                    title="Eliminar"><i class="bi bi-trash"></i></button>
                                         </div>
                                     </td>
                                 </tr>
@@ -208,11 +204,26 @@
 
                 {{-- Paginación --}}
                 <div class="d-flex justify-content-between align-items-center mt-3">
-                    <div class="text-muted">
-                        Mostrando {{ $spinoffs->firstItem() }} a {{ $spinoffs->lastItem() }} 
-                        de {{ $spinoffs->total() }} resultados
+                    <div class="text-muted">Mostrando {{ $spinoffs->firstItem() }} a {{ $spinoffs->lastItem() }} de {{ $spinoffs->total() }} resultados</div>
+                    <div class="pagination-modern">
+                        @if($spinoffs->onFirstPage())
+                            <span class="nav" aria-disabled="true">«</span>
+                        @else
+                            <a class="nav" wire:click.prevent="gotoPage({{ $spinoffs->currentPage()-1 }})" href="#">«</a>
+                        @endif
+                        @foreach ($spinoffs->getUrlRange(1, $spinoffs->lastPage()) as $page => $url)
+                            @if ($page == $spinoffs->currentPage())
+                                <span class="page is-active">{{ $page }}</span>
+                            @elseif($page === 1 || $page === $spinoffs->lastPage() || abs($page - $spinoffs->currentPage()) <= 1)
+                                <a class="page" wire:click.prevent="gotoPage({{ $page }})" href="#">{{ $page }}</a>
+                            @endif
+                        @endforeach
+                        @if($spinoffs->hasMorePages())
+                            <a class="nav" wire:click.prevent="gotoPage({{ $spinoffs->currentPage()+1 }})" href="#">»</a>
+                        @else
+                            <span class="nav" aria-disabled="true">»</span>
+                        @endif
                     </div>
-                    {{ $spinoffs->links() }}
                 </div>
             @else
                 <div class="text-center py-5">

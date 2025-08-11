@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             TipoPropiedadIntelectualSeeder::class,
             EstadoTransferenciaSeeder::class,
             EstadoSpinOffSeeder::class,
+            SemillerosSeeder::class,
+            FormacionSeeder::class,
         ]);
     }
 }

@@ -22,11 +22,12 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-secondary" wire:click="$set('search', '') & $set('area_id', '') & $set('estado', '')">
+            <button class="btn btn-outline-secondary" wire:click="$set('search', '') & $set('area_id', '') & $set('estado', '')">
                 <i class="fas fa-times"></i> Limpiar
             </button>
         </div>
     </div>
+    
 
     {{-- Tabla de Tareas --}}
     <div class="table-responsive">
@@ -101,18 +102,19 @@
                         </span>
                     </td>
                     <td>{{ optional($tarea->fecha_limite)->format('d/m/Y') }}</td>
-                    <td>
-                        <a href="{{ route('poi.edit', $tarea) }}" class="btn btn-warning btn-sm">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <form action="{{ route('poi.destroy', $tarea) }}" method="POST" class="d-inline"
-                              onsubmit="return confirm('¿Está seguro de que desea eliminar esta tarea?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ route('poi.edit', $tarea) }}" class="btn btn-outline-warning" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ route('poi.destroy', $tarea) }}" method="POST" class="d-inline" data-confirm="¿Está seguro de eliminar esta tarea?">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -125,7 +127,8 @@
     </div>
 
     {{-- Paginación --}}
-    <div class="mt-4">
-        {{ $tareas->links() }}
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <div class="text-muted">Mostrando {{ $tareas->firstItem() }} - {{ $tareas->lastItem() }} de {{ $tareas->total() }}</div>
+        <x-ui.pagination-modern :paginator="$tareas" :livewire="true" />
     </div>
 </div>

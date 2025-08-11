@@ -12,8 +12,8 @@
             </h1>
             <p class="text-muted mb-0">Gestión de empresas de base tecnológica</p>
         </div>
-        <a href="{{ route('transferencia.spin_offs.create') }}" class="btn btn-primary shadow-sm">
-            <i class="fas fa-plus fa-sm text-white-50"></i> Nuevo Registro
+        <a href="{{ route('transferencia.tecnologica.spin_offs.create') }}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-plus me-2"></i> NUEVO SPIN-OFF
         </a>
     </div>
 
@@ -97,8 +97,8 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filtrar</button>
-                        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn btn-secondary"><i class="fas fa-times"></i> Limpiar</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrar</button>
+                        <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x"></i> Limpiar</a>
                     </div>
                 </div>
             </form>
@@ -133,21 +133,37 @@
                             </td>
                             <td class="text-center">
                                 @if ($spinOff->estado)
-                                    <span class="badge {{ $spinOff->estado->color_badge }}">{{ $spinOff->estado->nombre }}</span>
+                                    @php
+                                        $colorClass = match($spinOff->estado->nombre) {
+                                            'Prototipo', 'Idea' => 'btn btn-warning btn-sm rounded-pill text-dark',
+                                            'Constitución', 'En Constitución' => 'btn btn-info btn-sm rounded-pill text-white',
+                                            'Operación', 'Activa' => 'btn btn-success btn-sm rounded-pill text-white',
+                                            'Validación' => 'btn btn-primary btn-sm rounded-pill text-white',
+                                            'Cerrada', 'Inactiva' => 'btn btn-secondary btn-sm rounded-pill text-white',
+                                            default => 'btn btn-primary btn-sm rounded-pill text-white'
+                                        };
+                                    @endphp
+                                    <span class="badge {{ str_replace('btn ', '', $colorClass) }} px-2 py-1" style="font-size: 11px;">{{ strtoupper($spinOff->estado->nombre) }}</span>
                                 @else
-                                    <span class="badge bg-secondary">Sin estado</span>
+                                    <span class="badge bg-secondary px-2 py-1" style="font-size: 11px;">SIN ESTADO</span>
                                 @endif
                             </td>
                             <td>{{ $spinOff->liderEmprendedor->nombre_completo ?? 'N/A' }}</td>
                             <td>{{ $spinOff->fecha_creacion->format('d/m/Y') }}</td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a href="{{ route('transferencia.tecnologica.spin_offs.show', $spinOff) }}" class="btn btn-sm btn-outline-info" title="Ver Detalles"><i class="fas fa-eye"></i></a>
-                                    <a href="{{ route('transferencia.tecnologica.spin_offs.edit', $spinOff) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>
-                                    <form action="{{ route('transferencia.tecnologica.spin_offs.destroy', $spinOff) }}" method="POST" onsubmit="return confirm('¿Está seguro que desea eliminar este registro?');" style="display:inline;">
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ route('transferencia.tecnologica.spin_offs.show', $spinOff) }}" class="btn btn-outline-primary" title="Ver Detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ route('transferencia.tecnologica.spin_offs.edit', $spinOff) }}" class="btn btn-outline-warning" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form action="{{ route('transferencia.tecnologica.spin_offs.destroy', $spinOff) }}" method="POST" class="d-inline" data-confirm="¿Está seguro de que desea eliminar este Spin-Off?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button>
+                                        <button type="submit" class="btn btn-danger" title="Eliminar">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
                                     </form>
                                 </div>
                             </td>
@@ -156,16 +172,22 @@
                         <tr>
                             <td colspan="6" class="text-center py-4">
                                 <p class="text-muted">No se encontraron registros que coincidan con su búsqueda.</p>
-                                <a href="{{ route('transferencia.spin_offs.create') }}" class="btn btn-primary">Crear primer Spin-Off</a>
+                                <a href="{{ route('transferencia.tecnologica.spin_offs.create') }}" class="btn btn-success rounded-pill px-4">
+                                    <i class="fas fa-plus me-2"></i> NUEVO SPIN-OFF
+                                </a>
                             </td>
                         </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            <div class="d-flex justify-content-center">
-                {{ $spinOffs->appends(request()->query())->links() }}
-            </div>
+            <!-- Paginación -->
+            <x-ui.pagination-modern 
+                :paginator="$spinOffs" 
+                :showing-text="'Mostrando'" 
+                :of-text="'de'" 
+                :results-text="'resultados'" 
+            />
         </div>
     </div>
 </div>

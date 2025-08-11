@@ -5,9 +5,9 @@
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
                 <!-- Botón Crear -->
-                <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i>
-                    Nuevo Proyecto
+                <button type="button" class="btn btn-success rounded-pill px-4 py-2 shadow-sm" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus me-2"></i>
+                    NUEVO PROYECTO
                 </button>
             </div>
             
@@ -140,27 +140,15 @@
                                 {{ $proyecto->fecha_inicio ? $proyecto->fecha_inicio->format('d/m/Y') : '-' }}
                             </td>
                             <td>
-                                <div class="btn-group-sm" role="group">
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-primary"
-                                        wire:click="verProyecto({{ $proyecto->id_proyecto }})"
-                                        title="Ver Detalles">
-                                        <i class="fas fa-eye"></i>
+                                <div class="d-flex justify-content-center gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill btn-action-view" wire:click="verProyecto({{ $proyecto->id_proyecto }})" title="Ver" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-eye" style="font-size: 12px;"></i>
                                     </button>
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-warning"
-                                        wire:click="editarProyecto({{ $proyecto->id_proyecto }})"
-                                        title="Editar">
-                                        <i class="fas fa-edit"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-warning rounded-pill btn-action-edit" wire:click="editarProyecto({{ $proyecto->id_proyecto }})" title="Editar" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-pencil" style="font-size: 12px;"></i>
                                     </button>
-                                    <button 
-                                        type="button"
-                                        class="btn btn-outline-danger"
-                                        wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ addslashes($proyecto->titulo) }}')"
-                                        title="Eliminar">
-                                        <i class="fas fa-trash"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-action-delete" wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ addslashes($proyecto->titulo) }}')" title="Eliminar" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-trash" style="font-size: 12px;"></i>
                                     </button>
                                 </div>
                             </td>

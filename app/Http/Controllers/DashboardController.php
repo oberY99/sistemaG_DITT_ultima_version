@@ -104,9 +104,9 @@ class DashboardController extends Controller
                 ->where('proyecto.activo', true)
                 ->avg('cumplimiento.porcentaje_cumplimiento') ?? 0;
             
-            // Semilleros activos
+            // Semilleros activos (columna 'activo' booleana)
             $semillerosActivos = DB::table('semillero')
-                ->where('estado', 'activo')
+                ->where('activo', 1)
                 ->count();
 
             return [

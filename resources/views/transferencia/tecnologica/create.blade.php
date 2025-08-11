@@ -45,7 +45,7 @@
 
         <div class="text-right mb-4">
             <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Crear Transferencia</button>
+            <button type="submit" class="btn btn-primary" data-confirm="¿Registrar nueva transferencia tecnológica?">Crear Transferencia</button>
         </div>
     </form>
 </div>

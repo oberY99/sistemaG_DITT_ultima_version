@@ -13,12 +13,25 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inicio/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/inicio/favicon.png') }}">
 
+    <!-- Tipografías modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons (para los íconos bi bi-...) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Select2 -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ditt-modules.css') }}">
+    <style>
+      .subnav-sticky{position:sticky;top:80px;z-index:10;background:#fff;padding:8px 0;border-bottom:1px solid #e5e7eb}
+      .subnav-sticky .nav-link{border-radius:999px}
+      .subnav-sticky .nav-link.active{background:#2563eb;color:#fff}
+      html{scroll-behavior:smooth}
+    </style>
 
     @livewireStyles
     @stack('styles')
@@ -124,16 +137,48 @@
                                 <i class="fas fa-folder-open"></i>
                                 Equipos y Participantes
                             </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
+                            <!-- Navegación diferida comentada por linter JS -->
+                            <!-- <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
                                 <i class="fas fa-share-alt"></i>
                                 Presupuesto y Recursos
-                            </a>
+                            </a> -->
 
                         </div>
                     </div>
                 @endif
 
-                <!-- Innovación -->
+                <!-- Semilleros (módulo independiente) -->
+                <div class="nav-item">
+                    <a href="{{ route('proyectos.semilleros') }}" class="nav-link {{ request()->routeIs('proyectos.semilleros') ? 'active' : '' }}">
+                        <div class="nav-link-content">
+                            <i class="fas fa-users nav-icon"></i>
+                            Semilleros
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Formación (transversal) -->
+                <div class="nav-item has-submenu">
+                    <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'formacion-submenu')">
+                        <div class="nav-link-content">
+                            <i class="fas fa-graduation-cap nav-icon"></i>
+                            Formación
+                        </div>
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </a>
+                    <div class="nav-submenu" id="formacion-submenu">
+                        <a href="{{ route('proyectos.cursos') }}" class="submenu-item">
+                            <i class="fas fa-mortar-board"></i>
+                            Cursos
+                        </a>
+                        <a href="{{ route('proyectos.actividades') }}" class="submenu-item">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Actividades
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Innovación (sin semilleros/formación) -->
                 @if (in_array('innovacion', $allowedSections[$userRole]))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
@@ -159,10 +204,6 @@
                             <a href="{{ route('proyectos.informes') }}" class="submenu-item">
                                 <i class="fas fa-trophy"></i>
                                 Informes de Proyecto
-                            </a>
-                            <a href="{{ route('proyectos.semilleros') }}" class="submenu-item">
-                                <i class="fas fa-calendar-alt"></i>
-                                Semilleros de Innovación
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-ihub')">
                                 <i class="fas fa-flask"></i>
@@ -191,7 +232,7 @@
                                 <i class="fas fa-cogs"></i>
                                 Transferencias
                             </a>
-                            <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="submenu-item">
+                            <a href="{{ url('/transferencia-tecnologica/spin-offs') }}" class="submenu-item">
                                 <i class="fas fa-building"></i>
                                 Spin-Offs / Startups
                             </a>
@@ -265,6 +306,27 @@
                     </div>
                 @endif
 
+                <!-- Gestión POI y Dashboard Gerencial -->
+                <div class="nav-item has-submenu">
+                    <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'poi-submenu')">
+                        <div class="nav-link-content">
+                            <i class="fas fa-clipboard-list nav-icon"></i>
+                            Gestión POI
+                        </div>
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </a>
+                    <div class="nav-submenu" id="poi-submenu">
+                        <a href="{{ route('poi.index') }}" class="submenu-item">
+                            <i class="fas fa-tasks"></i>
+                            Tareas POI
+                        </a>
+                        <a href="{{ route('dashboard.gerencial') }}" class="submenu-item">
+                            <i class="fas fa-chart-line"></i>
+                            Dashboard Gerencial
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Gestión Administrativa -->
                 @if (in_array('gestion-administrativa', $allowedSections[$userRole]))
                 <!--
@@ -320,32 +382,6 @@
                     </div>
                 @endif
 
-                <!-- Transferencia Tecnológica -->
-                @if (in_array('transferencia', $allowedSections[$userRole] ?? []))
-                    <div class="nav-item has-submenu">
-                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
-                            <div class="nav-link-content">
-                                <i class="fas fa-exchange-alt nav-icon"></i>
-                                Transferencia Tecnológica
-                            </div>
-                            <i class="fas fa-chevron-down chevron"></i>
-                        </a>
-                        <div class="nav-submenu" id="transferencia-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
-                                <i class="fas fa-satellite-dish"></i>
-                                Transferencia
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.spin_offs.index') }}')">
-                                <i class="fas fa-rocket"></i>
-                                Spin-Offs
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.nivel_trl.index') }}')">
-                                <i class="fas fa-layer-group"></i>
-                                Niveles TRL
-                            </a>
-                        </div>
-                    </div>
-                @endif
 
                 <!-- Gestión de Evaluación -->
                 @if (in_array('evaluacion', $allowedSections[$userRole]))
@@ -405,6 +441,16 @@
                         </div>
                     </div> -->
                 @endif
+
+                <!-- Propiedad Intelectual (plantilla DOI) -->
+                <div class="nav-item">
+                    <a href="{{ route('pi.doi') }}" class="nav-link {{ request()->routeIs('pi.doi') ? 'active' : '' }}">
+                        <div class="nav-link-content">
+                            <i class="fas fa-file-signature nav-icon"></i>
+                            PI - DOI
+                        </div>
+                    </a>
+                </div>
 
                 <!-- Reportes y Analytics -->
                 @if (in_array('reportes', $allowedSections[$userRole]))
@@ -751,8 +797,95 @@
 
     <!-- Cargar los assets compilados con Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Alpine ya se inicializa dentro de app.js vía Vite; evitar doble carga -->
+    <!-- SweetAlert2 global -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @livewireScripts
+    <script>
+      window.addEventListener('toast', (e) => {
+        const { type = 'success', message = '' } = e.detail || {};
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span class="icon">${type === 'success' ? '✔' : '⚠'}</span><span>${message}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.remove(); }, 3000);
+      });
+
+      // Confirmación elegante para formularios con data-confirm
+      document.addEventListener('submit', function(e){
+        const form = e.target.closest('form[data-confirm]');
+        if(!form) return;
+        e.preventDefault();
+        const msg = form.getAttribute('data-confirm') || '¿Confirmas la acción?';
+        Swal.fire({
+          title: 'Confirmación',
+          text: msg,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, continuar',
+          cancelButtonText: 'Cancelar'
+        }).then((r)=>{ if(r.isConfirmed){ form.submit(); }});
+      });
+
+      // Limpieza de backdrops heredados (evita fondo negro persistente)
+      function limpiarBackdrops() {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+      }
+      document.addEventListener('DOMContentLoaded', limpiarBackdrops);
+      window.addEventListener('modal-closed', limpiarBackdrops);
+    </script>
+
+    @if (session('success'))
+      <script>
+        document.addEventListener('DOMContentLoaded', function(){
+          window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: "{{ addslashes(session('success')) }}" } }));
+        });
+      </script>
+    @endif
+    @if (session('error'))
+      <script>
+        document.addEventListener('DOMContentLoaded', function(){
+          window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', message: "{{ addslashes(session('error')) }}" } }));
+        });
+      </script>
+    @endif
 
     @stack('modals')
     @stack('scripts')
+    <!-- jQuery + Select2 JS para selects mejorados -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+      // Mejora UX para selects múltiples de áreas con Select2 si está cargado
+      document.addEventListener('DOMContentLoaded', function(){
+        if (window.jQuery && jQuery().select2) {
+          jQuery('.js-areas-select').select2({
+            width: '100%',
+            placeholder: function(){ return jQuery(this).data('placeholder') || 'Selecciona áreas'; },
+            allowClear: true
+          });
+        }
+        // Visor de PDF en modal simple
+        document.body.addEventListener('click', function(e){
+          var a = e.target.closest('.js-view-pdf');
+          if (!a) return;
+          e.preventDefault();
+          var url = a.getAttribute('data-pdf-url');
+          var modal = document.createElement('div');
+          modal.style.position='fixed'; modal.style.inset='0'; modal.style.background='rgba(0,0,0,0.65)'; modal.style.zIndex='1050';
+          modal.innerHTML = '<div style="position:absolute;top:5%;left:5%;width:90%;height:90%;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden">'+
+                            '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #e5e7eb">'+
+                            '<strong>Vista previa PDF</strong>'+
+                            '<button id="pdfCloseBtn" style="border:none;background:#ef4444;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer">Cerrar</button>'+
+                            '</div>'+
+                            '<iframe src="'+url+'#toolbar=1&navpanes=0&scrollbar=1" style="width:100%;height:calc(100% - 42px);border:0"></iframe>'+
+                            '</div>';
+          document.body.appendChild(modal);
+          modal.addEventListener('click', function(ev){ if (ev.target === modal || ev.target.id==='pdfCloseBtn'){ modal.remove(); }});
+        });
+      });
+    </script>
 </body>
 </html>

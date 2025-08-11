@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('poi_tareas')) {
         Schema::create('poi_tareas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('area_id')->constrained('areas')->onDelete('cascade');
@@ -43,6 +44,7 @@ return new class extends Migration
             $table->index(['estado', 'prioridad']);
             $table->index('porcentaje_cumplimiento');
         });
+        }
     }
 
     public function down(): void

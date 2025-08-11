@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\DashboardService;
 use App\Exports\DashboardExport;
-use Maatwebsite\Excel\Facades\Excel;
+// Evitar importar la Facade Excel para no generar errores de tipos cuando el paquete no esté instalado
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Models\Proyecto;
@@ -13,6 +13,7 @@ use App\Models\Escuela;
 use App\Models\EstadoProyecto;
 use App\Models\Facultad;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 
 
@@ -29,115 +30,510 @@ class DashboardGerencialController extends Controller
             $areaId = $request->input('area_id');
             $estado = $request->input('estado');
 
-            // Log de depuración
             Log::info('DashboardGerencialController::tareasPoiAjax', [
                 'area_id' => $areaId,
                 'estado' => $estado
             ]);
 
-            // Construir query base para tareas POI
+            // Query optimizada para obtener datos reales de POI
+            $query = DB::table('poi_tareas as pt')
+                ->leftJoin('areas as a', 'pt.area_id', '=', 'a.id')
+                ->leftJoin('areas as at', 'pt.area_tematica_id', '=', 'at.id')
+                ->leftJoin('usuario as u', 'pt.usuario_id', '=', 'u.id_usuario')
+                ->leftJoin('persona as p', 'u.id_persona', '=', 'p.id_persona');
 
-            $query = DB::table('poi_tareas')
-                ->leftJoin('areas', 'poi_tareas.area_id', '=', 'areas.id')
-                ->leftJoin('usuarios', 'poi_tareas.usuario_id', '=', 'usuarios.id')
-                ->leftJoin('persona', 'usuarios.id_persona', '=', 'persona.id_persona');
-
-
-            if ($areaId) {
-                $query->where('poi_tareas.area_id', $areaId);
+            // Aplicar filtros si existen
+            if ($areaId && $areaId !== '') {
+                $query->where('pt.area_id', $areaId);
             }
-            if ($estado) {
-                $query->where('poi_tareas.estado', $estado);
+            
+            if ($estado && $estado !== '') {
+                $query->where('pt.estado', $estado);
             }
 
             $tareas = $query->select(
-                'poi_tareas.id',
-                'areas.nombre as area_nombre',
-                'poi_tareas.area_tematica_nombre',
-                'poi_tareas.tarea_operativa_poi_2025',
-                'poi_tareas.estado',
-                'poi_tareas.porcentaje_cumplimiento',
-                'poi_tareas.fecha_limite',
-                'usuarios.id as usuario_id',
-                'persona.nombres as responsable_nombre'
-            )->orderBy('poi_tareas.fecha_limite', 'asc')->get();
+                'pt.id',
+                'pt.tarea_operativa_poi_2025',
+                'pt.estado',
+                'pt.porcentaje_cumplimiento',
+                'pt.fecha_limite',
+                'pt.created_at',
+                'a.nombre as area_nombre',
+                'at.nombre as area_tematica_nombre',
+                DB::raw('COALESCE(u.id_usuario, 0) as usuario_id'),
+                DB::raw('COALESCE(p.nombres, "Sin asignar") as responsable_nombre'),
+                DB::raw('CONCAT(COALESCE(p.nombres, "")) as responsable_completo')
+            )->orderBy('pt.fecha_limite', 'asc')->get();
 
-            // Formatear datos para el frontend
+            // Formatear datos para el frontend con validación
             $data = $tareas->map(function($t) {
+                // Determinar color del estado
+                $estadoColor = $this->getEstadoColor($t->estado);
+                
                 return [
                     'id' => $t->id,
-                    'area' => ['nombre' => $t->area_nombre],
-                    'area_tematica_nombre' => $t->area_tematica_nombre,
-                    'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025,
-                    'estado' => $t->estado,
-                    'porcentaje_cumplimiento' => $t->porcentaje_cumplimiento,
+                    'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025 ?: 'Sin descripción',
+                    'estado' => $t->estado ?: 'pendiente',
+                    'estado_label' => ucfirst(str_replace('_', ' ', $t->estado ?: 'pendiente')),
+                    'estado_color' => $estadoColor,
+                    'porcentaje_cumplimiento' => (float)($t->porcentaje_cumplimiento ?: 0),
                     'fecha_limite' => $t->fecha_limite,
+                    'fecha_limite_formatted' => $t->fecha_limite ? Carbon::parse($t->fecha_limite)->format('d/m/Y') : '-',
+                    'area' => [
+                        'nombre' => $t->area_nombre ?: 'Sin área asignada'
+                    ],
+                    'area_tematica_nombre' => $t->area_tematica_nombre ?: 'Sin área temática',
                     'usuario' => [
-                        'id' => $t->usuario_id,
+                        'id' => (int)$t->usuario_id,
                         'persona' => [
-                            'nombres' => $t->responsable_nombre
+                            'nombres' => trim($t->responsable_completo) ?: 'Sin asignar'
                         ]
-                    ]
+                    ],
+                    'responsable_nombre' => trim($t->responsable_completo) ?: 'Sin asignar'
                 ];
             });
 
-            // Log de resultado
             Log::info('DashboardGerencialController::tareasPoiAjax resultado', [
                 'total' => $data->count(),
-                'data' => $data
+                'primeros_3' => $data->take(3)
             ]);
 
             return response()->json([
                 'success' => true,
-                'data' => $data
+                'data' => $data,
+                'total' => $data->count(),
+                'message' => 'Tareas POI cargadas correctamente'
             ]);
+
         } catch (\Exception $e) {
             Log::error('Error en tareasPoiAjax: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
+            
             return response()->json([
                 'success' => false,
                 'error' => 'Error al obtener tareas POI',
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
+                'data' => []
             ], 500);
         }
     }
+
     /**
-     * Muestra el dashboard gerencial con los gráficos y estadísticas iniciales.
+     * Obtener color del badge según el estado
+     */
+    private function getEstadoColor($estado)
+    {
+        $colores = [
+            'completado' => 'success',
+            'completada' => 'success',
+            'en_progreso' => 'primary',
+            'en_proceso' => 'primary',
+            'pendiente' => 'warning',
+            'retrasado' => 'danger',
+            'retrasada' => 'danger'
+        ];
+
+        return $colores[strtolower($estado ?? 'pendiente')] ?? 'secondary';
+    }
+    /**
+     * Muestra el dashboard gerencial POI con métricas y gráficos consolidados.
      */
     public function index(Request $request)
     {
-        $fechaInicio = $request->input('fecha_inicio');
-        $fechaFin = $request->input('fecha_fin');
+        // Áreas disponibles para filtros
+        $areas = DB::table('areas')->select('id', 'nombre')->orderBy('nombre')->get();
 
-        $graficosAvanzadosPoi = DashboardService::obtenerKpisEjecutivos();
+        // Considerar por defecto las tres áreas internas de la DITT
+        $areasInternas = DB::table('areas')
+            ->whereIn('nombre', ['Innovación', 'Transferencia Tecnológica', 'Propiedad Intelectual'])
+            ->pluck('id');
 
-        // Obtener todos los datos necesarios para la carga inicial
-        $kpis = DashboardService::obtenerKPIs($fechaInicio, $fechaFin);
-        $proyectosPorEscuela = DashboardService::obtenerProyectosPorEscuela($fechaInicio, $fechaFin);
-        $proyectosPorEstado = DashboardService::obtenerProyectosPorEstado($fechaInicio, $fechaFin);
-        $evolucionProyectos = DashboardService::obtenerEvolucionProyectosPorMes($fechaInicio, $fechaFin);
-        $topProyectos = DashboardService::obtenerTopProyectosPorPresupuesto($fechaInicio, $fechaFin, 5);
+        // Estadísticas generales corregidas
+        $ahora = Carbon::now();
+        
+        // Consulta base para estadísticas
+        $totalTareas = DB::table('poi_tareas')->count();
+        $tareasCompletadas = DB::table('poi_tareas')
+            ->whereIn('estado', ['completado', 'completada'])
+            ->count();
+        $tareasRetrasadas = DB::table('poi_tareas')
+            ->whereNotIn('estado', ['completado', 'completada'])
+            ->where('fecha_limite', '<', $ahora)
+            ->count();
+        $promedioCumplimiento = DB::table('poi_tareas')
+            ->avg('porcentaje_cumplimiento');
 
-        // La tabla de proyectos también debe respetar los filtros iniciales
-        $proyectos = $this->obtenerProyectosFiltrados($request);
+        $estadisticasGenerales = [
+            'total_tareas_poi' => $totalTareas,
+            'tareas_completadas' => $tareasCompletadas,
+            'tareas_retrasadas' => $tareasRetrasadas,
+            'promedio_cumplimiento_general' => round($promedioCumplimiento ?? 0, 1),
+        ];
 
-        // Obtener filtros disponibles para la interactividad
-        $escuelas = Escuela::orderBy('nombre')->get();
-        $estados = EstadoProyecto::orderBy('nombre')->get();
-        $facultades = Facultad::orderBy('nombre')->get();
+        // Indicadores por temática principal (corregido)
+        $tematicas = [];
+        $areasConsulta = [
+            'innovacion' => 'Innovación',
+            'transferencia' => 'Transferencia Tecnológica',
+            'propiedad' => 'Propiedad Intelectual'
+        ];
 
-        return view('dashboards.gerencial', compact(
-            'kpis',
-            'proyectosPorEscuela',
-            'proyectosPorEstado',
-            'evolucionProyectos',
-            'topProyectos',
-            'proyectos',
-            'escuelas',
-            'estados',
-            'facultades',
-            'fechaInicio',
-            'fechaFin'
+        foreach ($areasConsulta as $clave => $nombreArea) {
+            $stats = DB::table('poi_tareas')
+                ->leftJoin('areas', 'poi_tareas.area_id', '=', 'areas.id')
+                ->where('areas.nombre', $nombreArea)
+                ->select(
+                    DB::raw('COUNT(*) as total'),
+                    DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completadas"),
+                    DB::raw('AVG(poi_tareas.porcentaje_cumplimiento) as avance')
+                )
+                ->first();
+
+            $tematicas[$clave] = [
+                'total' => (int)($stats->total ?? 0),
+                'completadas' => (int)($stats->completadas ?? 0),
+                'avance' => round($stats->avance ?? 0, 1),
+            ];
+        }
+
+        // Cuadros por área (corregido)
+        $cuadrosPorArea = DB::table('poi_tareas')
+            ->leftJoin('areas', 'poi_tareas.area_id', '=', 'areas.id')
+            ->select(
+                DB::raw('COALESCE(areas.nombre, "Sin área") as nombre'),
+                DB::raw('COUNT(*) as total'),
+                DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completadas"),
+                DB::raw('ROUND(AVG(COALESCE(poi_tareas.porcentaje_cumplimiento, 0)), 1) as avance')
+            )
+            ->groupBy('areas.nombre')
+            ->orderBy('areas.nombre')
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'nombre' => $r->nombre,
+                    'total' => (int)$r->total,
+                    'completadas' => (int)$r->completadas,
+                    'avance' => (float)$r->avance,
+                ];
+            })
+            ->toArray();
+
+        // Datos para gráficos (corregidos)
+        $porArea = DB::table('poi_tareas')
+            ->leftJoin('areas', 'poi_tareas.area_id', '=', 'areas.id')
+            ->select(
+                DB::raw('COALESCE(areas.nombre, "Sin área") as area'),
+                DB::raw("SUM(CASE WHEN poi_tareas.estado = 'pendiente' THEN 1 ELSE 0 END) as pendiente"),
+                DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('en_progreso', 'en_proceso') THEN 1 ELSE 0 END) as en_progreso"),
+                DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completado"),
+                DB::raw("SUM(CASE WHEN poi_tareas.estado NOT IN ('completado', 'completada') AND poi_tareas.fecha_limite < NOW() THEN 1 ELSE 0 END) as retrasado")
+            )
+            ->groupBy('areas.nombre')
+            ->orderBy('areas.nombre')
+            ->get();
+
+        $porEstado = DB::table('poi_tareas')
+            ->select(
+                DB::raw("SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END) as pendiente"),
+                DB::raw("SUM(CASE WHEN estado IN ('en_progreso', 'en_proceso') THEN 1 ELSE 0 END) as en_progreso"),
+                DB::raw("SUM(CASE WHEN estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completado"),
+                DB::raw("SUM(CASE WHEN estado NOT IN ('completado', 'completada') AND fecha_limite < NOW() THEN 1 ELSE 0 END) as retrasado")
+            )
+            ->first();
+
+        $porEstadoArray = [
+            'pendiente' => (int)($porEstado->pendiente ?? 0),
+            'en_progreso' => (int)($porEstado->en_progreso ?? 0),
+            'completado' => (int)($porEstado->completado ?? 0),
+            'retrasado' => (int)($porEstado->retrasado ?? 0),
+        ];
+
+        $porMes = DB::table('poi_tareas')
+            ->select(
+                DB::raw("DATE_FORMAT(COALESCE(fecha_limite, created_at), '%Y-%m') as mes"),
+                DB::raw("SUM(CASE WHEN estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completadas")
+            )
+            ->groupBy(DB::raw("DATE_FORMAT(COALESCE(fecha_limite, created_at), '%Y-%m')"))
+            ->orderBy(DB::raw("DATE_FORMAT(COALESCE(fecha_limite, created_at), '%Y-%m')"))
+            ->get();
+
+        $graficosAvanzadosPoi = [
+            'por_area' => $porArea,
+            'por_estado' => $porEstadoArray,
+            'por_mes' => $porMes,
+        ];
+
+        // Log para debugging
+        Log::info('Dashboard POI - Estadísticas calculadas', [
+            'estadisticas_generales' => $estadisticasGenerales,
+            'cuadros_por_area_count' => count($cuadrosPorArea),
+            'graficos_por_area_count' => $porArea->count()
+        ]);
+
+        return view('dashboard.gerencial.index', compact(
+            'areas',
+            'estadisticasGenerales',
+            'tematicas',
+            'cuadrosPorArea',
+            'graficosAvanzadosPoi'
         ));
+    }
+
+    /**
+     * Indicadores POI por Área Temática (para gráficos y KPIs).
+     */
+    public function indicadoresTematicasPoi(Request $request)
+    {
+        try {
+            $rows = DB::table('poi_tareas')
+                ->leftJoin('areas as atem', 'poi_tareas.area_tematica_id', '=', 'atem.id')
+                ->select(
+                    DB::raw('COALESCE(atem.nombre, "Sin temática") as tematica'),
+                    DB::raw("SUM(CASE WHEN poi_tareas.estado='pendiente' THEN 1 ELSE 0 END) as pendiente"),
+                    DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('en_progreso', 'en_proceso') THEN 1 ELSE 0 END) as en_progreso"),
+                    DB::raw("SUM(CASE WHEN poi_tareas.estado IN ('completado', 'completada') THEN 1 ELSE 0 END) as completado"),
+                    DB::raw("SUM(CASE WHEN poi_tareas.estado NOT IN ('completado', 'completada') AND poi_tareas.fecha_limite < NOW() THEN 1 ELSE 0 END) as retrasado"),
+                    DB::raw('COUNT(*) as total'),
+                    DB::raw('ROUND(AVG(COALESCE(poi_tareas.porcentaje_cumplimiento, 0)),1) as avance')
+                )
+                ->groupBy('atem.nombre')
+                ->orderBy('atem.nombre')
+                ->get();
+
+            $labels = $rows->pluck('tematica');
+            $barras = [
+                'labels' => $labels,
+                'datasets' => [
+                    ['label' => 'Pendiente', 'data' => $rows->pluck('pendiente'), 'backgroundColor' => '#f6c23e'],
+                    ['label' => 'En Proceso', 'data' => $rows->pluck('en_progreso'), 'backgroundColor' => '#36b9cc'],
+                    ['label' => 'Completada', 'data' => $rows->pluck('completado'), 'backgroundColor' => '#1cc88a'],
+                    ['label' => 'Retrasada', 'data' => $rows->pluck('retrasado'), 'backgroundColor' => '#e74a3b'],
+                ]
+            ];
+
+            $dona = [
+                'labels' => $labels,
+                'data' => $rows->pluck('total')
+            ];
+
+            $kpis = $rows->map(function ($r) {
+                return [
+                    'tematica' => $r->tematica,
+                    'total' => (int)$r->total,
+                    'completadas' => (int)$r->completado,
+                    'avance' => (float)$r->avance,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'barras' => $barras,
+                'dona' => $dona,
+                'kpis' => $kpis,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error indicadoresTematicasPoi: '.$e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error al calcular indicadores por temática'], 500);
+        }
+    }
+
+    /**
+     * Indicadores de Gestión General (POI, Presupuesto, ROI, Ranking)
+     */
+    public function indicadoresGeneral(Request $request)
+    {
+        try {
+            $anio = (int)($request->input('anio') ?? date('Y'));
+
+            // Cumplimiento POI
+            $cumplimientoPoi = (float) (DB::table('poi_tareas')
+                ->whereYear('created_at', $anio)
+                ->avg('porcentaje_cumplimiento') ?? 0);
+
+            // Ejecución Presupuestal (soporte para columna/tabla opcional)
+            $ejecucion = 0.0;
+            if (Schema::hasTable('presupuesto')) {
+                $montoProgramado = (float) (DB::table('presupuesto')->sum('monto') ?? 0);
+
+                $montoEjecutado = 0.0;
+                if (Schema::hasColumn('presupuesto', 'monto_ejecutado')) {
+                    $montoEjecutado = (float) (DB::table('presupuesto')->sum('monto_ejecutado') ?? 0);
+                } elseif (Schema::hasTable('presupuesto_ejecuciones')) {
+                    $montoEjecutado = (float) (DB::table('presupuesto_ejecuciones')->sum('monto_ejecutado') ?? 0);
+                    if ($montoProgramado <= 0) {
+                        $montoProgramado = (float) (DB::table('presupuesto_ejecuciones')->sum('monto_programado') ?? 0);
+                    }
+                }
+                $ejecucion = $montoProgramado > 0 ? round(($montoEjecutado / $montoProgramado) * 100, 1) : 0.0;
+            }
+
+            // ROI (ingresos contratos / costos)
+            $ingresos = 0.0;
+            if (Schema::hasTable('contratos_transferencia')) {
+                $ingresos = (float) (DB::table('contratos_transferencia')->sum('valor_economico') ?? 0);
+            }
+            $costos = (float) (Schema::hasTable('presupuesto') ? (DB::table('presupuesto')->sum('monto') ?? 0) : 0);
+            $roi = $costos > 0 ? round($ingresos / $costos, 2) : null;
+
+            // Ranking de Innovación (si existe)
+            $ranking = null;
+            if (Schema::hasTable('ranking_innovacion')) {
+                $ranking = DB::table('ranking_innovacion')
+                    ->orderByDesc('fecha')
+                    ->limit(1)
+                    ->first();
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'cumplimiento_poi' => $cumplimientoPoi,
+                    'ejecucion_presupuestal' => $ejecucion,
+                    'roi' => $roi,
+                    'ranking' => $ranking,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error indicadoresGeneral: '.$e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error al calcular indicadores generales'], 500);
+        }
+    }
+
+    /**
+     * Indicadores de Innovación
+     */
+    public function indicadoresInnovacion(Request $request)
+    {
+        try {
+            // DOI: usar tabla propia si existe; si no, proxy con solicitudes PI por proyecto
+            $doi = 0;
+            if (Schema::hasTable('divulgaciones_innovacion')) {
+                $doi = (int) DB::table('divulgaciones_innovacion')->count();
+            } elseif (Schema::hasTable('solicitud_pi')) {
+                $doi = (int) DB::table('solicitud_pi')->distinct('id_proyecto')->count('id_proyecto');
+            }
+
+            // Distribución TRL
+            $trlDistrib = [];
+            if (Schema::hasTable('proyecto')) {
+                $trlDistrib = DB::table('proyecto')
+                    ->select('id_trl as nivel_trl', DB::raw('COUNT(*) as cantidad'))
+                    ->groupBy('id_trl')
+                    ->orderBy('id_trl')
+                    ->get();
+            }
+
+            // Proyectos financiados externos
+            $financiados = ['cantidad' => 0, 'monto' => 0.0];
+            if (Schema::hasTable('proyectos_subvencionados')) {
+                $financiados['cantidad'] = (int) DB::table('proyectos_subvencionados')->count();
+                if (Schema::hasColumn('proyectos_subvencionados', 'monto_total')) {
+                    $financiados['monto'] = (float) DB::table('proyectos_subvencionados')->sum('monto_total');
+                }
+            }
+
+            // Índice de calidad: proyectos con PI / total
+            $indiceCalidad = 0.0;
+            if (Schema::hasTable('proyecto')) {
+                $totalProy = (int) DB::table('proyecto')->count();
+                $conPI = 0;
+                if (Schema::hasTable('solicitud_pi')) {
+                    $conPI = (int) DB::table('solicitud_pi')->distinct('id_proyecto')->count('id_proyecto');
+                }
+                $indiceCalidad = $totalProy > 0 ? round(($conPI / $totalProy) * 100, 1) : 0.0;
+            }
+
+            // Eventos de Innovación
+            $eventos = 0;
+            if (Schema::hasTable('evento')) {
+                $eventos = (int) DB::table('evento')->count();
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => compact('doi', 'trlDistrib', 'financiados', 'indiceCalidad', 'eventos'),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error indicadoresInnovacion: '.$e->getMessage());
+            return response()->json(['success' => false], 500);
+        }
+    }
+
+    /**
+     * Indicadores de Propiedad Intelectual
+     */
+    public function indicadoresPI(Request $request)
+    {
+        try {
+            $tasaExito = null; $portafolio = 0; $valorCartera = null; $asesorias = 0; $eventos = 0;
+
+            if (Schema::hasTable('solicitud_pi')) {
+                $total = (int) DB::table('solicitud_pi')->count();
+                // Estados posibles dependen de tu data; usamos 'Concedida' como referencia
+                $concedidas = (int) DB::table('solicitud_pi')->where('estado', 'Concedida')->count();
+                $tasaExito = $total > 0 ? round(($concedidas / $total) * 100, 1) : null;
+                $portafolio = $total; // simplificado: total vigentes si no hay campo de vigencia
+            }
+
+            if (Schema::hasTable('valor_pi')) {
+                $valorCartera = (float) DB::table('valor_pi')->sum('valor_estimado');
+            }
+
+            if (Schema::hasTable('evento')) {
+                $eventos = (int) DB::table('evento')->count();
+            }
+
+            // Asesorías/capacitaciones (si hay tabla especifica)
+            if (Schema::hasTable('asesorias_pi')) {
+                $asesorias = (int) DB::table('asesorias_pi')->count();
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => compact('tasaExito', 'portafolio', 'valorCartera', 'asesorias', 'eventos'),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error indicadoresPI: '.$e->getMessage());
+            return response()->json(['success' => false], 500);
+        }
+    }
+
+    /**
+     * Indicadores de Transferencia Tecnológica
+     */
+    public function indicadoresTransferencia(Request $request)
+    {
+        try {
+            $contratosPorTipo = []; $ingresos = 0.0; $spinOffs = 0; $valorPromedio = null; $eventos = 0;
+
+            if (Schema::hasTable('contratos_transferencia')) {
+                $contratosPorTipo = DB::table('contratos_transferencia')
+                    ->leftJoin('tipos_contrato', 'contratos_transferencia.id_tipo_contrato', '=', 'tipos_contrato.id_tipo_contrato')
+                    ->select(DB::raw('COALESCE(tipos_contrato.nombre, "Sin Tipo") as tipo'), DB::raw('COUNT(*) as total'), DB::raw('SUM(contratos_transferencia.valor_economico) as monto'))
+                    ->groupBy('tipo')
+                    ->orderBy('tipo')
+                    ->get();
+
+                $ingresos = (float) DB::table('contratos_transferencia')->sum('valor_economico');
+                $valorPromedio = (float) DB::table('contratos_transferencia')->avg('valor_economico');
+            }
+
+            if (Schema::hasTable('spin_offs')) {
+                $spinOffs = (int) DB::table('spin_offs')->count();
+            }
+
+            if (Schema::hasTable('evento')) {
+                $eventos = (int) DB::table('evento')->count();
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => compact('contratosPorTipo', 'ingresos', 'spinOffs', 'valorPromedio', 'eventos'),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error indicadoresTransferencia: '.$e->getMessage());
+            return response()->json(['success' => false], 500);
+        }
     }
 
     /**
@@ -246,7 +642,15 @@ class DashboardGerencialController extends Controller
             $timestamp = now()->format('Ymd_His');
             $filename = "dashboard_gerencial_{$timestamp}.xlsx";
 
-            return Excel::download(new DashboardExport($filtros), $filename);
+            $excelFacade = 'Maatwebsite\\Excel\\Facades\\Excel';
+            if (class_exists($excelFacade)) {
+                return call_user_func([$excelFacade, 'download'], new DashboardExport($filtros), $filename);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'El paquete maatwebsite/excel no está instalado en este entorno.'
+            ], 501);
 
         } catch (\Exception $e) {
             Log::error('Error al exportar dashboard a Excel: ' . $e->getMessage());

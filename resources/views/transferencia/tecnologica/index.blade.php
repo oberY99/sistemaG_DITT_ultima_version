@@ -13,8 +13,8 @@
             </h1>
             <p class="text-muted mb-0">Gestión de transferencias de tecnología y conocimiento</p>
         </div>
-        <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Nueva Transferencia
+        <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-plus me-2"></i> NUEVA TRANSFERENCIA
         </a>
     </div>
 
@@ -50,43 +50,35 @@
                                 <td>{{ $transferencia->tipoTransferencia->nombre ?? 'N/A' }}</td>
                                 <td>{{ Str::limit($transferencia->proyecto->titulo ?? 'N/A', 40) }}</td>
                                 <td>{{ $transferencia->investigadorPrincipal->nombre_completo ?? 'N/A' }}</td>
-                                <td>
+                                <td class="text-center">
                                     @php
                                         $estadoNombre = $transferencia->estado->nombre ?? 'N/A';
-                                        $badgeClass = '';
-                                        switch ($estadoNombre) {
-                                            case 'Aprobada':
-                                                $badgeClass = 'bg-success';
-                                                break;
-                                            case 'Activa':
-                                                $badgeClass = 'bg-primary';
-                                                break;
-                                            case 'En Revisión':
-                                                $badgeClass = 'bg-warning text-dark';
-                                                break;
-                                            case 'Finalizada':
-                                                $badgeClass = 'bg-secondary';
-                                                break;
-                                            case 'Cancelada':
-                                                $badgeClass = 'bg-danger';
-                                                break;
-                                            case 'Borrador':
-                                                $badgeClass = 'bg-light text-dark';
-                                                break;
-                                            default:
-                                                $badgeClass = 'bg-dark';
-                                        }
+                                        $buttonClass = match($estadoNombre) {
+                                            'Aprobada' => 'btn btn-success btn-sm rounded-pill text-white',
+                                            'Activa' => 'btn btn-primary btn-sm rounded-pill text-white',
+                                            'En Revisión' => 'btn btn-warning btn-sm rounded-pill text-dark',
+                                            'Finalizada' => 'btn btn-secondary btn-sm rounded-pill text-white',
+                                            'Cancelada' => 'btn btn-danger btn-sm rounded-pill text-white',
+                                            'Borrador' => 'btn btn-light btn-sm rounded-pill text-dark',
+                                            default => 'btn btn-dark btn-sm rounded-pill text-white'
+                                        };
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}">{{ $estadoNombre }}</span>
+                                    <span class="badge {{ str_replace('btn ', '', $buttonClass) }} px-2 py-1" style="font-size: 11px;">{{ strtoupper($estadoNombre) }}</span>
                                 </td>
                                 <td class="text-center">
-                                    <div class="btn-group" role="group">
-                                        <a href="{{ route('transferencia.tecnologica.show', $transferencia->id) }}" class="btn btn-sm btn-outline-primary" title="Ver"><i class="fas fa-eye"></i></a>
-                                        <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>
-                                        <form action="{{ route('transferencia.tecnologica.destroy', $transferencia->id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar esta transferencia?');">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{{ route('transferencia.tecnologica.show', $transferencia->id) }}" class="btn btn-outline-primary" title="Ver Detalles">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn btn-outline-warning" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ route('transferencia.tecnologica.destroy', $transferencia->id) }}" method="POST" class="d-inline" data-confirm="¿Está seguro de que desea eliminar esta transferencia?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button>
+                                            <button type="submit" class="btn btn-danger" title="Eliminar">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
@@ -97,16 +89,19 @@
                 </div>
 
                 <!-- Paginación -->
-                <div class="d-flex justify-content-center">
-                    {{ $transferencias->links() }}
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Mostrando {{ $transferencias->firstItem() }} a {{ $transferencias->lastItem() }} de {{ $transferencias->total() }} resultados
+                    </div>
+                    <x-ui.pagination-modern :paginator="$transferencias" />
                 </div>
             @else
                 <div class="text-center py-4">
                     <i class="fas fa-share-alt fa-3x text-gray-300 mb-3"></i>
                     <h5 class="text-gray-600">No hay transferencias registradas</h5>
                     <p class="text-gray-500">Comience creando su primera transferencia tecnológica.</p>
-                    <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Nueva Transferencia
+                    <a href="{{ route('transferencia.tecnologica.create') }}" class="btn btn-success rounded-pill px-4">
+                        <i class="fas fa-plus me-2"></i> NUEVA TRANSFERENCIA
                     </a>
                 </div>
             @endif

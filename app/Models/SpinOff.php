@@ -11,7 +11,7 @@ class SpinOff extends Model
     use HasFactory;
 
     protected $table = 'spin_offs';
-    protected $primaryKey = 'id'; // Especificar la clave primaria no estándar
+    protected $primaryKey = 'id';
 
     /**
      * The attributes that are mass assignable.
@@ -24,8 +24,9 @@ class SpinOff extends Model
         'fecha_creacion',
         'tipo', // Spin-Off, Startup
         'estado_spin_off_id', // Nueva clave foránea
-        'id_emprendedor_lider',
+        'id_lider_emprendedor',
         'id_transferencia',
+        'descripcion',
         'descripcion_actividades',
         'sector_industrial',
         'participacion_unheval',
@@ -64,7 +65,7 @@ class SpinOff extends Model
      */
     public function transferencia()
     {
-        return $this->belongsTo(TransferenciaTecnologica::class, 'id_transferencia', 'id_transferencia');
+        return $this->belongsTo(TransferenciaTecnologica::class, 'id_transferencia', 'id');
     }
 
     /**
@@ -72,7 +73,7 @@ class SpinOff extends Model
      */
     public function liderEmprendedor()
     {
-        return $this->belongsTo(Persona::class, 'id_emprendedor_lider', 'id_persona');
+        return $this->belongsTo(Persona::class, 'id_lider_emprendedor', 'id_persona');
     }
 
     /**

@@ -644,17 +644,21 @@
 
 /* ===== BOTONES SIMPLES ===== */
 .btn {
-    border-radius: 8px !important; /* Menos redondeado */
-    font-weight: 500 !important; /* Menos bold */
+    border-radius: 8px !important;
+    /* Menos redondeado */
+    font-weight: 500 !important;
+    /* Menos bold */
     font-size: 0.9rem !important;
-    padding: 0.6rem 1.5rem !important; /* Menos padding */
+    padding: 0.6rem 1.5rem !important;
+    /* Menos padding */
     border: 1px solid transparent !important;
     transition: all 0.2s ease !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.5rem !important;
-    min-width: 120px !important;
+    min-width: 50px !important;
+    max-width: 60px !important;
 }
 
 /* Botón Cancelar Simple */

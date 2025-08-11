@@ -21,7 +21,7 @@
              class="logo-ditt-diamante">
             </div>
             <div class="notification-content">
-              <div class="notification-title">Registro necesario</div>
+              <div class="notification-title">Registro necesario </div>
               <div class="notification-message">La persona con este DNI no está registrada. Por favor complete los datos para registrarla.</div>
             </div>
           </div>

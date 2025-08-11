@@ -89,15 +89,15 @@ Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registro
 Route::get('/inicio', function () {
     try {
         $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectosRecientes = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
             ->where('activo', true)
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
-        return view('inicio', compact('proyectosCount', 'proyectosRecientes'));
+        return view('inicio', compact('proyectosCount', 'proyectos'));
     } catch (\Exception $e) {
         // Si hay error con los modelos, mostrar vista básica
-        return view('inicio', ['proyectosCount' => 0, 'proyectosRecientes' => collect()]);
+        return view('inicio', ['proyectosCount' => 0, 'proyectos' => collect()]);
     }
 })->name('inicio')->middleware('auth');
 
@@ -151,9 +151,96 @@ Route::middleware(['auth'])->group(function () {
         return view('configuracion.roles');
     })->name('configuracion.roles');
 
-    Route::get('/proyectos/semilleros', function () {
-        return view('proyectos.semilleros');
-    })->name('proyectos.semilleros');
+    Route::get('/proyectos/semilleros', [App\Http\Controllers\SemilleroWebController::class, 'index'])->name('proyectos.semilleros');
+    Route::get('/proyectos/semilleros/crear', [App\Http\Controllers\SemilleroWebController::class, 'create'])->name('proyectos.semilleros.create');
+    Route::post('/proyectos/semilleros', [App\Http\Controllers\SemilleroWebController::class, 'store'])->name('proyectos.semilleros.store');
+    Route::get('/proyectos/semilleros/{id}/editar', [App\Http\Controllers\SemilleroWebController::class, 'edit'])->name('proyectos.semilleros.edit');
+    Route::put('/proyectos/semilleros/{id}', [App\Http\Controllers\SemilleroWebController::class, 'update'])->name('proyectos.semilleros.update');
+    Route::post('/proyectos/semilleros/{id}/toggle', [App\Http\Controllers\SemilleroWebController::class, 'toggle'])->name('proyectos.semilleros.toggle');
+    Route::post('/proyectos/semilleros/{id}/resultado', [App\Http\Controllers\SemilleroWebController::class, 'addResultado'])->name('proyectos.semilleros.resultado.add');
+    Route::delete('/proyectos/semilleros/{id}/resultado/{resultadoId}', [App\Http\Controllers\SemilleroWebController::class, 'deleteResultado'])->name('proyectos.semilleros.resultado.delete');
+    Route::post('/proyectos/semilleros/{id}/documento', [App\Http\Controllers\SemilleroWebController::class, 'uploadDocumento'])->name('proyectos.semilleros.documento.upload');
+    Route::delete('/proyectos/semilleros/{id}/documento/{docId}', [App\Http\Controllers\SemilleroWebController::class, 'deleteDocumento'])->name('proyectos.semilleros.documento.delete');
+    Route::get('/proyectos/semilleros/{id}/documento/{docId}/ver', [App\Http\Controllers\SemilleroWebController::class, 'verDocumento'])->name('proyectos.semilleros.documento.view');
+    Route::post('/proyectos/semilleros/{id}/vincular-proyecto', [App\Http\Controllers\SemilleroWebController::class, 'vincularProyecto'])->name('proyectos.semilleros.vincular');
+    Route::post('/proyectos/semilleros/{id}/desvincular-proyecto', [App\Http\Controllers\SemilleroWebController::class, 'desvincularProyecto'])->name('proyectos.semilleros.desvincular');
+    Route::get('/api/proyectos/buscar', [App\Http\Controllers\SemilleroWebController::class, 'buscarProyectos'])->name('api.proyectos.buscar');
+    Route::post('/proyectos/semilleros/{id}/entregable/{docId}/inline', [App\Http\Controllers\SemilleroWebController::class, 'updateEntregableInline'])->name('proyectos.semilleros.entregable.inline');
+    Route::post('/proyectos/semilleros/{id}/integrante', [App\Http\Controllers\SemilleroWebController::class, 'addIntegrante'])->name('proyectos.semilleros.integrante.add');
+    Route::post('/proyectos/semilleros/{id}/integrante/{integranteId}/toggle', [App\Http\Controllers\SemilleroWebController::class, 'toggleIntegrante'])->name('proyectos.semilleros.integrante.toggle');
+    Route::delete('/proyectos/semilleros/{id}/integrante/{integranteId}', [App\Http\Controllers\SemilleroWebController::class, 'deleteIntegrante'])->name('proyectos.semilleros.integrante.delete');
+    Route::post('/proyectos/semilleros/{id}/integrante/{integranteId}/documento', [App\Http\Controllers\SemilleroWebController::class, 'uploadIntegranteDocumento'])->name('proyectos.semilleros.integrante.documento.upload');
+    Route::delete('/proyectos/semilleros/{id}/integrante/{integranteId}/documento/{docId}', [App\Http\Controllers\SemilleroWebController::class, 'deleteIntegranteDocumento'])->name('proyectos.semilleros.integrante.documento.delete');
+
+    // Nuevo: Cursos y Actividades Formativas
+    Route::get('/proyectos/cursos', function () {
+        return view('proyectos.cursos');
+    })->name('proyectos.cursos');
+
+    // Nueva vista de gestión integral del curso
+    Route::get('/proyectos/cursos/{id}', function($id){
+        return view('proyectos.cursos-show', ['id' => (int)$id]);
+    })->whereNumber('id')->name('proyectos.cursos.show');
+
+    // Visualización de documentos de curso (PDF)
+    Route::get('/proyectos/cursos/{curso}/materiales/{doc}/ver', function($curso, $doc) {
+        $documento = \App\Models\CursoDocumento::where('id_curso', $curso)->findOrFail($doc);
+        $fullPath = storage_path('app/public/'.$documento->path);
+        if (!file_exists($fullPath)) {
+            abort(404);
+        }
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"'
+        ]);
+    })->whereNumber('curso')->whereNumber('doc')->name('cursos.materiales.documento.view');
+
+    // Páginas dedicadas para crear (igual lógica que Semilleros: vista aparte)
+    Route::get('/proyectos/cursos/crear', function(){
+        return view('proyectos.cursos-create');
+    })->name('proyectos.cursos.create');
+    // Página dedicada para editar curso
+    Route::get('/proyectos/cursos/{id}/editar', function($id){
+        return view('proyectos.cursos-edit', ['id' => (int)$id]);
+    })->whereNumber('id')->name('proyectos.cursos.edit');
+
+    Route::get('/proyectos/actividades', function () {
+        return view('proyectos.actividades');
+    })->name('proyectos.actividades');
+
+    Route::get('/proyectos/actividades/crear', function(){
+        return view('proyectos.actividades-create');
+    })->name('proyectos.actividades.create');
+
+    // Página de gestión integral de la actividad
+    Route::get('/proyectos/actividades/{id}', function($id){
+        return view('proyectos.actividades-show', ['id' => (int)$id]);
+    })->whereNumber('id')->name('proyectos.actividades.show');
+
+    // Visualización de documentos de actividad (PDF)
+    Route::get('/proyectos/actividades/{actividad}/materiales/{doc}/ver', function($actividad, $doc) {
+        $documento = \App\Models\ActividadDocumento::where('id_actividad_formativa', $actividad)->findOrFail($doc);
+        $fullPath = storage_path('app/public/'.$documento->path);
+        if (!file_exists($fullPath)) abort(404);
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"'
+        ]);
+    })->whereNumber('actividad')->whereNumber('doc')->name('actividades.materiales.documento.view');
+    // Página dedicada para editar actividad
+    Route::get('/proyectos/actividades/{id}/editar', function($id){
+        return view('proyectos.actividades-edit', ['id' => (int)$id]);
+    })->whereNumber('id')->name('proyectos.actividades.edit');
+
+    // PI - Plantilla DOI
+    Route::get('/pi/doi', function(){
+        return view('pi.doi');
+    })->name('pi.doi');
+
+    // API para Semilleros
+    Route::prefix('api')->group(function () {
+        Route::apiResource('semilleros', \App\Http\Controllers\Semillero\SemilleroController::class);
+    });
 
     // Ruta para equipos de proyectos
 
@@ -172,8 +259,7 @@ Route::middleware(['auth'])->group(function () {
         // Módulo Principal de Transferencias
         Route::resource('tecnologicas', TransferenciaTecnologicaController::class)->names('tecnologica');
 
-        // Módulo de Spin-Offs
-        Route::resource('spin-offs', \App\Http\Controllers\Transferencia\SpinOffController::class)->names('spin_offs');
+        // Módulo de Spin-Offs (Ver rutas específicas más abajo)
 
         // Módulo de Niveles TRL (Solo lectura por ahora)
         Route::resource('nivel-trl', \App\Http\Controllers\Transferencia\NivelTrlController::class)->only(['index', 'show'])->names('nivel_trl');
@@ -351,6 +437,19 @@ Route::middleware(['auth'])->group(function () {
             }
         });
     });
+
+    // API ligera: buscar personas por DNI o nombre (para autocompletar)
+    Route::get('/api/personas/buscar', function (Illuminate\Http\Request $request) {
+        $q = trim((string)$request->get('q', ''));
+        if ($q === '') return response()->json([]);
+        $personas = \App\Models\Persona::query()
+            ->when(is_numeric($q), fn($qq) => $qq->where('nro_doc', 'like', "%$q%"))
+            ->orWhere('nombres', 'like', "%$q%")
+            ->orderBy('nombres')
+            ->limit(10)
+            ->get(['id_persona','nro_doc','nombres']);
+        return response()->json($personas);
+    })->name('api.personas.buscar');
 
     // ✅ API PARA SUBVENCIONES - CORREGIDA ✅
     Route::prefix('api/subvenciones')->group(function () {
@@ -599,6 +698,14 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/dashboard/gerencial/drilldown', [\App\Http\Controllers\DashboardGerencialController::class, 'getDrilldownData'])->name('dashboard.gerencial.drilldown');
     Route::post('/dashboard/datos-graficos', [\App\Http\Controllers\DashboardGerencialController::class, 'obtenerDatosGraficos'])->name('dashboard.datos.graficos');
     Route::post('/dashboard/gerencial/exportar-excel', [\App\Http\Controllers\DashboardGerencialController::class, 'exportarExcel'])->name('dashboard.gerencial.exportarExcel');
+    Route::post('/dashboard/tareas-poi-ajax', [\App\Http\Controllers\DashboardGerencialController::class, 'tareasPoiAjax'])->name('dashboard.tareasPoiAjax');
+    // Indicadores por Área Temática (POI)
+    Route::get('/dashboard/poi/indicadores-tematicas', [\App\Http\Controllers\DashboardGerencialController::class, 'indicadoresTematicasPoi'])->name('dashboard.poi.indicadores.tematicas');
+    // Endpoints de indicadores por módulo
+    Route::get('/dashboard/indicadores/general', [\App\Http\Controllers\DashboardGerencialController::class, 'indicadoresGeneral'])->name('dashboard.indicadores.general');
+    Route::get('/dashboard/indicadores/innovacion', [\App\Http\Controllers\DashboardGerencialController::class, 'indicadoresInnovacion'])->name('dashboard.indicadores.innovacion');
+    Route::get('/dashboard/indicadores/pi', [\App\Http\Controllers\DashboardGerencialController::class, 'indicadoresPI'])->name('dashboard.indicadores.pi');
+    Route::get('/dashboard/indicadores/transferencia', [\App\Http\Controllers\DashboardGerencialController::class, 'indicadoresTransferencia'])->name('dashboard.indicadores.transferencia');
 
     // RUTAS NUEVAS PARA POI
     Route::prefix('poi')->name('poi.')->middleware('auth')->group(function () {
@@ -906,13 +1013,22 @@ Route::middleware(['auth'])->group(function () {
         return \App\Models\TransferenciaTecnologica::findOrFail($value);
     });
 
-    Route::get('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'show'])->name('transferencia.tecnologica.show');
-    Route::get('/transferencia-tecnologica/{transferencia}/editar', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'edit'])->name('transferencia.tecnologica.edit');
-    Route::put('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'update'])->name('transferencia.tecnologica.update');
-    Route::delete('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'destroy'])->name('transferencia.tecnologica.destroy');
+    Route::get('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'show'])
+        ->whereNumber('transferencia')
+        ->name('transferencia.tecnologica.show');
+    Route::get('/transferencia-tecnologica/{transferencia}/editar', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'edit'])
+        ->whereNumber('transferencia')
+        ->name('transferencia.tecnologica.edit');
+    Route::put('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'update'])
+        ->whereNumber('transferencia')
+        ->name('transferencia.tecnologica.update');
+    Route::delete('/transferencia-tecnologica/{transferencia}', [\App\Http\Controllers\Transferencia\TransferenciaTecnologicaController::class, 'destroy'])
+        ->whereNumber('transferencia')
+        ->name('transferencia.tecnologica.destroy');
 
     // Spin-offs
     Route::get('/transferencia-tecnologica/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'index'])->name('transferencia.tecnologica.spin_offs.index');
+    Route::get('/transferencia-tecnologica/spin-offs/crear', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'create'])->name('transferencia.tecnologica.spin_offs.create');
     Route::post('/transferencia-tecnologica/spin-offs', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'store'])->name('transferencia.tecnologica.spin_offs.store');
     Route::get('/transferencia-tecnologica/spin-offs/{id}', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'show'])->name('transferencia.tecnologica.spin_offs.show');
     Route::get('/transferencia-tecnologica/spin-offs/{id}/editar', [\App\Http\Controllers\Transferencia\SpinOffController::class, 'edit'])->name('transferencia.tecnologica.spin_offs.edit');

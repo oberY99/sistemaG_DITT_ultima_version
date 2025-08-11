@@ -39,16 +39,18 @@
                             <span class="badge bg-danger">Inactivo</span>
                         @endif
                     </td>
-                    <td>
-                        <button wire:click="verPersona({{ $persona->id_persona }})" class="btn btn-info btn-sm" title="Ver">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button wire:click="solicitarEdicion({{ $persona->id_persona }})" class="btn btn-primary btn-sm" title="Editar">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button wire:click="confirmarEliminar({{ $persona->id_persona }})" class="btn btn-danger btn-sm" title="Eliminar">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button wire:click="verPersona({{ $persona->id_persona }})" class="btn btn-outline-primary" title="Ver">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button wire:click="solicitarEdicion({{ $persona->id_persona }})" class="btn btn-outline-warning" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button wire:click="confirmarEliminar({{ $persona->id_persona }})" class="btn btn-danger" title="Eliminar">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             @empty

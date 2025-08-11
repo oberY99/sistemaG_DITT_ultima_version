@@ -100,7 +100,7 @@ class Dashboard extends Model
     public static function getSemillerosActivos()
     {
         return DB::table('semillero')
-            ->where('estado', 'activo')
+            ->where('activo', 1)
             ->count();
     }
 

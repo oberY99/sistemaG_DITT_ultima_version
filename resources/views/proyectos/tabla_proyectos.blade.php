@@ -164,9 +164,9 @@
                 Mostrando {{ $proyectos->count() }} de {{ $totalProyectos }} proyectos
             </div>
             <div style="display: flex; gap: 12px;">
-                <button onclick="mostrarFormularioProyecto()" class="btn btn-primary">
-                    <i class="fas fa-plus"></i>
-                    Nuevo Proyecto
+                <button onclick="mostrarFormularioProyecto()" class="btn btn-success rounded-pill px-4">
+                    <i class="fas fa-plus me-2"></i>
+                    NUEVO PROYECTO
                 </button>
                 @if($proyectos->count() > 0)
                     <button onclick="actualizarTablaProyectos()" class="btn" style="background: #f1f5f9; color: #64748b;">

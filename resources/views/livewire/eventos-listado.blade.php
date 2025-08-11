@@ -70,7 +70,7 @@
                             <th>Tipo</th>
                             <th>Cupo</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,15 +90,15 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <div class="btn-group">
-                                        <button class="btn btn-sm btn-info" wire:click="openViewModal({{ $evento->id_evento }})" title="Ver detalles">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" wire:click="openViewModal({{ $evento->id_evento }})" title="Ver detalles">
                                             <i class="fas fa-eye"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-primary" wire:click="openEditModal({{ $evento->id_evento }})" title="Editar">
+                                        <button class="btn btn-outline-warning" wire:click="openEditModal({{ $evento->id_evento }})" title="Editar">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-danger" wire:click="openDeleteModal({{ $evento->id_evento }})" title="Eliminar">
-                                            <i class="fas fa-trash"></i>
+                                        <button class="btn btn-danger" wire:click="openDeleteModal({{ $evento->id_evento }})" title="Eliminar">
+                                            <i class="fas fa-trash-alt"></i>
                                         </button>
                                     </div>
                                 </td>

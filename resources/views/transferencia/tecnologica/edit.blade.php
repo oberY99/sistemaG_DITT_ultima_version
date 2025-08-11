@@ -41,7 +41,7 @@
 
             <div class="card-footer text-end">
             <a href="{{ route('transferencia.tecnologica.show', ['transferencia' => $transferencia->id]) }}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Actualizar Transferencia</button>
+            <button type="submit" class="btn btn-primary" data-confirm="¿Desea actualizar esta transferencia?">Actualizar Transferencia</button>
         </div>
     </form>
 </div>

@@ -45,7 +45,7 @@
                     </p>
                     <small style="opacity: 0.7;">
                         <i class="fas fa-chart-line"></i>
-                        {{ isset($proyectos) ? $proyectos->where('created_at', '>=', now()->startOfMonth())->count() : 0 }} este mes
+                         {{ isset($proyectos) ? (is_iterable($proyectos) ? collect($proyectos)->where('created_at', '>=', now()->startOfMonth())->count() : 0) : 0 }} este mes
                     </small>
                 </div>
             </div>
@@ -210,16 +210,16 @@
     <div class="card" style="box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: none;">
         <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-bottom: none;">
             <div style="display: flex; justify-content: between; align-items: center;">
-                <div>
-                    <h3 class="card-title" style="margin: 0; color: white;">
-                        <i class="fas fa-folder-open"></i>
-                        Proyectos Recientes
-                    </h3>
-                    <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 14px;">
-                        Últimos proyectos registrados en el sistema
-                    </p>
-                </div>
-                @if(isset($proyectos) && $proyectos->count() > 0)
+                 <div>
+                     <h3 class="card-title" style="margin: 0; color: white;">
+                         <i class="fas fa-folder-open"></i>
+                         Proyectos Recientes
+                     </h3>
+                     <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 14px;">
+                         Últimos proyectos registrados en el sistema
+                     </p>
+                 </div>
+                @if(isset($proyectos) && (is_countable($proyectos) ? count($proyectos) : (method_exists($proyectos,'count') ? $proyectos->count() : 0)) > 0)
                     <span class="badge" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 12px; border-radius: 20px;">
                         {{ $proyectos->count() }} proyectos
                     </span>
