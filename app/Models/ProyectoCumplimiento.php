@@ -12,6 +12,7 @@ class ProyectoCumplimiento extends Model
 
     /**
      * El nombre de la tabla asociada al modelo.
+     * IMPORTANTE: Tu tabla se llama 'cumplimiento' no 'proyecto_cumplimiento'
      *
      * @var string
      */
@@ -26,17 +27,23 @@ class ProyectoCumplimiento extends Model
 
     /**
      * Los atributos que se pueden asignar masivamente.
+     * AGREGADO: campos faltantes
      *
      * @var array
      */
     protected $fillable = [
         'id_proyecto_subvencionado',
-        'titulo', // Agregar este campo para permitir su asignación masiva
+        'titulo',
+        'descripcion',              // AGREGADO
         'porcentaje_avance',
         'estado',
+        'prioridad',               // AGREGADO
         'fecha_inicio',
         'fecha_vencimiento',
         'fecha_completado',
+        'observaciones',           // AGREGADO
+        'riesgos_identificados',   // AGREGADO
+        'acciones_correctivas',    // AGREGADO
     ];
 
     /**
@@ -48,7 +55,7 @@ class ProyectoCumplimiento extends Model
         'fecha_inicio' => 'date',
         'fecha_vencimiento' => 'date',
         'fecha_completado' => 'date',
-        'porcentaje_avance' => 'decimal',
+        'porcentaje_avance' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -132,7 +139,7 @@ class ProyectoCumplimiento extends Model
         return $query->where(function ($q) use ($termino) {
             $q->where('estado', 'like', '%' . $termino . '%')
               ->orWhere('id_proyecto_subvencionado', 'like', '%' . $termino . '%')
-              ->orWhere('titulo', 'like', '%' . $termino . '%') // Asegura que busque por título
+              ->orWhere('titulo', 'like', '%' . $termino . '%')
               ->orWhereHas('proyecto', function ($q) use ($termino) {
                   $q->where('titulo', 'like', '%' . $termino . '%');
               });
@@ -280,5 +287,63 @@ class ProyectoCumplimiento extends Model
         }
 
         return false;
+    }
+
+    // NUEVOS MÉTODOS AGREGADOS PARA COMPATIBILIDAD
+    
+    /**
+     * Obtener estado de cumplimiento formateado
+     *
+     * @return array
+     */
+    public function getEstadoCumplimientoAttribute()
+    {
+        if ($this->fecha_completado) {
+            return [
+                'texto' => $this->fecha_completado->format('d/m/Y'),
+                'clase' => 'text-success',
+                'icono' => 'fas fa-check-circle'
+            ];
+        } else {
+            return [
+                'texto' => 'Sin cumplir',
+                'clase' => 'text-warning',
+                'icono' => 'fas fa-clock'
+            ];
+        }
+    }
+
+    /**
+     * Verificar si puede ser editado
+     *
+     * @return bool
+     */
+    public function getPuedeEditarseAttribute()
+    {
+        return !in_array($this->estado, ['Completado', 'Cancelado']);
+    }
+
+    /**
+     * Obtener porcentaje como entero para inputs
+     *
+     * @return int
+     */
+    public function getPorcentajeEnteroAttribute()
+    {
+        return (int) $this->porcentaje_avance;
+    }
+
+    /**
+     * Obtener fechas formateadas para inputs date
+     *
+     * @return array
+     */
+    public function getFechasFormateasdas()
+    {
+        return [
+            'fecha_inicio' => $this->fecha_inicio ? $this->fecha_inicio->format('Y-m-d') : '',
+            'fecha_vencimiento' => $this->fecha_vencimiento ? $this->fecha_vencimiento->format('Y-m-d') : '',
+            'fecha_completado' => $this->fecha_completado ? $this->fecha_completado->format('Y-m-d') : '',
+        ];
     }
 }
