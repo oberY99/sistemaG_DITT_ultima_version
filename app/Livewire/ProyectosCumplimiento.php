@@ -229,14 +229,26 @@ class ProyectosCumplimiento extends Component
             session()->flash('error', 'Error al crear el cumplimiento: ' . $e->getMessage());
         }
     }
+    
     public function editarCumplimiento($id)
     {
+        Log::info('Iniciando edición de cumplimiento:', ['id' => $id]);
+        
         $cumplimiento = ProyectoCumplimiento::find($id);
         
         if (!$cumplimiento) {
+            Log::error('Cumplimiento no encontrado:', ['id' => $id]);
             session()->flash('error', 'Cumplimiento no encontrado.');
             return;
         }
+
+        Log::info('Cumplimiento encontrado:', [
+            'id' => $cumplimiento->id,
+            'titulo' => $cumplimiento->titulo,
+            'fecha_vencimiento' => $cumplimiento->fecha_vencimiento,
+            'fecha_inicio' => $cumplimiento->fecha_inicio,
+            'fecha_completado' => $cumplimiento->fecha_completado,
+        ]);
 
         $this->cumplimientoEditandoId = $id;
         $this->id_proyecto_subvencionado = $cumplimiento->id_proyecto_subvencionado;
@@ -252,24 +264,27 @@ class ProyectosCumplimiento extends Component
         if ($cumplimiento->fecha_vencimiento) {
             try {
                 $this->fecha_vencimiento = Carbon::parse($cumplimiento->fecha_vencimiento)->format('Y-m-d');
+                Log::info('Fecha vencimiento parseada:', ['fecha' => $this->fecha_vencimiento]);
             } catch (\Exception $e) {
-                Log::warning('Error parseando fecha_vencimiento: ' . $e->getMessage());
+                Log::error('Error parseando fecha_vencimiento: ' . $e->getMessage());
             }
         }
         
         if ($cumplimiento->fecha_inicio) {
             try {
                 $this->fecha_inicio = Carbon::parse($cumplimiento->fecha_inicio)->format('Y-m-d');
+                Log::info('Fecha inicio parseada:', ['fecha' => $this->fecha_inicio]);
             } catch (\Exception $e) {
-                Log::warning('Error parseando fecha_inicio: ' . $e->getMessage());
+                Log::error('Error parseando fecha_inicio: ' . $e->getMessage());
             }
         }
         
         if ($cumplimiento->fecha_completado) {
             try {
                 $this->fecha_completado = Carbon::parse($cumplimiento->fecha_completado)->format('Y-m-d');
+                Log::info('Fecha completado parseada:', ['fecha' => $this->fecha_completado]);
             } catch (\Exception $e) {
-                Log::warning('Error parseando fecha_completado: ' . $e->getMessage());
+                Log::error('Error parseando fecha_completado: ' . $e->getMessage());
             }
         }
         
@@ -285,9 +300,9 @@ class ProyectosCumplimiento extends Component
         $this->showEditModal = true;
         $this->showViewModal = false;
         
-        // DEBUG: Verificar que los datos se cargaron
-        Log::info('Datos cargados para editar:', [
-            'id' => $this->cumplimientoEditandoId,
+        // DEBUG FINAL: Verificar que los datos se cargaron
+        Log::info('Datos finales cargados:', [
+            'cumplimientoEditandoId' => $this->cumplimientoEditandoId,
             'titulo' => $this->titulo,
             'estado' => $this->estado,
             'fecha_vencimiento' => $this->fecha_vencimiento,

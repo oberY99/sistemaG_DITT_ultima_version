@@ -4,7 +4,8 @@ use Carbon\Carbon;
 
 <div>
     <!-- Mensajes Flash -->
-    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+     <!-- Mensajes Flash GLOBALES - Aumentar z-index -->
+    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;">
         @if (session()->has('message'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
