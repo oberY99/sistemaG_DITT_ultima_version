@@ -167,6 +167,9 @@ use Carbon\Carbon;
                                 <button type="button" class="btn btn-outline-warning" wire:click="editarCumplimiento({{ $cumplimiento->id }})" title="Editar cumplimiento">
                                     <i class="fas fa-edit"></i>
                                 </button>
+                                <button type="button" class="btn btn-outline-success" wire:click="abrirModalCrearInforme({{ $cumplimiento->id }})" title="Crear informe">
+                                    <i class="fas fa-file-plus"></i>
+                                </button>
                                 <button type="button" class="btn btn-danger" wire:click="confirmarEliminar({{ $cumplimiento->id }})" title="Eliminar cumplimiento">
                                     <i class="fas fa-trash-alt"></i>
                                 </button>
@@ -174,17 +177,27 @@ use Carbon\Carbon;
                         </td>
                     </tr>
 
-                    <!-- Fila expandida con informes mensuales -->
+                    <!-- FILA EXPANDIDA CORREGIDA: Sin botón verde, solo ícono + -->
                     @if(in_array($cumplimiento->id, $filasExpandidas))
                         <tr class="expanded-row">
                             <td colspan="8">
                                 <div class="informes-detalle">
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <h6 class="mb-3">
+                                    <div class="row align-items-center mb-3">
+                                        <div class="col-8">
+                                            <h6 class="mb-0">
                                                 <i class="fas fa-calendar-alt me-2"></i>
                                                 Informes Mensuales - {{ $cumplimiento->titulo }}
                                             </h6>
+                                        </div>
+                                        <div class="col-4 text-end">
+                                            <!-- SOLO ÍCONO + PARA CREAR NUEVO INFORME -->
+                                            <button type="button" 
+                                                    class="btn btn-success btn-sm rounded-circle"
+                                                    wire:click="abrirModalCrearInforme({{ $cumplimiento->id }})"
+                                                    title="Crear nuevo informe"
+                                                    style="width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
                                         </div>
                                     </div>
                                     
@@ -194,14 +207,27 @@ use Carbon\Carbon;
                                         @endphp
                                         
                                         @foreach($informesMensuales as $mesData)
-                                            <div class="mes-card {{ $mesData->tiene_informe ? 'mes-completado' : 'mes-pendiente' }}">
+                                            <div class="mes-card {{ $mesData->tiene_informe ? 'mes-completado' : 'mes-pendiente' }}" 
+                                                 style="cursor: pointer;" 
+                                                 wire:click="abrirModalInforme({{ $cumplimiento->id }}, '{{ $mesData->nombre_mes }}')"
+                                                 title="{{ $mesData->tiene_informe ? 'Click para editar informe' : 'Click para agregar informe' }}">
                                                 <div class="mes-header">
                                                     <span class="mes-nombre">{{ $mesData->nombre_mes }}</span>
-                                                    @if($mesData->tiene_informe)
-                                                        <i class="fas fa-check-circle text-success"></i>
-                                                    @else
-                                                        <i class="fas fa-clock text-warning"></i>
-                                                    @endif
+                                                    <div class="mes-actions">
+                                                        @if($mesData->tiene_informe)
+                                                            <i class="fas fa-edit text-primary me-1" title="Editar informe"></i>
+                                                            <button type="button" 
+                                                                    class="btn btn-sm btn-outline-danger p-0 border-0"
+                                                                    style="width: 16px; height: 16px; font-size: 10px;"
+                                                                    wire:click.stop="eliminarInforme({{ $mesData->informe->id }})"
+                                                                    title="Eliminar informe"
+                                                                    onclick="return confirm('¿Está seguro de eliminar este informe?')">
+                                                                <i class="fas fa-times"></i>
+                                                            </button>
+                                                        @else
+                                                            <i class="fas fa-plus-circle text-success"></i>
+                                                        @endif
+                                                    </div>
                                                 </div>
                                                 
                                                 @if($mesData->tiene_informe)
@@ -226,10 +252,28 @@ use Carbon\Carbon;
                                                                 </small>
                                                             </div>
                                                         @endif
+                                                        <div class="responsable-info">
+                                                            <small class="text-muted">
+                                                                {{ $mesData->informe->responsable ?: 'Sin responsable' }}
+                                                            </small>
+                                                        </div>
+                                                        <!-- INDICADORES DE ARCHIVOS -->
+                                                        <div class="archivos-info mt-2">
+                                                            @if($mesData->informe->informes_tecnicos)
+                                                                <small class="text-info me-2">
+                                                                    <i class="fas fa-file-pdf me-1"></i>Técnico
+                                                                </small>
+                                                            @endif
+                                                            @if($mesData->informe->informes_financieros)
+                                                                <small class="text-success">
+                                                                    <i class="fas fa-file-invoice-dollar me-1"></i>Financiero
+                                                                </small>
+                                                            @endif
+                                                        </div>
                                                     </div>
                                                 @else
                                                     <div class="mes-info">
-                                                        <small class="text-muted">Sin informe</small>
+                                                        <small class="text-primary">Click para agregar informe</small>
                                                         <div class="gasto-info">
                                                             <strong class="text-muted">$0</strong>
                                                         </div>
@@ -380,7 +424,7 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- Modal para crear/editar cumplimiento -->
+    <!-- MODAL CORREGIDO: Crear/editar cumplimiento - SIN VALIDACIÓN DE AÑO EN EDICIÓN -->
     @if($showCreateModal || $showEditModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-lg">
@@ -398,12 +442,27 @@ use Carbon\Carbon;
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Proyecto *</label>
-                                    <select class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" wire:model.live="id_proyecto_subvencionado" required>
+                                    <select class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" 
+                                            wire:model.live="id_proyecto_subvencionado" 
+                                            required
+                                            @if($showEditModal) disabled @endif>
                                         <option value="">Seleccionar proyecto</option>
-                                        @foreach($proyectosDisponibles as $proyecto)
-                                            <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->titulo }}</option>
-                                        @endforeach
+                                        @if($showCreateModal)
+                                            @foreach($proyectosDisponibles as $proyecto)
+                                                <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->titulo }}</option>
+                                            @endforeach
+                                        @else
+                                            <!-- En modo edición, mostrar solo el proyecto actual -->
+                                            @if($selectedCumplimiento)
+                                                <option value="{{ $selectedCumplimiento->id_proyecto_subvencionado }}" selected>
+                                                    {{ $selectedCumplimiento->proyecto->titulo ?? 'ID: ' . $selectedCumplimiento->id_proyecto_subvencionado }}
+                                                </option>
+                                            @endif
+                                        @endif
                                     </select>
+                                    @if($showEditModal)
+                                        <small class="text-muted">El proyecto no se puede cambiar al editar</small>
+                                    @endif
                                     @error('id_proyecto_subvencionado')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -512,6 +571,182 @@ use Carbon\Carbon;
             </div>
         </div>
     @endif
+
+    <!-- MODAL CORREGIDO: Registrar/editar informe CON ARCHIVOS -->
+    @if($showInformeModal)
+        <div class="livewire-modal-overlay">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-{{ $modoEdicionInforme ? 'edit' : 'file-plus' }}"></i> 
+                            {{ $modoEdicionInforme ? 'Editar Informe' : 'Registrar Informe' }}
+                        </h5>
+                        <button type="button" class="btn-close-custom" wire:click="cerrarModalInforme">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form wire:submit.prevent="guardarInforme">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Mes *</label>
+                                    <select class="form-select @error('informe_mes') is-invalid @enderror" 
+                                            wire:model.live="informe_mes" 
+                                            required 
+                                            {{ $modoEdicionInforme ? 'disabled' : '' }}>
+                                        <option value="">Seleccionar mes</option>
+                                        <option value="Enero">Enero</option>
+                                        <option value="Febrero">Febrero</option>
+                                        <option value="Marzo">Marzo</option>
+                                        <option value="Abril">Abril</option>
+                                        <option value="Mayo">Mayo</option>
+                                        <option value="Junio">Junio</option>
+                                        <option value="Julio">Julio</option>
+                                        <option value="Agosto">Agosto</option>
+                                        <option value="Septiembre">Septiembre</option>
+                                        <option value="Octubre">Octubre</option>
+                                        <option value="Noviembre">Noviembre</option>
+                                        <option value="Diciembre">Diciembre</option>
+                                    </select>
+                                    @if($modoEdicionInforme)
+                                        <small class="text-muted">El mes no se puede cambiar al editar</small>
+                                    @endif
+                                    @error('informe_mes')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Estado *</label>
+                                    <select class="form-select @error('informe_estado') is-invalid @enderror" 
+                                            wire:model.live="informe_estado" required>
+                                        <option value="">Seleccionar estado</option>
+                                        <option value="Borrador">Borrador</option>
+                                        <option value="En Progreso">En Progreso</option>
+                                        <option value="Listo">Listo</option>
+                                        <option value="Enviado">Enviado</option>
+                                    </select>
+                                    @error('informe_estado')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Responsable</label>
+                                    <input type="text" 
+                                           class="form-control @error('informe_responsable') is-invalid @enderror" 
+                                           wire:model.live="informe_responsable">
+                                    @error('informe_responsable')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Gasto ($)</label>
+                                    <input type="number" 
+                                           step="0.01" 
+                                           class="form-control @error('informe_gasto') is-invalid @enderror" 
+                                           wire:model.live="informe_gasto" 
+                                           min="0">
+                                    @error('informe_gasto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Fecha del Informe</label>
+                                    <input type="date" 
+                                           class="form-control @error('informe_fecha') is-invalid @enderror" 
+                                           wire:model.live="informe_fecha">
+                                    @error('informe_fecha')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- NUEVOS CAMPOS DE ARCHIVOS -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Documento Técnico (PDF)</label>
+                                    <input type="file" 
+                                           class="form-control @error('informe_tecnicos') is-invalid @enderror" 
+                                           wire:model="informe_tecnicos" 
+                                           accept="application/pdf">
+                                    @error('informe_tecnicos')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    @if($informe_tecnicos && is_object($informe_tecnicos))
+                                        <small class="text-success">
+                                            <i class="fas fa-check me-1"></i>{{ $informe_tecnicos->getClientOriginalName() }}
+                                        </small>
+                                    @endif
+                                    @if($modoEdicionInforme && $informeEditandoId)
+                                        @php
+                                            $infoArchivos = $this->obtenerInfoArchivos($informeEditandoId);
+                                        @endphp
+                                        @if($infoArchivos && $infoArchivos->tiene_tecnico)
+                                            <small class="text-info d-block">
+                                                <i class="fas fa-file-pdf me-1"></i>Archivo actual: Documento técnico cargado
+                                            </small>
+                                        @endif
+                                    @endif
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Anexo Financiero (PDF)</label>
+                                    <input type="file" 
+                                           class="form-control @error('informe_financieros') is-invalid @enderror" 
+                                           wire:model="informe_financieros" 
+                                           accept="application/pdf">
+                                    @error('informe_financieros')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    @if($informe_financieros && is_object($informe_financieros))
+                                        <small class="text-success">
+                                            <i class="fas fa-check me-1"></i>{{ $informe_financieros->getClientOriginalName() }}
+                                        </small>
+                                    @endif
+                                    @if($modoEdicionInforme && $informeEditandoId)
+                                        @php
+                                            $infoArchivos = $this->obtenerInfoArchivos($informeEditandoId);
+                                        @endphp
+                                        @if($infoArchivos && $infoArchivos->tiene_financiero)
+                                            <small class="text-info d-block">
+                                                <i class="fas fa-file-invoice-dollar me-1"></i>Archivo actual: Anexo financiero cargado
+                                            </small>
+                                        @endif
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Comentarios</label>
+                                <textarea class="form-control @error('informe_comentarios') is-invalid @enderror" 
+                                          wire:model.live="informe_comentarios" 
+                                          rows="3"></textarea>
+                                @error('informe_comentarios')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" wire:click="cerrarModalInforme">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 
+                                    {{ $modoEdicionInforme ? 'Actualizar Informe' : 'Guardar Informe' }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 @push('styles')
@@ -556,6 +791,70 @@ use Carbon\Carbon;
     flex-direction: column;
 }
 
+.modal-header {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.modal-header.bg-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.btn-close-custom {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.btn-close-custom:hover {
+    background: rgba(0, 0, 0, 0.1);
+    color: #000;
+}
+
+.bg-danger .btn-close-custom {
+    color: white;
+}
+
+.bg-danger .btn-close-custom:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
 /* Estilos para filas expandibles */
 .expand-btn {
     border-radius: 50%;
@@ -597,16 +896,44 @@ use Carbon\Carbon;
     border-radius: 8px;
     padding: 15px;
     transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.mes-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-color: #007bff;
 }
 
 .mes-card.mes-completado {
     border-color: #28a745;
     background: linear-gradient(135deg, #d4edda 0%, #f8fff9 100%);
+    position: relative;
+}
+
+.mes-card.mes-completado::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: #007bff;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.mes-card.mes-completado:hover {
+    border-color: #1e7e34;
 }
 
 .mes-card.mes-pendiente {
     border-color: #ffc107;
     background: linear-gradient(135deg, #fff3cd 0%, #fffbf0 100%);
+}
+
+.mes-card.mes-pendiente:hover {
+    border-color: #e0a800;
 }
 
 .mes-header {
@@ -620,6 +947,24 @@ use Carbon\Carbon;
 
 .mes-nombre {
     color: #495057;
+}
+
+.mes-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.mes-actions button {
+    transition: all 0.2s ease;
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.mes-actions button:hover {
+    background: #dc3545;
+    color: white;
+    transform: scale(1.2);
 }
 
 .mes-info {
@@ -642,9 +987,58 @@ use Carbon\Carbon;
     margin-top: 5px;
 }
 
+.responsable-info {
+    margin-top: 5px;
+    font-style: italic;
+}
+
+.responsable-info small {
+    font-size: 0.7rem;
+}
+
 .badge-sm {
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Indicadores de archivos en las tarjetas de mes */
+.archivos-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: 0.5rem;
+}
+
+.archivos-info small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+/* Mejorar la info de archivos existentes en el modal */
+.text-info.d-block {
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background-color: rgba(23, 162, 184, 0.1);
+    border-radius: 0.25rem;
+    border-left: 3px solid #17a2b8;
+}
+
+/* Botón circular + para crear informe */
+.btn-success.rounded-circle {
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success.rounded-circle:hover {
+    transform: scale(1.1) translateY(-1px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
 }
 
 /* Resumen total */
@@ -733,6 +1127,12 @@ use Carbon\Carbon;
     margin-bottom: 0;
 }
 
+/* Campo deshabilitado en modo edición */
+.form-select:disabled {
+    background-color: #f8f9fa;
+    opacity: 0.7;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .modal-dialog {
@@ -764,6 +1164,32 @@ use Carbon\Carbon;
     
     .table-responsive {
         font-size: 0.875rem;
+    }
+    
+    .mes-actions {
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .mes-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .btn-success.rounded-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+    
+    .archivos-info {
+        gap: 0.25rem;
+    }
+    
+    .archivos-info small {
+        font-size: 0.65rem;
+        padding: 0.15rem 0.3rem;
     }
 }
 
@@ -816,6 +1242,11 @@ use Carbon\Carbon;
         max-height: 500px;
     }
 }
+
+/* Hover en las tarjetas de mes */
+.mes-card:hover .mes-actions i {
+    transform: scale(1.1);
+}
 </style>
 @endpush
 
@@ -829,6 +1260,7 @@ document.addEventListener('livewire:initialized', () => {
             if (@json($showEditModal)) @this.call('cerrarModalEditar');
             if (@json($showViewModal)) @this.call('cerrarModalVer');
             if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
+            if (@json($showInformeModal)) @this.call('cerrarModalInforme');
         }
     });
 
@@ -839,6 +1271,7 @@ document.addEventListener('livewire:initialized', () => {
             if (@json($showEditModal)) @this.call('cerrarModalEditar');
             if (@json($showViewModal)) @this.call('cerrarModalVer');
             if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
+            if (@json($showInformeModal)) @this.call('cerrarModalInforme');
         }
     });
 

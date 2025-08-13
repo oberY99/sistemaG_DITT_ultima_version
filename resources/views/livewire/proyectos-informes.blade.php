@@ -27,8 +27,8 @@ use Carbon\Carbon;
                     <i class="fas fa-plus me-2"></i> Nuevo Informe
                 </button>
             </div>
-            
-            <div class="search-section-solo">
+
+            <div class="search-section">
                 <div class="search-container">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
@@ -41,8 +41,33 @@ use Carbon\Carbon;
                         @endif
                     </div>
                 </div>
+                <!-- Filtros -->
+                <div class="filter-group">
+                    <select class="form-select filter-select" wire:model.live="filtroProyecto">
+                        <option value="">Todos los proyectos</option>
+                        @foreach($proyectosDisponibles as $proyecto)
+                            <option value="{{ $proyecto->id }}">{{ $proyecto->titulo }}</option>
+                        @endforeach
+                    </select>
+                    <select class="form-select filter-select" wire:model.live="filtroCumplimiento">
+                        <option value="">Todos los cumplimientos</option>
+                        @foreach($cumplimientosDisponibles as $cumplimiento)
+                            <option value="{{ $cumplimiento->id }}">{{ $cumplimiento->nombre_completo }}</option>
+                        @endforeach
+                    </select>
+                    <select class="form-select filter-select" wire:model.live="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="Borrador">Borrador</option>
+                        <option value="En Progreso">En Progreso</option>
+                        <option value="Listo">Listo</option>
+                        <option value="Enviado">Enviado</option>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" wire:click="limpiarFiltros">
+                        <i class="fas fa-undo"></i> Limpiar
+                    </button>
+                </div>
             </div>
-            
+
             <div class="stats-card">
                 <div class="stats-number">{{ $informes->total() }}</div>
                 <div class="stats-label">Informes Registrados</div>
@@ -72,6 +97,7 @@ use Carbon\Carbon;
                         </a>
                     </th>
                     <th>Proyecto</th>
+                    <th>Cumplimiento</th>
                     <th>Responsable</th>
                     <th>Estado</th>
                     <th>Gasto</th>
@@ -92,6 +118,11 @@ use Carbon\Carbon;
                         <td>
                             <div class="fw-bold text-dark">
                                 {{ Str::limit($informe->proyecto->titulo ?? 'Sin proyecto', 40) }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-dark">
+                                {{ Str::limit($informe->cumplimiento->titulo ?? 'Sin cumplimiento', 40) }}
                             </div>
                         </td>
                         <td>{{ $informe->responsable ?? '-' }}</td>
@@ -153,13 +184,13 @@ use Carbon\Carbon;
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="text-center py-4">
+                        <td colspan="10" class="text-center py-4">
                             <div class="empty-state">
                                 <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
                                 <h5>No hay informes registrados</h5>
                                 <p class="text-muted">
-                                    @if($search)
-                                        No se encontraron resultados para "{{ $search }}"
+                                    @if($search || $filtroEstado || $filtroProyecto || $filtroCumplimiento)
+                                        No se encontraron resultados para los filtros aplicados
                                     @else
                                         Comienza agregando tu primer informe
                                     @endif
@@ -203,6 +234,21 @@ use Carbon\Carbon;
                     <div class="modal-body">
                         <form wire:submit.prevent="{{ $showCreateModal ? 'guardarInforme' : 'actualizarInforme' }}">
                             <div class="row">
+                                <!-- Proyecto -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Proyecto *</label>
+                                    <select class="form-select @error('id_proyecto') is-invalid @enderror" 
+                                            wire:model.live="id_proyecto" required>
+                                        <option value="">Seleccionar proyecto</option>
+                                        @foreach($proyectosDisponibles as $proyecto)
+                                            <option value="{{ $proyecto->id }}">{{ $proyecto->titulo }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_proyecto')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
                                 <!-- Cumplimiento -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Cumplimiento *</label>
@@ -210,16 +256,16 @@ use Carbon\Carbon;
                                             wire:model.live="id_cumplimiento" required>
                                         <option value="">Seleccionar cumplimiento</option>
                                         @foreach($cumplimientosDisponibles as $cumplimiento)
-                                            <option value="{{ $cumplimiento->id }}">
-                                                {{ $cumplimiento->nombre_completo }}
-                                            </option>
+                                            <option value="{{ $cumplimiento->id }}">{{ $cumplimiento->nombre_completo }}</option>
                                         @endforeach
                                     </select>
                                     @error('id_cumplimiento')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                            </div>
 
+                            <div class="row">
                                 <!-- Mes -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Mes *</label>
@@ -243,9 +289,7 @@ use Carbon\Carbon;
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
 
-                            <div class="row">
                                 <!-- Estado -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Estado *</label>
@@ -261,7 +305,9 @@ use Carbon\Carbon;
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                            </div>
 
+                            <div class="row">
                                 <!-- Responsable -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Responsable</label>
@@ -271,9 +317,7 @@ use Carbon\Carbon;
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
 
-                            <div class="row">
                                 <!-- Gasto -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Gasto (S/.)</label>
@@ -283,12 +327,14 @@ use Carbon\Carbon;
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                            </div>
 
+                            <div class="row">
                                 <!-- Fecha -->
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Fecha del Informe</label>
+                                    <label class="form-label">Fecha del Informe *</label>
                                     <input type="date" class="form-control @error('fecha_informe') is-invalid @enderror" 
-                                           wire:model.live="fecha_informe">
+                                           wire:model.live="fecha_informe" required>
                                     @error('fecha_informe')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -299,6 +345,17 @@ use Carbon\Carbon;
                                 <!-- Documento Técnico -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Documento Técnico (PDF)</label>
+                                    @if($showEditModal && $archivo_tecnico_actual)
+                                        <div class="mb-2">
+                                            <span class="text-muted">Archivo actual: </span>
+                                            <a href="{{ asset('storage/' . $archivo_tecnico_actual) }}" target="_blank" class="text-primary">
+                                                {{ basename($archivo_tecnico_actual) }}
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm ms-2" wire:click="eliminarArchivoTecnico">
+                                                <i class="fas fa-trash"></i> Eliminar
+                                            </button>
+                                        </div>
+                                    @endif
                                     <input type="file" class="form-control @error('informes_tecnicos') is-invalid @enderror" 
                                            wire:model="informes_tecnicos" accept="application/pdf">
                                     @error('informes_tecnicos')
@@ -314,6 +371,17 @@ use Carbon\Carbon;
                                 <!-- Anexo Financiero -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Anexo Financiero (PDF)</label>
+                                    @if($showEditModal && $archivo_financiero_actual)
+                                        <div class="mb-2">
+                                            <span class="text-muted">Archivo actual: </span>
+                                            <a href="{{ asset('storage/' . $archivo_financiero_actual) }}" target="_blank" class="text-primary">
+                                                {{ basename($archivo_financiero_actual) }}
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm ms-2" wire:click="eliminarArchivoFinanciero">
+                                                <i class="fas fa-trash"></i> Eliminar
+                                            </button>
+                                        </div>
+                                    @endif
                                     <input type="file" class="form-control @error('informes_financieros') is-invalid @enderror" 
                                            wire:model="informes_financieros" accept="application/pdf">
                                     @error('informes_financieros')
@@ -377,9 +445,13 @@ use Carbon\Carbon;
                         </div>
                         
                         <div class="row mb-3">
-                            <div class="col-12">
+                            <div class="col-md-6">
                                 <strong>Proyecto:</strong>
                                 <div>{{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Cumplimiento:</strong>
+                                <div>{{ $selectedInforme->cumplimiento->titulo ?? 'Sin cumplimiento' }}</div>
                             </div>
                         </div>
                         
@@ -687,6 +759,18 @@ use Carbon\Carbon;
     margin-bottom: 0;
 }
 
+.filter-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-select {
+    min-width: 150px;
+    max-width: 250px;
+}
+
 @media (max-width: 768px) {
     .modal-dialog {
         max-width: 95vw;
@@ -700,6 +784,14 @@ use Carbon\Carbon;
     }
     .table-responsive {
         font-size: 0.875rem;
+    }
+    .filter-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-select {
+        width: 100%;
+        max-width: none;
     }
 }
 </style>
