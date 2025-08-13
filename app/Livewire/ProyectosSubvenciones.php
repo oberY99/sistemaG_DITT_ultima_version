@@ -164,8 +164,16 @@ class ProyectosSubvenciones extends Component
             $this->monto_subvencion = $this->selectedSubvencion->monto_subvencion;
             $this->id_proyecto_selected = $this->selectedSubvencion->id_proyecto;
             $this->estado_subvencion = $this->selectedSubvencion->estado_subvencion;
-            $this->fecha_inicio_subvencion = $this->selectedSubvencion->fecha_inicio_subvencion;
-            $this->fecha_fin_subvencion = $this->selectedSubvencion->fecha_fin_subvencion;
+            
+            // CORRECCIÓN: Formatear fechas correctamente para input type="date"
+            $this->fecha_inicio_subvencion = $this->selectedSubvencion->fecha_inicio_subvencion 
+                ? Carbon::parse($this->selectedSubvencion->fecha_inicio_subvencion)->format('Y-m-d') 
+                : '';
+                
+            $this->fecha_fin_subvencion = $this->selectedSubvencion->fecha_fin_subvencion 
+                ? Carbon::parse($this->selectedSubvencion->fecha_fin_subvencion)->format('Y-m-d') 
+                : '';
+            
             $this->observaciones = $this->selectedSubvencion->observaciones;
             
             $this->showEditModal = true;
@@ -263,6 +271,18 @@ class ProyectosSubvenciones extends Component
         ]);
 
         try {
+            // CORRECCIÓN: Verificar si el proyecto ya está asociado a otra subvención (excluyendo la actual)
+            if ($this->id_proyecto_selected) {
+                $existingSubvencion = Subvenciones::where('id_proyecto', $this->id_proyecto_selected)
+                    ->where('id', '!=', $this->selectedSubvencion->id) // Excluir la subvención actual
+                    ->first();
+                    
+                if ($existingSubvencion) {
+                    session()->flash('error', 'El proyecto seleccionado ya está asociado a otra subvención.');
+                    return;
+                }
+            }
+
             $this->selectedSubvencion->update([
                 'nombre_subvencion' => $this->nombre_subvencion,
                 'entidad_financiadora' => $this->entidad_financiadora,

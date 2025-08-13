@@ -1,10 +1,11 @@
 @php
-use Carbon\Carbon; // Importar Carbon al inicio de la vista
+use Carbon\Carbon;
 @endphp
 
 <div>
     <!-- Mensajes Flash -->
-    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+     <!-- Mensajes Flash GLOBALES - Aumentar z-index -->
+    <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;">
         @if (session()->has('message'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
@@ -23,8 +24,9 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                <button type="button" class="btn btn-new-user" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus"></i> Nuevo Cumplimiento
+                <!-- BOTÓN MEJORADO CON COLOR -->
+                <button type="button" class="btn btn-primary btn-lg shadow-sm" wire:click="abrirModalCrear" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); border: none; border-radius: 8px; padding: 12px 24px; font-weight: 600; transition: all 0.3s ease;">
+                    <i class="fas fa-plus me-2"></i> Nuevo Cumplimiento
                 </button>
             </div>
             <div class="search-section-solo">
@@ -54,12 +56,12 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
         </div>
     </div>
 
-    <!-- Tabla de cumplimientos -->
+    <!-- Tabla de cumplimientos ACTUALIZADA -->
     <div class="table-responsive">
         <table class="table mb-0">
             <thead>
                 <tr>
-                    <th style="width: 140px;">
+                    <th style="width: 100px;">
                         <a href="#" wire:click.prevent="sortBy('id_proyecto_subvencionado')">
                             <span>ID Proyecto</span>
                             @if ($sortField === 'id_proyecto_subvencionado')
@@ -67,7 +69,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                             @endif
                         </a>
                     </th>
-                    <th style="width: 250px;">
+                    <th style="width: 200px;">
                         <a href="#" wire:click.prevent="sortBy('proyecto.titulo')">
                             <span>Proyecto</span>
                             @if ($sortField === 'proyecto.titulo')
@@ -75,7 +77,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                             @endif
                         </a>
                     </th>
-                    <th>
+                    <th style="width: 200px;">
                         <a href="#" wire:click.prevent="sortBy('titulo')">
                             <span>Título del Cumplimiento</span>
                             @if ($sortField === 'titulo')
@@ -83,7 +85,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                             @endif
                         </a>
                     </th>
-                    <th>
+                    <th style="width: 120px;">
                         <a href="#" wire:click.prevent="sortBy('estado')">
                             <span>Estado</span>
                             @if ($sortField === 'estado')
@@ -91,15 +93,39 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                             @endif
                         </a>
                     </th>
-                    <th>
+                    <th style="width: 100px;">
                         <a href="#" wire:click.prevent="sortBy('porcentaje_avance')">
-                            <span>Porcentaje Avance</span>
+                            <span>% Avance</span>
                             @if ($sortField === 'porcentaje_avance')
                                 <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                             @endif
                         </a>
                     </th>
-                    <th>Fechas</th>
+                    <!-- NUEVAS COLUMNAS DE FECHAS -->
+                    <th style="width: 180px;">
+                        <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
+                            <span>Fecha Inicio</span>
+                            @if ($sortField === 'fecha_inicio')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th style="width: 180px;">
+                        <a href="#" wire:click.prevent="sortBy('fecha_vencimiento')">
+                            <span>Fecha Vencimiento</span>
+                            @if ($sortField === 'fecha_vencimiento')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
+                    <th style="width: 180px;">
+                        <a href="#" wire:click.prevent="sortBy('fecha_completado')">
+                            <span>Fecha Completado</span>
+                            @if ($sortField === 'fecha_completado')
+                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                            @endif
+                        </a>
+                    </th>
                     <th style="width: 160px;" class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -107,19 +133,67 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                 @forelse($cumplimientos as $cumplimiento)
                     <tr>
                         <td><span class="badge bg-primary">{{ $cumplimiento->id_proyecto_subvencionado }}</span></td>
-                        <td>{{ $cumplimiento->proyecto->titulo ?? 'Sin título' }}</td>
-                        <td>{{ $cumplimiento->titulo ?? '' }}</td> <!-- Modificación: Cambia 'Sin título' por '' -->
+                        <td>{{ Str::limit($cumplimiento->proyecto->titulo ?? 'Sin título', 25) }}</td>
+                        <td>{{ Str::limit($cumplimiento->titulo ?? '', 30) }}</td>
                         <td>
-                            <span class="badge {{ $cumplimiento->estado === 'Completado' ? 'bg-success' : 'bg-primary' }}">
+                            <span class="badge {{ 
+                                $cumplimiento->estado === 'Completado' ? 'bg-success' : 
+                                ($cumplimiento->estado === 'En Progreso' ? 'bg-primary' : 
+                                ($cumplimiento->estado === 'Retrasado' ? 'bg-danger' : 
+                                ($cumplimiento->estado === 'En Riesgo' ? 'bg-warning' : 'bg-secondary'))) 
+                            }}">
                                 {{ $cumplimiento->estado }}
                             </span>
                         </td>
-                        <td>{{ $cumplimiento->porcentaje_avance }}%</td>
                         <td>
-                            <div>
-                                <small>{{ $cumplimiento->nombreMes }}</small><br>
-                                {{ $cumplimiento->fecha_vencimiento ? Carbon::parse($cumplimiento->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {{ 
+                                    $cumplimiento->porcentaje_avance == 100 ? 'bg-success' : 
+                                    ($cumplimiento->porcentaje_avance >= 75 ? 'bg-info' : 
+                                    ($cumplimiento->porcentaje_avance >= 50 ? 'bg-warning' : 'bg-danger')) 
+                                }}" 
+                                role="progressbar" 
+                                style="width: {{ $cumplimiento->porcentaje_avance }}%"
+                                aria-valuenow="{{ $cumplimiento->porcentaje_avance }}" 
+                                aria-valuemin="0" 
+                                aria-valuemax="100">
+                                    {{ $cumplimiento->porcentaje_avance }}%
+                                </div>
                             </div>
+                        </td>
+                        <!-- NUEVAS COLUMNAS DE FECHAS -->
+                        <td>
+                            @if($cumplimiento->fecha_inicio)
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    {{ Carbon::parse($cumplimiento->fecha_inicio)->format('d/m/Y') }}
+                                </small>
+                            @else
+                                <small class="text-muted">No definida</small>
+                            @endif
+                        </td>
+                        <td>
+                            @if($cumplimiento->fecha_vencimiento)
+                                <small class="{{ Carbon::parse($cumplimiento->fecha_vencimiento)->isPast() && $cumplimiento->estado !== 'Completado' ? 'text-danger' : 'text-muted' }}">
+                                    <i class="fas fa-calendar-times me-1"></i>
+                                    {{ Carbon::parse($cumplimiento->fecha_vencimiento)->format('d/m/Y') }}
+                                </small>
+                            @else
+                                <small class="text-muted">No definida</small>
+                            @endif
+                        </td>
+                        <td>
+                            @if($cumplimiento->fecha_completado)
+                                <small class="text-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    {{ Carbon::parse($cumplimiento->fecha_completado)->format('d/m/Y') }}
+                                </small>
+                            @else
+                                <small class="text-warning">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Sin cumplir
+                                </small>
+                            @endif
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group">
@@ -137,7 +211,19 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center">No hay cumplimientos registrados</td>
+                        <td colspan="10" class="text-center py-4">
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                                <h5>No hay cumplimientos registrados</h5>
+                                <p class="text-muted">
+                                    @if($search)
+                                        No se encontraron resultados para "{{ $search }}"
+                                    @else
+                                        Comienza agregando tu primer cumplimiento
+                                    @endif
+                                </p>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
@@ -158,7 +244,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
         </div>
     @endif
 
-    <!-- Modal para ver detalles del cumplimiento -->
+    <!-- Modal para ver detalles del cumplimiento ACTUALIZADO -->
     @if($showViewModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog">
@@ -183,7 +269,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                                     </tr>
                                     <tr>
                                         <th>Título del Cumplimiento</th>
-                                        <td>{{ $selectedCumplimiento->titulo ?? '' }}</td> <!-- Modificación: Cambia 'Sin título' por '' -->
+                                        <td>{{ $selectedCumplimiento->titulo ?? '' }}</td>
                                     </tr>
                                     <tr>
                                         <th>Estado</th>
@@ -197,13 +283,30 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                                         <th>Avance</th>
                                         <td>{{ $selectedCumplimiento->porcentaje_avance }}%</td>
                                     </tr>
+                                    <!-- NUEVAS FILAS DE FECHAS -->
                                     <tr>
                                         <th>Fecha de Inicio</th>
-                                        <td>{{ $selectedCumplimiento->fecha_inicio ? Carbon::parse($selectedCumplimiento->fecha_inicio)->format('d/m/Y') : 'N/A' }}</td>
+                                        <td>{{ $selectedCumplimiento->fecha_inicio ? Carbon::parse($selectedCumplimiento->fecha_inicio)->format('d/m/Y') : 'No definida' }}</td>
                                     </tr>
                                     <tr>
                                         <th>Fecha de Vencimiento</th>
-                                        <td>{{ $selectedCumplimiento->fecha_vencimiento ? Carbon::parse($selectedCumplimiento->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}</td>
+                                        <td>{{ $selectedCumplimiento->fecha_vencimiento ? Carbon::parse($selectedCumplimiento->fecha_vencimiento)->format('d/m/Y') : 'No definida' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Fecha de Completado</th>
+                                        <td>
+                                            @if($selectedCumplimiento->fecha_completado)
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle me-1"></i>
+                                                    {{ Carbon::parse($selectedCumplimiento->fecha_completado)->format('d/m/Y') }}
+                                                </span>
+                                            @else
+                                                <span class="text-warning">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    Sin cumplir
+                                                </span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 </table>
                             </div>
@@ -221,10 +324,10 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
         </div>
     @endif
 
-    <!-- Modal para crear/editar cumplimiento -->
+    <!-- Modal para crear/editar cumplimiento ACTUALIZADO -->
     @if($showCreateModal || $showEditModal)
         <div class="livewire-modal-overlay">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
@@ -235,77 +338,79 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                         </button>
                     </div>
                     <div class="modal-body">
-                        <!-- Mensajes Flash dentro del modal -->
-                        <div id="flash-messages" class="mb-3">
-                            @if (session()->has('message'))
-                                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                    <i class="fas fa-check-circle me-2"></i>{{ session('message') }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                                </div>
-                            @endif
-                            @if (session()->has('error'))
-                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                                </div>
-                            @endif
-                        </div>
-
                         <form wire:submit.prevent="{{ $showCreateModal ? 'guardarCumplimiento' : 'actualizarCumplimiento' }}">
-                            <div class="mb-3">
-                                <label class="form-label">Proyecto *</label>
-                                <select class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" wire:model.live="id_proyecto_subvencionado" required>
-                                    <option value="">Seleccionar proyecto</option>
-                                    @foreach($proyectosDisponibles as $proyecto)
-                                        <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->titulo }}</option>
-                                    @endforeach
-                                </select>
-                                @error('id_proyecto_subvencionado')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Proyecto *</label>
+                                    <select class="form-select @error('id_proyecto_subvencionado') is-invalid @enderror" wire:model.live="id_proyecto_subvencionado" required>
+                                        <option value="">Seleccionar proyecto</option>
+                                        @foreach($proyectosDisponibles as $proyecto)
+                                            <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->titulo }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_proyecto_subvencionado')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Título del Cumplimiento *</label>
+                                    <input type="text" class="form-control @error('titulo') is-invalid @enderror" wire:model.live="titulo" required>
+                                    @error('titulo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Título del Cumplimiento *</label>
-                                <input type="text" class="form-control @error('titulo') is-invalid @enderror" wire:model.live="titulo" required>
-                                @error('titulo')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Porcentaje de Avance (%) *</label>
+                                    <input type="number" class="form-control @error('porcentaje_avance') is-invalid @enderror" wire:model.live="porcentaje_avance" min="0" max="100" required>
+                                    @error('porcentaje_avance')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Estado *</label>
+                                    <select class="form-select @error('estado') is-invalid @enderror" wire:model.live="estado" required>
+                                        <option value="">Seleccionar estado</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="En Progreso">En Progreso</option>
+                                        <option value="Completado">Completado</option>
+                                        <option value="Retrasado">Retrasado</option>
+                                        <option value="En Riesgo">En Riesgo</option>
+                                    </select>
+                                    @error('estado')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Porcentaje de Avance (%) *</label>
-                                <input type="number" class="form-control @error('porcentaje_avance') is-invalid @enderror" wire:model.live="porcentaje_avance" min="0" max="100" required>
-                                @error('porcentaje_avance')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+
+                            <!-- NUEVAS FECHAS EN FORMULARIO -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Fecha de Inicio</label>
+                                    <input type="date" class="form-control @error('fecha_inicio') is-invalid @enderror" wire:model.live="fecha_inicio">
+                                    @error('fecha_inicio')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Fecha de Vencimiento *</label>
+                                    <input type="date" class="form-control @error('fecha_vencimiento') is-invalid @enderror" wire:model.live="fecha_vencimiento" required>
+                                    @error('fecha_vencimiento')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Fecha de Completado</label>
+                                    <input type="date" class="form-control @error('fecha_completado') is-invalid @enderror" wire:model.live="fecha_completado" @if($estado !== 'Completado') disabled @endif>
+                                    @error('fecha_completado')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="text-muted">Se completa automáticamente al marcar como "Completado"</small>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Estado *</label>
-                                <select class="form-select @error('estado') is-invalid @enderror" wire:model.live="estado" required>
-                                    <option value="">Seleccionar estado</option>
-                                    <option value="Pendiente">Pendiente</option>
-                                    <option value="En Progreso">En Progreso</option>
-                                    <option value="Completado">Completado</option>
-                                    <option value="Retrasado">Retrasado</option>
-                                    <option value="En Riesgo">En Riesgo</option>
-                                </select>
-                                @error('estado')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Fecha de Inicio</label>
-                                <input type="date" class="form-control @error('fecha_inicio') is-invalid @enderror" wire:model.live="fecha_inicio">
-                                @error('fecha_inicio')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Fecha de Vencimiento *</label>
-                                <input type="date" class="form-control @error('fecha_vencimiento') is-invalid @enderror" wire:model.live="fecha_vencimiento" required>
-                                @error('fecha_vencimiento')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}">
                                     <i class="fas fa-times"></i> Cancelar
@@ -334,7 +439,7 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
                     </div>
                     <div class="modal-body text-center">
                         @if($selectedCumplimiento)
-                            <p>¿Está seguro de que desea eliminar el cumplimiento <strong>{{ $selectedCumplimiento->titulo ?? '' }}</strong> del proyecto <strong>{{ $selectedCumplimiento->proyecto->titulo ?? $selectedCumplimiento->id_proyecto_subvencionado }}</strong>?</p> <!-- Modificación: Cambia 'Sin título' por '' -->
+                            <p>¿Está seguro de que desea eliminar el cumplimiento <strong>{{ $selectedCumplimiento->titulo ?? '' }}</strong> del proyecto <strong>{{ $selectedCumplimiento->proyecto->titulo ?? $selectedCumplimiento->id_proyecto_subvencionado }}</strong>?</p>
                             <p>Esta acción no se puede deshacer.</p>
                         @else
                             <p>No se ha seleccionado ningún cumplimiento.</p>
@@ -378,6 +483,10 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
     display: flex;
     align-items: center;
     min-height: 100%;
+}
+
+.modal-dialog.modal-lg {
+    max-width: 800px;
 }
 
 .modal-content {
@@ -495,6 +604,59 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
     background: #bb2d3b;
 }
 
+/* Estilos para la tabla */
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 0.5rem;
+}
+
+.table td {
+    padding: 0.75rem 0.5rem;
+    vertical-align: middle;
+}
+
+.progress {
+    background-color: #e9ecef;
+    border-radius: 4px;
+}
+
+.progress-bar {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.empty-state i {
+    opacity: 0.5;
+}
+
+.empty-state h5 {
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #adb5bd;
+    margin-bottom: 0;
+}
+
+/* Estilos para el botón principal */
+.btn-primary.btn-lg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3) !important;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
     .modal-dialog {
         max-width: 95vw;
@@ -505,6 +667,9 @@ use Carbon\Carbon; // Importar Carbon al inicio de la vista
     }
     .modal-header, .modal-body, .modal-footer {
         padding: 1rem;
+    }
+    .table-responsive {
+        font-size: 0.875rem;
     }
 }
 </style>
