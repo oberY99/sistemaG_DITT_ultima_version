@@ -26,6 +26,7 @@ class CursoMateriales extends Component
 
     public function subir(): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoMateriales.subir click', ['cursoId' => $this->cursoId, 'nombre' => $this->nombre]);
         $this->validate([
             'archivo' => ['required', 'file', 'mimes:pdf', 'max:5120'], // Solo PDF, máximo 5MB
@@ -46,6 +47,7 @@ class CursoMateriales extends Component
 
     public function eliminar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoMateriales.eliminar', ['id' => $id]);
         $doc = CursoDocumento::where('id_curso', $this->cursoId)->findOrFail($id);
         Storage::disk('public')->delete($doc->path);
@@ -56,6 +58,7 @@ class CursoMateriales extends Component
     public function render()
     {
         $curso = Curso::with('documentos')->findOrFail($this->cursoId);
+        \Gate::authorize('view', $curso);
         return view('livewire.curso-materiales', compact('curso'));
     }
 }

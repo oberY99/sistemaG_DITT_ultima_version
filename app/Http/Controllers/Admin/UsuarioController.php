@@ -119,7 +119,7 @@ class UsuarioController extends Controller
     public function update(Request $request, $id)
     {
         $usuario = Usuario::findOrFail($id);
-        
+
         $request->validate([
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
@@ -168,6 +168,10 @@ class UsuarioController extends Controller
             }
 
             $usuario->update($data);
+            // Sync áreas internas si vienen del formulario
+            if ($request->has('areas') && method_exists($usuario, 'areas')) {
+                $usuario->areas()->sync($request->input('areas', []));
+            }
 
             return redirect()->route('admin.usuarios.index')
                            ->with('success', 'Usuario actualizado exitosamente.');
@@ -200,7 +204,7 @@ class UsuarioController extends Controller
         try {
             $usuario = Usuario::findOrFail($id);
             $usuario->update(['estado' => !$usuario->estado]);
-            
+
             $status = $usuario->estado ? 'activado' : 'desactivado';
             return redirect()->route('admin.usuarios.index')
                            ->with('success', "Usuario {$status} exitosamente.");

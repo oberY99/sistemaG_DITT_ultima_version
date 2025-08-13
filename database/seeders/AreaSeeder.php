@@ -11,9 +11,9 @@ class AreaSeeder extends Seeder
     {
         // Áreas internas fijas
         $internas = [
-            ['nombre' => 'Innovación', 'codigo' => 'INN'],
-            ['nombre' => 'Transferencia Tecnológica', 'codigo' => 'TT'],
-            ['nombre' => 'Propiedad Intelectual', 'codigo' => 'PI'],
+            ['nombre' => 'Innovación', 'codigo' => 'INNOV'],
+            ['nombre' => 'Transferencia Tecnológica', 'codigo' => 'TRANSF'],
+            ['nombre' => 'Propiedad Intelectual', 'codigo' => 'PROPINT'],
         ];
         foreach ($internas as $i => $a) {
             Area::updateOrCreate(

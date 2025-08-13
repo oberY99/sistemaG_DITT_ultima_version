@@ -18,6 +18,7 @@ class SemilleroIntegrantes extends Component
 
     public function updatedBusqueda(): void
     {
+        $this->authorizeView();
         $q = trim($this->busqueda);
         if ($this->seleccionReciente) { $this->seleccionReciente = false; $this->sugerencias = []; return; }
         if ($q === '') { $this->sugerencias = []; $this->idPersona = null; return; }
@@ -32,6 +33,7 @@ class SemilleroIntegrantes extends Component
 
     public function seleccionarPersona(int $id): void
     {
+        $this->authorizeManage();
         $p = Persona::findOrFail($id);
         $this->idPersona = $id;
         $label = $p->nro_doc.' - '.$p->nombres;
@@ -43,6 +45,7 @@ class SemilleroIntegrantes extends Component
 
     public function agregar(): void
     {
+        $this->authorizeManage();
         if (!$this->idPersona) {
             $dni = preg_replace('/[^0-9]/', '', (string)$this->busqueda);
             if ($dni !== '') {
@@ -82,6 +85,7 @@ class SemilleroIntegrantes extends Component
 
     public function quitar(int $idIntegrante): void
     {
+        $this->authorizeManage();
         $i = SemilleroIntegrante::where('id_semillero', $this->semilleroId)->findOrFail($idIntegrante);
         $i->delete();
         $this->dispatch('toast', type: 'success', message: 'Integrante removido');
@@ -90,7 +94,20 @@ class SemilleroIntegrantes extends Component
     public function render()
     {
         $semillero = Semillero::with(['integrantesTodos' => fn($q) => $q->orderByDesc('created_at'), 'integrantesTodos.persona'])->findOrFail($this->semilleroId);
+        $this->authorize('view', $semillero);
         return view('livewire.semillero-integrantes', compact('semillero'));
+    }
+
+    private function authorizeView(): void
+    {
+        $semillero = Semillero::findOrFail($this->semilleroId);
+        \Gate::authorize('view', $semillero);
+    }
+
+    private function authorizeManage(): void
+    {
+        $semillero = Semillero::findOrFail($this->semilleroId);
+        \Gate::authorize('manage', $semillero);
     }
 }
 

@@ -149,6 +149,25 @@
     padding: 0;
 }
 
+.btn-grou12-sm {
+    display: flex;
+    gap: .5rem;
+    justify-content: center
+}
+
+.btn-group12-sm .btn {
+    width: 200px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+
 .btn-group-sm .btn:hover {
     transform: translateY(-3px) scale(1.1);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);

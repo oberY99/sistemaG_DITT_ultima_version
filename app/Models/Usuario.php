@@ -15,6 +15,7 @@ class Usuario extends Authenticatable
     protected $keyType = 'int';
     protected $primaryKey = 'id_usuario';
 
+
     // Desactivar timestamps automáticos (ya que los manejas manualmente)
     public $timestamps = false;
 

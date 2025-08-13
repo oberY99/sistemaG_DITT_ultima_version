@@ -8,7 +8,11 @@ class StoreTareaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        if (!auth()->check()) return false;
+        // Autorizar por política: admin o administrativo del área
+        $areaId = (int) $this->input('area_id');
+        $tarea = new \App\Models\PoiTarea(['area_id' => $areaId]);
+        return \Gate::allows('manage', $tarea);
     }
 
     public function rules(): array

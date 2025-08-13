@@ -37,7 +37,9 @@
             <textarea class="form-control" rows="2" wire:model.defer="form.observaciones"></textarea>
         </div>
         <div class="col-12 d-flex justify-content-end">
-            <button class="btn btn-primary" type="button" wire:click.prevent="agregar">Agregar docente</button>
+            @can('manage', $actividad)
+              <button class="btn btn-primary" type="button" wire:click.prevent="agregar">Agregar docente</button>
+            @endcan
         </div>
     </div>
 
@@ -64,7 +66,9 @@
                         <td>{{ $doc->horas_asignadas ?? 0 }}</td>
                         <td>{{ number_format((float)($doc->remuneracion ?? 0), 2) }}</td>
                         <td class="text-center">
-                            <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $doc->id_persona }})"><i class="bi bi-trash"></i></button>
+                            @can('manage', $actividad)
+                              <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $doc->id_persona }})"><i class="bi bi-trash"></i></button>
+                            @endcan
                         </td>
                     </tr>
                 @empty

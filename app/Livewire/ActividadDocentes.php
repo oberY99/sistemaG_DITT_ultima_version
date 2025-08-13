@@ -53,6 +53,7 @@ class ActividadDocentes extends Component
 
     public function seleccionarPersona(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         Log::info('ActividadDocentes.seleccionarPersona', ['id_persona' => $id]);
         $persona = Persona::find($id);
         if (!$persona) {
@@ -71,6 +72,7 @@ class ActividadDocentes extends Component
 
     public function agregar(): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         if (!$this->form['id_persona']) {
             $dni = preg_replace('/[^0-9]/', '', (string) $this->busqueda);
             if ($dni !== '') {
@@ -117,6 +119,7 @@ class ActividadDocentes extends Component
 
     public function quitar(int $id_persona): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $actividad = ActividadFormativa::findOrFail($this->actividadId);
         $actividad->belongsToMany(Persona::class, 'actividad_docente', 'id_actividad_formativa', 'id_persona')->detach($id_persona);
         $this->dispatch('toast', type: 'success', message: 'Docente removido');
@@ -125,6 +128,7 @@ class ActividadDocentes extends Component
     public function render()
     {
         $actividad = ActividadFormativa::with(['inscripciones'])->findOrFail($this->actividadId);
+        \Gate::authorize('view', $actividad);
         $docentes = \DB::table('actividad_docente as ad')
             ->join('persona as p', 'p.id_persona', '=', 'ad.id_persona')
             ->select('p.id_persona', 'p.nro_doc', 'p.nombres', 'ad.rol', 'ad.horas_asignadas', 'ad.remuneracion', 'ad.observaciones')

@@ -6,7 +6,7 @@
       @if(!empty($sugerencias))
             <div class="list-group mt-1 position-absolute w-100" style="max-height:240px; overflow:auto; z-index:1050;">
                 @foreach($sugerencias as $s)
-                    <button type="button" class="list-group-item list-group-item-action" 
+                    <button type="button" class="list-group-item list-group-item-action"
                             wire:click="seleccionarPersona({{ $s['id'] }})">
                         {{ $s['label'] }}
                     </button>
@@ -33,7 +33,9 @@
       </select>
     </div>
     <div class="col-12 d-flex justify-content-end">
-      <button class="btn btn-primary" type="button" wire:click.prevent="inscribir">Inscribir</button>
+      @can('manage', $curso)
+        <button class="btn btn-primary" type="button" wire:click.prevent="inscribir">Inscribir</button>
+      @endcan
     </div>
   </div>
 
@@ -59,14 +61,18 @@
             <td>{{ $i->correo }}</td>
             <td>
               <div class="btn-group btn-group-sm" role="group">
-                <button class="btn {{ $i->estado==='Inscrito' ? 'btn-primary' : 'btn-outline-primary' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Inscrito')">Inscrito</button>
-                <button class="btn {{ $i->estado==='Cancelado' ? 'btn-warning' : 'btn-outline-warning' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Cancelado')">Cancelado</button>
-                <button class="btn {{ $i->estado==='Aprobado' ? 'btn-success' : 'btn-outline-success' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Aprobado')">Aprobado</button>
+                @can('manage', $curso)
+                  <button class="btn {{ $i->estado==='Inscrito' ? 'btn-primary' : 'btn-outline-primary' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Inscrito')">Inscrito</button>
+                  <button class="btn {{ $i->estado==='Cancelado' ? 'btn-warning' : 'btn-outline-warning' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Cancelado')">Cancelado</button>
+                  <button class="btn {{ $i->estado==='Aprobado' ? 'btn-success' : 'btn-outline-success' }}" wire:click="cambiarEstado({{ $i->id_curso_inscripcion }}, 'Aprobado')">Aprobado</button>
+                @endcan
               </div>
             </td>
             <td>{{ optional($i->created_at)->format('d/m/Y') ?? 'N/A' }}</td>
             <td class="text-center">
-              <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $i->id_curso_inscripcion }})"><i class="bi bi-trash"></i></button>
+              @can('manage', $curso)
+                <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $i->id_curso_inscripcion }})"><i class="bi bi-trash"></i></button>
+              @endcan
             </td>
           </tr>
         @empty
@@ -80,7 +86,7 @@
 <script>
     function seleccionarYActualizar(id, label) {
         console.log('Seleccionando:', id, label);
-        
+
         // 1. Actualizar el input INMEDIATAMENTE
         const input = document.getElementById('busquedaInput');
         if (input) {

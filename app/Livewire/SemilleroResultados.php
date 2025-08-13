@@ -19,6 +19,7 @@ class SemilleroResultados extends Component
 
     public function agregar(): void
     {
+        \Gate::authorize('manage', \App\Models\Semillero::findOrFail($this->semilleroId));
         $this->validate([
             'form.titulo' => ['required','string','max:255'],
             'form.tipo' => ['required','string','max:50'],
@@ -41,6 +42,7 @@ class SemilleroResultados extends Component
 
     public function quitar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Semillero::findOrFail($this->semilleroId));
         $r = SemilleroResultado::where('id_semillero', $this->semilleroId)->findOrFail($id);
         $r->delete();
         $this->dispatch('toast', type: 'success', message: 'Resultado eliminado');
@@ -48,6 +50,7 @@ class SemilleroResultados extends Component
 
     public function render()
     {
+        \Gate::authorize('view', \App\Models\Semillero::findOrFail($this->semilleroId));
         $resultados = SemilleroResultado::where('id_semillero', $this->semilleroId)
             ->orderByRaw('COALESCE(fecha, created_at) DESC')
             ->get();

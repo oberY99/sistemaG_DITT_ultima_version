@@ -76,6 +76,10 @@ class TareasManager extends Component
 
     public function render()
     {
+        // Solo autenticados pueden ver
+        if (!auth()->check()) {
+            abort(403);
+        }
         $query = PoiTarea::with(['area', 'usuario.persona'])
             ->select('poi_tareas.*');
 
@@ -98,6 +102,18 @@ class TareasManager extends Component
 
         if ($this->estado) {
             $query->where('estado', $this->estado);
+        }
+
+        // Restringir por áreas internas asignadas al usuario (excepto admin/superadmin)
+        $user = auth()->user();
+        if ($user && (($user->id_rol_usuario ?? null) !== 1)) {
+            // Si el usuario tiene áreas vinculadas, filtrar por ellas
+            if (method_exists($user, 'areas')) {
+                $userAreaIds = $user->areas()->pluck('id');
+                if ($userAreaIds->isNotEmpty()) {
+                    $query->whereIn('area_id', $userAreaIds);
+                }
+            }
         }
 
         if (!empty($this->desde)) {

@@ -39,10 +39,10 @@ class CursoDocentes extends Component
             $this->sugerencias = [];
             return;
         }
-        if ($q === '') { 
-            $this->sugerencias = []; 
+        if ($q === '') {
+            $this->sugerencias = [];
             $this->form['id_persona'] = null;
-            return; 
+            return;
         }
         $this->sugerencias = Persona::query()
             ->when(is_numeric($q), fn($qq) => $qq->where('nro_doc', 'like', "%$q%"))
@@ -55,26 +55,28 @@ class CursoDocentes extends Component
 
     public function seleccionarPersona(int $id): void  // Remove the $label parameter
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoDocentes.seleccionarPersona', ['id_persona' => $id]);
-        
+
         $persona = Persona::find($id);
         if (!$persona) {
             Log::warning('Persona not found', ['id' => $id]);
             return;
         }
-        
+
         $this->form['id_persona'] = $id;
         $label = $persona->nro_doc . ' - ' . $persona->nombres;  // Build the label here
         $this->busqueda = $label; // Backend update (for reactivity)
         $this->sugerencias = [];  // Clear suggestions
         $this->seleccionReciente = true; // Prevent re-triggering
-        
+
         // Force client-side input update with JS
         $this->js("document.getElementById('busquedaInput').value = " . json_encode($label) . ";");
     }
 
     public function agregar(): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoDocentes.agregar click', ['cursoId' => $this->cursoId, 'form' => $this->form]);
         // Fallback antes de validar: si no quedó seteada la selección, intentar con el DNI del input
         if (!$this->form['id_persona']) {
@@ -116,6 +118,7 @@ class CursoDocentes extends Component
 
     public function quitar(int $id_persona): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         $curso = Curso::findOrFail($this->cursoId);
         $curso->docentes()->detach($id_persona);
         $this->dispatch('toast', type: 'success', message: 'Docente removido');
@@ -124,6 +127,7 @@ class CursoDocentes extends Component
     public function render()
     {
         $curso = Curso::with('docentes')->findOrFail($this->cursoId);
+        \Gate::authorize('view', $curso);
         return view('livewire.curso-docentes', [
             'curso' => $curso,
         ]);

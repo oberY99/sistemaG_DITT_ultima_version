@@ -27,6 +27,7 @@ class CursoCronograma extends Component
 
     public function guardar(): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoCronograma.guardar', $this->form);
         $this->validate([
             'form.fecha' => ['required','date'],
@@ -56,6 +57,7 @@ class CursoCronograma extends Component
 
     public function eliminar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoCronograma.eliminar', ['id' => $id]);
         $h = CursoHorario::where('id_curso', $this->cursoId)->findOrFail($id);
         $h->delete();
@@ -65,6 +67,7 @@ class CursoCronograma extends Component
     public function render()
     {
         $curso = Curso::with('horarios')->findOrFail($this->cursoId);
+        \Gate::authorize('view', $curso);
         return view('livewire.curso-cronograma', [
             'curso' => $curso,
         ]);

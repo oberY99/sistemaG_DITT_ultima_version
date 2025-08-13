@@ -53,7 +53,9 @@
               <a href="#" class="js-view-pdf" data-pdf-url="{{ route('cursos.materiales.documento.view', [$curso->id_curso, $d->id_curso_documento]) }}" title="Ver PDF">Ver</a>
             </td>
             <td class="text-center">
-              <button class="btn btn-sm btn-outline-danger" wire:click="eliminar({{ $d->id_curso_documento }})"><i class="bi bi-trash"></i></button>
+              @can('manage', $curso)
+                <button class="btn btn-sm btn-outline-danger" wire:click="eliminar({{ $d->id_curso_documento }})"><i class="bi bi-trash"></i></button>
+              @endcan
             </td>
           </tr>
         @empty

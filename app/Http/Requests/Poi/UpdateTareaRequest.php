@@ -8,7 +8,10 @@ class UpdateTareaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        if (!auth()->check()) return false;
+        $poiTareaId = (int) $this->route('poiTarea');
+        $tarea = \App\Models\PoiTarea::find($poiTareaId);
+        return $tarea ? \Gate::allows('manage', $tarea) : false;
     }
 
     public function rules(): array

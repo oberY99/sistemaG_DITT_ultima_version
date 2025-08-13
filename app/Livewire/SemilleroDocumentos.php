@@ -20,6 +20,7 @@ class SemilleroDocumentos extends Component
 
     public function subir(): void
     {
+        \Gate::authorize('manage', \App\Models\Semillero::findOrFail($this->semilleroId));
         $this->validate([
             'archivo' => ['required','file','mimes:pdf','max:5120'],
             'nombre' => ['nullable','string','max:255'],
@@ -42,6 +43,7 @@ class SemilleroDocumentos extends Component
 
     public function eliminar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Semillero::findOrFail($this->semilleroId));
         $doc = SemilleroDocumento::where('id_semillero', $this->semilleroId)->findOrFail($id);
         \Storage::disk('public')->delete($doc->path);
         $doc->delete();
@@ -51,6 +53,7 @@ class SemilleroDocumentos extends Component
     public function render()
     {
         $semillero = Semillero::with('documentos')->findOrFail($this->semilleroId);
+        \Gate::authorize('view', $semillero);
         return view('livewire.semillero-documentos', compact('semillero'));
     }
 }

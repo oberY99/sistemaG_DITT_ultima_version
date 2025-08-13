@@ -29,7 +29,9 @@
       </select>
     </div>
     <div class="col-12 d-flex justify-content-end">
-      <button class="btn btn-primary" type="button" wire:click.prevent="inscribir">Inscribir</button>
+      @can('manage', $actividad)
+        <button class="btn btn-primary" type="button" wire:click.prevent="inscribir">Inscribir</button>
+      @endcan
     </div>
   </div>
 
@@ -57,14 +59,18 @@
             <td>{{ $i->tipo_participante }}</td>
             <td>
               <div class="btn-group btn-group-sm" role="group">
-                <button class="btn {{ $i->estado==='Inscrito' ? 'btn-primary' : 'btn-outline-primary' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Inscrito')">Inscrito</button>
-                <button class="btn {{ $i->estado==='Cancelado' ? 'btn-warning' : 'btn-outline-warning' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Cancelado')">Cancelado</button>
-                <button class="btn {{ $i->estado==='Aprobado' ? 'btn-success' : 'btn-outline-success' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Aprobado')">Aprobado</button>
+                @can('manage', $actividad)
+                  <button class="btn {{ $i->estado==='Inscrito' ? 'btn-primary' : 'btn-outline-primary' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Inscrito')">Inscrito</button>
+                  <button class="btn {{ $i->estado==='Cancelado' ? 'btn-warning' : 'btn-outline-warning' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Cancelado')">Cancelado</button>
+                  <button class="btn {{ $i->estado==='Aprobado' ? 'btn-success' : 'btn-outline-success' }}" wire:click="cambiarEstado({{ $i->id_actividad_inscripcion }}, 'Aprobado')">Aprobado</button>
+                @endcan
               </div>
             </td>
             <td>{{ optional($i->fecha_inscripcion)->format('d/m/Y') }}</td>
             <td class="text-center">
-              <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $i->id_actividad_inscripcion }})"><i class="bi bi-trash"></i></button>
+              @can('manage', $actividad)
+                <button class="btn btn-sm btn-outline-danger" wire:click="quitar({{ $i->id_actividad_inscripcion }})"><i class="bi bi-trash"></i></button>
+              @endcan
             </td>
           </tr>
         @empty

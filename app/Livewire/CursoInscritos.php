@@ -52,6 +52,7 @@ class CursoInscritos extends Component
 
     public function seleccionarPersona(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoInscritos.seleccionarPersona', ['id_persona' => $id]);
 
         $persona = Persona::find($id);
@@ -72,6 +73,7 @@ class CursoInscritos extends Component
 
     public function inscribir(): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoInscritos.inscribir click', ['cursoId' => $this->cursoId, 'form' => $this->form]);
         if (!$this->form['id_persona']) {
             // Fallback: intentar resolver por el texto actual del buscador (DNI al inicio)
@@ -116,6 +118,7 @@ class CursoInscritos extends Component
 
     public function cambiarEstado(int $id, string $estado): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoInscritos.cambiarEstado', ['id' => $id, 'estado' => $estado]);
         $ins = CursoInscripcion::where('id_curso', $this->cursoId)->findOrFail($id);
         $ins->update(['estado' => $estado]);
@@ -124,6 +127,7 @@ class CursoInscritos extends Component
 
     public function quitar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\Curso::findOrFail($this->cursoId));
         Log::info('CursoInscritos.quitar', ['id' => $id]);
         CursoInscripcion::where('id_curso', $this->cursoId)->findOrFail($id)->delete();
         $this->dispatch('toast', type: 'success', message: 'Inscrito removido');
@@ -132,6 +136,7 @@ class CursoInscritos extends Component
     public function render()
     {
         $curso = Curso::with(['inscripciones' => fn($q) => $q->orderByDesc('created_at')])->findOrFail($this->cursoId);
+        \Gate::authorize('view', $curso);
         return view('livewire.curso-inscritos', compact('curso'));
     }
 }

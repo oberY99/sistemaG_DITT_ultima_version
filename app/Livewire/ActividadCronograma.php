@@ -38,6 +38,7 @@ class ActividadCronograma extends Component
 
     public function guardar(): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $this->validate([
             'form.fecha' => ['required','date'],
             'form.hora_inicio' => ['required'],
@@ -57,6 +58,7 @@ class ActividadCronograma extends Component
 
     public function eliminar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $h = ActividadHorario::where('id_actividad_formativa', $this->actividadId)->findOrFail($id);
         $h->delete();
         $this->dispatch('toast', type: 'success', message: 'Sesión eliminada');
@@ -65,6 +67,7 @@ class ActividadCronograma extends Component
     public function render()
     {
         $actividad = ActividadFormativa::with('horarios')->findOrFail($this->actividadId);
+        \Gate::authorize('view', $actividad);
         return view('livewire.actividad-cronograma', compact('actividad'));
     }
 }

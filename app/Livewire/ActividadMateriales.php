@@ -25,6 +25,7 @@ class ActividadMateriales extends Component
 
     public function subir(): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $this->validate([
             'archivo' => ['required','file','max:5120'],
             'nombre' => ['required','string','max:255'],
@@ -43,6 +44,7 @@ class ActividadMateriales extends Component
 
     public function eliminar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $doc = ActividadDocumento::where('id_actividad_formativa', $this->actividadId)->findOrFail($id);
         Storage::disk('public')->delete($doc->path);
         $doc->delete();
@@ -52,6 +54,7 @@ class ActividadMateriales extends Component
     public function render()
     {
         $actividad = ActividadFormativa::with('documentos')->findOrFail($this->actividadId);
+        \Gate::authorize('view', $actividad);
         return view('livewire.actividad-materiales', compact('actividad'));
     }
 }

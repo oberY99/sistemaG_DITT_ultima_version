@@ -41,6 +41,7 @@ class ActividadInscritos extends Component
 
     public function seleccionarPersona(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $p = Persona::findOrFail($id);
         $this->form['id_persona'] = $id;
         $label = $p->nro_doc.' - '.$p->nombres;
@@ -53,6 +54,7 @@ class ActividadInscritos extends Component
 
     public function inscribir(): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         Log::info('ActividadInscritos.inscribir click', ['actividadId' => $this->actividadId, 'form' => $this->form]);
         if (!$this->form['id_persona']) {
             $dni = preg_replace('/[^0-9]/', '', (string) $this->busqueda);
@@ -86,6 +88,7 @@ class ActividadInscritos extends Component
 
     public function cambiarEstado(int $id, string $estado): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         $ins = ActividadInscripcion::where('id_actividad_formativa', $this->actividadId)->findOrFail($id);
         $ins->update(['estado' => $estado]);
         $this->dispatch('toast', type: 'success', message: 'Estado actualizado');
@@ -93,6 +96,7 @@ class ActividadInscritos extends Component
 
     public function quitar(int $id): void
     {
+        \Gate::authorize('manage', \App\Models\ActividadFormativa::findOrFail($this->actividadId));
         ActividadInscripcion::where('id_actividad_formativa', $this->actividadId)->findOrFail($id)->delete();
         $this->dispatch('toast', type: 'success', message: 'Inscrito removido');
     }
@@ -100,6 +104,7 @@ class ActividadInscritos extends Component
     public function render()
     {
         $actividad = ActividadFormativa::with(['inscripciones' => fn($q) => $q->orderByDesc('created_at')])->findOrFail($this->actividadId);
+        \Gate::authorize('view', $actividad);
         return view('livewire.actividad-inscritos', compact('actividad'));
     }
 }

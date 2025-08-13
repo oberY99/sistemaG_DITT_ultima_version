@@ -272,12 +272,12 @@
 
     {{-- Controles de visualización --}}
     <div class="d-flex justify-content-end mb-2">
-        <div class="btn-group btn-group-sm" role="group">
+        <div class="btn-group12-sm" role="group">
             <button class="btn btn-outline-secondary" onclick="toggleAnalisisArea()">
                 <i class="fas fa-layer-group"></i> Análisis por Área
             </button>
             <button class="btn btn-outline-secondary" onclick="toggleTematicas()">
-                <i class="fas fa-tags"></i> Por Área Temática
+                <i class="fas fa-tags"></i> <span class="d-none d-md-inline">Por Área Temática</span>
             </button>
         </div>
     </div>
@@ -312,7 +312,7 @@
             </div>
         </div>
     </div>
-    
+
 
     <div class="row">
         <div class="col-lg-12">
@@ -453,14 +453,14 @@ if (graficos.por_mes) console.log('por_mes:', graficos.por_mes);
 // Inicializar dashboard al cargar la página
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM completamente cargado, iniciando funciones...');
-    
+
     // Inicializar manejadores de eventos
     const filtroArea = document.getElementById('filtroArea');
     const filtroEstado = document.getElementById('filtroEstado');
-    
+
     if (filtroArea) filtroArea.addEventListener('change', actualizarTablaTareas);
     if (filtroEstado) filtroEstado.addEventListener('change', actualizarTablaTareas);
-    
+
     // Navegación de tabs accesible
     document.querySelectorAll('#tabsDashboard .nav-link').forEach(link => {
         link.addEventListener('click', (e) => {
@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch (error) {
         console.error('Error al inicializar gráficos:', error);
     }
-    
+
     // Cargar tareas POI
     console.log('Cargando tareas POI...');
     try {
@@ -1181,14 +1181,14 @@ function inicializarGraficoEstado(datosEstado) {
 function mostrarMensajeGraficoVacio(canvas, mensaje) {
     const container = canvas.parentElement;
     canvas.style.display = 'none';
-    
+
     let mensajeDiv = container.querySelector('.grafico-vacio-msg');
     if (!mensajeDiv) {
         mensajeDiv = document.createElement('div');
         mensajeDiv.className = 'grafico-vacio-msg text-center py-4';
         container.appendChild(mensajeDiv);
     }
-    
+
     mensajeDiv.innerHTML = `
         <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
         <h6 class="text-muted">${mensaje}</h6>
@@ -1218,7 +1218,7 @@ function filtrarPorEstado(estadoLabel) {
             'Completadas': 'completado',
             'Retrasadas': 'retrasado'
         };
-        
+
         const estadoValue = estadoMap[estadoLabel];
         if (estadoValue) {
             selectEstado.value = estadoValue;
@@ -1231,11 +1231,11 @@ function filtrarPorEstado(estadoLabel) {
 // Cargar tareas POI vía AJAX
 function cargarTareasPoi() {
     console.log('[DEBUG] 1. Iniciando función cargarTareasPoi()');
-    
+
     // Mostrar loading
     const tareasContainer = document.getElementById('tareasPoiContainer');
     console.log('[DEBUG] 2. Contenedor de tareas:', tareasContainer ? 'Encontrado' : 'No encontrado');
-    
+
     if (tareasContainer) {
         tareasContainer.innerHTML = `
             <div class="text-center py-4">
@@ -1247,7 +1247,7 @@ function cargarTareasPoi() {
                 </div>
             </div>
         `;
-        
+
         // Actualizar información de depuración
         const debugStatus = document.getElementById('debugStatus');
         const debugUrl = document.getElementById('debugUrl');
@@ -1267,7 +1267,7 @@ function cargarTareasPoi() {
 
     // Hacer la petición AJAX
     console.log('[DEBUG] 5. Iniciando petición fetch...');
-    
+
     fetch(url, {
         method: 'POST',
         headers: {
@@ -1281,7 +1281,7 @@ function cargarTareasPoi() {
     .then(response => {
         console.log('[DEBUG] 6. Respuesta recibida. Estado:', response.status, response.statusText);
         if (debugStatus) debugStatus.textContent = `Respuesta recibida: ${response.status} ${response.statusText}`;
-        
+
         if (!response.ok) {
             console.log('[DEBUG] 7.1. Error en la respuesta');
             return response.text()
@@ -1301,7 +1301,7 @@ function cargarTareasPoi() {
     .then(data => {
         console.log('[DEBUG] 8. Datos recibidos:', data);
         if (debugStatus) debugStatus.textContent = 'Procesando datos...';
-        
+
         if (data && data.success && data.data) {
             console.log('[DEBUG] 9. Datos válidos, actualizando interfaz...');
             actualizarListadoTareas(data.data);
@@ -1327,7 +1327,7 @@ function inicializarGraficoTendencia(datosMes) {
     }
 
     // Verificar si hay datos válidos
-    const tienedatos = datosMes.length > 0 && 
+    const tienedatos = datosMes.length > 0 &&
         datosMes.some(item => parseInt(item.completadas) > 0);
 
     if (!tienedatos) {
@@ -1426,10 +1426,10 @@ function inicializarGraficoTendencia(datosMes) {
 function actualizarListadoTareas(tareas) {
     console.log('[DEBUG] actualizarListadoTareas: Iniciando con', tareas?.length || 0, 'tareas');
     console.log('[DEBUG] Datos recibidos:', tareas);
-    
+
     const tareasContainer = document.getElementById('tareasPoiContainer');
     console.log('[DEBUG] Contenedor de tareas:', tareasContainer ? 'Encontrado' : 'No encontrado');
-    
+
     if (!tareasContainer) {
         console.error('[ERROR] No se encontró el contenedor de tareas');
         return;
@@ -1467,10 +1467,10 @@ function actualizarListadoTareas(tareas) {
                 <td>${tarea.usuario?.persona?.nombres || 'Sin asignar'}</td>
                 <td>
                     <div class="progress" style="height: 20px;">
-                        <div class="progress-bar" role="progressbar" 
+                        <div class="progress-bar" role="progressbar"
                              style="width: ${tarea.porcentaje_cumplimiento || 0}%"
-                             aria-valuenow="${tarea.porcentaje_cumplimiento || 0}" 
-                             aria-valuemin="0" 
+                             aria-valuenow="${tarea.porcentaje_cumplimiento || 0}"
+                             aria-valuemin="0"
                              aria-valuemax="100">
                             ${tarea.porcentaje_cumplimiento || 0}%
                         </div>
@@ -1501,7 +1501,7 @@ function mostrarError(mensaje) {
     console.error('[ERROR] Mostrando error:', mensaje);
     const tareasContainer = document.getElementById('tareasPoiContainer');
     console.log('[DEBUG] Contenedor para mensaje de error:', tareasContainer ? 'Encontrado' : 'No encontrado');
-    
+
     if (tareasContainer) {
         tareasContainer.innerHTML = `
             <div class="alert alert-danger">
@@ -1723,13 +1723,13 @@ function verificarElemento(id, descripcion = '') {
     const elemento = document.getElementById(id);
     const existe = elemento !== null;
     const tipo = elemento ? elemento.tagName : 'NO ENCONTRADO';
-    const visibilidad = elemento ? 
+    const visibilidad = elemento ?
         (window.getComputedStyle(elemento).display === 'none' ? 'OCULTO' : 'VISIBLE') : 'N/A';
-    
-    console.log(`[VERIFICACIÓN] ${descripcion || id}:`, 
+
+    console.log(`[VERIFICACIÓN] ${descripcion || id}:`,
         existe ? 'ENCONTRADO' : 'NO ENCONTRADO',
         `(Tipo: ${tipo}, Visibilidad: ${visibilidad})`);
-    
+
     return elemento;
 }
 
@@ -1750,24 +1750,24 @@ console.log('[DEBUG] jQuery:', typeof jQuery !== 'undefined' ? 'Cargado' : 'No c
 // Verificar elementos importantes al cargar la página
 document.addEventListener('DOMContentLoaded', function() {
     console.log('[DEBUG] Evento DOMContentLoaded disparado');
-    
+
     // Verificar elementos clave
     verificarElemento('tareasPoiContainer', 'Contenedor de tareas POI');
     verificarElemento('debugStatus', 'Estado de depuración');
     verificarElemento('debugUrl', 'URL de la API');
-    
-    
+
+
     // Verificar funciones importantes
-    console.log('[VERIFICACIÓN] Función cargarTareasPoi:', 
+    console.log('[VERIFICACIÓN] Función cargarTareasPoi:',
         typeof cargarTareasPoi === 'function' ? 'DEFINIDA' : 'NO DEFINIDA');
-    
-    console.log('[VERIFICACIÓN] Función mostrarError:', 
+
+    console.log('[VERIFICACIÓN] Función mostrarError:',
         typeof mostrarError === 'function' ? 'DEFINIDA' : 'NO DEFINIDA');
-    
+
     // Intentar cargar las tareas después de un breve retraso
     setTimeout(function() {
         console.log('[DEBUG] Intentando cargar tareas POI...');
-        
+
         if (typeof cargarTareasPoi === 'function') {
             console.log('[DEBUG] Llamando a cargarTareasPoi()...');
             try {
@@ -1790,7 +1790,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     debugDiv.style.overflow = 'auto';
                     document.body.appendChild(debugDiv);
                 }
-                
+
                 // Función para agregar mensajes al div de depuración
                 window.debugLog = function(message) {
                     if (debugDiv) {
@@ -1800,7 +1800,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         p.style.padding = '2px 0';
                         p.style.borderBottom = '1px solid #444';
                         debugDiv.insertBefore(p, debugDiv.firstChild);
-                        
+
                         // Mantener un máximo de 10 mensajes
                         if (debugDiv.children.length > 10) {
                             debugDiv.removeChild(debugDiv.lastChild);
@@ -1808,7 +1808,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     console.log('[DEBUG] ' + message);
                 };
-                
+
                 window.debugLog('Iniciando carga de tareas POI...');
                 cargarTareasPoi();
             } catch (error) {
