@@ -4,7 +4,6 @@ use Carbon\Carbon;
 
 <div>
     <!-- Mensajes Flash -->
-     <!-- Mensajes Flash GLOBALES - Aumentar z-index -->
     <div id="flash-messages" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;">
         @if (session()->has('message'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -24,7 +23,6 @@ use Carbon\Carbon;
     <div class="controls-section">
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
-                <!-- BOTÓN MEJORADO CON COLOR -->
                 <button type="button" class="btn btn-primary btn-lg shadow-sm" wire:click="abrirModalCrear" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); border: none; border-radius: 8px; padding: 12px 24px; font-weight: 600; transition: all 0.3s ease;">
                     <i class="fas fa-plus me-2"></i> Nuevo Cumplimiento
                 </button>
@@ -56,11 +54,12 @@ use Carbon\Carbon;
         </div>
     </div>
 
-    <!-- Tabla de cumplimientos ACTUALIZADA -->
+    <!-- Tabla de cumplimientos con filas expandibles -->
     <div class="table-responsive">
         <table class="table mb-0">
             <thead>
                 <tr>
+                    <th style="width: 60px;"></th> <!-- Columna para botón de expansión -->
                     <th style="width: 100px;">
                         <a href="#" wire:click.prevent="sortBy('id_proyecto_subvencionado')">
                             <span>ID Proyecto</span>
@@ -101,37 +100,22 @@ use Carbon\Carbon;
                             @endif
                         </a>
                     </th>
-                    <!-- NUEVAS COLUMNAS DE FECHAS -->
-                    <th style="width: 180px;">
-                        <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
-                            <span>Fecha Inicio</span>
-                            @if ($sortField === 'fecha_inicio')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th style="width: 180px;">
-                        <a href="#" wire:click.prevent="sortBy('fecha_vencimiento')">
-                            <span>Fecha Vencimiento</span>
-                            @if ($sortField === 'fecha_vencimiento')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th style="width: 180px;">
-                        <a href="#" wire:click.prevent="sortBy('fecha_completado')">
-                            <span>Fecha Completado</span>
-                            @if ($sortField === 'fecha_completado')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @endif
-                        </a>
-                    </th>
+                    <th style="width: 150px;">Informes</th>
                     <th style="width: 160px;" class="text-center">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($cumplimientos as $cumplimiento)
-                    <tr>
+                    <!-- Fila principal del cumplimiento -->
+                    <tr class="cumplimiento-row">
+                        <td>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-secondary expand-btn" 
+                                    wire:click="toggleFila({{ $cumplimiento->id }})"
+                                    title="Ver informes mensuales">
+                                <i class="fas fa-{{ in_array($cumplimiento->id, $filasExpandidas) ? 'chevron-down' : 'chevron-right' }}"></i>
+                            </button>
+                        </td>
                         <td><span class="badge bg-primary">{{ $cumplimiento->id_proyecto_subvencionado }}</span></td>
                         <td>{{ Str::limit($cumplimiento->proyecto->titulo ?? 'Sin título', 25) }}</td>
                         <td>{{ Str::limit($cumplimiento->titulo ?? '', 30) }}</td>
@@ -161,39 +145,19 @@ use Carbon\Carbon;
                                 </div>
                             </div>
                         </td>
-                        <!-- NUEVAS COLUMNAS DE FECHAS -->
                         <td>
-                            @if($cumplimiento->fecha_inicio)
-                                <small class="text-muted">
-                                    <i class="fas fa-calendar-alt me-1"></i>
-                                    {{ Carbon::parse($cumplimiento->fecha_inicio)->format('d/m/Y') }}
+                            @php
+                                $totalInformes = $this->contarInformesCompletados($cumplimiento->id);
+                                $totalGastos = $this->calcularTotalGastos($cumplimiento->id);
+                            @endphp
+                            <div class="informes-summary">
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-file-alt me-1"></i>{{ $totalInformes }}/12 informes
                                 </small>
-                            @else
-                                <small class="text-muted">No definida</small>
-                            @endif
-                        </td>
-                        <td>
-                            @if($cumplimiento->fecha_vencimiento)
-                                <small class="{{ Carbon::parse($cumplimiento->fecha_vencimiento)->isPast() && $cumplimiento->estado !== 'Completado' ? 'text-danger' : 'text-muted' }}">
-                                    <i class="fas fa-calendar-times me-1"></i>
-                                    {{ Carbon::parse($cumplimiento->fecha_vencimiento)->format('d/m/Y') }}
+                                <small class="text-success d-block">
+                                    <i class="fas fa-dollar-sign me-1"></i>${{ number_format($totalGastos, 0) }}
                                 </small>
-                            @else
-                                <small class="text-muted">No definida</small>
-                            @endif
-                        </td>
-                        <td>
-                            @if($cumplimiento->fecha_completado)
-                                <small class="text-success">
-                                    <i class="fas fa-check-circle me-1"></i>
-                                    {{ Carbon::parse($cumplimiento->fecha_completado)->format('d/m/Y') }}
-                                </small>
-                            @else
-                                <small class="text-warning">
-                                    <i class="fas fa-clock me-1"></i>
-                                    Sin cumplir
-                                </small>
-                            @endif
+                            </div>
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group">
@@ -209,9 +173,102 @@ use Carbon\Carbon;
                             </div>
                         </td>
                     </tr>
+
+                    <!-- Fila expandida con informes mensuales -->
+                    @if(in_array($cumplimiento->id, $filasExpandidas))
+                        <tr class="expanded-row">
+                            <td colspan="8">
+                                <div class="informes-detalle">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-3">
+                                                <i class="fas fa-calendar-alt me-2"></i>
+                                                Informes Mensuales - {{ $cumplimiento->titulo }}
+                                            </h6>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="meses-grid">
+                                        @php
+                                            $informesMensuales = $this->obtenerInformesPorCumplimiento($cumplimiento->id);
+                                        @endphp
+                                        
+                                        @foreach($informesMensuales as $mesData)
+                                            <div class="mes-card {{ $mesData->tiene_informe ? 'mes-completado' : 'mes-pendiente' }}">
+                                                <div class="mes-header">
+                                                    <span class="mes-nombre">{{ $mesData->nombre_mes }}</span>
+                                                    @if($mesData->tiene_informe)
+                                                        <i class="fas fa-check-circle text-success"></i>
+                                                    @else
+                                                        <i class="fas fa-clock text-warning"></i>
+                                                    @endif
+                                                </div>
+                                                
+                                                @if($mesData->tiene_informe)
+                                                    <div class="mes-info">
+                                                        <div class="gasto-info">
+                                                            <small class="text-muted">Gasto:</small>
+                                                            <strong class="text-success">${{ number_format($mesData->gasto, 0) }}</strong>
+                                                        </div>
+                                                        <div class="estado-info">
+                                                            <span class="badge badge-sm {{ 
+                                                                $mesData->informe->estado === 'Listo' ? 'bg-success' : 
+                                                                ($mesData->informe->estado === 'En Progreso' ? 'bg-primary' : 
+                                                                ($mesData->informe->estado === 'Enviado' ? 'bg-info' : 'bg-secondary')) 
+                                                            }}">
+                                                                {{ $mesData->informe->estado }}
+                                                            </span>
+                                                        </div>
+                                                        @if($mesData->fecha_informe)
+                                                            <div class="fecha-info">
+                                                                <small class="text-muted">
+                                                                    {{ Carbon::parse($mesData->fecha_informe)->format('d/m/Y') }}
+                                                                </small>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                @else
+                                                    <div class="mes-info">
+                                                        <small class="text-muted">Sin informe</small>
+                                                        <div class="gasto-info">
+                                                            <strong class="text-muted">$0</strong>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    
+                                    <!-- Resumen total -->
+                                    <div class="resumen-total mt-3">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="stat-box">
+                                                    <div class="stat-number">{{ $this->contarInformesCompletados($cumplimiento->id) }}</div>
+                                                    <div class="stat-label">Informes Completados</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="stat-box">
+                                                    <div class="stat-number">${{ number_format($this->calcularTotalGastos($cumplimiento->id), 0) }}</div>
+                                                    <div class="stat-label">Total Gastos</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="stat-box">
+                                                    <div class="stat-number">{{ 12 - $this->contarInformesCompletados($cumplimiento->id) }}</div>
+                                                    <div class="stat-label">Informes Pendientes</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                 @empty
                     <tr>
-                        <td colspan="10" class="text-center py-4">
+                        <td colspan="8" class="text-center py-4">
                             <div class="empty-state">
                                 <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
                                 <h5>No hay cumplimientos registrados</h5>
@@ -244,7 +301,7 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- Modal para ver detalles del cumplimiento ACTUALIZADO -->
+    <!-- Modal para ver detalles del cumplimiento -->
     @if($showViewModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog">
@@ -283,7 +340,6 @@ use Carbon\Carbon;
                                         <th>Avance</th>
                                         <td>{{ $selectedCumplimiento->porcentaje_avance }}%</td>
                                     </tr>
-                                    <!-- NUEVAS FILAS DE FECHAS -->
                                     <tr>
                                         <th>Fecha de Inicio</th>
                                         <td>{{ $selectedCumplimiento->fecha_inicio ? Carbon::parse($selectedCumplimiento->fecha_inicio)->format('d/m/Y') : 'No definida' }}</td>
@@ -324,7 +380,7 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- Modal para crear/editar cumplimiento ACTUALIZADO -->
+    <!-- Modal para crear/editar cumplimiento -->
     @if($showCreateModal || $showEditModal)
         <div class="livewire-modal-overlay">
             <div class="modal-dialog modal-lg">
@@ -385,7 +441,6 @@ use Carbon\Carbon;
                                 </div>
                             </div>
 
-                            <!-- NUEVAS FECHAS EN FORMULARIO -->
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Fecha de Inicio</label>
@@ -461,6 +516,7 @@ use Carbon\Carbon;
 
 @push('styles')
 <style>
+/* Estilos base del modal */
 .livewire-modal-overlay {
     position: fixed;
     top: 0;
@@ -500,111 +556,134 @@ use Carbon\Carbon;
     flex-direction: column;
 }
 
-.modal-header {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
+/* Estilos para filas expandibles */
+.expand-btn {
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.expand-btn:hover {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.expanded-row {
+    background-color: #f8f9fa;
+}
+
+.informes-detalle {
+    padding: 20px;
+    border-left: 4px solid #007bff;
+}
+
+/* Grid de meses */
+.meses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.mes-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.mes-card.mes-completado {
+    border-color: #28a745;
+    background: linear-gradient(135deg, #d4edda 0%, #f8fff9 100%);
+}
+
+.mes-card.mes-pendiente {
+    border-color: #ffc107;
+    background: linear-gradient(135deg, #fff3cd 0%, #fffbf0 100%);
+}
+
+.mes-header {
+    display: flex;
     justify-content: space-between;
-    flex-shrink: 0;
-}
-
-.modal-header.bg-danger {
-    background: #dc3545;
-    color: white;
-}
-
-.modal-title {
-    margin: 0;
-    font-size: 1.25rem;
+    align-items: center;
+    margin-bottom: 10px;
     font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.mes-nombre {
+    color: #495057;
+}
+
+.mes-info {
     display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.gasto-info {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
 }
 
-.modal-body {
-    padding: 1.5rem;
-    overflow-y: auto;
-    flex: 1;
+.estado-info {
+    margin-top: 5px;
 }
 
-.modal-footer {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-top: 1px solid #dee2e6;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-    flex-shrink: 0;
+.fecha-info {
+    margin-top: 5px;
 }
 
-.btn-close-custom {
-    background: none;
-    border: none;
-    font-size: 1.2rem;
+.badge-sm {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Resumen total */
+.resumen-total {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #e9ecef;
+}
+
+.stat-box {
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #007bff;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.85rem;
     color: #6c757d;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 4px;
-    transition: all 0.2s;
+    font-weight: 500;
 }
 
-.btn-close-custom:hover {
-    background: rgba(0, 0, 0, 0.1);
-    color: #000;
-}
-
-.bg-danger .btn-close-custom {
-    color: white;
-}
-
-.bg-danger .btn-close-custom:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.btn-secondary, .btn-primary, .btn-danger {
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s;
+/* Resumen de informes en tabla principal */
+.informes-summary {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 2px;
 }
 
-.btn-secondary {
-    background: #6c757d;
-    color: white;
-    border: none;
-}
-
-.btn-secondary:hover {
-    background: #545b62;
-}
-
-.btn-primary {
-    background: #0d6efd;
-    color: white;
-    border: none;
-}
-
-.btn-primary:hover {
-    background: #0b5ed7;
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: white;
-    border: none;
-}
-
-.btn-danger:hover {
-    background: #bb2d3b;
-}
-
-/* Estilos para la tabla */
+/* Tabla principal */
 .table th {
     background-color: #f8f9fa;
     border-bottom: 2px solid #dee2e6;
@@ -618,6 +697,10 @@ use Carbon\Carbon;
 .table td {
     padding: 0.75rem 0.5rem;
     vertical-align: middle;
+}
+
+.cumplimiento-row:hover {
+    background-color: rgba(0, 123, 255, 0.05);
 }
 
 .progress {
@@ -650,26 +733,87 @@ use Carbon\Carbon;
     margin-bottom: 0;
 }
 
-/* Estilos para el botón principal */
-.btn-primary.btn-lg:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3) !important;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
     .modal-dialog {
         max-width: 95vw;
         padding: 0.5rem;
     }
-    .modal-content {
-        max-height: 95vh;
+    
+    .meses-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
-    .modal-header, .modal-body, .modal-footer {
-        padding: 1rem;
+    
+    .mes-card {
+        padding: 10px;
     }
+    
+    .informes-detalle {
+        padding: 15px;
+    }
+    
+    .resumen-total {
+        padding: 15px;
+    }
+    
+    .stat-box {
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+    
     .table-responsive {
         font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .expand-btn {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .mes-header {
+        font-size: 0.8rem;
+    }
+    
+    .stat-number {
+        font-size: 1.2rem;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+    }
+}
+
+/* Animaciones */
+.mes-card {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.expanded-row {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 500px;
     }
 }
 </style>
@@ -678,6 +822,7 @@ use Carbon\Carbon;
 @push('scripts')
 <script>
 document.addEventListener('livewire:initialized', () => {
+    // Cerrar modales con Escape
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (@json($showCreateModal)) @this.call('cerrarModalCrear');
@@ -687,6 +832,7 @@ document.addEventListener('livewire:initialized', () => {
         }
     });
 
+    // Cerrar modales al hacer clic en el overlay
     document.addEventListener('click', (e) => {
         if (e.target.classList.contains('livewire-modal-overlay')) {
             if (@json($showCreateModal)) @this.call('cerrarModalCrear');
@@ -696,6 +842,7 @@ document.addEventListener('livewire:initialized', () => {
         }
     });
 
+    // Manejo de mensajes flash
     Livewire.on('error', (message) => {
         const flashMessages = document.getElementById('flash-messages');
         const alert = document.createElement('div');
@@ -705,6 +852,18 @@ document.addEventListener('livewire:initialized', () => {
         flashMessages.appendChild(alert);
         setTimeout(() => alert.remove(), 5000);
     });
+
+    // Auto-hide flash messages
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            if (alert.querySelector('.btn-close')) {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            }
+        });
+    }, 5000);
 });
 </script>
 @endpush

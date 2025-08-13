@@ -6,8 +6,10 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\ProyectoCumplimiento;
 use App\Models\Proyecto;
+use App\Models\Informes;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class ProyectosCumplimiento extends Component
 {
@@ -22,14 +24,14 @@ class ProyectosCumplimiento extends Component
     public $sortField = 'id_proyecto_subvencionado';
     public $sortDirection = 'asc';
 
-    // Propiedades del formulario - AGREGADA fecha_completado
+    // Propiedades del formulario
     public $id_proyecto_subvencionado = '';
     public $titulo = '';
     public $porcentaje_avance = 0;
     public $estado = '';
     public $fecha_vencimiento = '';
     public $fecha_inicio = '';
-    public $fecha_completado = ''; // NUEVA PROPIEDAD
+    public $fecha_completado = '';
     public $mes_cumplimiento = '';
 
     // Propiedades para modales
@@ -39,6 +41,9 @@ class ProyectosCumplimiento extends Component
     public $showDeleteModal = false;
     public $selectedCumplimiento = null;
     public $cumplimientoEditandoId = null;
+
+    // NUEVA PROPIEDAD PARA CONTROLAR FILAS EXPANDIDAS
+    public $filasExpandidas = [];
 
     // Propiedades para estadísticas
     public $estadisticas = [];
@@ -50,12 +55,13 @@ class ProyectosCumplimiento extends Component
         'estado' => 'required|in:Pendiente,En Progreso,Completado,Retrasado,En Riesgo',
         'fecha_vencimiento' => 'required|date',
         'fecha_inicio' => 'nullable|date',
-        'fecha_completado' => 'nullable|date', // NUEVA REGLA
+        'fecha_completado' => 'nullable|date',
     ];
 
     protected $messages = [
         'id_proyecto_subvencionado.required' => 'Debe seleccionar un proyecto.',
         'id_proyecto_subvencionado.exists' => 'El proyecto seleccionado no existe.',
+        'id_proyecto_subvencionado.unique' => 'Ya existe un cumplimiento para este proyecto en el año actual.',
         'titulo.required' => 'El título del cumplimiento es obligatorio.',
         'titulo.string' => 'El título debe ser un texto.',
         'titulo.max' => 'El título no puede exceder los 255 caracteres.',
@@ -119,8 +125,17 @@ class ProyectosCumplimiento extends Component
 
     private function obtenerProyectosDisponibles()
     {
+        $anoActual = date('Y');
+        
         return Proyecto::where('id_fase', 1)
                      ->where('activo', '1')
+                     ->whereYear('created_at', $anoActual) // Solo proyectos del año actual
+                     ->whereNotExists(function ($query) use ($anoActual) {
+                         $query->select(\DB::raw(1))
+                               ->from('cumplimiento')
+                               ->whereColumn('cumplimiento.id_proyecto_subvencionado', 'proyecto.id_proyecto')
+                               ->whereYear('cumplimiento.created_at', $anoActual);
+                     })
                      ->orderBy('titulo')
                      ->get()
                      ->map(function ($proyecto) {
@@ -129,6 +144,101 @@ class ProyectosCumplimiento extends Component
                              'titulo' => $proyecto->titulo ?? 'Sin título',
                          ];
                      });
+    }
+
+    // NUEVO MÉTODO PARA ALTERNAR EXPANSIÓN DE FILAS
+    public function toggleFila($cumplimientoId)
+    {
+        if (in_array($cumplimientoId, $this->filasExpandidas)) {
+            $this->filasExpandidas = array_diff($this->filasExpandidas, [$cumplimientoId]);
+        } else {
+            $this->filasExpandidas[] = $cumplimientoId;
+        }
+    }
+
+    // NUEVO MÉTODO PARA OBTENER INFORMES POR CUMPLIMIENTO
+    public function obtenerInformesPorCumplimiento($cumplimientoId)
+    {
+        // Hacer debug de los informes
+        $informes = $this->debugInformes($cumplimientoId);
+        
+        $meses = [
+            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+            5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+        ];
+
+        $informesPorMes = [];
+        
+        foreach ($meses as $numeroMes => $nombreMes) {
+            // Buscar informe por nombre del mes (ENERO, FEBRERO, etc.)
+            $informe = $informes->where('mes', strtoupper($nombreMes))->first();
+            
+            // Si no encuentra por nombre en mayúsculas, buscar por nombre normal
+            if (!$informe) {
+                $informe = $informes->where('mes', $nombreMes)->first();
+            }
+            
+            // Si no encuentra por nombre, buscar por número de mes
+            if (!$informe) {
+                $informe = $informes->where('mes', $numeroMes)->first();
+            }
+            
+            // Si no encuentra por número, buscar por número como string
+            if (!$informe) {
+                $informe = $informes->where('mes', (string)$numeroMes)->first();
+            }
+            
+            // Si no encuentra por número simple, buscar con cero al inicio (01, 02, etc.)
+            if (!$informe) {
+                $informe = $informes->where('mes', str_pad($numeroMes, 2, '0', STR_PAD_LEFT))->first();
+            }
+            
+            Log::info("Mes $nombreMes ($numeroMes): " . ($informe ? 'ENCONTRADO' : 'NO ENCONTRADO'));
+            
+            $informesPorMes[] = (object)[
+                'numero_mes' => $numeroMes,
+                'nombre_mes' => $nombreMes,
+                'tiene_informe' => $informe ? true : false,
+                'informe' => $informe,
+                'gasto' => $informe ? $informe->gasto : 0,
+                'estado' => $informe ? $informe->estado : 'Sin informe',
+                'fecha_informe' => $informe ? $informe->fecha_informe : null,
+            ];
+        }
+
+        return collect($informesPorMes);
+    }
+
+    // MÉTODO PARA CALCULAR TOTAL DE GASTOS POR CUMPLIMIENTO
+    public function calcularTotalGastos($cumplimientoId)
+    {
+        return Informes::where('id_cumplimiento', $cumplimientoId)->sum('gasto');
+    }
+
+    // MÉTODO PARA CONTAR INFORMES COMPLETADOS
+    public function contarInformesCompletados($cumplimientoId)
+    {
+        return Informes::where('id_cumplimiento', $cumplimientoId)->count();
+    }
+
+    // MÉTODO DEBUG PARA VER LOS VALORES DE MES EN LA BD
+    public function debugInformes($cumplimientoId)
+    {
+        $informes = Informes::where('id_cumplimiento', $cumplimientoId)->get();
+        Log::info('DEBUG - Informes encontrados para cumplimiento ' . $cumplimientoId . ':', [
+            'total_informes' => $informes->count(),
+            'valores_mes' => $informes->pluck('mes')->toArray(),
+            'informes_completos' => $informes->map(function($informe) {
+                return [
+                    'id' => $informe->id,
+                    'mes' => $informe->mes,
+                    'gasto' => $informe->gasto,
+                    'estado' => $informe->estado
+                ];
+            })->toArray()
+        ]);
+        return $informes;
     }
 
     private function calcularEstadisticas()
@@ -181,21 +291,23 @@ class ProyectosCumplimiento extends Component
 
     public function guardarCumplimiento()
     {
+        // Validación personalizada para proyecto único por año
+        $this->validarProyectoUnicoPorAno();
+        
         $this->validate();
 
         if (empty($this->mes_cumplimiento)) {
             $this->mes_cumplimiento = Carbon::parse($this->fecha_vencimiento)->month;
         }
 
-        // LÓGICA MEJORADA PARA FECHA DE COMPLETADO
+        // Lógica corregida para fecha_completado
         $fechaCompletado = null;
-        if ($this->estado === 'Completado') {
-            if ($this->fecha_completado) {
-                $fechaCompletado = $this->fecha_completado;
-            } else {
-                $fechaCompletado = now()->format('Y-m-d');
-            }
+        if ($this->estado === 'Completado' && $this->fecha_completado) {
+            $fechaCompletado = $this->fecha_completado;
+        } elseif ($this->estado === 'Completado' && !$this->fecha_completado) {
+            $fechaCompletado = now()->format('Y-m-d');
         }
+        // Si no está completado, fecha_completado queda en null
 
         $data = [
             'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
@@ -203,7 +315,7 @@ class ProyectosCumplimiento extends Component
             'porcentaje_avance' => $this->porcentaje_avance,
             'estado' => $this->estado,
             'fecha_vencimiento' => $this->fecha_vencimiento,
-            'fecha_inicio' => $this->fecha_inicio,
+            'fecha_inicio' => $this->fecha_inicio ?: null,
             'fecha_completado' => $fechaCompletado,
         ];
 
@@ -229,6 +341,41 @@ class ProyectosCumplimiento extends Component
             session()->flash('error', 'Error al crear el cumplimiento: ' . $e->getMessage());
         }
     }
+
+    // NUEVO MÉTODO PARA VALIDAR PROYECTO ÚNICO POR AÑO
+    private function validarProyectoUnicoPorAno()
+    {
+        if (empty($this->id_proyecto_subvencionado)) {
+            return;
+        }
+
+        $anoActual = date('Y');
+        
+        // Verificar si el proyecto subvencionado pertenece al año actual
+        $proyecto = Proyecto::where('id_proyecto', $this->id_proyecto_subvencionado)
+                           ->where('id_fase', 1)
+                           ->where('activo', '1')
+                           ->whereYear('created_at', $anoActual)
+                           ->first();
+
+        if (!$proyecto) {
+            $this->addError('id_proyecto_subvencionado', 'El proyecto seleccionado no es válido para el año actual o no cumple los requisitos.');
+            return;
+        }
+
+        // Verificar si ya existe un cumplimiento para este proyecto en el año actual
+        $cumplimientoExistente = ProyectoCumplimiento::where('id_proyecto_subvencionado', $this->id_proyecto_subvencionado)
+                                                    ->whereYear('created_at', $anoActual);
+
+        // Si estamos editando, excluir el cumplimiento actual
+        if ($this->cumplimientoEditandoId) {
+            $cumplimientoExistente->where('id', '!=', $this->cumplimientoEditandoId);
+        }
+
+        if ($cumplimientoExistente->exists()) {
+            $this->addError('id_proyecto_subvencionado', 'Ya existe un cumplimiento para este proyecto en el año actual (' . $anoActual . ').');
+        }
+    }
     
     public function editarCumplimiento($id)
     {
@@ -242,21 +389,12 @@ class ProyectosCumplimiento extends Component
             return;
         }
 
-        Log::info('Cumplimiento encontrado:', [
-            'id' => $cumplimiento->id,
-            'titulo' => $cumplimiento->titulo,
-            'fecha_vencimiento' => $cumplimiento->fecha_vencimiento,
-            'fecha_inicio' => $cumplimiento->fecha_inicio,
-            'fecha_completado' => $cumplimiento->fecha_completado,
-        ]);
-
         $this->cumplimientoEditandoId = $id;
         $this->id_proyecto_subvencionado = $cumplimiento->id_proyecto_subvencionado;
         $this->titulo = $cumplimiento->titulo ?? '';
         $this->porcentaje_avance = $cumplimiento->porcentaje_avance ?? 0;
         $this->estado = $cumplimiento->estado ?? '';
         
-        // MANEJO SEGURO DE FECHAS NULL
         $this->fecha_vencimiento = '';
         $this->fecha_inicio = '';
         $this->fecha_completado = '';
@@ -264,7 +402,6 @@ class ProyectosCumplimiento extends Component
         if ($cumplimiento->fecha_vencimiento) {
             try {
                 $this->fecha_vencimiento = Carbon::parse($cumplimiento->fecha_vencimiento)->format('Y-m-d');
-                Log::info('Fecha vencimiento parseada:', ['fecha' => $this->fecha_vencimiento]);
             } catch (\Exception $e) {
                 Log::error('Error parseando fecha_vencimiento: ' . $e->getMessage());
             }
@@ -273,7 +410,6 @@ class ProyectosCumplimiento extends Component
         if ($cumplimiento->fecha_inicio) {
             try {
                 $this->fecha_inicio = Carbon::parse($cumplimiento->fecha_inicio)->format('Y-m-d');
-                Log::info('Fecha inicio parseada:', ['fecha' => $this->fecha_inicio]);
             } catch (\Exception $e) {
                 Log::error('Error parseando fecha_inicio: ' . $e->getMessage());
             }
@@ -282,13 +418,11 @@ class ProyectosCumplimiento extends Component
         if ($cumplimiento->fecha_completado) {
             try {
                 $this->fecha_completado = Carbon::parse($cumplimiento->fecha_completado)->format('Y-m-d');
-                Log::info('Fecha completado parseada:', ['fecha' => $this->fecha_completado]);
             } catch (\Exception $e) {
                 Log::error('Error parseando fecha_completado: ' . $e->getMessage());
             }
         }
         
-        // Calcular mes de cumplimiento
         if ($this->fecha_vencimiento) {
             try {
                 $this->mes_cumplimiento = Carbon::parse($this->fecha_vencimiento)->month;
@@ -299,20 +433,13 @@ class ProyectosCumplimiento extends Component
 
         $this->showEditModal = true;
         $this->showViewModal = false;
-        
-        // DEBUG FINAL: Verificar que los datos se cargaron
-        Log::info('Datos finales cargados:', [
-            'cumplimientoEditandoId' => $this->cumplimientoEditandoId,
-            'titulo' => $this->titulo,
-            'estado' => $this->estado,
-            'fecha_vencimiento' => $this->fecha_vencimiento,
-            'fecha_inicio' => $this->fecha_inicio,
-            'fecha_completado' => $this->fecha_completado,
-        ]);
     }
 
     public function actualizarCumplimiento()
     {
+        // Validación personalizada para proyecto único por año
+        $this->validarProyectoUnicoPorAno();
+        
         $this->validate();
 
         try {
@@ -323,7 +450,6 @@ class ProyectosCumplimiento extends Component
                 return;
             }
             
-            // Datos a actualizar
             $dataToUpdate = [
                 'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
                 'titulo' => $this->titulo,
@@ -334,16 +460,9 @@ class ProyectosCumplimiento extends Component
                 'fecha_completado' => $this->fecha_completado ?: null,
             ];
             
-            // Si el estado es completado y no hay fecha, asignar hoy
             if ($this->estado === 'Completado' && empty($this->fecha_completado)) {
                 $dataToUpdate['fecha_completado'] = now()->format('Y-m-d');
             }
-            
-            // Log para debug
-            Log::info('Actualizando cumplimiento:', [
-                'id' => $this->cumplimientoEditandoId,
-                'data' => $dataToUpdate
-            ]);
             
             $result = $cumplimiento->update($dataToUpdate);
             
@@ -356,10 +475,7 @@ class ProyectosCumplimiento extends Component
             }
             
         } catch (\Exception $e) {
-            Log::error('Error al actualizar cumplimiento: ' . $e->getMessage(), [
-                'line' => $e->getLine(),
-                'file' => $e->getFile(),
-            ]);
+            Log::error('Error al actualizar cumplimiento: ' . $e->getMessage());
             session()->flash('error', 'Error: ' . $e->getMessage());
         }
     }
@@ -398,9 +514,7 @@ class ProyectosCumplimiento extends Component
                 session()->flash('message', 'Cumplimiento eliminado exitosamente.');
             }
         } catch (\Exception $e) {
-            Log::error('Error al eliminar cumplimiento: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
-            ]);
+            Log::error('Error al eliminar cumplimiento: ' . $e->getMessage());
             session()->flash('error', 'Error al eliminar el cumplimiento: ' . $e->getMessage());
         }
     }
@@ -454,25 +568,25 @@ class ProyectosCumplimiento extends Component
         $this->estado = '';
         $this->fecha_vencimiento = '';
         $this->fecha_inicio = '';
-        $this->fecha_completado = ''; // NUEVA PROPIEDAD A RESETEAR
+        $this->fecha_completado = '';
         $this->mes_cumplimiento = '';
         $this->cumplimientoEditandoId = null;
         $this->resetErrorBag();
     }
 
-    // NUEVOS MÉTODOS AGREGADOS
-
-    // Método para actualizar fecha de completado automáticamente
     public function updatedEstado()
     {
+        // Solo establecer fecha_completado automáticamente si el estado es Completado
+        // y no hay una fecha ya establecida
         if ($this->estado === 'Completado' && empty($this->fecha_completado)) {
             $this->fecha_completado = now()->format('Y-m-d');
-        } elseif ($this->estado !== 'Completado') {
+        }
+        // Si el estado NO es Completado, limpiar la fecha de completado
+        elseif ($this->estado !== 'Completado') {
             $this->fecha_completado = '';
         }
     }
 
-    // Método helper para obtener estado de cumplimiento
     public function obtenerEstadoCumplimiento($fechaCompletado)
     {
         if ($fechaCompletado) {

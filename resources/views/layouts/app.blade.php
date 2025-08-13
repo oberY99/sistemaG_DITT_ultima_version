@@ -207,11 +207,15 @@
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('proyectos-ihub')">
                                 <i class="fas fa-flask"></i>
-                                Proyectos iHub
+                                Bitácora de proyectos - iHUB
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
                                 <i class="fas fa-user-tie"></i>
-                                iHub Asesorías
+                                Apoyo y asesorias iHub 
+                            </a>
+                              <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
+                                <i class="fas fa-user-tie"></i>
+                                Visitas iHub
                             </a>
                         </div>
                     </div>
