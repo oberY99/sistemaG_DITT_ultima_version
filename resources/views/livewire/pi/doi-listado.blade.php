@@ -37,7 +37,7 @@
                             <td class="skeleton-line" style="width:120px"></td>
                             <td class="text-center">
                                 <div class="d-flex justify-content-center gap-2">
-                                    <button class="btn-icon edit" title="Editar"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn-icon edit" title="Editar"><i class="fas fa-edit"></i></button>
                                     <button class="btn-icon delete" title="Eliminar"><i class="bi bi-trash"></i></button>
                                 </div>
                             </td>

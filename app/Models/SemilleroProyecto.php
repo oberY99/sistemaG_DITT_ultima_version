@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class SemilleroProyecto extends Model
 {
-<<<<<<< Current (Your changes)
-    //
-=======
     use HasFactory;
 
     protected $table = 'semillero_proyecto';
@@ -35,5 +32,4 @@ class SemilleroProyecto extends Model
     {
         return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
->>>>>>> Incoming (Background Agent changes)
 }

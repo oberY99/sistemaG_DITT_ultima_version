@@ -15,35 +15,44 @@
         </div>
     </div>
 
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-icon info"><i class="bi bi-easel2"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiTotal ?? 0 }}</div>
-                <div class="kpi-label">Total actividades</div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="bi bi-list-check"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiTotal }}</div>
+                    <div class="text-muted small">Total actividades</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon info"><i class="bi bi-check2-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiProgramadas ?? 0 }}</div>
-                <div class="kpi-label">Programadas</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-clock"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiProgramadas }}</div>
+                    <div class="text-muted small">Programadas</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon warn"><i class="bi bi-slash-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiEnCurso ?? 0 }}</div>
-                <div class="kpi-label">En curso</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#fff7ed;color:#f59e0b"><i class="bi bi-arrow-repeat"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiEnCurso }}</div>
+                    <div class="text-muted small">En curso</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon success"><i class="bi bi-check2-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiFinalizadas ?? 0 }}</div>
-                <div class="kpi-label">Finalizadas</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiFinalizadas }}</div>
+                    <div class="text-muted small">Finalizadas</div>
+                </div>
             </div>
         </div>
+
     </div>
 
     <div class="card mb-3">
@@ -105,7 +114,7 @@
                             <td><span class="badge bg-info">{{ $a->tipo }}</span></td>
                             <td>{{ optional($a->fecha)->format('d/m/Y') }}</td>
                             <td class="text-center">
-                                <x-ui.action-buttons 
+                                <x-ui.action-buttons
                                     :editRoute="route('proyectos.actividades.edit', $a->id_actividad_formativa)"
                                     :toggleId="$a->id_actividad_formativa"
                                     :extraRoute="route('proyectos.actividades.show', $a->id_actividad_formativa)"
@@ -136,9 +145,9 @@
         <div class="card mt-3 {{ $onlyForm ? '' : 'position-fixed bottom-0 start-50 translate-middle-x w-75 shadow-lg' }}" style="z-index:1050; max-height:85vh; overflow:auto;" wire:key="form-actividad">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    
+
                     @if($onlyForm)
-                        
+
                     @else
                         <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="$set('showForm', false)">Cerrar</button>
                     @endif

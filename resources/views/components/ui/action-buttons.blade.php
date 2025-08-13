@@ -13,16 +13,16 @@
 <div class="btn-group btn-group-sm" role="group">
   @if($editRoute)
     <a href="{{ $editRoute }}" class="btn btn-outline-warning" title="Editar">
-      <i class="bi bi-pencil"></i>
+      <i class="fas fa-edit"></i>
     </a>
   @elseif(!is_null($editId))
     <button type="button" class="btn btn-outline-warning" wire:click="openEdit({{ $editId }})" title="Editar">
-      <i class="bi bi-pencil"></i>
+      <i class="fas fa-edit"></i>
     </button>
   @endif
   @if(!is_null($toggleId))
     <button type="button" class="btn btn-outline-danger" wire:click="toggleEstado({{ $toggleId }})" title="Activar/Desactivar">
-      <i class="bi bi-power"></i>
+      <i class="fas fa-trash-alt"></i>
     </button>
   @endif
   @if($onExtra)

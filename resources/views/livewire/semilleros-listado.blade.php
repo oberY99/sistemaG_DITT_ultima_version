@@ -16,22 +16,42 @@
         </div>
     </div>
 
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-icon info"><i class="bi bi-people"></i></div>
-            <div class="kpi-meta"><div class="kpi-value">{{ $kpiTotal }}</div><div class="kpi-label">Total semilleros</div></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiTotal }}</div>
+                    <div class="text-muted small">Total semilleros</div>
+                </div>
+            </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon success"><i class="bi bi-check2-circle"></i></div>
-            <div class="kpi-meta"><div class="kpi-value">{{ $kpiActivos }}</div><div class="kpi-label">Activos</div></div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiActivos }}</div>
+                    <div class="text-muted small">Activos</div>
+                </div>
+            </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon gray"><i class="bi bi-slash-circle"></i></div>
-            <div class="kpi-meta"><div class="kpi-value">{{ $kpiInactivos }}</div><div class="kpi-label">Inactivos</div></div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#fff7ed;color:#f59e0b"><i class="bi bi-slash-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiInactivos }}</div>
+                    <div class="text-muted small">Inactivos</div>
+                </div>
+            </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon warn"><i class="bi bi-diagram-3"></i></div>
-            <div class="kpi-meta"><div class="kpi-value">{{ $kpiConProyecto }}</div><div class="kpi-label">Con proyecto vinculado</div></div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="bi bi-diagram-3"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiConProyecto }}</div>
+                    <div class="text-muted small">Con proyecto vinculado</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -97,20 +117,11 @@
                             </td>
                             <td>{{ optional($s->fecha_creacion)->format('d/m/Y') }}</td>
                             <td class="text-center">
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{{ route('proyectos.semilleros.edit', $s->id_semillero) }}" class="btn btn-outline-primary" title="Ver">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{{ route('proyectos.semilleros.edit', $s->id_semillero) }}" class="btn btn-outline-warning" title="Editar">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form method="POST" action="{{ route('proyectos.semilleros.toggle', $s->id_semillero) }}" style="display:inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-outline-danger" title="Activar/Desactivar">
-                                            <i class="bi bi-power"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                <x-ui.action-buttons
+                                    :editRoute="route('proyectos.semilleros.edit', $s->id_semillero)"
+                                    :toggleId="$s->id_semillero"
+                                    :extraRoute="route('proyectos.semilleros.show', $s->id_semillero)"
+                                    extraIcon="bi bi-gear" />
                             </td>
                         </tr>
                     @empty

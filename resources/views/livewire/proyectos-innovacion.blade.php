@@ -10,7 +10,7 @@
                     NUEVO PROYECTO
                 </button>
             </div>
-            
+
             <!-- Buscador -->
             <div class="search-section-solo">
                 <div class="search-container">
@@ -29,14 +29,14 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Estadísticas -->
             <div class="stats-card">
                 <div class="stats-number">{{ $estadisticas['total'] ?? 0 }}</div>
                 <div class="stats-label">Proyectos Fase 1</div>
             </div>
         </div>
-        
+
         <!-- Filtros Activos -->
         @if($filtroEstado || $filtroEscuela)
             <div class="filters-active">
@@ -145,7 +145,7 @@
                                         <i class="bi bi-eye" style="font-size: 12px;"></i>
                                     </button>
                                     <button type="button" class="btn btn-sm btn-outline-warning rounded-pill btn-action-edit" wire:click="editarProyecto({{ $proyecto->id_proyecto }})" title="Editar" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
-                                        <i class="bi bi-pencil" style="font-size: 12px;"></i>
+                                        <i class="fas fa-edit" style="font-size: 12px;"></i>
                                     </button>
                                     <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-action-delete" wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ addslashes($proyecto->titulo) }}')" title="Eliminar" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
                                         <i class="bi bi-trash" style="font-size: 12px;"></i>
@@ -254,12 +254,12 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="mb-4">
                             <label class="form-label fw-bold">Título:</label>
                             <h5 class="text-dark fw-bold">{{ $selectedProyecto->titulo }}</h5>
                         </div>
-                        
+
                         @if($selectedProyecto->nombre_comercial)
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Nombre Comercial:</label>
@@ -293,7 +293,7 @@
                                     <div><span class="badge bg-warning fs-6 px-3 py-2">{{ $selectedProyecto->tipoProyecto->nombre }}</span></div>
                                 </div>
                             @endif
-                            
+
                             <div class="col-md-6 mb-4">
                                 <label class="form-label fw-bold">Fecha de Inicio:</label>
                                 <div><span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedProyecto->fecha_inicio ? $selectedProyecto->fecha_inicio->format('d/m/Y') : 'N/A' }}</span></div>

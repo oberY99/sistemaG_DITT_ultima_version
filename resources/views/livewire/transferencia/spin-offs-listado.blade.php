@@ -19,7 +19,7 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label">Buscar</label>
-                    <input type="text" class="form-control" wire:model.live="buscar" 
+                    <input type="text" class="form-control" wire:model.live="buscar"
                            placeholder="Buscar por empresa, RUC, sector o emprendedor...">
                 </div>
                 <div class="col-md-2">
@@ -100,7 +100,7 @@
                                     <td>
                                         @if($spinoff->emprendedorLider)
                                             <div class="fw-bold">
-                                                {{ $spinoff->emprendedorLider->nombres }} 
+                                                {{ $spinoff->emprendedorLider->nombres }}
                                                 {{ $spinoff->emprendedorLider->apellidos }}
                                             </div>
                                             @if($spinoff->emprendedorLider->email)
@@ -188,10 +188,10 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" class="btn btn-outline-warning" 
+                                            <button type="button" class="btn btn-outline-warning"
                                                     wire:click="editarSpinOff({{ $spinoff->id_spinoff }})"
-                                                    title="Editar"><i class="bi bi-pencil"></i></button>
-                                            <button type="button" class="btn btn-outline-danger" 
+                                                    title="Editar"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="btn btn-outline-danger"
                                                     wire:click="confirmarEliminacion({{ $spinoff->id_spinoff }})"
                                                     title="Eliminar"><i class="bi bi-trash"></i></button>
                                         </div>
@@ -264,25 +264,25 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Nombre de la Empresa <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('nombre_empresa') is-invalid @enderror" 
+                                    <input type="text" class="form-control @error('nombre_empresa') is-invalid @enderror"
                                            wire:model="nombre_empresa" placeholder="Nombre comercial de la empresa">
                                     @error('nombre_empresa') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Razón Social</label>
-                                    <input type="text" class="form-control @error('razon_social') is-invalid @enderror" 
+                                    <input type="text" class="form-control @error('razon_social') is-invalid @enderror"
                                            wire:model="razon_social" placeholder="Razón social (si es diferente)">
                                     @error('razon_social') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">RUC</label>
-                                    <input type="text" class="form-control @error('ruc') is-invalid @enderror" 
+                                    <input type="text" class="form-control @error('ruc') is-invalid @enderror"
                                            wire:model="ruc" placeholder="20123456789" maxlength="11">
                                     @error('ruc') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Tipo de Empresa <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('tipo_empresa') is-invalid @enderror" 
+                                    <select class="form-select @error('tipo_empresa') is-invalid @enderror"
                                             wire:model="tipo_empresa">
                                         @foreach($tiposEmpresa as $tipo)
                                             <option value="{{ $tipo }}">{{ $tipo }}</option>
@@ -292,14 +292,14 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Sector Económico <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('sector_economico') is-invalid @enderror" 
+                                    <input type="text" class="form-control @error('sector_economico') is-invalid @enderror"
                                            wire:model="sector_economico" placeholder="Ej: Tecnología, Salud, Agricultura">
                                     @error('sector_economico') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label">Descripción del Negocio <span class="text-danger">*</span></label>
-                                    <textarea class="form-control @error('descripcion_negocio') is-invalid @enderror" 
-                                              wire:model="descripcion_negocio" rows="3" 
+                                    <textarea class="form-control @error('descripcion_negocio') is-invalid @enderror"
+                                              wire:model="descripcion_negocio" rows="3"
                                               placeholder="Descripción detallada del modelo de negocio"></textarea>
                                     @error('descripcion_negocio') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
@@ -314,7 +314,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Emprendedor Líder <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('id_emprendedor_lider') is-invalid @enderror" 
+                                    <select class="form-select @error('id_emprendedor_lider') is-invalid @enderror"
                                             wire:model="id_emprendedor_lider">
                                         <option value="">Seleccionar emprendedor...</option>
                                         @foreach($emprendedores as $emprendedor)
@@ -327,7 +327,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Transferencia Tecnológica Asociada</label>
-                                    <select class="form-select @error('id_transferencia') is-invalid @enderror" 
+                                    <select class="form-select @error('id_transferencia') is-invalid @enderror"
                                             wire:model="id_transferencia">
                                         <option value="">Sin transferencia asociada</option>
                                         @foreach($transferencias as $transferencia)
@@ -349,7 +349,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Participación de UNHEVAL <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('participacion_universidad') is-invalid @enderror" 
+                                    <select class="form-select @error('participacion_universidad') is-invalid @enderror"
                                             wire:model="participacion_universidad">
                                         @foreach($participacionOptions as $opcion)
                                             <option value="{{ $opcion }}">{{ $opcion }}</option>
@@ -359,8 +359,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Porcentaje de Participación (%)</label>
-                                    <input type="number" class="form-control @error('porcentaje_participacion') is-invalid @enderror" 
-                                           wire:model="porcentaje_participacion" min="0" max="100" step="0.01" 
+                                    <input type="number" class="form-control @error('porcentaje_participacion') is-invalid @enderror"
+                                           wire:model="porcentaje_participacion" min="0" max="100" step="0.01"
                                            placeholder="0.00">
                                     @error('porcentaje_participacion') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
@@ -375,19 +375,19 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Fecha de Constitución</label>
-                                    <input type="date" class="form-control @error('fecha_constitucion') is-invalid @enderror" 
+                                    <input type="date" class="form-control @error('fecha_constitucion') is-invalid @enderror"
                                            wire:model="fecha_constitucion">
                                     @error('fecha_constitucion') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Capital Inicial (S/)</label>
-                                    <input type="number" class="form-control @error('capital_inicial') is-invalid @enderror" 
+                                    <input type="number" class="form-control @error('capital_inicial') is-invalid @enderror"
                                            wire:model="capital_inicial" step="0.01" min="0" placeholder="0.00">
                                     @error('capital_inicial') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Estado <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('estado') is-invalid @enderror" 
+                                    <select class="form-select @error('estado') is-invalid @enderror"
                                             wire:model="estado">
                                         @foreach($estadosDisponibles as $estado)
                                             <option value="{{ $estado }}">{{ $estado }}</option>
@@ -397,13 +397,13 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Número de Empleados</label>
-                                    <input type="number" class="form-control @error('numero_empleados') is-invalid @enderror" 
+                                    <input type="number" class="form-control @error('numero_empleados') is-invalid @enderror"
                                            wire:model="numero_empleados" min="0" placeholder="0">
                                     @error('numero_empleados') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Ingresos Anuales (S/)</label>
-                                    <input type="number" class="form-control @error('ingresos_anuales') is-invalid @enderror" 
+                                    <input type="number" class="form-control @error('ingresos_anuales') is-invalid @enderror"
                                            wire:model="ingresos_anuales" step="0.01" min="0" placeholder="0.00">
                                     @error('ingresos_anuales') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
@@ -418,33 +418,33 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Dirección</label>
-                                    <textarea class="form-control @error('direccion') is-invalid @enderror" 
-                                              wire:model="direccion" rows="2" 
+                                    <textarea class="form-control @error('direccion') is-invalid @enderror"
+                                              wire:model="direccion" rows="2"
                                               placeholder="Dirección completa de la empresa"></textarea>
                                     @error('direccion') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Observaciones</label>
-                                    <textarea class="form-control @error('observaciones') is-invalid @enderror" 
-                                              wire:model="observaciones" rows="2" 
+                                    <textarea class="form-control @error('observaciones') is-invalid @enderror"
+                                              wire:model="observaciones" rows="2"
                                               placeholder="Observaciones adicionales"></textarea>
                                     @error('observaciones') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Teléfono</label>
-                                    <input type="text" class="form-control @error('telefono') is-invalid @enderror" 
+                                    <input type="text" class="form-control @error('telefono') is-invalid @enderror"
                                            wire:model="telefono" placeholder="+51 123 456 789">
                                     @error('telefono') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Email</label>
-                                    <input type="email" class="form-control @error('email') is-invalid @enderror" 
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror"
                                            wire:model="email" placeholder="contacto@empresa.com">
                                     @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Sitio Web</label>
-                                    <input type="url" class="form-control @error('sitio_web') is-invalid @enderror" 
+                                    <input type="url" class="form-control @error('sitio_web') is-invalid @enderror"
                                            wire:model="sitio_web" placeholder="https://www.empresa.com">
                                     @error('sitio_web') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>

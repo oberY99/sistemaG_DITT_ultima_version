@@ -154,6 +154,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/proyectos/semilleros', [App\Http\Controllers\SemilleroWebController::class, 'index'])->name('proyectos.semilleros');
     Route::get('/proyectos/semilleros/crear', [App\Http\Controllers\SemilleroWebController::class, 'create'])->name('proyectos.semilleros.create');
     Route::post('/proyectos/semilleros', [App\Http\Controllers\SemilleroWebController::class, 'store'])->name('proyectos.semilleros.store');
+    Route::get('/proyectos/semilleros/{id}', function($id){
+        return view('proyectos.semilleros-show', ['id' => (int)$id]);
+    })->whereNumber('id')->name('proyectos.semilleros.show');
     Route::get('/proyectos/semilleros/{id}/editar', [App\Http\Controllers\SemilleroWebController::class, 'edit'])->name('proyectos.semilleros.edit');
     Route::put('/proyectos/semilleros/{id}', [App\Http\Controllers\SemilleroWebController::class, 'update'])->name('proyectos.semilleros.update');
     Route::post('/proyectos/semilleros/{id}/toggle', [App\Http\Controllers\SemilleroWebController::class, 'toggle'])->name('proyectos.semilleros.toggle');

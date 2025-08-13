@@ -18,6 +18,15 @@ class TareasManager extends Component
     public $estado = '';
     public $sort_by = 'fecha_limite';
     public $sort_direction = 'asc';
+    public ?string $desde = null;
+    public ?string $hasta = null;
+    public bool $soloActivos = false;
+
+    // KPIs
+    public int $kpiTotal = 0;
+    public int $kpiPendientes = 0;
+    public int $kpiEnProgreso = 0;
+    public int $kpiCompletadas = 0;
 
     protected $queryString = [
         'search' => ['except' => ''],
@@ -36,6 +45,21 @@ class TareasManager extends Component
     }
 
     public function updatingEstado()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDesde()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingHasta()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSoloActivos()
     {
         $this->resetPage();
     }
@@ -76,8 +100,24 @@ class TareasManager extends Component
             $query->where('estado', $this->estado);
         }
 
+        if (!empty($this->desde)) {
+            $query->whereDate('fecha_limite', '>=', $this->desde);
+        }
+        if (!empty($this->hasta)) {
+            $query->whereDate('fecha_limite', '<=', $this->hasta);
+        }
+        if ($this->soloActivos) {
+            $query->where('activo', 1);
+        }
+
         $tareas = $query->orderBy($this->sort_by, $this->sort_direction)->paginate(10);
         $areas = Area::activas()->ordenadas()->get();
+
+        // KPIs globales (no filtran por búsqueda para dar visión general como Cursos/Actividades)
+        $this->kpiTotal = (int) PoiTarea::count();
+        $this->kpiPendientes = (int) PoiTarea::where('estado', 'pendiente')->count();
+        $this->kpiEnProgreso = (int) PoiTarea::where('estado', 'en_progreso')->count();
+        $this->kpiCompletadas = (int) PoiTarea::where('estado', 'completado')->count();
 
         return view('livewire.poi.tareas-manager', [
             'tareas' => $tareas,

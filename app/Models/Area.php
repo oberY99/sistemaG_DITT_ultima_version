@@ -13,6 +13,7 @@ class Area extends Model
         'nombre',
         'codigo',
         'descripcion',
+        'tipo',
         'color_primario',
         'color_secundario',
         'icono',
@@ -51,6 +52,16 @@ class Area extends Model
     public function scopeOrdenadas($query)
     {
         return $query->orderBy('orden');
+    }
+
+    public function scopeInternas($query)
+    {
+        return $query->where('tipo', 'interna');
+    }
+
+    public function scopeTematicas($query)
+    {
+        return $query->where('tipo', 'tematica');
     }
 
     // Métodos auxiliares

@@ -43,9 +43,12 @@ class ActividadInscritos extends Component
     {
         $p = Persona::findOrFail($id);
         $this->form['id_persona'] = $id;
-        $this->busqueda = $p->nro_doc.' - '.$p->nombres;
+        $label = $p->nro_doc.' - '.$p->nombres;
+        $this->busqueda = $label;
         $this->sugerencias = [];
         $this->seleccionReciente = true;
+        // Forzar actualización visual inmediata como en Cursos
+        $this->js("document.getElementById('busquedaInput').value = " . json_encode($label) . ";");
     }
 
     public function inscribir(): void

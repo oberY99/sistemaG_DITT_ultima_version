@@ -19,7 +19,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('transferencia.tecnologica.index') }}" class="btn-icon view" title="Volver"><i class="bi bi-arrow-left"></i></a>
-            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn-icon edit" title="Editar"><i class="bi bi-pencil"></i></a>
+            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn-icon edit" title="Editar"><i class="fas fa-edit"></i></a>
         </div>
     </div>
 
@@ -62,13 +62,13 @@
             <dl class="row mb-4">
                 <dt class="col-sm-3">Tipo de Transferencia:</dt>
                 <dd class="col-sm-9"><span class="badge bg-info text-white">{{ $transferencia->tipoTransferencia->nombre ?? 'N/A' }}</span></dd>
-                
+
                 <dt class="col-sm-3">Modalidad:</dt>
                 <dd class="col-sm-9">{{ $transferencia->modalidad ?? 'N/A' }}</dd>
 
                 <dt class="col-sm-3">Sector de Aplicación:</dt>
                 <dd class="col-sm-9">{{ $transferencia->sectorAplicacion->nombre ?? 'N/A' }}</dd>
-                
+
                 <dt class="col-sm-3">Nivel de Madurez (TRL):</dt>
                 <dd class="col-sm-9">
                     @php
@@ -80,7 +80,7 @@
                     @endphp
                     <span class="badge {{ $trlClass }}">TRL {{ $trl ?? 'N/A' }}</span>
                 </dd>
-                
+
                 <dt class="col-sm-3">Estado de Desarrollo:</dt>
                 <dd class="col-sm-9">{{ $transferencia->estadoDesarrollo->nombre ?? 'N/A' }}</dd>
             </dl>
@@ -94,7 +94,7 @@
                     <dl class="row">
                         <dt class="col-sm-5">Protección:</dt>
                         <dd class="col-sm-7">{{ $transferencia->propiedadIntelectual->nombre ?? 'N/A' }}</dd>
-                        
+
                         @if($transferencia->solicitudPi)
                         <dt class="col-sm-5">Solicitud Vinculada:</dt>
                         <dd class="col-sm-7">

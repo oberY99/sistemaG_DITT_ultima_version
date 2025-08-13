@@ -81,6 +81,13 @@ class SemillerosListado extends Component
             'coordinadores' => $coordinadores,
         ]);
     }
+
+    public function toggleEstado(int $id): void
+    {
+        $s = \App\Models\Semillero::findOrFail($id);
+        $s->update(['activo' => !$s->activo]);
+        $this->dispatch('toast', type: 'success', message: 'Estado actualizado');
+    }
 }
 
 

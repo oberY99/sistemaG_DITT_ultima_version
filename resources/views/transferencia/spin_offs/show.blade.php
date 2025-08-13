@@ -19,7 +19,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('transferencia.tecnologica.spin_offs.index') }}" class="btn-icon view" title="Volver"><i class="bi bi-arrow-left"></i></a>
-            <a href="{{ route('transferencia.tecnologica.spin_offs.edit', $spinOff->id) }}" class="btn-icon edit" title="Editar"><i class="bi bi-pencil"></i></a>
+            <a href="{{ route('transferencia.tecnologica.spin_offs.edit', $spinOff->id) }}" class="btn-icon edit" title="Editar"><i class="fas fa-edit"></i></a>
         </div>
     </div>
 

@@ -4,18 +4,11 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">
-            <i class="fas fa-tasks text-primary"></i>
-            Gestión de Tareas POI
-        </h1>
-        <a href="{{ route('poi.create') }}" class="btn btn-primary btn-sm shadow-sm">
-            <i class="fas fa-plus fa-sm text-white-50"></i> Nueva Tarea
-        </a>
-    </div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0"><i class="bi bi-card-checklist"></i> Gestión de Tareas POI</h1>
+  </div>
 
-    {{-- Aquí va el componente Livewire --}}
-    @livewire('poi.tareas-manager')
+  @livewire('poi.tareas-manager')
 </div>
 @endsection
 

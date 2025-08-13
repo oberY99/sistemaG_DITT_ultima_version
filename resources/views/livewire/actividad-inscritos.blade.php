@@ -1,12 +1,12 @@
 <div>
   <div class="row g-3 align-items-end position-relative">
-    <div class="col-md-6">
+    <div class="col-md-6 position-relative">
       <label class="form-label">Buscar persona (DNI o nombre)</label>
-      <input type="text" class="form-control" wire:model.live="busqueda" placeholder="Ej.: 12345678 o Juan" autocomplete="off" />
+      <input type="text" class="form-control" wire:model.live.debounce.300ms="busqueda" placeholder="Ej.: 12345678 o Juan" autocomplete="off" id="busquedaInput" />
       @if(!empty($sugerencias))
         <div class="list-group mt-1 position-absolute w-100" style="max-height:240px; overflow:auto; z-index:1050;">
-          @foreach($sugerencias as $s)
-            <button type="button" class="list-group-item list-group-item-action" wire:mousedown.prevent="seleccionarPersona({{ $s['id'] }})">{{ $s['label'] }}</button>
+          @foreach($sugerencias as $idx => $s)
+            <button type="button" class="list-group-item list-group-item-action" wire:key="sug-{{ $s['id'] }}-{{ $idx }}" wire:click="seleccionarPersona({{ $s['id'] }})">{{ $s['label'] }}</button>
           @endforeach
         </div>
       @endif

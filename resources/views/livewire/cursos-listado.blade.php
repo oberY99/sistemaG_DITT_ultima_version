@@ -1,8 +1,8 @@
 <div>
-    
+
     @if(!$onlyForm)
     <div class="controls-section">
-        
+
         <div class="controls-row">
             <div class="search-section-solo search-section">
                 <div class="search-container">
@@ -17,33 +17,41 @@
         </div>
     </div>
 
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-icon info"><i class="bi bi-book-half"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiTotal ?? 0 }}</div>
-                <div class="kpi-label">Total cursos</div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="bi bi-book-half"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiTotal ?? 0 }}</div>
+                    <div class="text-muted small">Total cursos</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon info"><i class="bi bi-check2-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiProgramados ?? 0 }}</div>
-                <div class="kpi-label">Programados</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiProgramados ?? 0 }}</div>
+                    <div class="text-muted small">Programados</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon warn"><i class="bi bi-slash-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiEnCurso ?? 0 }}</div>
-                <div class="kpi-label">En curso</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#fff7ed;color:#f59e0b"><i class="bi bi-arrow-repeat"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiEnCurso ?? 0 }}</div>
+                    <div class="text-muted small">En curso</div>
+                </div>
             </div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon success"><i class="bi bi-check2-circle"></i></div>
-            <div class="kpi-meta">
-                <div class="kpi-value">{{ $kpiFinalizados ?? 0 }}</div>
-                <div class="kpi-label">Finalizados</div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiFinalizados ?? 0 }}</div>
+                    <div class="text-muted small">Finalizados</div>
+                </div>
             </div>
         </div>
     </div>
@@ -108,8 +116,8 @@
                             <td>{{ optional($c->fecha_inicio)->format('d/m/Y') }} - {{ optional($c->fecha_fin)->format('d/m/Y') }}</td>
                             <td><span class="badge bg-success">{{ $c->cupos_disponibles }}</span></td>
                             <td class="text-center">
-                                <x-ui.action-buttons 
-                                    :editRoute="route('proyectos.cursos.edit', $c->id_curso)" 
+                                <x-ui.action-buttons
+                                    :editRoute="route('proyectos.cursos.edit', $c->id_curso)"
                                     :toggleId="$c->id_curso"
                                     :extraRoute="route('proyectos.cursos.show', $c->id_curso)"
                                     extraIcon="bi bi-gear"
@@ -140,9 +148,9 @@
         <div class="card mt-3 {{ $onlyForm ? '' : 'position-fixed bottom-0 start-50 translate-middle-x w-75 shadow-lg' }}" style="z-index:1050; max-height:85vh; overflow:auto;" wire:key="form-curso">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    
+
                     @if($onlyForm)
-                        
+
                     @else
                         <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="$set('showForm', false)">Cerrar</button>
                     @endif
