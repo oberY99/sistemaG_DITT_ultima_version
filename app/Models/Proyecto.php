@@ -112,6 +112,15 @@ class Proyecto extends Model
         return $this->belongsTo(Escuela::class, 'id_escuela', 'id_escuela');
     }
 
+    /**
+     * Relación N:M con escuelas (proyecto_escuela)
+     */
+    public function escuelas()
+    {
+        return $this->belongsToMany(Escuela::class, 'proyecto_escuela', 'id_proyecto', 'id_escuela')
+                    ->withTimestamps();
+    }
+
     // ========== ✅ RELACIONES CORREGIDAS Y SEGURAS ==========
 
     /**
@@ -177,11 +186,11 @@ class Proyecto extends Model
      */
     /**
      * Relación con la tabla resumen_proyecto (1 a 1)
-     * 
+     *
      * NOTA IMPORTANTE: Se cambió el nombre de este método de `resumen()` a `resumenProyecto()` para evitar
      * un error crítico donde al invocar esta relación se activaba accidentalmente el método eliminarEnCascada(),
      * lo que causaba que los datos del resumen no aparecieran en los reportes.
-     * 
+     *
      * El bug original provocaba que cuando se accedía a la relación `resumen`, aparecía el log
      * "Proyecto eliminado con éxito" debido a esta activación incorrecta.
      */
@@ -210,7 +219,7 @@ class Proyecto extends Model
     {
         return $this->hasOne(ResumenProyecto::class, 'id_proyecto', 'id_proyecto');
     }
-    
+
 
 
     public function vinculacion()
@@ -787,7 +796,11 @@ class Proyecto extends Model
      */
     public function getFechaInicioFormateadaAttribute()
     {
-        return $this->fecha_inicio ? $this->fecha_inicio->format('d/m/Y') : '-';
+        try {
+            return $this->fecha_inicio ? \Carbon\Carbon::parse($this->fecha_inicio)->format('d/m/Y') : '-';
+        } catch (\Throwable $e) {
+            return '-';
+        }
     }
 
     /**
@@ -795,7 +808,11 @@ class Proyecto extends Model
      */
     public function getFechaFinFormateadaAttribute()
     {
-        return $this->fecha_fin ? $this->fecha_fin->format('d/m/Y') : '-';
+        try {
+            return $this->fecha_fin ? \Carbon\Carbon::parse($this->fecha_fin)->format('d/m/Y') : '-';
+        } catch (\Throwable $e) {
+            return '-';
+        }
     }
 
     /**
@@ -803,10 +820,16 @@ class Proyecto extends Model
      */
     public function getDuracionDiasAttribute()
     {
-        if ($this->fecha_inicio && $this->fecha_fin) {
-            return $this->fecha_inicio->diffInDays($this->fecha_fin);
+        try {
+            if ($this->fecha_inicio && $this->fecha_fin) {
+                $ini = \Carbon\Carbon::parse($this->fecha_inicio);
+                $fin = \Carbon\Carbon::parse($this->fecha_fin);
+                return $ini->diffInDays($fin);
+            }
+            return null;
+        } catch (\Throwable $e) {
+            return null;
         }
-        return null;
     }
 
     /**

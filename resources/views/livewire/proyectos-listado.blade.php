@@ -5,10 +5,13 @@
         <div class="controls-row">
             <div class="d-flex align-items-center gap-4">
                 {{-- Botón Crear Mejorado --}}
-                <button type="button" class="btn-new-project" wire:click="abrirModalCrear">
+                <a href="{{ route('proyectos.create') }}" class="btn-new-project">
                     <i class="fas fa-plus"></i>
                     Nuevo Proyecto
-                </button>
+                </a>
+                <a href="{{ route('proyectos.wizard') }}" class="btn btn-outline-primary" title="Registro avanzado (Wizard)">
+                    <i class="fas fa-magic"></i> Registro avanzado
+                </a>
             </div>
             {{-- Buscador en su propia sección --}}
             <div class="search-section-solo">
@@ -82,6 +85,7 @@
                             @endif
                         </a>
                     </th>
+                    <th style="width: 220px;">Unidad</th>
                     <th style="width: 130px;">Estado</th>
                     <th style="width: 150px;">
                         <a href="#" wire:click.prevent="sortBy('presupuesto')">
@@ -129,6 +133,14 @@
                             {{ $proyecto->fecha_inicio ? \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') : 'N/A' }}
                         </td>
                         <td>
+                            @php $unidad = optional($proyecto->fase)->nombre; @endphp
+                            @if($unidad)
+                                <span class="badge bg-primary">{{ Str::limit($unidad, 28) }}</span>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td>
                             @if($proyecto->estadoProyecto)
                                 <span class="badge bg-success">
                                     {{ Str::limit($proyecto->estadoProyecto->nombre, 15) }}
@@ -146,20 +158,20 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group">
-    <button
+    <a
         type="button"
         class="btn btn-outline-primary"
-        wire:click="verProyecto({{ $proyecto->id_proyecto }})"
-        title="Ver Detalles">
-        <i class="fas fa-eye"></i>
-    </button>
-    <button
+        href="{{ route('proyectos.show', $proyecto->id_proyecto) }}"
+        title="Gestionar">
+        <i class="fas fa-tools"></i>
+    </a>
+    <a
         type="button"
         class="btn btn-outline-warning"
-        wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})"
+        href="{{ route('proyectos.edit', $proyecto->id_proyecto) }}"
         title="Editar">
         <i class="fas fa-edit"></i>
-    </button>
+    </a>
     <!--<button type="button" class="btn-custom btn-primary-custom" wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})">
         <i class="fas fa-edit me-2"></i>
         Editar Proyecto
@@ -310,6 +322,14 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small text-uppercase">Unidad</label>
+                                    <div class="mt-1">
+                                        <span class="badge bg-primary fs-6 px-3 py-2">{{ optional($selectedProyecto->fase)->nombre ?? '—' }}</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="mb-4">
                             <label class="form-label fw-bold text-muted small text-uppercase">Título del Proyecto</label>
@@ -333,6 +353,13 @@
                                 </div>
                             </div>
                         @endif
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Escuelas</label>
+                            <div class="mt-2">
+                                @php $nombresEsc = $selectedProyecto->escuelas?->pluck('nombre')->filter()->values() ?? collect(); @endphp
+                                <span class="text-muted">{{ $nombresEsc->isNotEmpty() ? $nombresEsc->implode(', ') : (optional($selectedProyecto->escuela)->nombre ?? '—') }}</span>
+                            </div>
+                        </div>
                         <div class="row">
                             @if($selectedProyecto->escuela)
                                 <div class="col-md-6 mb-4">
@@ -374,8 +401,48 @@
                         <button type="button" class="btn-close-custom" wire:click="cerrarModalCrear"><i class="fas fa-times"></i></button>
                     </div>
                     <div class="modal-body">
-                        {{-- Aquí puedes incluir el formulario de creación igual que innovación --}}
-                        @livewire('wizard-proyecto', ['modo' => 'crear'], 'crear-wizard')
+                        <form method="POST" action="{{ route('proyecto.store') }}">
+                            @csrf
+                            <input type="hidden" name="modo_simple" value="1">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label">Título *</label>
+                                    <input type="text" name="titulo" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Escuela *</label>
+                                    <select name="id_escuela" class="form-select" required>
+                                        @foreach(\App\Models\Escuela::where('activo', true)->orderBy('nombre')->get() as $e)
+                                            <option value="{{ $e->id_escuela }}">{{ $e->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Nombre comercial</label>
+                                    <input type="text" name="nombre_comercial" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha inicio *</label>
+                                    <input type="date" name="fecha_inicio" class="form-control" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha fin</label>
+                                    <input type="date" name="fecha_fin" class="form-control">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Descripción</label>
+                                    <textarea name="descripcion" class="form-control" rows="3"></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Presupuesto (S/.)</label>
+                                    <input type="number" step="0.01" min="0" name="presupuesto" class="form-control">
+                                </div>
+                            </div>
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" wire:click="cerrarModalCrear">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -391,8 +458,49 @@
                         <button type="button" class="btn-close-custom" wire:click="cerrarModalEditar"><i class="fas fa-times"></i></button>
                     </div>
                     <div class="modal-body">
-                        {{-- Aquí puedes incluir el formulario de edición igual que innovación --}}
-                        @livewire('wizard-proyecto', ['modo' => 'editar', 'proyectoId' => $selectedProyecto->id_proyecto], 'editar-wizard-'.$selectedProyecto->id_proyecto)
+                        <form method="POST" action="{{ route('proyectos.update', $selectedProyecto->id_proyecto) }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="modo_simple" value="1">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label">Título *</label>
+                                    <input type="text" name="titulo" class="form-control" value="{{ $selectedProyecto->titulo }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Escuela *</label>
+                                    <select name="id_escuela" class="form-select" required>
+                                        @foreach(\App\Models\Escuela::where('activo', true)->orderBy('nombre')->get() as $e)
+                                            <option value="{{ $e->id_escuela }}" @selected($selectedProyecto->id_escuela == $e->id_escuela)>{{ $e->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Nombre comercial</label>
+                                    <input type="text" name="nombre_comercial" class="form-control" value="{{ $selectedProyecto->nombre_comercial }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha inicio *</label>
+                                    <input type="date" name="fecha_inicio" class="form-control" value="{{ optional($selectedProyecto->fecha_inicio)->format('Y-m-d') }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha fin</label>
+                                    <input type="date" name="fecha_fin" class="form-control" value="{{ optional($selectedProyecto->fecha_fin)->format('Y-m-d') }}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Descripción</label>
+                                    <textarea name="descripcion" class="form-control" rows="3">{{ $selectedProyecto->descripcion }}</textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Presupuesto (S/.)</label>
+                                    <input type="number" step="0.01" min="0" name="presupuesto" class="form-control" value="{{ $selectedProyecto->presupuesto }}">
+                                </div>
+                            </div>
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" wire:click="cerrarModalEditar">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Actualizar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>

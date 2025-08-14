@@ -19,6 +19,7 @@ class Integrante extends Model
         'dni',
         'nombre',
         'vinculo',
+        'rol',
         'activo'
     ];
 

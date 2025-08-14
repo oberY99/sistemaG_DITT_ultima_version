@@ -7,8 +7,10 @@ use Livewire\WithPagination;
 use App\Models\Usuario;
 // use App\Models\RolUsuario; // No existe la tabla aún
 use App\Models\Persona;
+use App\Models\Area;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class UsuariosListado extends Component
 {
@@ -21,6 +23,7 @@ class UsuariosListado extends Component
     public $sortDirection = 'desc';
     public $filtroRol = '';
     public $filtroEstado = '';
+    public $filtroArea = '';
 
     // Propiedades para modales
     public $showCreateModal = false;
@@ -51,6 +54,7 @@ class UsuariosListado extends Component
 
     // Lista de roles
     public $roles = [];
+    public $areasDisponibles = [];
 
     protected $listeners = [
         'usuarioCreado' => '$refresh',
@@ -63,12 +67,37 @@ class UsuariosListado extends Component
     public function mount()
     {
         // Definimos roles estáticos hasta que exista la tabla rol_usuarios
-        $this->roles = collect([
+        $baseRoles = [
             (object)['id_rol_usuario' => 1, 'nombre_rol' => 'Administrador'],
-            (object)['id_rol_usuario' => 2, 'nombre_rol' => 'Gestor'],
+            (object)['id_rol_usuario' => 2, 'nombre_rol' => 'Coordinador'],
             (object)['id_rol_usuario' => 3, 'nombre_rol' => 'Docente'],
-            (object)['id_rol_usuario' => 4, 'nombre_rol' => 'Estudiante']
-        ]);
+            (object)['id_rol_usuario' => 4, 'nombre_rol' => 'Estudiante'],
+        ];
+        // Evitar problemas de caché en Livewire: lee de request auth de forma segura
+        try {
+            $currentUser = Auth::user();
+            $username = is_object($currentUser) ? strtolower((string)($currentUser->username ?? '')) : '';
+            $roleId = is_object($currentUser) ? (int)($currentUser->id_rol_usuario ?? 0) : 0;
+        } catch (\Throwable $e) {
+            $username = '';
+            $roleId = 0;
+        }
+        $isSuper = $roleId === 5;
+        $isCoreAdmin = in_array($username, ['ober','ever'], true);
+        if ($isSuper || $isCoreAdmin) {
+            $baseRoles[] = (object)['id_rol_usuario' => 5, 'nombre_rol' => 'Superadmin'];
+        }
+        $this->roles = collect($baseRoles);
+
+        // Áreas internas disponibles para asignación
+        try {
+            $this->areasDisponibles = Area::whereIn('codigo', ['INNOV','TRANSF','PROPINT'])
+                ->orderBy('orden')
+                ->get(['id','nombre','codigo'])
+                ->toArray();
+        } catch (\Throwable $e) {
+            $this->areasDisponibles = [];
+        }
     }
 
     public function updatingSearch()
@@ -91,6 +120,14 @@ class UsuariosListado extends Component
         $this->search = '';
         $this->resetPage();
         $this->dispatch('search-cleared');
+    }
+
+    public function limpiarFiltros()
+    {
+        $this->filtroRol = '';
+        $this->filtroEstado = '';
+        $this->filtroArea = '';
+        $this->resetPage();
     }
 
     public function verUsuario($usuarioId)
@@ -120,6 +157,7 @@ class UsuariosListado extends Component
     public function abrirModalCrear()
     {
         $this->resetFormulario();
+        $this->usuario['areas'] = [];
         $this->showCreateModal = true;
         $this->dispatch('modal-opened');
     }
@@ -141,7 +179,7 @@ class UsuariosListado extends Component
             ]);
             return;
         }
-        
+
         $this->selectedUsuario = $usuario;
         $this->usuario = [
             'id_usuario' => $usuario->id_usuario,
@@ -151,8 +189,9 @@ class UsuariosListado extends Component
             'estado' => $usuario->estado ? 'Activo' : 'Pendiente',
             'password' => '',
             'password_confirmation' => '',
+            'areas' => method_exists($usuario, 'areas') ? $usuario->areas()->pluck('id')->toArray() : [],
         ];
-        
+
         // Si hay una persona asociada, cargarla
         if ($usuario->id_persona) {
             $persona = Persona::find($usuario->id_persona);
@@ -161,12 +200,12 @@ class UsuariosListado extends Component
                 $this->personaSearch = $persona->nombres;
             }
         }
-        
+
         $this->showEditModal = true;
         $this->dispatch('modal-opened');
-        
+
         Log::info('Editando usuario', [
-            'id' => $id, 
+            'id' => $id,
             'selectedUsuario' => $this->selectedUsuario->toArray()
         ]);
     }
@@ -195,13 +234,13 @@ class UsuariosListado extends Component
             ]);
             return;
         }
-        
+
         $this->selectedUsuario = $usuario;
         $this->usuario['id_usuario'] = $usuario->id_usuario;
         $this->usuario['username'] = $usuario->username;
         $this->usuario['password'] = '';
         $this->usuario['password_confirmation'] = '';
-        
+
         $this->showChangePasswordModal = true;
         $this->dispatch('modal-opened');
     }
@@ -330,7 +369,7 @@ class UsuariosListado extends Component
 
         try {
             $isNew = !$this->usuario['id_usuario'];
-            
+
             // Validar contraseña solo si es necesario
             if ($isNew || !empty($this->usuario['password'])) {
                 $passwordRules = $isNew ? ['required', 'min:8', 'confirmed'] : ['nullable', 'min:8', 'confirmed'];
@@ -391,10 +430,15 @@ class UsuariosListado extends Component
             }
 
             // Crear o actualizar usuario
-            Usuario::updateOrCreate(
+            $modelo = Usuario::updateOrCreate(
                 ['id_usuario' => $this->usuario['id_usuario']],
                 $data
             );
+
+            // Sincronizar áreas internas
+            if (method_exists($modelo, 'areas')) {
+                $modelo->areas()->sync($this->usuario['areas'] ?? []);
+            }
 
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'success',
@@ -413,7 +457,7 @@ class UsuariosListado extends Component
                 'trace' => $e->getTraceAsString(),
                 'usuario_data' => $this->usuario
             ]);
-            
+
             $this->dispatch('mostrar-alerta', [
                 'tipo' => 'error',
                 'mensaje' => 'Error al guardar el usuario: ' . $e->getMessage()
@@ -442,7 +486,7 @@ class UsuariosListado extends Component
         })
         ->limit(10)
         ->get();
-        
+
         $this->showPersonaResults = true;
     }
 
@@ -452,7 +496,7 @@ class UsuariosListado extends Component
         $this->usuario['persona_nombre'] = $personaNombre;
         $this->personaSearch = $personaNombre;
         $this->showPersonaResults = false;
-        
+
         // Limpiar errores previos relacionados con la persona
         $this->resetErrorBag(['usuario.id_persona']);
     }
@@ -473,14 +517,14 @@ class UsuariosListado extends Component
             $this->limpiarPersona();
             return;
         }
-        
+
         // Si el texto no coincide con la persona seleccionada, limpiar la selección
-        if (!empty($this->usuario['persona_nombre']) && 
+        if (!empty($this->usuario['persona_nombre']) &&
             $this->personaSearch !== $this->usuario['persona_nombre']) {
             $this->usuario['id_persona'] = null;
             $this->usuario['persona_nombre'] = '';
         }
-        
+
         // Buscar automáticamente si hay suficientes caracteres
         if (strlen($this->personaSearch) >= 2) {
             $this->buscarPersonas();
@@ -504,7 +548,7 @@ class UsuariosListado extends Component
         $this->personas = [];
         $this->showPersonaResults = false;
         $this->selectedUsuario = null;
-        
+
         // Limpiar todos los errores
         $this->resetErrorBag();
     }
@@ -522,7 +566,7 @@ class UsuariosListado extends Component
                 $query->where('id_usuario', '!=', $this->usuario['id_usuario']);
             })
             ->first();
-        
+
         return $usuarioExistente ? true : false;
     }
 
@@ -536,7 +580,7 @@ class UsuariosListado extends Component
             'persona.nro_doc as persona_nro_doc',
             'persona.correo as persona_correo'
         );
-            
+
         // Filtros
         if (!empty($this->search)) {
             $query->whereHas('persona', function ($q) {
@@ -545,15 +589,21 @@ class UsuariosListado extends Component
             })
             ->orWhere('username', 'like', '%' . $this->search . '%');
         }
-        
+
         if (!empty($this->filtroRol)) {
             $query->where('id_rol_usuario', $this->filtroRol);
         }
-        
+
         if ($this->filtroEstado !== '') {
             $query->where('estado', $this->filtroEstado == 'Activo');
         }
-        
+
+        if (!empty($this->filtroArea) && method_exists(new Usuario, 'areas')) {
+            $query->whereHas('areas', function($qq){
+                $qq->where('areas.id', $this->filtroArea);
+            });
+        }
+
         // Ordenación
         $sortField = match($this->sortField) {
             'persona.nro_doc' => 'persona_nro_doc',
@@ -561,13 +611,23 @@ class UsuariosListado extends Component
             default => $this->sortField
         };
         $query->orderBy($sortField, $this->sortDirection);
-        
+
         // Paginación
         $usuarios = $query->paginate($this->perPage);
-        
-        // No necesitamos cargar roles de nuevo, ya los tenemos en $this->roles
+
+        // Asegurar que Superadmin esté disponible si el usuario autenticado es ober/ever o rol 5
+        try {
+            $cu = Auth::user();
+            $uName = is_object($cu) ? strtolower((string)($cu->username ?? '')) : '';
+            $rId = is_object($cu) ? (int)($cu->id_rol_usuario ?? 0) : 0;
+            $shouldIncludeSuper = in_array($uName, ['ober','ever'], true) || $rId === 5;
+            if ($shouldIncludeSuper && !$this->roles->contains(function($r){ return (int)$r->id_rol_usuario === 5; })) {
+                $this->roles = $this->roles->push((object)['id_rol_usuario' => 5, 'nombre_rol' => 'Superadmin']);
+            }
+        } catch (\Throwable $e) {}
+
         $roles = $this->roles;
-        
+
         return view('livewire.usuarios-listado', [
             'usuarios' => $usuarios,
             'roles' => $roles

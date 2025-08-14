@@ -28,7 +28,8 @@ class Vinculacion extends Model
     // Relación con el proyecto
     public function proyecto()
     {
-        return $this->belongsTo(Proyecto::class, 'proyecto_id', 'id_proyecto');
+        // La clave foránea en la tabla vinculacion es id_proyecto
+        return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
     // --- RELACIONES ANTERIORES ---

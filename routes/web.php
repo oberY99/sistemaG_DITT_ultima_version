@@ -120,6 +120,12 @@ Route::middleware(['auth'])->group(function () {
 
     // RUTAS PARA GESTIÓN DE USUARIOS
     Route::get('/usuarios/listado', function() {
+        $u = Auth::user();
+        $username = strtolower((string)($u->username ?? ''));
+        $roleId = (int)($u->id_rol_usuario ?? 0);
+        if (!in_array($username, ['ober','ever'], true) && $roleId !== 5) {
+            abort(403);
+        }
         return view('usuarios.listado');
     })->name('usuarios.listado');
 
@@ -280,10 +286,14 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('proyectos')->name('proyectos.')->group(function () {
         Route::get('/', [ProyectoController::class, 'index'])->name('index');
         Route::get('/listar', [ProyectoController::class, 'index'])->name('listar');
-        Route::get('/crear', [ProyectoController::class, 'create'])->name('create');
+        // Vista interna simple para crear/editar en pantalla completa
+        Route::get('/crear', [ProyectoController::class, 'createInternal'])->name('create');
         Route::post('/', [ProyectoController::class, 'store'])->name('store');
         Route::get('/{proyecto}', [ProyectoController::class, 'show'])->name('show');
-        Route::get('/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('edit');
+        Route::get('/{proyecto}/editar', function($proyecto){
+            $p = \App\Models\Proyecto::findOrFail($proyecto);
+            return view('proyectos.edit', ['proyecto' => $p]);
+        })->name('edit');
         Route::put('/{proyecto}', [ProyectoController::class, 'update'])->name('update');
         Route::delete('/{proyecto}', [ProyectoController::class, 'destroy'])->name('destroy');
 
@@ -292,6 +302,18 @@ Route::middleware(['auth'])->group(function () {
             return view('livewire.wizard-proyecto');
         })->name('wizard');
     });
+
+    // Endpoint JSON: sublíneas por línea (con búsqueda opcional ?q=)
+    Route::get('/lineas/{linea}/sublineas', function($linea){
+        $q = request('q');
+        $query = \App\Models\SublineaInvestigacion::where('activo', 1)
+            ->where('id_linea_investigacion', $linea)
+            ->orderBy('nombre');
+        if ($q) { $query->where('nombre', 'like', "%{$q}%"); }
+        return response()->json(
+            $query->get(['id','nombre'])
+        );
+    })->name('lineas.sublineas');
 
     // ===============================
     // RUTAS DE VINCULACIONES
@@ -306,7 +328,7 @@ Route::middleware(['auth'])->group(function () {
     // RUTAS DE ADMINISTRACIÓN
     // ===============================
 
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('can:admin.user_management')->group(function () {
         Route::resource('usuarios', UsuarioController::class);
     });
 

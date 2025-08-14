@@ -104,9 +104,14 @@ class TareasManager extends Component
             $query->where('estado', $this->estado);
         }
 
-        // Restringir por áreas internas asignadas al usuario (excepto admin/superadmin)
+        // Restringir por áreas internas asignadas al usuario (excepto admin/superadmin y cuentas núcleo)
         $user = auth()->user();
-        if ($user && (($user->id_rol_usuario ?? null) !== 1)) {
+        if ($user) {
+            $roleId = (int)($user->id_rol_usuario ?? 0);
+            $username = strtolower((string)($user->username ?? ''));
+            $esSuperAdmin = ($roleId === 5) || in_array($username, ['ober','ever'], true);
+        }
+        if ($user && !$esSuperAdmin && (($user->id_rol_usuario ?? null) !== 1)) {
             // Si el usuario tiene áreas vinculadas, filtrar por ellas
             if (method_exists($user, 'areas')) {
                 $userAreaIds = $user->areas()->pluck('id');

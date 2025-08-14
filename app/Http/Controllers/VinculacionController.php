@@ -73,7 +73,7 @@ class VinculacionController extends Controller
                 'ods' => 'required|array|min:1',
                 'ods.*' => 'required|integer|exists:ods,id_ods',
             ]);
-            
+
             // Validar instituciones solo si existen y no están vacías
             if ($request->has('instituciones') && !empty(array_filter($request->instituciones))) {
                 $institucionesValidation = $request->validate([
@@ -85,7 +85,7 @@ class VinculacionController extends Controller
                     'instituciones.*.cargo_representante' => 'nullable|string|max:255',
 'instituciones.*.correo_representante' => 'nullable|string|max:255',
                 ]);
-                
+
                 // Combinar las validaciones
                 $validated = array_merge($validated, $institucionesValidation);
             } else {
@@ -145,7 +145,7 @@ class VinculacionController extends Controller
                 }
             } else {
                 \Log::info('NO HAY INSTITUCIONES PARA GUARDAR');
-            }    
+            }
 
                 \Log::info('ANTES DEL COMMIT');
                 DB::commit();
@@ -168,11 +168,16 @@ class VinculacionController extends Controller
                     \Log::error('Error enviando correo a integrantes', ['error' => $e->getMessage()]);
                 }
 
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Vinculación registrada con éxito.',
-                    'redirect' => route('dashboard')
-                ]);
+                // Respuesta: JSON para peticiones AJAX; redirect normal para formularios tradicionales
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Vinculación registrada con éxito.',
+                        'redirect' => route('proyectos.show', $proyecto->id_proyecto)
+                    ]);
+                }
+                return redirect()->route('proyectos.show', $proyecto->id_proyecto)
+                                 ->with('success', 'Vinculación registrada con éxito.');
 
             } catch (Exception $e) {
                 DB::rollBack();
@@ -237,7 +242,7 @@ class VinculacionController extends Controller
             'ods' => 'required|array|min:1',
             'ods.*' => 'required|integer|exists:ods,id_ods',
         ]);
-        
+
         // Validar instituciones solo si existen y no están vacías
         if ($request->has('instituciones') && !empty(array_filter($request->instituciones))) {
             $institucionesValidation = $request->validate([
@@ -250,14 +255,14 @@ class VinculacionController extends Controller
                 'instituciones.*.cargo_representante' => 'nullable|string|max:255',
 'instituciones.*.correo_representante' => 'nullable|string|max:255',
             ]);
-            
+
             // Combinar las validaciones
             $validated = array_merge($validated, $institucionesValidation);
         } else {
             // Si no hay instituciones, establecer como array vacío
             $validated['instituciones'] = [];
         }
-        
+
         try {
             DB::beginTransaction();
             $proyecto = Proyecto::findOrFail($proyecto_id);
@@ -306,11 +311,15 @@ class VinculacionController extends Controller
                 ]);
             }
             DB::commit();
-            return response()->json([
-                'success' => true,
-                'message' => 'Vinculación actualizada con éxito.',
-                'redirect' => route('dashboard')
-            ]);
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Vinculación actualizada con éxito.',
+                    'redirect' => route('proyectos.show', $proyecto->id_proyecto)
+                ]);
+            }
+            return redirect()->route('proyectos.show', $proyecto->id_proyecto)
+                             ->with('success', 'Vinculación actualizada con éxito.');
         } catch (\Exception $e) {
             \DB::rollBack();
             return response()->json([

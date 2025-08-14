@@ -59,16 +59,19 @@
             @auth
                 @php
                     $userRole = Auth::user()->id_rol_usuario;
+                    $username = strtolower((string)(Auth::user()->username ?? ''));
+                    $isAdminOrSuper = in_array((int)$userRole, [1,5], true) || in_array($username, ['ober','ever'], true);
                     $allowedSections = [
                         1 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'propiedad', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                         2 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                         3 => ['personas', 'proyectos', 'indicadores'],
                         4 => ['dashboard', 'personas', 'proyectos'],
+                        5 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'propiedad', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                     ];
                 @endphp
 
                 <!-- Dashboard -->
-                @if (in_array('dashboard', $allowedSections[$userRole]))
+                @if (in_array('dashboard', $allowedSections[$userRole] ?? []))
                     <div class="nav-item">
                         <a href="{{ route('inicio') }}" class="nav-link {{ request()->routeIs('inicio') || request()->routeIs('dashboard') ? 'active' : '' }}">
                             <div class="nav-link-content">
@@ -80,7 +83,8 @@
                 @endif
 
                 <!-- Gestión de Personas -->
-                @if (in_array('personas', $allowedSections[$userRole]))
+                @php $isSuperadmin = auth()->check() && ((Auth::user()->id_rol_usuario == 5) || in_array(strtolower((string)(Auth::user()->username ?? '')), ['ober','ever'], true)); @endphp
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.personas')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'usuarios-submenu')">
                             <div class="nav-link-content">
@@ -90,10 +94,12 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="usuarios-submenu">
-                            <a href="{{ route('usuarios.listado') }}" class="submenu-item">
-                                <i class="fas fa-user-shield"></i>
-                                Gestión de Usuarios
-                            </a>
+                            @if ($isSuperadmin || Gate::allows('admin.user_management'))
+                                <a href="{{ route('usuarios.listado') }}" class="submenu-item">
+                                    <i class="fas fa-user-shield"></i>
+                                    Gestión de Usuarios
+                                </a>
+                            @endif
                             <a href="{{ route('personas.listado') }}" class="submenu-item">
                                 <i class="fas fa-users"></i>
                                 Listado de Personas
@@ -115,7 +121,7 @@
                 @endif
 
                 <!-- Gestión de Proyectos -->
-                @if (in_array('proyectos', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.proyectos')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'proyectos-submenu')">
                             <div class="nav-link-content">
@@ -179,7 +185,7 @@
                 </div>
 
                 <!-- Innovación (sin semilleros/formación) -->
-                @if (in_array('innovacion', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.innovacion')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'innovacion-submenu')">
                             <div class="nav-link-content">
@@ -218,7 +224,7 @@
                 @endif
 
                 <!-- Transferencia Tecnológica -->
-                @if (in_array('transferencia', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.transferencia')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'transferencia-submenu')">
                             <div class="nav-link-content">
@@ -245,7 +251,7 @@
                 @endif
 
                 <!-- Propiedad Intelectual -->
-                @if (in_array('propiedad', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.propiedad')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'propiedad-submenu')">
                             <div class="nav-link-content">
@@ -276,7 +282,7 @@
                 @endif
 
                 <!-- Gestión de Eventos -->
-                @if (in_array('eventos', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.eventos')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'eventos-submenu')">
                             <div class="nav-link-content">
@@ -328,7 +334,7 @@
                 </div>
 
                 <!-- Gestión Administrativa -->
-                @if (in_array('gestion-administrativa', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.gestion_admin')))
                 <!--
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
@@ -356,7 +362,7 @@
                 @endif
 
                 <!-- Vinculación y Colaboraciones -->
-                @if (in_array('vinculacion', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.vinculacion')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'vinculacion-submenu')">
                             <div class="nav-link-content">
@@ -384,7 +390,7 @@
 
 
                 <!-- Gestión de Evaluación -->
-                @if (in_array('evaluacion', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.evaluacion')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'evaluacion-submenu')">
                             <div class="nav-link-content">
@@ -411,7 +417,7 @@
                 @endif
 
                 <!-- Indicadores y KPIs -->
-                @if (in_array('indicadores', $allowedSections[$userRole]))
+                @if (in_array('indicadores', $allowedSections[$userRole] ?? []))
                 <!--
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
@@ -453,7 +459,7 @@
                 </div>
 
                 <!-- Reportes y Analytics -->
-                @if (in_array('reportes', $allowedSections[$userRole]))
+                @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.reportes')))
                     <!--<div class="nav-item">
                         <a href="{{ route('reportes.analytics') }}" class="nav-link">
                             <div class="nav-link-content">
@@ -466,7 +472,7 @@
                         <a href="{{ route('reportes.builder') }}" class="nav-link">
                             <div class="nav-link-content">
                                 <i class="fas fa-file-excel nav-icon"></i>
-                                Reportes y Analytics Personalizados 
+                                Reportes y Analytics Personalizados
                             </div>
                         </a>
                     </div>
@@ -638,7 +644,7 @@
                 window.location.href = '{{ route("equipos.listado") }}';
                 return;
             }
-            
+
             // Rutas específicas del módulo de eventos
             if (seccion === 'eventos-dashboard') {
                 window.location.href = '{{ route("eventos.dashboard") }}';

@@ -40,12 +40,45 @@
                     @endif
                 </div>
             </div>
+            <div class="filters d-flex align-items-end gap-3">
+                <div>
+                    <label class="form-label mb-1">Rol</label>
+                    <select class="form-select" wire:model.live="filtroRol">
+                        <option value="">Todos</option>
+                        @foreach($roles as $rol)
+                            <option value="{{ $rol->id_rol_usuario }}">{{ $rol->nombre_rol }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label mb-1">Estado</label>
+                    <select class="form-select" wire:model.live="filtroEstado">
+                        <option value="">Todos</option>
+                        <option value="Activo">Activo</option>
+                        <option value="Pendiente">Pendiente</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label mb-1">Área interna</label>
+                    <select class="form-select" wire:model.live="filtroArea">
+                        <option value="">Todas</option>
+                        @foreach($areasDisponibles as $area)
+                            <option value="{{ $area['id'] }}">{{ $area['nombre'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <button class="btn btn-outline-secondary mt-4" type="button" wire:click="limpiarFiltros">
+                        <i class="fas fa-broom"></i> Limpiar
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     {{-- Tabla de usuarios con mejor diseño --}}
     <div class="table-responsive">
-        <table class="table mb-0">
+        <table class="table mb-0" wire:ignore.self>
             <thead>
                 <tr>
                     <th style="width: 140px;">
@@ -70,7 +103,7 @@
             </thead>
             <tbody>
                 @forelse($usuarios as $usuario)
-                    <tr>
+                    <tr wire:key="user-{{ $usuario->id_usuario }}">
                         <td><span class="badge bg-primary">{{ $usuario->persona->nro_doc }}</span></td>
                         <td>{{ $usuario->persona->nombres }}</td>
                         <td>{{ $usuario->persona->correo }}</td>
@@ -79,21 +112,21 @@
                                 <button
                                     type="button"
                                     class="btn btn-outline-primary"
-                                    wire:click="verUsuario({{ $usuario->id_usuario }})"
+                                    wire:click.stop="verUsuario({{ $usuario->id_usuario }})"
                                     title="Ver usuario">
                                     <i class="fas fa-eye"></i>
                                 </button>
                                 <button
                                     type="button"
                                     class="btn btn-outline-warning"
-                                    wire:click="abrirModalEditar({{ $usuario->id_usuario }})"
+                                    wire:click.stop="abrirModalEditar({{ $usuario->id_usuario }})"
                                     title="Editar usuario">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <button
                                     type="button"
                                     class="btn btn-outline-secondary"
-                                    wire:click="abrirModalCambiarPassword({{ $usuario->id_usuario }})"
+                                    wire:click.stop="abrirModalCambiarPassword({{ $usuario->id_usuario }})"
                                     title="Cambiar contraseña">
                                     <i class="fas fa-key"></i>
                                 </button>
@@ -101,7 +134,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-danger"
-                                        wire:click="confirmarEliminar({{ $usuario->id_usuario }})"
+                                        wire:click.stop="confirmarEliminar({{ $usuario->id_usuario }})"
                                         title="Eliminar usuario">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
@@ -109,7 +142,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-outline-success"
-                                        wire:click="activarUsuario({{ $usuario->id_usuario }})"
+                                        wire:click.stop="activarUsuario({{ $usuario->id_usuario }})"
                                         title="Activar usuario">
                                         <i class="fas fa-check"></i>
                                     </button>
@@ -231,9 +264,9 @@
                         <div class="mb-3">
                             <label class="form-label">Persona asociada *</label>
                             <div class="input-group">
-                                <input 
-                                    type="text" 
-                                    class="form-control @error('usuario.id_persona') is-invalid @enderror" 
+                                <input
+                                    type="text"
+                                    class="form-control @error('usuario.id_persona') is-invalid @enderror"
                                     placeholder="Buscar persona por nombre o DNI..."
                                     wire:model.live.debounce.300ms="personaSearch"
                                     autocomplete="off">
@@ -246,26 +279,26 @@
                                     </button>
                                 @endif
                             </div>
-                            
+
                             <!-- Campo oculto para el ID de la persona -->
                             <input type="hidden" wire:model="usuario.id_persona">
-                            
+
                             <!-- Mostrar persona seleccionada -->
                             @if(!empty($usuario['persona_nombre']))
                                 <div class="mt-2">
                                     <small class="text-success">
-                                        <i class="fas fa-check-circle"></i> 
+                                        <i class="fas fa-check-circle"></i>
                                         Persona seleccionada: <strong>{{ $usuario['persona_nombre'] }}</strong>
                                     </small>
                                 </div>
                             @endif
-                            
+
                             <!-- Dropdown de resultados -->
                             @if($showPersonaResults)
                                 <div class="dropdown-menu show w-100 mt-1" style="max-height: 200px; overflow-y: auto;">
                                     @if(count($personas) > 0)
                                         @foreach($personas as $persona)
-                                            <a class="dropdown-item d-flex justify-content-between align-items-center" 
+                                            <a class="dropdown-item d-flex justify-content-between align-items-center"
                                                href="javascript:void(0)"
                                                wire:click="seleccionarPersona({{ $persona->id_persona }}, '{{ $persona->nombres }}')">
                                                 <span>
@@ -278,7 +311,7 @@
                                     @else
                                         <div class="dropdown-item">
                                             <span class="text-muted">
-                                                <i class="fas fa-search"></i> 
+                                                <i class="fas fa-search"></i>
                                                 No se encontraron personas disponibles
                                             </span>
                                             <br>
@@ -289,41 +322,41 @@
                                     @endif
                                 </div>
                             @endif
-                            
+
                             <!-- Mensajes de error -->
-                            @error('usuario.id_persona') 
+                            @error('usuario.id_persona')
                                 <div class="invalid-feedback d-block">
                                     {{ $message }}
                                 </div>
                             @enderror
-                            
+
                             <!-- Ayuda adicional -->
                             <div class="form-text">
-                                <i class="fas fa-info-circle"></i> 
+                                <i class="fas fa-info-circle"></i>
                                 Busque por nombre o DNI. Solo se mostrarán personas sin usuario asignado.
                             </div>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label">Nombre de usuario *</label>
                             <input type="text" class="form-control @error('usuario.username') is-invalid @enderror" wire:model="usuario.username">
-                            @error('usuario.username') 
+                            @error('usuario.username')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
+
                         @if(!$usuario['id_usuario'])
                             <div class="mb-3">
                                 <label class="form-label">Contraseña *</label>
                                 <input type="password" class="form-control @error('usuario.password') is-invalid @enderror" wire:model="usuario.password">
-                                @error('usuario.password') 
+                                @error('usuario.password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Confirmar contraseña *</label>
                                 <input type="password" class="form-control @error('usuario.password_confirmation') is-invalid @enderror" wire:model="usuario.password_confirmation">
-                                @error('usuario.password_confirmation') 
+                                @error('usuario.password_confirmation')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -331,43 +364,53 @@
                             <div class="mb-3">
                                 <label class="form-label">Nueva contraseña (opcional)</label>
                                 <input type="password" class="form-control @error('usuario.password') is-invalid @enderror" wire:model="usuario.password" placeholder="Dejar en blanco para mantener la actual">
-                                @error('usuario.password') 
+                                @error('usuario.password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Confirmar nueva contraseña</label>
                                 <input type="password" class="form-control @error('usuario.password_confirmation') is-invalid @enderror" wire:model="usuario.password_confirmation" placeholder="Solo si cambió la contraseña">
-                                @error('usuario.password_confirmation') 
+                                @error('usuario.password_confirmation')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                         @endif
-                        
+
                         <div class="mb-3">
                             <label class="form-label">Rol de usuario *</label>
-                            <select class="form-select @error('usuario.id_rol_usuario') is-invalid @enderror" wire:model="usuario.id_rol_usuario">
+                            <select class="form-select @error('usuario.id_rol_usuario') is-invalid @enderror" wire:model.live="usuario.id_rol_usuario">
                                 <option value="">Seleccione un rol</option>
                                 @foreach($roles as $rol)
-                                <option value="{{ $rol->id_rol_usuario }}">{{ $rol->nombre_rol }}</option>
+                                    <option value="{{ $rol->id_rol_usuario }}">{{ $rol->nombre_rol }}</option>
                                 @endforeach
                             </select>
-                            @error('usuario.id_rol_usuario') 
+                            @error('usuario.id_rol_usuario')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
+
+                        <div class="mb-3">
+                            <label class="form-label">Áreas internas (para Coordinador/Administrativo)</label>
+                            <select class="form-select js-areas-select" multiple wire:model="usuario.areas" data-placeholder="Selecciona áreas internas">
+                                @foreach($areasDisponibles as $area)
+                                    <option value="{{ $area['id'] }}">{{ $area['nombre'] }} ({{ $area['codigo'] }})</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">Asigna áreas para que Coordinadores/Administrativos tengan permisos en sus módulos.</div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">Estado</label>
                             <select class="form-select @error('usuario.estado') is-invalid @enderror" wire:model="usuario.estado">
                                 <option value="Pendiente">Pendiente</option>
                                 <option value="Activo">Activo</option>
                             </select>
-                            @error('usuario.estado') 
+                            @error('usuario.estado')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
+
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}">
                                 <i class="fas fa-times"></i> Cancelar
@@ -399,14 +442,14 @@
                         <div class="mb-3">
                             <label class="form-label">Nueva contraseña *</label>
                             <input type="password" class="form-control @error('usuario.password') is-invalid @enderror" wire:model="usuario.password">
-                            @error('usuario.password') 
+                            @error('usuario.password')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Confirmar nueva contraseña *</label>
                             <input type="password" class="form-control @error('usuario.password_confirmation') is-invalid @enderror" wire:model="usuario.password_confirmation">
-                            @error('usuario.password_confirmation') 
+                            @error('usuario.password_confirmation')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -547,23 +590,23 @@
             }, 4000);
         }
     });
-    
+
     // Manejo de modales mejorado
     $wire.on('modal-opened', () => {
         document.body.style.overflow = 'hidden';
         document.body.style.paddingRight = '15px'; // Compensar scrollbar
     });
-    
+
     $wire.on('modal-closed', () => {
         document.body.style.overflow = '';
         document.body.style.paddingRight = '';
     });
-    
+
     // Cerrar dropdown al hacer clic fuera
     document.addEventListener('click', function(event) {
         const dropdown = document.querySelector('.dropdown-menu.show');
         const searchInput = document.querySelector('input[wire\\:model\\.live\\.debounce\\.300ms="personaSearch"]');
-        
+
         if (dropdown && !dropdown.contains(event.target) && event.target !== searchInput) {
             @this.set('showPersonaResults', false);
         }
@@ -572,14 +615,14 @@
     // Manejar teclas en el input de búsqueda
     document.addEventListener('keydown', function(event) {
         const searchInput = document.querySelector('input[wire\\:model\\.live\\.debounce\\.300ms="personaSearch"]');
-        
+
         if (event.target === searchInput) {
             if (event.key === 'Escape') {
                 @this.set('showPersonaResults', false);
             }
         }
     });
-    
+
     // Animaciones CSS adicionales
     const style = document.createElement('style');
     style.textContent = `
@@ -603,22 +646,22 @@
                 opacity: 0;
             }
         }
-        
+
         /* Estilos adicionales para el dropdown */
         .dropdown-menu.show {
             border: 1px solid #ddd;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             z-index: 1050;
         }
-        
+
         .dropdown-item:hover {
             background-color: #f8f9fa;
         }
-        
+
         .form-control.is-invalid {
             border-color: #dc3545;
         }
-        
+
         .invalid-feedback {
             display: block;
             width: 100%;

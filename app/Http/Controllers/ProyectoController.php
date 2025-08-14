@@ -12,30 +12,38 @@ use App\Models\EstadoProyecto;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class ProyectoController extends Controller
 {
     /**
-     * ✅ MÉTODO INDEX CORREGIDO - Ahora retorna 'inicio' en lugar de 'dashboard'
-     * Mostrar listado de proyectos (usado por la ruta /inicio)
+     * Listado de proyectos (vista del módulo)
      */
     public function index()
     {
+        return view('proyectos.listado');
+    }
+
+    /**
+     * Mostrar detalle de un proyecto.
+     */
+    public function show($id)
+    {
         try {
-            // Obtener proyectos con sus relaciones
-            $proyectos = Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-                                ->where('activo', true)
-                                ->orderBy('created_at', 'desc')
-                                ->paginate(10);
+            $proyecto = Proyecto::with([
+                'escuela',
+                'estadoProyecto',
+                'tipoProyecto',
+                'integrantes.persona',
+                'vinculacion'
+            ])->where('id_proyecto', $id)->firstOrFail();
 
-            // ✅ CORREGIDO: Cambiar 'dashboard' por 'inicio'
-            return view('inicio', compact('proyectos'));
-
+            return view('proyectos.show', compact('proyecto'));
         } catch (\Exception $e) {
-            // En caso de error, retornar vista con colección vacía
-            return view('inicio', ['proyectos' => collect()])
-                   ->withErrors(['error' => 'Error al cargar proyectos: ' . $e->getMessage()]);
+            return redirect()
+                ->route('proyectos.listado')
+                ->withErrors(['error' => 'Proyecto no encontrado o error al cargar el detalle.']);
         }
     }
 
@@ -86,8 +94,19 @@ class ProyectoController extends Controller
                 // Si hay error, continuar con colección vacía
             }
 
-            // Cargar fases
-            $fases = \App\Models\Fase::orderBy('nombre', 'asc')->get();
+            // Cargar fases/unidades; si no existen, crear básicas
+            if (\App\Models\Fase::count() === 0) { $this->crearFasesBasicas(); }
+            $fasesQuery = \App\Models\Fase::where('activo', true);
+            try {
+                if (Schema::hasColumn('fases_ditt', 'orden')) {
+                    $fasesQuery = $fasesQuery->orderBy('orden')->orderBy('nombre');
+                } else {
+                    $fasesQuery = $fasesQuery->orderBy('nombre');
+                }
+            } catch (\Throwable $e) {
+                $fasesQuery = $fasesQuery->orderBy('nombre');
+            }
+            $fases = $fasesQuery->get();
 
             $sublineasInvestigacion = \App\Models\SublineaInvestigacion::select(['id as id_sublinea_investigacion', 'nombre', 'id_linea_investigacion'])
     ->where('activo', 1)
@@ -131,8 +150,34 @@ class ProyectoController extends Controller
                 'cargos',
                 'fases'
             ))
-            ->withErrors(['error' => 'Error al cargar datos: ' . $e->getMessage()]);
+            ->with('error', 'Error al cargar datos: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Crear proyecto (flujo interno simple en pantalla completa).
+     */
+    public function createInternal()
+    {
+        $escuelas = Escuela::where('activo', true)->orderBy('nombre', 'asc')->get();
+        if (\App\Models\Fase::count() === 0) { $this->crearFasesBasicas(); }
+        $fasesQuery = \App\Models\Fase::query();
+        try {
+            if (Schema::hasColumn('fases_ditt', 'activo')) {
+                $fasesQuery = $fasesQuery->where('activo', true);
+            }
+        } catch (\Throwable $e) {}
+        try {
+            if (Schema::hasColumn('fases_ditt', 'orden')) {
+                $fasesQuery = $fasesQuery->orderBy('orden')->orderBy('nombre');
+            } else {
+                $fasesQuery = $fasesQuery->orderBy('nombre');
+            }
+        } catch (\Throwable $e) {
+            $fasesQuery = $fasesQuery->orderBy('nombre');
+        }
+        $fases = $fasesQuery->get();
+        return view('proyectos.create', compact('escuelas', 'fases'));
     }
 
     /**
@@ -140,44 +185,68 @@ class ProyectoController extends Controller
      */
     public function store(Request $request)
     {
-        // Validaciones corregidas - Solo campos que REALMENTE existen en BD
-        $validated = $request->validate([
-            'titulo' => 'required|string|max:255',
-            'nombre_comercial' => 'nullable|string|max:255',
-            'descripcion' => 'required|string',
-            'problema' => 'required|string',
-            'beneficiario' => 'required|string',
-            'solucion' => 'required|string',
-            'fecha_inicio' => 'required|date',
-            'fecha_fin' => 'nullable|date|after:fecha_inicio',
-            'presupuesto' => 'nullable|numeric|min:0',
-            'id_escuela' => 'required|exists:escuela,id_escuela',
-            'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
-            'id_trl' => 'nullable|exists:trl,id',
-            'id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
-            'integrantes' => 'required|json',
-            'id_fase' => 'nullable|exists:fases_ditt,id',
-        ], [
-            // Mensajes personalizados
-            'titulo.required' => 'El título del proyecto es obligatorio',
-            'descripcion.required' => 'La descripción del proyecto es obligatoria',
-            'problema.required' => 'El problema es obligatorio',
-            'beneficiario.required' => 'El beneficiario directo es obligatorio',
-            'solucion.required' => 'La solución propuesta es obligatoria',
-            'fecha_inicio.required' => 'La fecha de inicio es obligatoria',
-            'fecha_fin.after' => 'La fecha de fin debe ser posterior a la fecha de inicio',
-            'id_escuela.required' => 'Debe seleccionar una escuela',
-            'id_escuela.exists' => 'La escuela seleccionada no es válida',
-            'presupuesto.numeric' => 'El presupuesto debe ser un número válido',
-            'presupuesto.min' => 'El presupuesto no puede ser negativo',
-            'integrantes.required' => 'Debe agregar al menos un integrante',
-            'integrantes.json' => 'El formato de los integrantes no es válido',
-        ]);
+        $modoSimple = (bool)$request->boolean('modo_simple');
 
-        // Validar que hay al menos un integrante
-        $integrantes = json_decode($validated['integrantes'], true);
-        if (empty($integrantes) || count($integrantes) === 0) {
-            return back()->withErrors(['integrantes' => 'Debe agregar al menos un integrante al proyecto'])->withInput();
+        if ($modoSimple) {
+            // Modo rápido: solo datos generales
+            $validated = $request->validate([
+                'titulo' => 'required|string|max:255',
+                'nombre_comercial' => 'nullable|string|max:255',
+                'descripcion' => 'nullable|string',
+                'fecha_inicio' => 'required|date',
+                'fecha_fin' => 'nullable|date|after:fecha_inicio',
+                'presupuesto' => 'nullable|numeric|min:0',
+                // Ya no es obligatoria la escuela principal. Usamos múltiples en pivote.
+                'id_escuela' => 'nullable|exists:escuela,id_escuela',
+                'escuelas_asociadas' => 'nullable|array',
+                'escuelas_asociadas.*' => 'integer|exists:escuela,id_escuela',
+            ], [
+                'titulo.required' => 'El título del proyecto es obligatorio',
+                'fecha_inicio.required' => 'La fecha de inicio es obligatoria',
+                'id_escuela.required' => 'Debe seleccionar una escuela',
+            ]);
+        } else {
+            // Validaciones completas (wizard)
+            $validated = $request->validate([
+                'titulo' => 'required|string|max:255',
+                'nombre_comercial' => 'nullable|string|max:255',
+                'descripcion' => 'required|string',
+                'problema' => 'required|string',
+                'beneficiario' => 'required|string',
+                'solucion' => 'required|string',
+                'fecha_inicio' => 'required|date',
+                'fecha_fin' => 'nullable|date|after:fecha_inicio',
+                'presupuesto' => 'nullable|numeric|min:0',
+                'id_escuela' => 'nullable|exists:escuela,id_escuela',
+                'escuelas_asociadas' => 'nullable|array',
+                'escuelas_asociadas.*' => 'integer|exists:escuela,id_escuela',
+                'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
+                'id_trl' => 'nullable|exists:trl,id',
+                'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
+                'id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
+                'integrantes' => 'nullable|json',
+                'id_fase' => 'required|exists:fases_ditt,id',
+            ], [
+                'titulo.required' => 'El título del proyecto es obligatorio',
+                'descripcion.required' => 'La descripción del proyecto es obligatoria',
+                'problema.required' => 'El problema es obligatorio',
+                'beneficiario.required' => 'El beneficiario directo es obligatorio',
+                'solucion.required' => 'La solución propuesta es obligatoria',
+                'fecha_inicio.required' => 'La fecha de inicio es obligatoria',
+                'fecha_fin.after' => 'La fecha de fin debe ser posterior a la fecha de inicio',
+                'id_escuela.required' => 'Debe seleccionar una escuela',
+                'id_escuela.exists' => 'La escuela seleccionada no es válida',
+                'presupuesto.numeric' => 'El presupuesto debe ser un número válido',
+                'presupuesto.min' => 'El presupuesto no puede ser negativo',
+                'integrantes.required' => 'Debe agregar al menos un integrante',
+                'integrantes.json' => 'El formato de los integrantes no es válido',
+            ]);
+        }
+
+        // Integrantes (opcional en modo completo; si vienen, se procesan)
+        $integrantes = [];
+        if (!$modoSimple && !empty($validated['integrantes'])) {
+            $integrantes = json_decode($validated['integrantes'], true) ?: [];
         }
 
         try {
@@ -188,13 +257,15 @@ class ProyectoController extends Controller
             $proyecto->codigo = Proyecto::generarCodigo();
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
-            $proyecto->descripcion = $validated['descripcion'];
+            $proyecto->descripcion = $validated['descripcion'] ?? null;
 
             // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
             $resumen_ejecutivo = $validated['descripcion'];
 
 
-            $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+            if (!$modoSimple) {
+                $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+            }
 
             // Guardar en campos estructurados como en el Wizard
 
@@ -204,11 +275,12 @@ class ProyectoController extends Controller
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'];
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
-            $proyecto->id_escuela = $validated['id_escuela'];
-            $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'];
+            $proyecto->id_escuela = $validated['id_escuela'] ?? null;
+            $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'] ?? null;
             $proyecto->id_trl = $validated['id_trl'] ?? null;
-            $proyecto->id_sublinea_investigacion = $validated['id_sublinea_investigacion'];
-            $proyecto->id_fase = $validated['id_fase'] ?? null;
+            $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'] ?? null;
+            $proyecto->id_sublinea_investigacion = $validated['id_sublinea_investigacion'] ?? null;
+            $proyecto->id_fase = $validated['id_fase'];
 
             // Campo ID_ASESOR - NULL por defecto
             $proyecto->id_asesor = null;
@@ -228,17 +300,33 @@ class ProyectoController extends Controller
             $proyecto->activo = true;
             $proyecto->save();
 
-            // Crear el registro en la tabla resumen_proyecto
-            ResumenProyecto::create([
-                'id_proyecto' => $proyecto->id_proyecto,
-                'problema' => $validated['problema'],
-                'beneficiario' => $validated['beneficiario'],
-                'solucion_propuesta' => $validated['solucion'],
-                'activo' => true,
-            ]);
+            // Sincronizar escuelas asociadas (pivote)
+            try {
+                $escuelasAsociadas = collect((array)$request->input('escuelas_asociadas', []))
+                    ->filter(fn($id) => is_numeric($id))
+                    ->map(fn($id) => (int)$id)
+                    ->unique()
+                    ->values()
+                    ->toArray();
+                if (!empty($escuelasAsociadas)) {
+                    $proyecto->escuelas()->sync($escuelasAsociadas);
+                }
+            } catch (\Throwable $e) {
+                // continuar sin romper flujo
+            }
+
+            // Crear/actualizar el registro en la tabla resumen_proyecto en modo completo
+            if (!$modoSimple) {
+                $resumen = \App\Models\ResumenProyecto::firstOrNew(['id_proyecto' => $proyecto->id_proyecto]);
+                $resumen->problema = $validated['problema'] ?? ($request->input('problema') ?? null);
+                $resumen->beneficiario = $validated['beneficiario'] ?? ($request->input('beneficiario') ?? null);
+                $resumen->solucion_propuesta = $validated['solucion'] ?? ($request->input('solucion') ?? null);
+                $resumen->activo = true;
+                $resumen->save();
+            }
 
             // Procesar integrantes
-            if (!empty($integrantes)) {
+            if (!$modoSimple && !empty($integrantes)) {
                 $resultado = $proyecto->agregarIntegrantesDesdeStorage($integrantes);
                 if ($resultado['total_errores'] > 0) {
                     DB::rollBack();
@@ -248,10 +336,21 @@ class ProyectoController extends Controller
 
             DB::commit();
 
-            // Redirigir directamente a la página de vinculación con el ID del proyecto
+            if ($modoSimple) {
+                return redirect()->route('proyectos.listar')
+                    ->with('success', 'Proyecto creado (modo rápido). Código: ' . $proyecto->codigo);
+            }
+
+            // Flujo completo: redirección configurable
+            $redirectTo = $request->input('redirect_to');
+            if ($redirectTo === 'listar') {
+                return redirect()->route('proyectos.listar')
+                    ->with('success', 'Proyecto registrado exitosamente. Código: ' . $proyecto->codigo);
+            }
+            // Por defecto, ir a Vinculación como antes
             return redirect()->route('vinculacion.create', ['id' => $proyecto->id_proyecto])
-                            ->with('success', 'Proyecto registrado exitosamente. Código: ' . $proyecto->codigo)
-                            ->with('proyecto_id', $proyecto->id_proyecto);
+                ->with('success', 'Proyecto registrado exitosamente. Código: ' . $proyecto->codigo)
+                ->with('proyecto_id', $proyecto->id_proyecto);
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -300,7 +399,7 @@ class ProyectoController extends Controller
     public function edit($id)
     {
         try {
-            $proyecto = Proyecto::with(['escuela', 'integrantesActivos', 'vinculacion'])
+            $proyecto = Proyecto::with(['escuela', 'integrantesActivos', 'vinculacion', 'resumenProyectoRelation'])
                                ->where('id_proyecto', $id)
                                ->firstOrFail();
 
@@ -337,12 +436,28 @@ class ProyectoController extends Controller
                 // Si hay error, continuar con colección vacía
             }
 
+            // Asegurar fases básicas
+            if (\App\Models\Fase::count() === 0) { $this->crearFasesBasicas(); }
+            $fasesQuery = \App\Models\Fase::query();
+            try { if (Schema::hasColumn('fases_ditt', 'activo')) { $fasesQuery->where('activo', true); } } catch (\Throwable $e) {}
+            try {
+                if (Schema::hasColumn('fases_ditt', 'orden')) {
+                    $fasesQuery = $fasesQuery->orderBy('orden')->orderBy('nombre');
+                } else {
+                    $fasesQuery = $fasesQuery->orderBy('nombre');
+                }
+            } catch (\Throwable $e) {
+                $fasesQuery = $fasesQuery->orderBy('nombre');
+            }
+            $fases = $fasesQuery->get();
+
             return view('proyectos.edit', compact(
                 'proyecto',
                 'escuelas',
                 'tiposProyecto',
                 'lineasInvestigacion',
-                'trls'
+                'trls',
+                'fases'
             ));
 
         } catch (\Exception $e) {
@@ -359,55 +474,98 @@ class ProyectoController extends Controller
         try {
             $proyecto = Proyecto::where('id_proyecto', $id)->firstOrFail();
 
-            // Validaciones similares al store
-            $validated = $request->validate([
-                'titulo' => 'required|string|max:255',
-                'nombre_comercial' => 'nullable|string|max:255',
-                'descripcion' => 'required|string',
-                'problema' => 'required|string',
-                'beneficiario' => 'required|string',
-                'solucion' => 'required|string',
-                'fecha_inicio' => 'required|date',
-                'fecha_fin' => 'nullable|date|after:fecha_inicio',
-                'presupuesto' => 'nullable|numeric|min:0',
-                'id_escuela' => 'required|exists:escuela,id_escuela',
-                'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
-                'id_trl' => 'nullable|exists:trl,id',
-                'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
-            ]);
+            $modoSimple = (bool)$request->boolean('modo_simple');
+
+            if ($modoSimple) {
+                // Validaciones mínimas para edición rápida
+                $validated = $request->validate([
+                    'titulo' => 'required|string|max:255',
+                    'nombre_comercial' => 'nullable|string|max:255',
+                    'descripcion' => 'nullable|string',
+                    'fecha_inicio' => 'required|date',
+                    'fecha_fin' => 'nullable|date|after:fecha_inicio',
+                    'presupuesto' => 'nullable|numeric|min:0',
+                    'id_escuela' => 'nullable|exists:escuela,id_escuela',
+                    'escuelas_asociadas' => 'nullable|array',
+                    'escuelas_asociadas.*' => 'integer|exists:escuela,id_escuela',
+                ]);
+            } else {
+                // Validaciones completas (wizard)
+                $validated = $request->validate([
+                    'titulo' => 'required|string|max:255',
+                    'nombre_comercial' => 'nullable|string|max:255',
+                    'descripcion' => 'required|string',
+                    'problema' => 'required|string',
+                    'beneficiario' => 'required|string',
+                    'solucion' => 'required|string',
+                    'fecha_inicio' => 'required|date',
+                    'fecha_fin' => 'nullable|date|after:fecha_inicio',
+                    'presupuesto' => 'nullable|numeric|min:0',
+                    'id_escuela' => 'required|exists:escuela,id_escuela',
+                    'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
+                    'id_trl' => 'nullable|exists:trl,id',
+                    'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
+                    'id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
+                ]);
+            }
 
             DB::beginTransaction();
 
-            // Actualizar campos del proyecto
+            // Actualizar campos comunes
             $proyecto->titulo = $validated['titulo'];
-            $proyecto->nombre_comercial = $validated['nombre_comercial'];
-            $proyecto->descripcion = $validated['descripcion'];
-
-            // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
-            $resumen_ejecutivo = "PROBLEMA:\n" . $validated['problema'] . "\n\n";
-            $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . $validated['beneficiario'] . "\n\n";
-            $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . $validated['solucion'];
-            $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
-
-            // Guardar en campos estructurados como en el Wizard
-
-
-
-
+            $proyecto->nombre_comercial = $validated['nombre_comercial'] ?? null;
+            $proyecto->descripcion = $validated['descripcion'] ?? null;
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
-            $proyecto->fecha_fin = $validated['fecha_fin'];
+            $proyecto->fecha_fin = $validated['fecha_fin'] ?? null;
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
-            $proyecto->id_escuela = $validated['id_escuela'];
-            $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'];
-            $proyecto->id_trl = $validated['id_trl'];
-            $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
+            $proyecto->id_escuela = $validated['id_escuela'] ?? null;
+
+            if (!$modoSimple) {
+                // Resumen ejecutivo desde partes
+                $resumen_ejecutivo = "PROBLEMA:\n" . ($validated['problema'] ?? $request->input('problema')) . "\n\n";
+                $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . ($validated['beneficiario'] ?? $request->input('beneficiario')) . "\n\n";
+                $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . ($validated['solucion'] ?? $request->input('solucion'));
+                $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+                $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'] ?? null;
+                $proyecto->id_trl = $validated['id_trl'] ?? null;
+                $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
+                if (!empty($validated['id_sublinea_investigacion'])) {
+                    $proyecto->id_sublinea_investigacion = $validated['id_sublinea_investigacion'];
+                }
+            }
 
             $proyecto->save();
 
+            // Guardar/actualizar resumen_proyecto en edición (modo completo)
+            if (!$modoSimple) {
+                $resumen = \App\Models\ResumenProyecto::firstOrNew(['id_proyecto' => $proyecto->id_proyecto]);
+                $resumen->problema = $validated['problema'] ?? ($request->input('problema') ?? $resumen->problema);
+                $resumen->beneficiario = $validated['beneficiario'] ?? ($request->input('beneficiario') ?? $resumen->beneficiario);
+                $resumen->solucion_propuesta = $validated['solucion'] ?? ($request->input('solucion') ?? $resumen->solucion_propuesta);
+                $resumen->activo = true;
+                $resumen->save();
+            }
+
             DB::commit();
 
+            // Sincronizar escuelas asociadas (pivote)
+            try {
+                $escuelasAsociadas = collect((array)$request->input('escuelas_asociadas', []))
+                    ->filter(fn($id) => is_numeric($id))
+                    ->map(fn($id) => (int)$id)
+                    ->unique()
+                    ->values()
+                    ->toArray();
+                $proyecto->escuelas()->sync($escuelasAsociadas);
+            } catch (\Throwable $e) {}
+
+            if ($modoSimple) {
+                return redirect()->route('proyectos.listar')
+                    ->with('success', 'Proyecto actualizado (modo rápido).');
+            }
+
             return redirect()->route('proyectos.show', $id)
-                            ->with('success', 'Proyecto actualizado exitosamente.');
+                ->with('success', 'Proyecto actualizado exitosamente.');
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -553,6 +711,21 @@ class ProyectoController extends Controller
                 ['codigo' => $escuela['codigo']],
                 $escuela
             );
+        }
+    }
+
+    /**
+     * Crear fases/unidades básicas si no existen
+     */
+    private function crearFasesBasicas(): void
+    {
+        $basicas = [
+            ['nombre' => 'Dirección de Innovación y Transferencia Tecnológica', 'descripcion' => 'DITT', 'activo' => true, 'orden' => 1],
+            ['nombre' => 'Incubadora', 'descripcion' => 'Unidad de incubación', 'activo' => true, 'orden' => 2],
+            ['nombre' => 'Dirección de Investigación', 'descripcion' => 'Unidad de investigación', 'activo' => true, 'orden' => 3],
+        ];
+        foreach ($basicas as $f) {
+            \App\Models\Fase::firstOrCreate(['nombre' => $f['nombre']], $f);
         }
     }
 }
