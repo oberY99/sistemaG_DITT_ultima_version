@@ -158,7 +158,7 @@
                   <div class="border-bottom" wire:key="oer-{{ $oer['id_oer'] }}">
                     <div class="d-flex align-items-center py-2">
                       <input type="checkbox" class="form-check-input me-2" value="{{ $oer['id_oer'] }}" wire:model.lazy="oersSeleccionados">
-                      <div class="fw-semibold">{{ $oer['codigo'] }} - {{ $oer['nombre'] }}</div>
+                      <div class="fw-semibold">{{ $oer['nombre'] }}</div>
                     </div>
                     <div class="ps-4 pb-1">
                       @forelse($oer['aers'] as $aer)
@@ -176,7 +176,7 @@
             </div>
           </div>
           <div class="card mb-2 shadow-sm border">
-            <div class="card-header bg-success bg-opacity-10">
+            <div class="card-header bg bg-opacity-10">
               <i class="fas fa-globe me-2 text-success"></i>
               <strong>Objetivos de Desarrollo Sostenible</strong> <span class="text-danger">*</span>
             </div>
@@ -197,7 +197,7 @@
         <!-- Columna derecha: Resumen y acción -->
         <div class="col-lg-5">
           <div class="card h-100 shadow-sm border">
-            <div class="card-header bg-info bg-opacity-10">
+            <div class="card-header bg-opacity-10">
               <i class="fas fa-link me-2 text-info"></i>
               <strong>Resumen de selección</strong>
             </div>
@@ -213,33 +213,34 @@
               </div>
             </div>
             <div class="card-footer">
-              <button type="button" class="btn btn-primary w-100" wire:click="agregarVinculacionWizard" @if(count($oersSeleccionados)===0 || count($aersSeleccionados)===0 || count($odsSeleccionados)===0) disabled @endif>
-                Agregar Vinculación
-              </button>
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-primary" wire:click="agregarVinculacionWizard" @if(count($oersSeleccionados)===0 || count($aersSeleccionados)===0) disabled @endif>
+                  <i class="fas fa-plus me-1"></i>Agregar OER + AER
+                </button>
+                <button type="button" class="btn btn-success btn-sm" wire:click="agregarOdsATemporal" @if(count($odsSeleccionados)===0) disabled @endif>
+                  <i class="fas fa-globe me-1"></i>Agregar solo ODS
+                </button>
+              </div>
               @error('wizard')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
             </div>
           </div>
         </div>
       </div>
-      <div class="d-flex justify-content-end mt-3">
-        <button type="button" wire:click="guardarVinculacionRapida" class="btn btn-success">Guardar vinculación</button>
-      </div>
+
 
       @if(!empty($vincTemp))
         <hr/>
-        <h6>Vinculaciones agregadas</h6>
-        <div class="table-responsive">
+        <h5>Vinculaciones agregadas</h5>
+        <hr/>
+
+        <!-- Tabla de OER → AER -->
+        <div class="table-responsive mb-3">
           <table class="table align-middle">
-            <thead><tr><th>OER</th><th>AER(s)</th><th>ODS</th></tr></thead>
+            <thead><tr><th>OER</th><th>AER(s)</th><th>Acciones</th></tr></thead>
             <tbody>
               @foreach($vincTemp as $vo)
                 <tr>
-                  <td>
-                    <strong>{{ $vo['oer_label'] }}</strong>
-                    <button class="btn btn-sm btn-link text-danger" wire:click="quitarOerTemporal({{ $vo['id_oer'] }})" title="Quitar OER">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </td>
+                  <td><strong>{{ $vo['oer_label'] }}</strong></td>
                   <td>
                     @foreach($vo['aers'] as $a)
                       <span class="badge bg-secondary me-1">
@@ -249,20 +250,52 @@
                     @endforeach
                   </td>
                   <td>
-                    @foreach(collect($formVinc['ods'] ?? [])->map(fn($id) => \App\Models\Ods::find($id))->filter() as $ods)
-                      <span class="badge bg-success me-1">
-                        {{ $ods->nombre }}
-                        <a href="#" class="text-white ms-1" wire:click.prevent="quitarOdsSeleccionado({{ $ods->id_ods }})">×</a>
-                      </span>
-                    @endforeach
+                    <button class="btn btn-sm btn-outline-danger" wire:click="quitarOerTemporal({{ $vo['id_oer'] }})" title="Quitar OER">
+                      <i class="bi bi-trash"></i> Quitar
+                    </button>
                   </td>
                 </tr>
               @endforeach
             </tbody>
           </table>
         </div>
+
+        <!-- ODS seleccionados (una sola vez) -->
+        @php
+          $odsParaMostrar = collect();
+          if (!empty($formVinc['ods'])) {
+            $odsParaMostrar = collect($formVinc['ods'])->map(fn($id) => \App\Models\Ods::find($id))->filter();
+          } elseif (!empty($odsSeleccionados)) {
+            $odsParaMostrar = collect($odsSeleccionados)->map(fn($id) => \App\Models\Ods::find($id))->filter();
+          }
+        @endphp
+        @if($odsParaMostrar->isNotEmpty())
+          <div class="card">
+            <div class="card-body bg-opacity-10">
+              <strong><i class="fas fa-globe me-2"></i>ODS seleccionados</strong>
+            </div>
+            <div class="card-body">
+                            @foreach($odsParaMostrar as $ods)
+                <span class="badge bg-success me-2 mb-1">
+                  {{ $ods->nombre }}
+                  <a href="#" class="text-white ms-1" wire:click.prevent="quitarOdsSeleccionado({{ $ods->id_ods }})">×</a>
+                </span>
+              @endforeach
+            </div>
+          </div>
+        @endif
       @endif
     </div></div>
+         <div class="d-flex justify-content-between align-items-center mt-3">
+       <div class="text-muted small">
+         <i class="fas fa-info-circle me-1"></i>
+         Puedes guardar solo ODS, solo OER+AER, o ambos
+       </div>
+       <button type="button" wire:click="guardarVinculacionRapida" class="btn btn-success">
+         <i class="fas fa-save me-1"></i>Guardar vinculación
+       </button>
+     </div>
+  </div>
     @push('scripts')
       <script>
         (function(){
@@ -341,55 +374,99 @@
   @elseif($tab==='instituciones')
     <div class="card"><div class="card-body">
       <h6 class="mb-3">Instituciones colaboradoras</h6>
-      <div class="row g-2 align-items-end">
-        <div class="col-md-4">
-          <label class="form-label">Nombre de institución</label>
-          <input type="text" class="form-control" wire:model.defer="formInstitucion.nombre" />
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nombre de institución <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" wire:model.defer="formInstitucion.nombre_institucion" placeholder="Ej: ARFISH" />
+          @error('formInstitucion.nombre_institucion')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
         <div class="col-md-3">
           <label class="form-label">Tipo</label>
           <select class="form-select" wire:model.defer="formInstitucion.tipo">
-            <option>Convenio</option>
-            <option>Aliado</option>
-            <option>Financiador</option>
+            <option value="Pública">Pública</option>
+            <option value="Privada">Privada</option>
+            <option value="Sin fines de lucro">Sin fines de lucro</option>
           </select>
         </div>
         <div class="col-md-3">
-          <label class="form-label">Representante</label>
-          <input type="text" class="form-control" wire:model.defer="formInstitucion.representante" />
+          <label class="form-label">DNI Representante</label>
+          <input type="text" class="form-control" wire:model.defer="formInstitucion.dni_representante" placeholder="12345678" maxlength="15" />
+          @error('formInstitucion.dni_representante')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
-        <div class="col-md-2">
-          <button class="btn btn-primary w-100" type="button" wire:click="agregarInstitucion">Agregar</button>
+        <div class="col-md-4">
+          <label class="form-label">Nombre Representante</label>
+          <input type="text" class="form-control" wire:model.defer="formInstitucion.nombre_representante" placeholder="Juan Pérez" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Cargo Representante</label>
+          <input type="text" class="form-control" wire:model.defer="formInstitucion.cargo_representante" placeholder="Director, Coordinador, etc." />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Correo Representante</label>
+          <input type="email" class="form-control" wire:model.defer="formInstitucion.correo_representante" placeholder="correo@institucion.edu" />
+          @error('formInstitucion.correo_representante')<div class="text-danger small">{{ $message }}</div>@enderror
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary" type="button" wire:click="agregarInstitucion">
+            <i class="fas fa-plus me-1"></i>Agregar Institución
+          </button>
         </div>
       </div>
       <hr/>
       <div class="table-responsive">
         <table class="table table-hover align-middle">
-          <thead><tr><th>Nombre</th><th>Tipo</th><th>Representante</th><th>Acciones</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Institución</th>
+              <th>Tipo</th>
+              <th>Representante</th>
+              <th>DNI</th>
+              <th>Cargo</th>
+              <th>Correo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
           <tbody>
             @foreach(($proyecto->vinculacion->institucionesColaboradoras ?? []) as $inst)
               <tr>
                 <td>
-                  <input type="text" class="form-control form-control-sm" value="{{ $inst->nombre ?? '' }}"
-                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'nombre', $event.target.value)" />
+                  <input type="text" class="form-control form-control-sm" value="{{ $inst->nombre_institucion ?? '' }}"
+                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'nombre_institucion', $event.target.value)" />
                 </td>
                 <td>
                   <select class="form-select form-select-sm"
                           wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'tipo', $event.target.value)">
-                    <option value="Convenio" @selected(($inst->tipo ?? '')==='Convenio')>Convenio</option>
-                    <option value="Aliado" @selected(($inst->tipo ?? '')==='Aliado')>Aliado</option>
-                    <option value="Financiador" @selected(($inst->tipo ?? '')==='Financiador')>Financiador</option>
+                    <option value="Pública" @selected(($inst->tipo ?? '')==='Pública')>Pública</option>
+                    <option value="Privada" @selected(($inst->tipo ?? '')==='Privada')>Privada</option>
+                    <option value="Sin fines de lucro" @selected(($inst->tipo ?? '')==='Sin fines de lucro')>Sin fines de lucro</option>
                   </select>
                 </td>
                 <td>
-                  <input type="text" class="form-control form-control-sm" value="{{ $inst->representante ?? '' }}"
-                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'representante', $event.target.value)" />
+                  <input type="text" class="form-control form-control-sm" value="{{ $inst->nombre_representante ?? '' }}"
+                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'nombre_representante', $event.target.value)" />
                 </td>
-                <td><button class="btn btn-sm btn-outline-danger" wire:click="quitarInstitucion({{ $inst->id_institucion_colaboradora }})"><i class="bi bi-trash"></i></button></td>
+                <td>
+                  <input type="text" class="form-control form-control-sm" value="{{ $inst->dni_representante ?? '' }}"
+                         maxlength="15" placeholder="DNI externo"
+                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'dni_representante', $event.target.value)" />
+                </td>
+                <td>
+                  <input type="text" class="form-control form-control-sm" value="{{ $inst->cargo_representante ?? '' }}"
+                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'cargo_representante', $event.target.value)" />
+                </td>
+                <td>
+                  <input type="email" class="form-control form-control-sm" value="{{ $inst->correo_representante ?? '' }}"
+                         wire:change="updateInstitucionInline({{ $inst->id_institucion_colaboradora }}, 'correo_representante', $event.target.value)" />
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" wire:click="quitarInstitucion({{ $inst->id_institucion_colaboradora }})" title="Eliminar">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
               </tr>
             @endforeach
             @if(!($proyecto->vinculacion?->institucionesColaboradoras?->count()))
-              <tr><td colspan="4" class="text-center text-muted">Sin instituciones</td></tr>
+              <tr><td colspan="7" class="text-center text-muted">Sin instituciones colaboradoras</td></tr>
             @endif
           </tbody>
         </table>

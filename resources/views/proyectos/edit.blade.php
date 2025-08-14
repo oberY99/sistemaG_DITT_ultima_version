@@ -3,7 +3,7 @@
 @section('title','Editar Proyecto')
 
 @section('content')
-<div class="container py-3">
+<div">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 m-0"><i class="bi bi-pencil-square"></i> Editar Proyecto</h1>
     <a href="{{ route('proyectos.listado') }}" class="btn btn-outline-secondary">Volver al listado</a>
