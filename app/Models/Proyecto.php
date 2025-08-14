@@ -112,6 +112,11 @@ class Proyecto extends Model
         return $this->belongsTo(Escuela::class, 'id_escuela', 'id_escuela');
     }
 
+    public function documentos()
+    {
+        return $this->hasMany(\App\Models\ProyectoDocumento::class, 'id_proyecto', 'id_proyecto');
+    }
+
     /**
      * Relación N:M con escuelas (proyecto_escuela)
      */

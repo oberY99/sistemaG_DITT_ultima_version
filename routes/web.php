@@ -85,21 +85,22 @@ Route::post('/api/persona/registro-rapido', [PersonaController::class, 'registro
 // RUTAS PROTEGIDAS (Requieren autenticación)
 // ============================================================================
 
-// Ruta de inicio (solo requiere autenticación)
-Route::get('/inicio', function () {
-    try {
-        $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
-        $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
-            ->where('activo', true)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
-        return view('inicio', compact('proyectosCount', 'proyectos'));
-    } catch (\Exception $e) {
-        // Si hay error con los modelos, mostrar vista básica
-        return view('inicio', ['proyectosCount' => 0, 'proyectos' => collect()]);
-    }
-})->name('inicio')->middleware('auth');
+    // Ruta de inicio (solo requiere autenticación)
+    Route::get('/inicio', function () {
+        try {
+            $proyectosCount = \App\Models\Proyecto::where('activo', true)->count();
+            $proyectos = \App\Models\Proyecto::with(['escuela', 'estadoProyecto', 'tipoProyecto'])
+                ->where('activo', true)
+                ->orderBy('created_at', 'desc')
+                ->limit(10)
+                ->get();
+            return view('inicio', compact('proyectosCount', 'proyectos'));
+        } catch (\Exception $e) {
+            // Si hay error con los modelos, mostrar vista básica
+            return view('inicio', ['proyectosCount' => 0, 'proyectos' => collect()]);
+        }
+    })->name('inicio')->middleware('auth');
+
 
 // ✅ RUTAS PRINCIPALES PROTEGIDAS ✅
 Route::middleware(['auth'])->group(function () {
@@ -236,6 +237,17 @@ Route::middleware(['auth'])->group(function () {
             'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"'
         ]);
     })->whereNumber('actividad')->whereNumber('doc')->name('actividades.materiales.documento.view');
+
+    // Visualización de documentos de proyecto (PDF)
+    Route::get('/proyectos/{proyecto}/documentos/{doc}/ver', function($proyecto, $doc) {
+        $documento = \App\Models\ProyectoDocumento::where('id_proyecto', $proyecto)->findOrFail($doc);
+        $fullPath = storage_path('app/public/' . $documento->path);
+        if (!file_exists($fullPath)) abort(404);
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"'
+        ]);
+    })->whereNumber('proyecto')->whereNumber('doc')->name('proyectos.documentos.documento.view');
     // Página dedicada para editar actividad
     Route::get('/proyectos/actividades/{id}/editar', function($id){
         return view('proyectos.actividades-edit', ['id' => (int)$id]);

@@ -475,7 +475,7 @@
   @elseif($tab==='documentos')
     <div class="card"><div class="card-body">
       <h6 class="mb-3">Documentos</h6>
-      <p class="text-muted">Pendiente de integrar (según almacenamiento disponible).</p>
+      @livewire('proyecto-documentos', ['proyectoId' => $proyecto->id_proyecto])
     </div></div>
   @endif
 </div>
