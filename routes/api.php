@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\Api\VinculacionApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PersonaController;
@@ -21,7 +22,11 @@ Route::get('/proyecto-transferencia/{proyecto}', [TransferenciaTecnologicaContro
 // Ruta para obtener los detalles de una solicitud de PI
 Route::get('/solicitud-pi/{solicitudPi}', [TransferenciaTecnologicaController::class, 'getSolicitudPiDetails'])->name('solicitud-pi.details');
 
-// Ruta para obtener los AERs de un OER específico
-Route::get('oers/{oer}/aers', [OerController::class, 'getAers']);
+// AER por OER (API dedicada)
+Route::get('/oers/{id}/aers', [VinculacionApiController::class, 'aersPorOer'])->name('api.oer.aers');
+
+// Prefill y Sync de vinculación
+Route::get('/proyectos/{id}/vinculacion', [VinculacionApiController::class, 'showProyectoVinculacion'])->name('api.proyecto.vinculacion.show');
+Route::post('/proyectos/{id}/vinculacion', [VinculacionApiController::class, 'syncProyectoVinculacion'])->name('api.proyecto.vinculacion.sync');
 
 

@@ -144,47 +144,86 @@
   @elseif($tab==='vinculacion')
     <div class="card"><div class="card-body">
       <h6 class="mb-3">Vinculación</h6>
-      <a href="{{ route('vinculacion.create', ['id' => $proyecto->id_proyecto]) }}" class="btn btn-outline-primary mb-3">Administrar Vinculación</a>
-
-      <div class="alert alert-info">Registro rápido: selecciona un OER, sus AER y ODS y guarda. Para opciones avanzadas usa "Administrar Vinculación".</div>
-
-      <div class="row g-3 align-items-end">
-        <div class="col-lg-4">
-          <label class="form-label">OER</label>
-          <div wire:ignore>
-            <select class="form-select js-oer-select" data-placeholder="Seleccione un OER">
-              <option value="">Seleccione...</option>
-              @foreach(\App\Models\Oer::orderBy('nombre')->get() as $o)
-                <option value="{{ $o->id_oer }}" data-code="{{ $o->codigo }}">{{ ($o->codigo ? $o->codigo.' - ' : '') . ($o->nombre ?? 'Sin nombre') }}</option>
-              @endforeach
-            </select>
+      <div class="row">
+        <!-- Columna izquierda: Árbol OER→AER y ODS (estilo wizard) -->
+        <div class="col-lg-7">
+          <div class="card mb-2 shadow-sm border">
+            <div class="card-header bg-primary bg-opacity-10">
+              <i class="fas fa-sitemap me-2 text-primary"></i>
+              <strong>Seleccione OER y AER</strong> <span class="text-danger">*</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
+              <div class="p-2">
+                @foreach($oersTree as $oer)
+                  <div class="border-bottom" wire:key="oer-{{ $oer['id_oer'] }}">
+                    <div class="d-flex align-items-center py-2">
+                      <input type="checkbox" class="form-check-input me-2" value="{{ $oer['id_oer'] }}" wire:model.lazy="oersSeleccionados">
+                      <div class="fw-semibold">{{ $oer['codigo'] }} - {{ $oer['nombre'] }}</div>
+                    </div>
+                    <div class="ps-4 pb-1">
+                      @forelse($oer['aers'] as $aer)
+                        <div class="form-check py-1" wire:key="aer-{{ $aer['id_aer'] }}">
+                          <input type="checkbox" class="form-check-input" value="{{ $aer['id_aer'] }}" wire:model.lazy="aersSeleccionados">
+                          <label class="form-check-label">{{ $aer['label'] }}</label>
+                        </div>
+                      @empty
+                        <div class="text-muted fst-italic small py-1">No hay AERs disponibles.</div>
+                      @endforelse
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            </div>
+          </div>
+          <div class="card mb-2 shadow-sm border">
+            <div class="card-header bg-success bg-opacity-10">
+              <i class="fas fa-globe me-2 text-success"></i>
+              <strong>Objetivos de Desarrollo Sostenible</strong> <span class="text-danger">*</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 220px; overflow-y: auto;">
+              <div class="p-2 row">
+                @foreach($odsList as $odsItem)
+                  <div class="col-md-6 mb-2">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="{{ $odsItem['id_ods'] }}" wire:model.lazy="odsSeleccionados">
+                      <label class="form-check-label">{{ $odsItem['nombre'] }}</label>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            </div>
           </div>
         </div>
-        <div class="col-lg-4">
-          <label class="form-label">AER (múltiples)</label>
-          <div wire:ignore>
-            <select class="form-select js-aer-select" multiple data-placeholder="Seleccione AER relacionadas"></select>
+        <!-- Columna derecha: Resumen y acción -->
+        <div class="col-lg-5">
+          <div class="card h-100 shadow-sm border">
+            <div class="card-header bg-info bg-opacity-10">
+              <i class="fas fa-link me-2 text-info"></i>
+              <strong>Resumen de selección</strong>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <p class="mb-2 fw-bold">OERs seleccionados: <span class="badge bg-primary">{{ count($oersSeleccionados) }}</span></p>
+              </div>
+              <div class="mb-3">
+                <p class="mb-2 fw-bold">AERs seleccionados: <span class="badge bg-primary">{{ count($aersSeleccionados) }}</span></p>
+              </div>
+              <div class="mb-3">
+                <p class="mb-2 fw-bold">ODS seleccionados: <span class="badge bg-success">{{ count($odsSeleccionados) }}</span></p>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="btn btn-primary w-100" wire:click="agregarVinculacionWizard" @if(count($oersSeleccionados)===0 || count($aersSeleccionados)===0 || count($odsSeleccionados)===0) disabled @endif>
+                Agregar Vinculación
+              </button>
+              @error('wizard')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+            </div>
           </div>
-        </div>
-        <div class="col-lg-4">
-          <label class="form-label">ODS (múltiples)</label>
-          <select class="form-select js-ods-select" wire:model.defer="formVinc.ods" multiple data-placeholder="Seleccione ODS">
-            @foreach(\App\Models\Ods::orderBy('nombre')->get() as $o)
-              <option value="{{ $o->id_ods }}">{{ ($o->codigo ? $o->codigo.' - ' : '') . $o->nombre }}</option>
-            @endforeach
-          </select>
-          @error('formVinc.ods')
-            <div class="text-danger small mt-1">{{ $message }}</div>
-          @enderror
-        </div>
-        <div class="col-12 d-flex justify-content-between">
-          <button type="button" class="btn btn-outline-secondary" wire:click="agregarOerAerTemporal">+ Agregar OER/AER a la lista</button>
-          <button type="button" wire:click="guardarVinculacionRapida" class="btn btn-primary">Guardar vinculación</button>
         </div>
       </div>
-      @error('vincTemp')
-        <div class="alert alert-danger mt-2">{{ $message }}</div>
-      @enderror
+      <div class="d-flex justify-content-end mt-3">
+        <button type="button" wire:click="guardarVinculacionRapida" class="btn btn-success">Guardar vinculación</button>
+      </div>
 
       @if(!empty($vincTemp))
         <hr/>
@@ -252,6 +291,19 @@
               jQuery(document).off('change.pmgr.oer select2:select.pmgr.oer').on('change.pmgr.oer select2:select.pmgr.oer', '.js-oer-select', function(){
                 const v = jQuery(this).val() || null;
                 setProp('formVinc.id_oer', v);
+                // Cargar AER desde API para una UX consistente
+                const selAer = jQuery('.js-aer-select');
+                selAer.prop('disabled', true).empty();
+                if (v) {
+                  fetch(`${window.location.origin}/api/oers/${v}/aers`, { headers: { 'Accept':'application/json' } })
+                    .then(r => r.ok ? r.json() : [])
+                    .then(list => {
+                      selAer.empty();
+                      (list || []).forEach(o => selAer.append(new Option(o.label, o.id_aer)));
+                      selAer.prop('disabled', (list||[]).length === 0).trigger('change');
+                    })
+                    .catch((e) => { console.error('API AER error', e); selAer.prop('disabled', true).empty(); });
+                }
               });
               jQuery(document).off('change.pmgr.aer select2:select.pmgr.aer').on('change.pmgr.aer select2:select.pmgr.aer', '.js-aer-select', function(){
                 const v = jQuery(this).val() || [];

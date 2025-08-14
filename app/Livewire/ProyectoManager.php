@@ -192,6 +192,14 @@ class ProyectoManager extends Component
     public array $vincTemp = [];
     public bool $vincTempInit = false;
 
+    // Datos para UI estilo wizard (árbol OER→AER + ODS)
+    public array $oersTree = [];
+    public array $odsList = [];
+    public array $oersSeleccionados = [];
+    public array $aersSeleccionados = [];
+    public array $odsSeleccionados = [];
+    public bool $oerSeleccionado = false;
+
     public function updatedFormVincIdOer($value): void
     {
         $this->formVinc['aers'] = [];
@@ -257,6 +265,93 @@ class ProyectoManager extends Component
             \Log::error('[Vinculacion] Error cargando AER', ['oer'=>$value, 'error'=>$e->getMessage()]);
             $this->dispatch('toast', type: 'error', message: 'No se pudieron cargar las AER. Revisa logs.');
         }
+    }
+
+    private function fetchAersByOer(int $idOer): array
+    {
+        $schema = DB::getSchemaBuilder();
+        $options = [];
+        if ($schema->hasTable('aer_oer')) {
+            $options = DB::table('aer_oer as ao')
+                ->join('aer as a', 'a.id_aer', '=', 'ao.id_aer')
+                ->where('ao.id_oer', $idOer)
+                ->orderBy('a.nombre')
+                ->get(['a.id_aer','a.codigo','a.nombre','a.descripcion'])
+                ->map(fn($r) => ['id_aer' => (int)$r->id_aer, 'label' => trim(($r->codigo ?? '').' '.($r->nombre ?? $r->descripcion ?? ''))])
+                ->toArray();
+        }
+        if (empty($options) && $schema->hasColumn('aer','oer_id')) {
+            $options = DB::table('aer')
+                ->where('oer_id', $idOer)
+                ->orderBy('nombre')
+                ->get(['id_aer','codigo','nombre','descripcion'])
+                ->map(fn($r) => ['id_aer' => (int)$r->id_aer, 'label' => trim(($r->codigo ?? '').' '.($r->nombre ?? $r->descripcion ?? ''))])
+                ->toArray();
+        }
+        if (empty($options) && $schema->hasColumn('aer','codigo')) {
+            $oerCode = DB::table('oer')->where('id_oer', $idOer)->value('codigo');
+            if ($oerCode) {
+                $like = preg_replace('/^OER\./', 'AER.', (string)$oerCode).'%';
+                $options = DB::table('aer')
+                    ->where('codigo','like',$like)
+                    ->orderBy('nombre')
+                    ->get(['id_aer','codigo','nombre','descripcion'])
+                    ->map(fn($r) => ['id_aer' => (int)$r->id_aer, 'label' => trim(($r->codigo ?? '').' '.($r->nombre ?? $r->descripcion ?? ''))])
+                    ->toArray();
+            }
+        }
+        return $options;
+    }
+
+    private function ensureWizardDataLoaded(): void
+    {
+        if (!empty($this->oersTree) && !empty($this->odsList)) return;
+        $oers = DB::table('oer')->orderBy('nombre')->get(['id_oer','codigo','nombre','descripcion']);
+        $this->oersTree = collect($oers)->map(function($o) {
+            return [
+                'id_oer' => (int)$o->id_oer,
+                'codigo' => $o->codigo,
+                'nombre' => $o->nombre ?? $o->descripcion,
+                'aers' => $this->fetchAersByOer((int)$o->id_oer),
+            ];
+        })->values()->toArray();
+        $this->odsList = DB::table('ods')->orderBy('nombre')->get(['id_ods','nombre'])->map(fn($r)=>['id_ods'=>(int)$r->id_ods,'nombre'=>$r->nombre])->toArray();
+    }
+
+    public function agregarVinculacionWizard(): void
+    {
+        $selOers = collect($this->oersSeleccionados)->map(fn($id)=>(int)$id)->unique()->values();
+        $selAers = collect($this->aersSeleccionados)->map(fn($id)=>(int)$id)->unique()->values();
+        $selOds = collect($this->odsSeleccionados)->map(fn($id)=>(int)$id)->unique()->values();
+        if ($selOers->isEmpty() || $selAers->isEmpty() || $selOds->isEmpty()) {
+            $this->addError('wizard', 'Seleccione al menos un OER, sus AER y ODS.');
+            return;
+        }
+        foreach ($selOers as $idOer) {
+            $validAerIds = collect($this->fetchAersByOer($idOer))->pluck('id_aer')->all();
+            $aersToAdd = $selAers->filter(fn($id) => in_array($id, $validAerIds))->values();
+            if ($aersToAdd->isEmpty()) continue;
+            $idx = collect($this->vincTemp)->search(fn($v) => (int)$v['id_oer'] === $idOer);
+            $aerRows = DB::table('aer')->whereIn('id_aer', $aersToAdd->all())->get(['id_aer','codigo','nombre','descripcion']);
+            $newAers = $aerRows->map(fn($r) => ['id_aer'=>(int)$r->id_aer,'label'=>trim(($r->codigo ?? '').' '.($r->nombre ?? $r->descripcion ?? ''))])->toArray();
+            if ($idx === false) {
+                $oer = DB::table('oer')->where('id_oer', $idOer)->first();
+                $this->vincTemp[] = [
+                    'id_oer' => $idOer,
+                    'oer_label' => trim(($oer->codigo ?? '').' '.($oer->nombre ?? $oer->descripcion ?? '')),
+                    'aers' => $newAers,
+                ];
+            } else {
+                $exist = collect($this->vincTemp[$idx]['aers']);
+                $this->vincTemp[$idx]['aers'] = $exist->concat($newAers)->unique('id_aer')->values()->toArray();
+            }
+        }
+        $this->formVinc['ods'] = $selOds->all();
+        // Reset selección
+        $this->oersSeleccionados = [];
+        $this->aersSeleccionados = [];
+        $this->oerSeleccionado = false;
+        $this->clearValidation(['wizard']);
     }
 
     public function agregarOerAerTemporal(): void
@@ -387,6 +482,10 @@ class ProyectoManager extends Component
             ])
             ->findOrFail($this->proyectoId);
 
+        if ($this->tab === 'vinculacion') {
+            $this->ensureWizardDataLoaded();
+        }
+
         // Inicializar listado temporal desde BD solo una vez
         if (!$this->vincTempInit && ($proyecto->vinculacion)) {
             $temp = [];
@@ -400,7 +499,23 @@ class ProyectoManager extends Component
                     })->toArray(),
                 ];
             }
-            $this->vincTemp = $temp;
+            // Merge por OER si hubiera filas duplicadas en BD
+            $this->vincTemp = collect($temp)
+                ->groupBy('id_oer')
+                ->map(function($items){
+                    $first = $items->first();
+                    $aers = $items->flatMap(fn($it) => $it['aers'] ?? [])
+                                  ->unique('id_aer')
+                                  ->values()
+                                  ->toArray();
+                    return [
+                        'id_oer' => $first['id_oer'],
+                        'oer_label' => $first['oer_label'],
+                        'aers' => $aers,
+                    ];
+                })
+                ->values()
+                ->toArray();
             // Precargar ODS guardados
             $this->formVinc['ods'] = $vinc->vinculacionOds->pluck('id_ods')->map(fn($id)=>(int)$id)->values()->toArray();
             $this->vincTempInit = true;
