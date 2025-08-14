@@ -515,6 +515,7 @@ class ProyectoController extends Controller
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'] ?? null;
             $proyecto->descripcion = $validated['descripcion'] ?? null;
+            $proyecto->objetivo = $request->input('objetivo') ?? $proyecto->objetivo;
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'] ?? null;
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;

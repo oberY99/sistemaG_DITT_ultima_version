@@ -347,6 +347,8 @@ class ProyectosListado extends Component
                     $subQuery->where('titulo', 'like', '%'.$this->search.'%')
                              ->orWhere('codigo', 'like', '%'.$this->search.'%')
                              ->orWhere('nombre_comercial', 'like', '%'.$this->search.'%')
+                             ->orWhere('descripcion', 'like', '%'.$this->search.'%')
+                             ->orWhere('objetivo', 'like', '%'.$this->search.'%')
                              ->orWhere('presupuesto', 'like', '%'.$this->search.'%');
                 });
             });

@@ -38,6 +38,7 @@ class Proyecto extends Model
         'nombre_comercial',
         'descripcion',
         'resumen_ejecutivo',
+        'objetivo',
         'fecha_inicio',
         'fecha_fin',
         'presupuesto',
@@ -329,7 +330,8 @@ class Proyecto extends Model
             $q->where('titulo', 'like', "%{$termino}%")
               ->orWhere('codigo', 'like', "%{$termino}%")
               ->orWhere('nombre_comercial', 'like', "%{$termino}%")
-              ->orWhere('descripcion', 'like', "%{$termino}%");
+              ->orWhere('descripcion', 'like', "%{$termino}%")
+              ->orWhere('objetivo', 'like', "%{$termino}%");
         });
     }
 

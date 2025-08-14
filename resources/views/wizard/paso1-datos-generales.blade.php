@@ -144,6 +144,19 @@
 
             <div class="col-12">
                 <label class="form-label fw-semibold">
+                    Objetivo general
+                </label>
+                <textarea class="form-control @error('datosGenerales.objetivo') is-invalid @enderror"
+                          wire:model.defer="datosGenerales.objetivo"
+                          rows="3"
+                          placeholder="¿Cuál es el objetivo principal del proyecto?"></textarea>
+                @error('datosGenerales.objetivo')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold">
                     Problema que Aborda <span class="text-danger">*</span>
                 </label>
                 <textarea class="form-control @error('datosGenerales.problema') is-invalid @enderror"

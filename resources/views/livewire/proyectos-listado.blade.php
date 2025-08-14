@@ -21,7 +21,7 @@
                         <input
                             type="text"
                             class="search-input"
-                            placeholder="Buscar por título, código, nombre comercial o descripción..."
+                                                         placeholder="Buscar por título, código, objetivo, nombre comercial o descripción..."
                             wire:model.live.debounce.300ms="search">
                         @if($search)
                             <button class="search-clear-btn" type="button" wire:click.prevent="limpiarBusqueda" title="Limpiar búsqueda" x-data @click="
@@ -113,7 +113,11 @@
                                 <div class="fw-bold text-dark mb-2" style="font-size: 1.05rem; line-height: 1.4;">
                                     {{ Str::limit($proyecto->titulo ?? 'Sin título', 55) }}
                                 </div>
-                                @if($proyecto->descripcion)
+                                @if($proyecto->objetivo)
+                                    <div class="text-muted small" style="line-height: 1.4;">
+                                        <i class="fas fa-bullseye text-secondary me-1"></i> {{ Str::limit($proyecto->objetivo, 90) }}
+                                    </div>
+                                @elseif($proyecto->descripcion)
                                     <div class="text-muted small" style="line-height: 1.4;">
                                         {{ Str::limit($proyecto->descripcion, 90) }}
                                     </div>

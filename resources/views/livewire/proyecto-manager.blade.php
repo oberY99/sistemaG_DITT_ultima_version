@@ -41,6 +41,7 @@
       <div class="row g-3">
         <div class="col-md-6"><strong>Título:</strong> {{ $proyecto->titulo }}</div>
         <div class="col-md-6"><strong>Código:</strong> {{ $proyecto->codigo }}</div>
+        <div class="col-md-12"><strong>Objetivo:</strong> {{ $proyecto->objetivo ?? '—' }}</div>
         <div class="col-md-12"><strong>Descripción:</strong> {{ $proyecto->descripcion }}</div>
         <div class="col-md-4"><strong>Tipo:</strong> {{ $proyecto->tipoProyecto->nombre ?? '—' }}</div>
         <div class="col-md-4"><strong>Estado:</strong> {{ $proyecto->estadoProyecto->nombre ?? '—' }}</div>

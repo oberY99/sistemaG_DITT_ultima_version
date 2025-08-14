@@ -259,7 +259,7 @@ class WizardProyecto extends Component
             'nombre_comercial' => '',
             'descripcion' => '',
             'resumen_ejecutivo' => '',
-            'objetivo_general' => '',
+            'objetivo' => '',
             'justificacion' => '',
             'fecha_inicio' => date('Y-m-d'),
             'fecha_fin' => date('Y-m-d', strtotime('+6 months')),
@@ -971,6 +971,8 @@ public function buscarDni()
             $proyecto->resumen_ejecutivo = !empty($this->datosGenerales['resumen_ejecutivo'])
                 ? $this->datosGenerales['resumen_ejecutivo']
                 : 'Resumen ejecutivo pendiente';
+            // Guardar objetivo general (opcional)
+            $proyecto->objetivo = $this->datosGenerales['objetivo'] ?? null;
 
             // Debugging
             \Illuminate\Support\Facades\Log::debug('Datos para proyecto', [
