@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Persona;
 use App\Models\Estudiante;
 use App\Models\DocenteEscuela;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PersonaController extends Controller
 {
@@ -46,12 +48,12 @@ class PersonaController extends Controller
             return view('proyectos.registro', compact('cargos'));
         }
         // Iniciar transacción para asegurar consistencia
-        \DB::beginTransaction();
+        DB::beginTransaction();
         
         try {
             // Depuración: Registrar los datos de la solicitud
-            \Log::info('Datos de la solicitud:', $request->all());
-            \Log::info('Tipo de persona:', ['id_tipo_persona' => $request->id_tipo_persona]);
+            Log::info('Datos de la solicitud:', $request->all());
+            Log::info('Tipo de persona:', ['id_tipo_persona' => $request->id_tipo_persona]);
             // Primero validamos el tipo de persona
             $request->validate([
                 'id_tipo_persona' => 'required|exists:tipo_persona,id_tipo_persona'
@@ -75,7 +77,7 @@ class PersonaController extends Controller
             $esExterno = $request->id_tipo_persona == 4;
             
             // Depuración: Registrar el tipo de persona recibido
-            \Log::info('Tipo de persona recibido:', [
+            Log::info('Tipo de persona recibido:', [
                 'id_tipo_persona' => $request->id_tipo_persona,
                 'esEstudiante' => $esEstudiante,
                 'esDocente' => $esDocente,
@@ -97,10 +99,10 @@ class PersonaController extends Controller
             // Validar cargo solo para Administrativos (3)
             if ($esAdministrativo) {
                 $baseRules['cargo'] = 'required|string|max:100';
-                \Log::info('Aplicando validación de cargo para Administrativo');
-                \Log::info('Datos del cargo recibidos:', ['cargo' => $request->cargo]);
+                Log::info('Aplicando validación de cargo para Administrativo');
+                Log::info('Datos del cargo recibidos:', ['cargo' => $request->cargo]);
             } else {
-                \Log::info('No se aplica validación de cargo para este tipo de persona: ' . $request->id_tipo_persona);
+                Log::info('No se aplica validación de cargo para este tipo de persona: ' . $request->id_tipo_persona);
                 // Si el cargo está presente pero no es requerido, lo eliminamos de la solicitud
                 if ($request->has('cargo')) {
                     $request->request->remove('cargo');
@@ -112,15 +114,15 @@ class PersonaController extends Controller
             }
             
             // Depuración: Registrar las reglas de validación que se aplicarán
-            \Log::info('Reglas de validación a aplicar:', $baseRules);
-            \Log::info('Datos recibidos en la solicitud:', $request->all());
+            Log::info('Reglas de validación a aplicar:', $baseRules);
+            Log::info('Datos recibidos en la solicitud:', $request->all());
 
             try {
                 // Validar los datos
                 $data = $request->validate($baseRules);
-                \Log::info('Validación exitosa. Datos validados:', $data);
+                Log::info('Validación exitosa. Datos validados:', $data);
             } catch (\Illuminate\Validation\ValidationException $e) {
-                \Log::error('Error de validación:', [
+                Log::error('Error de validación:', [
                     'errors' => $e->errors(),
                     'request_data' => $request->all(),
                     'validation_rules' => $baseRules
@@ -185,7 +187,7 @@ class PersonaController extends Controller
                 }
                 
                 // Depuración: Registrar los datos recibidos
-                \Log::info('Datos recibidos para estudiante:', [
+                Log::info('Datos recibidos para estudiante:', [
                     'codigo_estudiante' => $request->codigo_estudiante,
                     'id_persona' => $persona->id_persona,
                     'id_escuela' => $data['id_escuela'] ?? null,
@@ -211,7 +213,7 @@ class PersonaController extends Controller
             // Si es administrativo, crear el registro en la tabla administrativo
             elseif ($esAdministrativo) {
                 // Depuración: Registrar los datos recibidos
-                \Log::info('Datos recibidos para administrativo:', [
+                Log::info('Datos recibidos para administrativo:', [
                     'id_persona' => $persona->id_persona,
                     'id_oficina' => $request->id_oficina ?? null,
                     'id_cargo' => $request->cargo ?? null,
@@ -234,12 +236,12 @@ class PersonaController extends Controller
             }
 
             // Si todo salió bien, confirmar la transacción
-            \DB::commit();
+            DB::commit();
 
             return response()->json($responseData);
 
         } catch (\Illuminate\Validation\ValidationException $ve) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json([
                 'success' => false, 
                 'message' => 'Error de validación',
@@ -247,9 +249,9 @@ class PersonaController extends Controller
             ], 422);
             
         } catch (\Exception $e) {
-            \DB::rollBack();
-            \Log::error('Error en registroRapido: ' . $e->getMessage());
-            \Log::error($e->getTraceAsString());
+            DB::rollBack();
+            Log::error('Error en registroRapido: ' . $e->getMessage());
+            Log::error($e->getTraceAsString());
             
             return response()->json([
                 'success' => false,

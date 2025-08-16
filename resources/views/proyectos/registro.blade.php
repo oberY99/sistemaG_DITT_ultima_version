@@ -446,7 +446,7 @@
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="modalRegistroRapidoLabel"><i class="fas fa-user-plus"></i> Registro Rápido de Persona</h5>
+            <h5 class="modal-title" id="modalRegistroRapidoLabel"><i class="fas fa-user-plus"></i> Registro de Datos Básicos</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -462,8 +462,11 @@
                   <img src="{{ asset('images/inicio/logo.png') }}" alt="Logo DITT" class="logo-ditt-diamante">
                 </div>
                 <div class="notification-content">
-                  <div class="notification-title">Registro necesario</div>
-                  <div class="notification-message">La persona con este DNI no está registrada. Por favor complete los datos para registrarla.</div>
+                  <div class="notification-title">Registro de datos para el proyecto</div>
+                  <div class="notification-message">
+                    La persona con este DNI no está en nuestra base de datos. Complete solo los datos básicos necesarios para incluirla en el proyecto. 
+                    <br><strong>Nota:</strong> Esto NO crea una cuenta de usuario. Si la persona necesita acceso al sistema, debe solicitarlo por separado a los administradores.
+                  </div>
                 </div>
               </div>
 
@@ -488,7 +491,7 @@
                 </div>
                 <div class="notification-content">
                   <div class="notification-title">Éxito</div>
-                  <div class="notification-message">Persona registrada correctamente</div>
+                  <div class="notification-message">Datos básicos registrados correctamente</div>
                 </div>
                 <button type="button" class="notification-close">
                   <i class="fas fa-times"></i>
@@ -508,18 +511,18 @@
                     <select class="form-control" id="tipo_persona_rapido" name="id_tipo_persona" required>
                       <option value="1">Estudiante</option>
                       <option value="2">Docente</option>
-                      <option value="3">Administrativo</option>
                       <option value="4" selected>Externo</option>
                     </select>
                   </div>
                 </div>
+                
                 <!-- CAMPOS DINÁMICOS SEGÚN TIPO DE PERSONA -->
                 <!-- Estudiante/Docente -->
                 <div class="col-md-12 d-none" id="grupo-escuela-facultad">
                   <div class="form-row">
                     <div class="form-group col-md-6">
                       <label>Escuela <span class="required">*</span></label>
-                      <select class="form-control" name="id_escuela" id="id_escuela_rapido" required>
+                      <select class="form-control" name="id_escuela" id="id_escuela_rapido">
                         <option value="">Seleccione...</option>
                         @foreach($escuelas as $escuela)
                             <option value="{{ $escuela->id_escuela }}">
@@ -530,8 +533,8 @@
                     </div>
                     <!-- Campo de código solo para estudiantes -->
                     <div class="form-group col-md-6" id="grupo-codigo-estudiante" style="display: none;">
-                      <label>Código de Estudiante <span class="required">*</span></label>
-                      <input type="text" class="form-control" name="codigo_estudiante" id="codigo_estudiante" maxlength="20" placeholder="Ingrese el código de estudiante">
+                      <label>Código de Estudiante</label>
+                      <input type="text" class="form-control" name="codigo_estudiante" id="codigo_estudiante" maxlength="20" placeholder="Opcional - Solo si es estudiante de la universidad">
                     </div>
                   </div>
                 </div>
@@ -539,7 +542,7 @@
                 <div class="col-md-12 d-none" id="grupo-dependencia">
                   <div class="form-row">
                     <div class="form-group col-md-6">
-                      <label>Dependencia/Oficina <span class="required">*</span></label>
+                      <label>Dependencia/Oficina</label>
                       <select class="form-control" name="id_oficina" id="id_oficina_rapido">
                         <option value="">Seleccione...</option>
                         @foreach($oficinas as $oficina)
@@ -548,7 +551,7 @@
                       </select>
                     </div>
                     <div class="form-group col-md-6">
-                      <label>Cargo <span class="required">*</span></label>
+                      <label>Cargo</label>
                       <select class="form-control" name="cargo" id="id_cargo_rapido">
                         <option value="">Seleccione...</option>
                         @foreach($cargos as $cargo)
@@ -562,8 +565,8 @@
                 <div class="col-md-12 d-none" id="grupo-externo">
                   <div class="form-row">
                     <div class="form-group col-md-6">
-                      <label>Institución/Empresa <span class="required">*</span></label>
-                      <input type="text" class="form-control" name="institucion" id="institucion_rapido">
+                      <label>Institución/Empresa</label>
+                      <input type="text" class="form-control" name="institucion" id="institucion_rapido" placeholder="Opcional - Nombre de la institución o empresa">
                     </div>
                   </div>
                 </div>
@@ -577,41 +580,59 @@
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="mb-1">Fecha de Nacimiento <span class="required">*</span></label>
-                    <input type="date" class="form-control" name="fecha_nacimiento" required>
+                    <label class="mb-1">Fecha de Nacimiento</label>
+                    <input type="date" class="form-control" name="fecha_nacimiento">
+                    <small class="form-text text-muted">Opcional - Solo para fines estadísticos</small>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
                     <label class="mb-1">Género</label>
                     <select class="form-control" name="id_genero">
+                      <option value="">No especificado</option>
                       <option value="1">Masculino</option>
                       <option value="2">Femenino</option>
                       <option value="3">Otro</option>
-                      <option value="4">No seleccionado</option>
                     </select>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
                     <label class="mb-1">Correo <span class="required">*</span></label>
-                    <input type="email" class="form-control" name="correo" autocomplete="off">
+                    <input type="email" class="form-control" name="correo" autocomplete="off" required>
+                    <small class="form-text text-muted">Necesario para comunicación del proyecto</small>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="mb-1">Teléfono <span class="required">*</span></label>
+                    <label class="mb-1">Teléfono</label>
                     <input type="text" class="form-control" name="telefono" autocomplete="off">
+                    <small class="form-text text-muted">Opcional - Para contacto directo</small>
+                  </div>
+                </div>
+                
+                <!-- Nueva sección para aclarar el propósito -->
+                <div class="col-md-12">
+                  <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Importante:</strong> 
+                    <ul class="mb-0 mt-2">
+                      <li>Este registro es solo para incluir a la persona en el proyecto</li>
+                      <li>NO se crea una cuenta de usuario automáticamente</li>
+                      <li>Si la persona necesita acceso al sistema, debe solicitarlo por separado</li>
+                      <li>Los campos marcados con (*) son obligatorios</li>
+                    </ul>
                   </div>
                 </div>
               </div>
               <input type="hidden" name="id_tipo_doc_person" value="1"> <!-- 1 = DNI -->
+              <input type="hidden" name="registro_solo_datos" value="1"> <!-- Flag para indicar que es solo datos básicos -->
             </form>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
             <button type="button" class="btn btn-primary" id="btnGuardarRapido">
-              <i class="fas fa-save"></i> Guardar y Seleccionar
+              <i class="fas fa-save"></i> Guardar Datos y Continuar
             </button>
           </div>
         </div>
@@ -1128,11 +1149,18 @@ class GestorIntegrantes {
             errorElement.textContent = mensaje;
             errorElement.style.display = 'block';
             
-            // Scroll al campo con error
+            // Scroll al campo con error (más suave y centrado)
             const campoElement = document.getElementById(campo === 'vinculo' ? 'vinculo_universidad' : `integrante_${campo}`);
             if (campoElement) {
-                campoElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                campoElement.focus();
+                campoElement.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center',
+                    inline: 'nearest' 
+                });
+                // Esperar un poco antes de hacer focus para que el scroll termine
+                setTimeout(() => {
+                    campoElement.focus();
+                }, 300);
             }
         }
     }
@@ -1404,10 +1432,20 @@ function validarFormularioCompleto() {
     // Mostrar errores si existen
     if (!esValido) {
         mostrarErroresGenerales(errores);
-        // Scroll al primer campo con error
-        const primerError = document.querySelector('.form-control.is-invalid, .error-message[style*="block"]');
+        // Scroll al primer campo con error en el formulario principal
+        const primerError = document.querySelector('#proyectoForm .form-control.is-invalid, #proyectoForm .error-message[style*="block"]');
         if (primerError) {
-            primerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            primerError.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center',
+                inline: 'nearest' 
+            });
+            // Si es un campo de formulario, hacer focus
+            if (primerError.tagName === 'INPUT' || primerError.tagName === 'TEXTAREA' || primerError.tagName === 'SELECT') {
+                setTimeout(() => {
+                    primerError.focus();
+                }, 300);
+            }
         }
     }
 
@@ -1500,25 +1538,32 @@ if (proyectoForm) {
 // ========== DELEGACIÓN PARA CAMPOS DINÁMICOS DEL MODAL ==========
 $(document).on('change', '#tipo_persona_rapido', function() {
     let tipo = $(this).val();
+    
+    // Ocultar todos los grupos primero
     $('#grupo-escuela-facultad').addClass('d-none');
     $('#grupo-dependencia').addClass('d-none');
     $('#grupo-externo').addClass('d-none');
     $('#grupo-codigo-estudiante').hide();
-
+    
+    // Limpiar el estado required de todos los campos
+    $('#id_escuela_rapido, #codigo_estudiante, #id_oficina_rapido, #id_cargo_rapido, #institucion_rapido').prop('required', false);
+    
     if (tipo === '1' || tipo === '2') {
         $('#grupo-escuela-facultad').removeClass('d-none');
-        // Mostrar campo de código solo para estudiantes (tipo 1)
+        // Para estudiantes y docentes, NO hacer campos obligatorios en registro básico
         if (tipo === '1') {
             $('#grupo-codigo-estudiante').show();
-            $('#codigo_estudiante').prop('required', true);
-        } else {
-            $('#codigo_estudiante').prop('required', false);
+            // Código no obligatorio en registro básico
         }
     } else if (tipo === '3') {
         $('#grupo-dependencia').removeClass('d-none');
+        // Para administrativos, NO hacer campos obligatorios en registro básico
     } else if (tipo === '4') {
         $('#grupo-externo').removeClass('d-none');
+        // Para externos, institución NO obligatoria
     }
+    
+    console.log('Tipo persona cambiado a:', tipo);
 });
 
 // ========== INICIALIZACIÓN Y CONFIGURACIÓN ==========
@@ -1793,16 +1838,18 @@ $(document).ready(function() {
         // Get selected persona type
         const tipoPersona = $('#tipo_persona_rapido').val();
 
-        // Define required fields based on persona type
+        // Define required fields based on persona type (más flexibles para registro básico)
         const requiredFields = {
-            'all': ['nro_doc', 'nombres', 'fecha_nacimiento', 'correo', 'telefono'],
-            '1': ['id_escuela'],
-            '2': ['id_escuela']
+            'all': ['nro_doc', 'nombres', 'correo'], // Solo campos realmente necesarios
+            '1': [], // Para estudiantes, escuela es opcional en registro básico
+            '2': [], // Para docentes, escuela es opcional en registro básico
+            '3': [], // Para administrativos, oficina es opcional
+            '4': []  // Para externos, institución es opcional
         };
 
         // Get all required fields for current persona type
         const currentRequiredFields = [...requiredFields.all];
-        if (tipoPersona === '1' || tipoPersona === '2') {
+        if (requiredFields[tipoPersona]) {
             currentRequiredFields.push(...requiredFields[tipoPersona]);
         }
 
@@ -1833,10 +1880,11 @@ $(document).ready(function() {
                 isValid = false;
                 $field.addClass('is-invalid');
                 $('<div class="invalid-feedback">Ingrese un correo electrónico válido</div>').insertAfter($field);
-            } else if (fieldName === 'telefono' && !/^\d{9}$/.test(fieldValue)) {
+            } else if (fieldName === 'telefono' && fieldValue && !/^\d{7,15}$/.test(fieldValue)) {
+                // Validación más flexible para teléfonos (si se proporciona)
                 isValid = false;
                 $field.addClass('is-invalid');
-                $('<div class="invalid-feedback">Ingrese un número de teléfono válido (9 dígitos)</div>').insertAfter($field);
+                $('<div class="invalid-feedback">Ingrese un número de teléfono válido (7-15 dígitos)</div>').insertAfter($field);
             }
         });
 
@@ -1847,16 +1895,25 @@ $(document).ready(function() {
 
             $('#alertaRapidoError').show().find('.notification-message').html(errorMessage);
 
-            const $firstError = $('.is-invalid').first();
+            // Hacer scroll al primer campo con error DENTRO del modal
+            const $firstError = $('#modalRegistroRapido .is-invalid').first();
             if ($firstError.length) {
-                $('html, body').animate({
-                    scrollTop: $firstError.offset().top - 100
-                }, 500);
+                const modalBody = $('#modalRegistroRapido .modal-body');
+                modalBody.animate({
+                    scrollTop: modalBody.scrollTop() + $firstError.position().top - 50
+                }, 300);
+                $firstError.focus();
             }
             return;
         }
 
         $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+        // Debug: mostrar datos que se van a enviar
+        console.log('Datos del formulario a enviar:');
+        for (let [key, value] of formData.entries()) {
+            console.log(key + ':', value);
+        }
 
         $.ajax({
             url: '/api/persona/registro-rapido',
@@ -1893,7 +1950,7 @@ $(document).ready(function() {
                         
                         const successDni = document.getElementById('success_dni');
                         if (successDni) {
-                            successDni.textContent = 'Persona registrada y seleccionada: ' + personaNombreCompleto;
+                            successDni.textContent = 'Datos básicos guardados y persona seleccionada: ' + personaNombreCompleto;
                             successDni.style.display = 'block';
                         }
                         
@@ -1903,7 +1960,7 @@ $(document).ready(function() {
                         if (celularContainer) celularContainer.style.display = 'none';
                     }
 
-                    $('#alertaRapidoExito').find('.notification-message').text('Persona registrada exitosamente: ' + personaNombreCompleto).end().show();
+                    $('#alertaRapidoExito').find('.notification-message').text('Datos básicos guardados exitosamente: ' + personaNombreCompleto).end().show();
                     $('#alertaRapidoError').hide();
 
                     setTimeout(function() {
@@ -1917,11 +1974,29 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 console.error('Error al guardar persona:', xhr);
+                console.error('Response Text:', xhr.responseText);
+                console.error('Status:', xhr.status);
+                console.error('Response JSON:', xhr.responseJSON);
+                
                 let mensaje = 'Error al guardar. Intente nuevamente.';
-                if (xhr.responseJSON && xhr.responseJSON.errors) {
-                    mensaje = Object.values(xhr.responseJSON.errors)[0][0] || mensaje;
+                
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.errors) {
+                        // Errores de validación
+                        const errores = Object.values(xhr.responseJSON.errors).flat();
+                        mensaje = errores.join(', ');
+                    } else if (xhr.responseJSON.message) {
+                        mensaje = xhr.responseJSON.message;
+                    }
+                } else if (xhr.status === 500) {
+                    mensaje = 'Error interno del servidor. Verifique los datos ingresados.';
+                } else if (xhr.status === 422) {
+                    mensaje = 'Datos inválidos. Verifique todos los campos.';
+                } else if (xhr.status === 404) {
+                    mensaje = 'Endpoint no encontrado. Contacte al administrador.';
                 }
-                $('#alertaRapidoError').find('.notification-message').text(mensaje).end().show();
+                
+                $('#alertaRapidoError').find('.notification-message').html(mensaje).end().show();
                 $('#alertaRapidoExito').hide();
             },
             complete: function() {
