@@ -259,8 +259,8 @@ class ProyectoController extends Controller
             $proyecto->codigo = Proyecto::generarCodigo();
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
-                        $proyecto->descripcion = $validated['descripcion'] ?? null;
-            $proyecto->objetivo = $request->input('objetivo');
+            $proyecto->descripcion = $validated['descripcion'] ?? null;
+            $proyecto->objetivo = $validated['objetivo'] ?? null;
 
             // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
             $resumen_ejecutivo = $validated['descripcion'];
@@ -519,10 +519,7 @@ class ProyectoController extends Controller
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'] ?? null;
             $proyecto->descripcion = $validated['descripcion'] ?? null;
-
-            $proyecto->objetivo = $request->input('objetivo') ?? $proyecto->objetivo;
-
-            $proyecto->objetivo = $request->input('objetivo', $proyecto->objetivo);
+            $proyecto->objetivo = $validated['objetivo'] ?? null;
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'] ?? null;
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
@@ -537,6 +534,7 @@ class ProyectoController extends Controller
                 $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'] ?? null;
                 $proyecto->id_trl = $validated['id_trl'] ?? null;
                 $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
+
                 if (!empty($validated['id_sublinea_investigacion'])) {
                     $proyecto->id_sublinea_investigacion = $validated['id_sublinea_investigacion'];
                 }

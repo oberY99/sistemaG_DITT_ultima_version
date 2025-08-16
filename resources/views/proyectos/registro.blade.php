@@ -952,6 +952,13 @@ $(document).ready(function() {
     <span class="char-count" id="solucion_count"></span>
 </div>
                     </div>
+                    
+                    <div class="form-group">
+                        <label for="objetivo">Objetivo General</label>
+                        <textarea id="objetivo" name="objetivo" class="form-control" rows="3" maxlength="600" placeholder="¿Cuál es el objetivo principal del proyecto?">{{ old('objetivo') }}</textarea>
+                        <div class="form-help"><span>Enuncie el objetivo principal de su proyecto</span></div>
+                    </div>
+
                     <div class="form-group">
                         <label for="descripcion">Descripción Detallada del Proyecto <span class="required">*</span></label>
                         <textarea id="descripcion" name="descripcion" class="form-control" rows="7" maxlength="600" required placeholder="Describa detalladamente el proyecto, sus objetivos, metodología y alcance...">{{ old('descripcion') }}</textarea>
@@ -1720,6 +1727,7 @@ if (emptyState) emptyState.style.display = 'none';
     addCharacterCounter('problema');
     addCharacterCounter('beneficiario');
     addCharacterCounter('solucion');
+    addCharacterCounter('objetivo');
 
     let formSubmitted = false;
     const proyectoForm = document.getElementById('proyectoForm');
@@ -1733,7 +1741,7 @@ if (emptyState) emptyState.style.display = 'none';
             let formValido = true;
             const camposObligatorios = [
                 'titulo', 'facultad', 'escuela', 'fecha_inicio', 'fecha_fin',
-                'presupuesto', 'justificacion', 'objetivos', 'descripcion'
+                'presupuesto', 'justificacion', 'objetivos', 'descripcion', 'objetivo'
             ];
             camposObligatorios.forEach(campo => {
                 const elemento = document.getElementById(campo);

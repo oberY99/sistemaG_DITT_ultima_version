@@ -84,6 +84,7 @@ class ProyectoController extends Controller
             'fecha_fin' => 'nullable|date|after:fecha_inicio',
             'presupuesto' => 'nullable|numeric|min:0',
             'problema' => 'required|string',
+            'objetivo' => 'required|string',
             'beneficiario' => 'required|string',
             'solucion' => 'required|string',
             'descripcion' => 'required|string',
@@ -199,6 +200,12 @@ class ProyectoController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        // Depuración: Ver todos los datos del request
+        \Log::info('Datos del formulario de actualización:', [
+            'all' => $request->all(),
+            'objetivo' => $request->input('objetivo')
+        ]);
+
         $validated = $request->validate([
             'titulo' => 'required|string|max:255',
             'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
@@ -210,6 +217,7 @@ class ProyectoController extends Controller
             'fecha_fin' => 'nullable|date|after:fecha_inicio',
             'presupuesto' => 'nullable|numeric|min:0',
             'problema' => 'required|string',
+            'objetivo' => 'required|string',
             'beneficiario' => 'required|string',
             'solucion' => 'required|string',
             'descripcion' => 'required|string',
@@ -246,8 +254,29 @@ class ProyectoController extends Controller
         try {
             \DB::beginTransaction();
             $proyecto = \App\Models\Proyecto::findOrFail($id);
+            
+            // Actualizar todos los campos validados
             $proyecto->fill($validated);
+            
+            // Asegurarse de que el campo 'objetivo' se actualice correctamente
+            if ($request->has('objetivo')) {
+                $proyecto->objetivo = $request->input('objetivo', $proyecto->objetivo);
+            } else {
+                // Si no viene en el request, mantener el valor actual
+                $proyecto->objetivo = $proyecto->objetivo;
+            }
+
+
+            
+            // Guardar los cambios
             $proyecto->save();
+            
+            // Depuración: Ver los datos que se están guardando
+            \Log::info('Datos guardados en la base de datos:', [
+                'id_proyecto' => $proyecto->id_proyecto,
+                'objetivo' => $proyecto->objetivo,
+                'updated_at' => now()
+            ]);
             // Sincronizar integrantes (eliminar los que ya no están, agregar nuevos, actualizar existentes)
             $integrantesData = $request->input('integrantes', []);
             $integrantesIds = [];

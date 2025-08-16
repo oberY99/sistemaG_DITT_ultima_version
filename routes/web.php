@@ -32,16 +32,31 @@ use Illuminate\Support\Facades\Log;
 // ============================================================================
 
 // Ruta principal - redirige según autenticación
+Route::get('/', function () {
+    return Auth::check() ? redirect('/inicio') : redirect('/login');
+});
+
+// Ruta de depuración para ver la estructura de la tabla proyecto
+Route::get('/debug/proyecto-schema', function() {
+    try {
+        $columns = \Schema::getColumnListing('proyecto');
+        $proyecto = \App\Models\Proyecto::first();
+        return response()->json([
+            'columns' => $columns,
+            'first_project' => $proyecto ? $proyecto->toArray() : null
+        ]);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+})->middleware('auth');
+
+// Ruta de depuración para ver el contenido de un archivo
 Route::get('/debug-layout', function () {
     $path = resource_path('views/layouts/app.blade.php');
     if (!File::exists($path)) {
         return 'File not found: ' . $path;
     }
     return '<pre>' . e(File::get($path)) . '</pre>';
-});
-
-Route::get('/', function () {
-    return Auth::check() ? redirect('/inicio') : redirect('/login');
 });
 
 // Rutas de autenticación
