@@ -75,6 +75,10 @@
           <textarea name="descripcion" class="form-control" rows="4"></textarea>
         </div>
         <div class="col-12">
+          <label class="form-label">Objetivo general</label>
+          <textarea name="objetivo" class="form-control" rows="3" placeholder="¿Cuál es el objetivo principal del proyecto?"></textarea>
+        </div>
+        <div class="col-12">
           <label class="form-label">Escuelas (puede seleccionar varias)</label>
           <select name="escuelas_asociadas[]" class="form-select js-select2-multiple" multiple data-placeholder="Selecciona escuelas">
             @foreach($escuelas as $e)

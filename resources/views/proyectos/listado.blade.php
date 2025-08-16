@@ -8,6 +8,7 @@
 :root {
     /* ===== COLORES SUAVES Y MODERNOS PARA PLANTILLAS 2025 ===== */
     --primary-color: #6366f1;    /* Azul suave y moderno (antes #4f46e5) */
+    --primary-g: #0ea5e9;
     --secondary-color: #a855f7;  /* Púrpura suave (antes #6366f1) */
     --success-color: #22c55e;    /* Verde menta suave (antes #10b981) */
     --warning-color: #f59e0b;    /* Amarillo suave (mantiene buen contraste) */
@@ -40,10 +41,7 @@
 }
 
 /* ===== BUSCADOR EN SU PROPIA SECCIÓN ===== */
-.search-section-solo {
-    width: 60%;
-    margin: 0 auto;
-}
+
 
 .btn-new-project {
     background: linear-gradient(135deg, var(--success-color), #059669);
@@ -92,22 +90,7 @@
 }
 
 /* ===== BUSCADOR MÁS CORTO ===== */
-.search-section {
-    display: grid;
-    grid-template-columns: 0.6fr auto;
-    gap: 1.5rem;
-    align-items: start;
-}
 
-.search-container {
-    position: relative;
-}
-
-.search-input-group {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
 
 .search-icon {
     position: absolute;
@@ -402,12 +385,12 @@
 
 .btn-outline-primary {
     background: white;
-    border-color: var(--primary-color) !important;
+    border-color: var(--primary-g) !important;
     color: var(--primary-color) !important;
 }
 
 .btn-outline-primary:hover {
-    background: var(--primary-color) !important;
+    background: var(--primary-g) !important;
     color: white !important;
     border-color: var(--primary-color) !important;
 }
@@ -425,9 +408,9 @@
 }
 
 .btn-outline-danger {
-    background: white;
-    border-color: var(--danger-color) !important;
-    color: var(--danger-color) !important;
+    background: var(--danger-color);
+    border-color: var(--warning-color) !important;
+    color: var(--warning-color) !important;
 }
 
 .btn-outline-danger:hover {
@@ -435,6 +418,8 @@
     color: white !important;
     border-color: var(--danger-color) !important;
 }
+
+
 
 /* ===== ESTADO VACÍO MEJORADO ===== */
 .empty-state {
@@ -878,9 +863,7 @@ h6.text-primary i {
         margin-bottom: 1rem;
     }
 
-    .search-section-solo {
-        width: 100%;
-    }
+
 
     .btn-new-project {
         width: 100%;

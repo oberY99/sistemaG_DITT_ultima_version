@@ -15,6 +15,32 @@
     --ditt-secondary: #6b7280;
 }
 
+.search-input {
+    width: 100%;
+    padding: 1.3rem 1.5rem 1.3rem 4rem;
+    border: 2px solid var(--border-color);
+    border-radius: 50px;
+    font-size: 1rem;
+    transition: var(--transition);
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+.search-icon {
+    position: absolute;
+    left: 1.5rem;
+    z-index: 10;
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
 .modules-container {
     background: var(--ditt-bg);
     font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
@@ -166,7 +192,6 @@
     transition: all 0.2s ease;
     padding: 0;
 }
-
 
 .btn-group-sm .btn:hover {
     transform: translateY(-3px) scale(1.1);

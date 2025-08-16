@@ -73,6 +73,10 @@
           <textarea name="descripcion" class="form-control" rows="4">{{ $proyecto->descripcion }}</textarea>
         </div>
         <div class="col-12">
+          <label class="form-label">Objetivo general</label>
+          <textarea name="objetivo" class="form-control" rows="3">{{ $proyecto->objetivo }}</textarea>
+        </div>
+        <div class="col-12">
           <label class="form-label">Escuelas (puede seleccionar varias)</label>
           <select name="escuelas_asociadas[]" class="form-select js-select2-multiple" multiple data-placeholder="Selecciona escuelas">
             @php $ids = $proyecto->escuelas()->pluck('escuela.id_escuela')->toArray(); @endphp

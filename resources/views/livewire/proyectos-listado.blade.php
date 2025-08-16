@@ -1,271 +1,283 @@
 {{-- COMPONENTE LIVEWIRE MODERNO (IGUAL A INNOVACIÓN) --}}
 <div>
-    {{-- Controles superiores con estadísticas al mismo nivel --}}
-    <div class="controls-section">
-        <div class="controls-row">
-            <div class="d-flex align-items-center gap-4">
-                {{-- Botón Crear Mejorado --}}
-                <a href="{{ route('proyectos.create') }}" class="btn-new-project">
-                    <i class="fas fa-plus"></i>
-                    Nuevo Proyecto
-                </a>
-                <a href="{{ route('proyectos.wizard') }}" class="btn btn-outline-primary" title="Registro avanzado (Wizard)">
-                    <i class="fas fa-magic"></i> Registro avanzado
-                </a>
-            </div>
-            {{-- Buscador en su propia sección --}}
-            <div class="search-section-solo">
-                <div class="search-container">
-                    <div class="search-input-group">
-                        <i class="fas fa-search search-icon"></i>
-                        <input
-                            type="text"
-                            class="search-input"
-                                                         placeholder="Buscar por título, código, objetivo, nombre comercial o descripción..."
-                            wire:model.live.debounce.300ms="search">
-                        @if($search)
-                            <button class="search-clear-btn" type="button" wire:click.prevent="limpiarBusqueda" title="Limpiar búsqueda" x-data @click="
-                                $wire.set('search', '');
-                                $wire.limpiarBusqueda();
-                            ">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        @endif
-                    </div>
-                </div>
-            </div>
-            {{-- Estadísticas al mismo nivel que los botones --}}
-            <div class="stats-card">
-                <div class="stats-number">{{ $proyectos->total() }}</div>
-                <div class="stats-label">
-                    @if($search)
-                        Resultados para "{{ Str::limit($search, 15) }}"
-                    @else
-                        Proyectos Totales
-                    @endif
-                </div>
-            </div>
-        </div>
+  {{-- Controles superiores con estadísticas al mismo nivel --}}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-people-group text-primary"></i> Proyectos</h1>
+      <p class="text-muted mb-0">Gestión de proyectos de innovación</p>
     </div>
-    {{-- Tabla de proyectos con mejor diseño --}}
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead>
-                <tr>
-                    <th style="width: 140px;">
-                        <a href="#" wire:click.prevent="sortBy('codigo')">
-                            <span>Código</span>
-                            @if($sortField === 'codigo')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @else
-                                <i class="fas fa-sort text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th>
-                        <a href="#" wire:click.prevent="sortBy('titulo')">
-                            <span>Título del Proyecto</span>
-                            @if($sortField === 'titulo')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @else
-                                <i class="fas fa-sort text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <!--<th style="width: 250px;">Integrantes</th>-->
-                    <th style="width: 200px;">Nombre Comercial</th>
-
-                    <th style="width: 150px;">
-                        <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
-                            <span>Fecha Inicio</span>
-                            @if($sortField === 'fecha_inicio')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @else
-                                <i class="fas fa-sort text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th style="width: 220px;">Unidad</th>
-                    <th style="width: 130px;">Estado</th>
-                    <th style="width: 150px;">
-                        <a href="#" wire:click.prevent="sortBy('presupuesto')">
-                            <span>Presupuesto</span>
-                            @if($sortField === 'presupuesto')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @else
-                                <i class="fas fa-sort text-muted"></i>
-                            @endif
-                        </a>
-                    </th>
-
-
-                    <th style="width: 160px;" class="text-center">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($proyectos as $proyecto)
-                    <tr wire:key="proyecto-{{ $proyecto->id_proyecto }}">
-                        <td>
-                            <span class="badge bg-primary">{{ $proyecto->codigo ?? 'N/A' }}</span>
-                        </td>
-                        <td>
-                            <div>
-                                <div class="fw-bold text-dark mb-2" style="font-size: 1.05rem; line-height: 1.4;">
-                                    {{ Str::limit($proyecto->titulo ?? 'Sin título', 55) }}
-                                </div>
-                                @if($proyecto->objetivo)
-                                    <div class="text-muted small" style="line-height: 1.4;">
-                                        <i class="fas fa-bullseye text-secondary me-1"></i> {{ Str::limit($proyecto->objetivo, 90) }}
-                                    </div>
-                                @elseif($proyecto->descripcion)
-                                    <div class="text-muted small" style="line-height: 1.4;">
-                                        {{ Str::limit($proyecto->descripcion, 90) }}
-                                    </div>
-                                @endif
-                            </div>
-                        </td>
-
-                        <td>
-                            @if($proyecto->nombre_comercial)
-                                <span class="badge bg-info">{{ Str::limit($proyecto->nombre_comercial, 25) }}</span>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-
-                        <td>
-                            {{ $proyecto->fecha_inicio ? \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') : 'N/A' }}
-                        </td>
-                        <td>
-                            @php $unidad = optional($proyecto->fase)->nombre; @endphp
-                            @if($unidad)
-                                <span class="badge bg-primary">{{ Str::limit($unidad, 28) }}</span>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($proyecto->estadoProyecto)
-                                <span class="badge bg-success">
-                                    {{ Str::limit($proyecto->estadoProyecto->nombre, 15) }}
-                                </span>
-                            @else
-                                <span class="badge bg-warning">Sin estado</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($proyecto->presupuesto)
-                                <span class="badge bg-success">S/ {{ number_format($proyecto->presupuesto, 2) }}</span>
-                            @else
-                                <span class="text-muted">N/A</span>
-                            @endif
-                        </td>
-                        <td class="text-center">
-                            <div class="btn-group btn-group-sm" role="group">
-    <a
-        type="button"
-        class="btn btn-outline-primary"
-        href="{{ route('proyectos.show', $proyecto->id_proyecto) }}"
-        title="Gestionar">
-        <i class="fas fa-tools"></i>
-    </a>
-    <a
-        type="button"
-        class="btn btn-outline-warning"
-        href="{{ route('proyectos.edit', $proyecto->id_proyecto) }}"
-        title="Editar">
-        <i class="fas fa-edit"></i>
-    </a>
-    <!--<button type="button" class="btn-custom btn-primary-custom" wire:click="abrirModalEditar({{ $proyecto->id_proyecto }})">
-        <i class="fas fa-edit me-2"></i>
-        Editar Proyecto
-    </button>
-    <button
-        type="button"
-        class="btn btn-outline-danger"
-        wire:click="confirmarEliminar({{ $proyecto->id_proyecto }}, '{{ $proyecto->titulo }}')"
-        title="Eliminar (Soft)">
-        <i class="fas fa-trash"></i>
-    </button> -->
-    <button
-        type="button"
-        class="btn btn-danger"
-        wire:click="confirmarEliminacionPermanente({{ $proyecto->id_proyecto }})"
-        title="Eliminación permanente en cascada">
-        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline"></span>
-    </button>
-</div>
-                        </td>
-
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7">
-                            <div class="empty-state">
-                                @if($search)
-                                    <span>No se encontraron proyectos para "{{ $search }}"</span>
-                                @else
-                                    <span>No hay proyectos registrados.</span>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="search-section-solo search-section">
+      <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Buscar por título, código, objetivo, nombre comercial o descripción..." wire:model.live="search" />
+      </div>
+      <a href="{{ route('proyectos.create') }}" class="btn-register" style="display:flex;align-items:center;gap:6px;">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nuevo Proyecto</span>
+      </a>
     </div>
+  </div>
 
-    {{-- Paginación mejorada --}}
-    @if($proyectos->hasPages())
-        <div class="pagination-section">
-            <div class="pagination-info">
-                <i class="fas fa-info-circle me-2"></i>
-                Mostrando {{ $proyectos->firstItem() ?? 0 }} al {{ $proyectos->lastItem() ?? 0 }}
-                de {{ $proyectos->total() }} proyectos
-            </div>
-            <div>
-                {{ $proyectos->links() }}
-            </div>
+  {{-- KPIs --}}
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="fas fa-diagram-project"></i></div>
+        <div>
+          <div class="fw-bold">{{ $total ?? ($proyectos->total() ?? 0) }}</div>
+          <div class="text-muted small">Total proyectos</div>
         </div>
-    @endif
-
-
-    {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN --}}
-    @if($showDeleteModal && $selectedProyecto)
-        <div class="livewire-modal-overlay">
-            <div class="modal-dialog modal-md">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-danger">
-                            <i class="fas fa-trash-alt"></i> Confirmar Eliminación
-                        </h5>
-                        <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar"><i class="fas fa-times"></i></button>
-                    </div>
-                    <div class="modal-body text-center">
-                        <div class="mb-4">
-                            <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
-                        </div>
-                        <h5 class="mb-3 text-dark">¿Eliminar este proyecto?</h5>
-                        <p class="text-muted mb-0">
-                            Esta acción no se puede deshacer. El proyecto será eliminado permanentemente.<br>
-                            <span class="fw-bold">{{ $selectedProyecto->titulo }}</span>
-                        </p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalEliminar">
-                            <i class="fas fa-times me-2"></i> Cancelar
-                        </button>
-                        <button type="button" class="btn-custom btn-danger" wire:click="eliminarProyecto">
-                            <i class="fas fa-trash me-2"></i> Eliminar
-                        </button>
-                    </div>
-                </div>
-            </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="fas fa-check-circle"></i></div>
+        <div>
+          <div class="fw-bold">{{ ($kpiActivos ?? 0) }}</div>
+          <div class="text-muted small">Activos</div>
         </div>
-    @endif
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#fff7ed;color:#f59e0b"><i class="fas fa-hourglass-half"></i></div>
+        <div>
+          <div class="fw-bold">{{ ($kpiEnProceso ?? 0) }}</div>
+          <div class="text-muted small">En proceso</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#dcfce7;color:#16a34a"><i class="fas fa-flag-checkered"></i></div>
+        <div>
+          <div class="fw-bold">{{ ($kpiFinalizados ?? 0) }}</div>
+          <div class="text-muted small">Finalizados</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    {{-- MODALES --}}
-    {{-- Modal de confirmación para eliminación permanente --}}
+  {{-- Filtros --}}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label">Estado</label>
+          <select class="form-select" wire:model.live="filtroEstado">
+            <option value="">Todos</option>
+            @foreach(\App\Models\EstadoProyecto::orderBy('nombre')->get() as $ep)
+              <option value="{{ $ep->id_estado_proyecto }}">{{ $ep->nombre }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Escuela</label>
+          <select class="form-select" wire:model.live="filtroEscuela">
+            <option value="">Todas</option>
+            @foreach(\App\Models\Escuela::where('activo', true)->orderBy('nombre')->get() as $e)
+              <option value="{{ $e->id_escuela }}">{{ $e->nombre }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" wire:model.live="filtroTipo">
+            <option value="">Todos</option>
+            @foreach(\App\Models\TipoProyecto::orderBy('nombre')->get() as $t)
+              <option value="{{ $t->id_tipo_proyecto }}">{{ $t->nombre }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Desde</label>
+          <input type="date" class="form-control" wire:model.live="filtroDesde" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Hasta</label>
+          <input type="date" class="form-control" wire:model.live="filtroHasta" />
+        </div>
+        <div class="col-md-2">
+          <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" id="soloAct" wire:model.live="soloActivos">
+            <label class="form-check-label" for="soloAct">Solo activos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{-- Tabla de proyectos con mejor diseño --}}
+  <div class="table-section">
+  <div class="table-responsive">
+    <table class="table table-hover" width="100%">
+      <thead class="table-light">
+        <tr>
+          <th>
+            <a href="#" wire:click.prevent="sortBy('codigo')">
+              <span>Código</span>
+              @if($sortField === 'codigo')
+                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+              @else
+                <i class="fas fa-sort text-muted"></i>
+              @endif
+            </a>
+          </th>
+          <th>
+            <a href="#" wire:click.prevent="sortBy('titulo')">
+              <span>Título del Proyecto</span>
+              @if($sortField === 'titulo')
+                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+              @else
+                <i class="fas fa-sort text-muted"></i>
+              @endif
+            </a>
+          </th>
+          <th>Nombre Comercial</th>
+          <th>
+            <a href="#" wire:click.prevent="sortBy('fecha_inicio')">
+              <span>Fecha Inicio</span>
+              @if($sortField === 'fecha_inicio')
+                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+              @else
+                <i class="fas fa-sort text-muted"></i>
+              @endif
+            </a>
+          </th>
+          {{-- <th>Unidad</th> --}}
+          <th>Estado</th>
+          <th>
+            <a href="#" wire:click.prevent="sortBy('presupuesto')">
+              <span>Presupuesto</span>
+              @if($sortField === 'presupuesto')
+                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+              @else
+                <i class="fas fa-sort text-muted"></i>
+              @endif
+            </a>
+          </th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($proyectos as $proyecto)
+          <tr wire:key="proyecto-{{ $proyecto->id_proyecto }}">
+            <td>
+              <span class="badge bg-primary">{{ $proyecto->codigo ?? 'N/A' }}</span>
+            </td>
+            <td>
+              <div>
+                <div class="fw-bold text-dark mb-2" style="font-size: 1.05rem; line-height: 1.4;">{{ Str::limit($proyecto->titulo ?? 'Sin título', 55) }}</div>
+                @if($proyecto->objetivo)
+                  <div class="text-muted small" style="line-height: 1.4;"><i class="fas fa-bullseye text-secondary me-1"></i> {{ Str::limit($proyecto->objetivo, 90) }}</div>
+                @elseif($proyecto->descripcion)
+                  <div class="text-muted small" style="line-height: 1.4;">{{ Str::limit($proyecto->descripcion, 90) }}</div>
+                @endif
+              </div>
+            </td>
+            <td>
+              @if($proyecto->nombre_comercial)
+                <span class="badge bg-info">{{ Str::limit($proyecto->nombre_comercial, 25) }}</span>
+              @else
+                <span class="text-muted">-</span>
+              @endif
+            </td>
+            <td>{{ $proyecto->fecha_inicio ? \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('d/m/Y') : 'N/A' }}</td>
+            {{-- <td>
+              @php $unidad = optional($proyecto->fase)->nombre; @endphp
+              @if($unidad)
+                <span class="badge bg-primary">{{ Str::limit($unidad, 28) }}</span>
+              @else
+                <span class="text-muted">-</span>
+              @endif
+            </td>*/
+            --}}
+            <td>
+              @if($proyecto->estadoProyecto)
+                <span class="badge bg-success">{{ Str::limit($proyecto->estadoProyecto->nombre, 15) }}</span>
+              @else
+                <span class="badge bg-warning">Sin estado</span>
+              @endif
+            </td>
+            <td>
+              @if($proyecto->presupuesto)
+                <span class="badge bg-success">S/ {{ number_format($proyecto->presupuesto, 2) }}</span>
+              @else
+                <span class="text-muted">N/A</span>
+              @endif
+            </td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm" role="group">
+                <a type="button" class="btn btn-outline-primary" href="{{ route('proyectos.show', $proyecto->id_proyecto) }}" title="Gestionar"><i class="bi bi-gear"></i></a>
+                <a type="button" class="btn btn-outline-warning" href="{{ route('proyectos.edit', $proyecto->id_proyecto) }}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-danger" wire:click="confirmarEliminacionPermanente({{ $proyecto->id_proyecto }})" title="Eliminación permanente en cascada"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                @if($search)
+                  <span>No se encontraron proyectos para "{{ $search }}"</span>
+                @else
+                  <span>No hay proyectos registrados.</span>
+                @endif
+              </div>
+            </td>
+          </tr>
+        @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {{-- Paginación --}}
+  @if($proyectos->hasPages())
+    <div class="pagination-section">
+      <div class="pagination-info"><i class="fas fa-info-circle me-2"></i> Mostrando {{ $proyectos->firstItem() ?? 0 }} al {{ $proyectos->lastItem() ?? 0 }} de {{ $proyectos->total() }} proyectos</div>
+      <div>{{ $proyectos->links() }}</div>
+    </div>
+  @endif
+
+  {{-- Modales existentes abajo se mantienen --}}
+
+  {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN --}}
+  @if($showDeleteModal && $selectedProyecto)
+    <div class="livewire-modal-overlay">
+      <div class="modal-dialog modal-md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title text-danger">
+              <i class="fas fa-trash-alt"></i> Confirmar Eliminación
+            </h5>
+            <button type="button" class="btn-close-custom" wire:click="cerrarModalEliminar"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="modal-body text-center">
+            <div class="mb-4">
+              <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
+            </div>
+            <h5 class="mb-3 text-dark">¿Eliminar este proyecto?</h5>
+            <p class="text-muted mb-0">
+              Esta acción no se puede deshacer. El proyecto será eliminado permanentemente.<br>
+              <span class="fw-bold">{{ $selectedProyecto->titulo }}</span>
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-custom btn-secondary-custom" wire:click="cerrarModalEliminar">
+              <i class="fas fa-times me-2"></i> Cancelar
+            </button>
+            <button type="button" class="btn-custom btn-danger" wire:click="eliminarProyecto">
+              <i class="fas fa-trash me-2"></i> Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
+
+  {{-- MODALES --}}
+  {{-- Modal de confirmación para eliminación permanente --}}
 @if($showDeletePermanentModal)
     <div class="livewire-modal-overlay">
         <div class="modal-dialog">

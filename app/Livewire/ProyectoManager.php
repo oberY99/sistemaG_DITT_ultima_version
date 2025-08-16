@@ -10,6 +10,7 @@ use App\Models\Vinculacion;
 use App\Models\InstitucionColaboradora;
 use Illuminate\Support\Facades\DB;
 use App\Services\VinculacionService;
+use Illuminate\Support\Facades\Log;
 
 class ProyectoManager extends Component
 {
@@ -220,7 +221,7 @@ class ProyectoManager extends Component
         if (empty($value)) {
             // Limpiar y notificar al frontend para vaciar/deshabilitar AER
             $this->dispatch('aers-options', options: []);
-            \Log::info('[Vinculacion] OER vacío: limpiando AER');
+            Log::info('[Vinculacion] OER vacío: limpiando AER');
             return;
         }
         try {
@@ -265,12 +266,12 @@ class ProyectoManager extends Component
             // Notificar al navegador para refrescar Select2 de AER
             $this->dispatch('aers-options', options: $this->aersDisponibles);
             $debug['final_count'] = count($options);
-            \Log::info('[Vinculacion] AER cargados', $debug);
+            Log::info('[Vinculacion] AER cargados', $debug);
             $this->dispatch('debug-aers', data: $debug);
         } catch (\Throwable $e) {
             // Si falla, dejar lista vacía y permitir todos los AER como fallback
             $this->dispatch('aers-options', options: []);
-            \Log::error('[Vinculacion] Error cargando AER', ['oer'=>$value, 'error'=>$e->getMessage()]);
+            Log::error('[Vinculacion] Error cargando AER', ['oer'=>$value, 'error'=>$e->getMessage()]);
             $this->dispatch('toast', type: 'error', message: 'No se pudieron cargar las AER. Revisa logs.');
         }
     }
@@ -487,7 +488,7 @@ class ProyectoManager extends Component
 
             $this->dispatch('toast', type: 'success', message: 'Vinculación guardada correctamente');
         } catch (\Throwable $e) {
-            \Log::error('Error guardando vinculación', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            Log::error('Error guardando vinculación', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             $this->dispatch('toast', type: 'error', message: 'Error al guardar vinculación: ' . $e->getMessage());
         }
     }
@@ -536,7 +537,7 @@ class ProyectoManager extends Component
 
             $this->dispatch('toast', type: 'success', message: 'ODS actualizados correctamente');
         } catch (\Throwable $e) {
-            \Log::error('Error guardando ODS', ['error' => $e->getMessage()]);
+            Log::error('Error guardando ODS', ['error' => $e->getMessage()]);
             $this->dispatch('toast', type: 'error', message: 'Error al guardar ODS: ' . $e->getMessage());
         }
     }

@@ -22,6 +22,20 @@ class ProyectosListado extends Component
     public $perPage = 10;
     public $sortField = 'created_at';
     public $sortDirection = 'desc';
+
+    // Filtros
+    public $filtroEstado = '';
+    public $filtroEscuela = '';
+    public $filtroTipo = '';
+    public $filtroDesde = '';
+    public $filtroHasta = '';
+    public $soloActivos = true;
+
+    // KPIs
+    public $kpiActivos = 0;
+    public $kpiEnProceso = 0;
+    public $kpiFinalizados = 0;
+
     public $selectedProyecto = null;
     public $showViewModal = false;
     public $showCreateModal = false;
@@ -340,8 +354,8 @@ class ProyectosListado extends Component
     public function render()
     {
         $query = Proyecto::query()
-            ->with(['escuela', 'estadoProyecto'])
-            ->where('activo', true)
+            ->with(['escuela', 'estadoProyecto','fase'])
+            ->when($this->soloActivos, fn($q) => $q->where('activo', true))
             ->when($this->search, function ($q) {
                 $q->where(function($subQuery) {
                     $subQuery->where('titulo', 'like', '%'.$this->search.'%')
@@ -351,9 +365,19 @@ class ProyectosListado extends Component
                              ->orWhere('objetivo', 'like', '%'.$this->search.'%')
                              ->orWhere('presupuesto', 'like', '%'.$this->search.'%');
                 });
-            });
+            })
+            ->when($this->filtroEstado, fn($q) => $q->where('id_estado_proyecto', $this->filtroEstado))
+            ->when($this->filtroEscuela, fn($q) => $q->where('id_escuela', $this->filtroEscuela))
+            ->when($this->filtroTipo, fn($q) => $q->where('id_tipo_proyecto', $this->filtroTipo))
+            ->when($this->filtroDesde, fn($q) => $q->whereDate('fecha_inicio', '>=', $this->filtroDesde))
+            ->when($this->filtroHasta, fn($q) => $q->whereDate('fecha_inicio', '<=', $this->filtroHasta));
 
-        $total = $query->count();
+        // KPIs
+        $this->kpiActivos = (clone $query)->where('activo', true)->count();
+        $this->kpiEnProceso = (clone $query)->where('id_estado_proyecto', 1)->count();
+        $this->kpiFinalizados = (clone $query)->where('id_estado_proyecto', 3)->count();
+
+        $total = (clone $query)->count();
 
         $proyectos = $query
             ->orderBy($this->sortField, $this->sortDirection)

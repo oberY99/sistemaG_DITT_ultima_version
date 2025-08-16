@@ -108,7 +108,7 @@
                 </thead>
                 <tbody>
                     @forelse($semilleros as $s)
-                        <tr>
+                        <tr wire:key="semillero-{{ $s->id_semillero }}">
                             <td><span class="badge bg-primary">{{ $s->codigo }}</span></td>
                             <td>{{ $s->nombre }}</td>
                             <td>{{ optional($s->coordinador)->nombres ?? '-' }}</td>
