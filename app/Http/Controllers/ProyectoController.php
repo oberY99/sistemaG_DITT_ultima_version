@@ -485,8 +485,8 @@ class ProyectoController extends Controller
                     'titulo' => 'required|string|max:255',
                     'nombre_comercial' => 'nullable|string|max:255',
                     'descripcion' => 'nullable|string',
-                     'objetivo' => 'nullable|string',
-                     'fecha_inicio' => 'required|date',
+                    'objetivo' => 'nullable|string',
+                    'fecha_inicio' => 'required|date',
                     'fecha_fin' => 'nullable|date|after:fecha_inicio',
                     'presupuesto' => 'nullable|numeric|min:0',
                     'id_escuela' => 'nullable|exists:escuela,id_escuela',
@@ -494,22 +494,27 @@ class ProyectoController extends Controller
                     'escuelas_asociadas.*' => 'integer|exists:escuela,id_escuela',
                 ]);
             } else {
-                // Validaciones completas (wizard)
+                // Validaciones completas (wizard) - CORREGIDAS
                 $validated = $request->validate([
                     'titulo' => 'required|string|max:255',
                     'nombre_comercial' => 'nullable|string|max:255',
                     'descripcion' => 'required|string',
+                    'objetivo' => 'nullable|string', // ✅ AGREGADO
+                    'resumen_ejecutivo' => 'nullable|string', // ✅ AGREGADO
                     'problema' => 'required|string',
                     'beneficiario' => 'required|string',
                     'solucion' => 'required|string',
                     'fecha_inicio' => 'required|date',
                     'fecha_fin' => 'nullable|date|after:fecha_inicio',
                     'presupuesto' => 'nullable|numeric|min:0',
-                    'id_escuela' => 'required|exists:escuela,id_escuela',
+                    'id_escuela' => 'nullable|exists:escuela,id_escuela', // ✅ CAMBIADO A nullable
+                    'id_fase' => 'nullable|exists:fases_ditt,id', // ✅ AGREGADO
                     'id_tipo_proyecto' => 'nullable|exists:tipo_proyecto,id_tipo_proyecto',
-                    'id_trl' => 'nullable|exists:trl,id',
+                    'id_trl' => 'nullable|exists:niveles_trl,id_nivel_trl', // ✅ CORREGIDO
                     'id_linea_investigacion' => 'required|exists:linea_investigacion,id_linea_investigacion',
                     'id_sublinea_investigacion' => 'required|exists:sub_linea_investigacion,id',
+                    'escuelas_asociadas' => 'nullable|array', // ✅ AGREGADO
+                    'escuelas_asociadas.*' => 'integer|exists:escuela,id_escuela', // ✅ AGREGADO
                 ]);
             }
 
@@ -526,12 +531,18 @@ class ProyectoController extends Controller
             $proyecto->id_escuela = $validated['id_escuela'] ?? null;
 
             if (!$modoSimple) {
-                // Resumen ejecutivo desde partes
-                $resumen_ejecutivo = "PROBLEMA:\n" . ($validated['problema'] ?? $request->input('problema')) . "\n\n";
-                $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . ($validated['beneficiario'] ?? $request->input('beneficiario')) . "\n\n";
-                $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . ($validated['solucion'] ?? $request->input('solucion'));
-                $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+                // Usar resumen ejecutivo del formulario si está presente, sino generarlo desde partes
+                if (!empty($validated['resumen_ejecutivo'])) {
+                    $proyecto->resumen_ejecutivo = $validated['resumen_ejecutivo'];
+                } else {
+                    // Resumen ejecutivo desde partes
+                    $resumen_ejecutivo = "PROBLEMA:\n" . ($validated['problema'] ?? $request->input('problema')) . "\n\n";
+                    $resumen_ejecutivo .= "BENEFICIARIO DIRECTO:\n" . ($validated['beneficiario'] ?? $request->input('beneficiario')) . "\n\n";
+                    $resumen_ejecutivo .= "SOLUCIÓN PROPUESTA:\n" . ($validated['solucion'] ?? $request->input('solucion'));
+                    $proyecto->resumen_ejecutivo = $resumen_ejecutivo;
+                }
                 $proyecto->id_tipo_proyecto = $validated['id_tipo_proyecto'] ?? null;
+                $proyecto->id_fase = $validated['id_fase'] ?? null; // ✅ AGREGADO
                 $proyecto->id_trl = $validated['id_trl'] ?? null;
                 $proyecto->id_linea_investigacion = $validated['id_linea_investigacion'];
 
@@ -573,6 +584,12 @@ class ProyectoController extends Controller
             return redirect()->route('proyectos.show', $id)
                 ->with('success', 'Proyecto actualizado exitosamente.');
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+            
+            return back()
+                ->withErrors($e->errors())
+                ->withInput();
         } catch (Exception $e) {
             DB::rollBack();
 
