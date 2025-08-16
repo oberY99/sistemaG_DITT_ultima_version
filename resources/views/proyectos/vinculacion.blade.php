@@ -20,6 +20,443 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
 
     <style>
+        .instituciones-section {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 32px 0;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Header con Toggle */
+.instituciones-header {
+    margin-bottom: 24px;
+}
+
+.instituciones-toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.instituciones-toggle-container:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.toggle-content {
+    flex: 1;
+}
+
+.toggle-title {
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toggle-title i {
+    color: #3b82f6;
+    font-size: 1.1em;
+}
+
+.toggle-subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Toggle Switch Moderno */
+.toggle-switch-wrapper {
+    margin-left: 20px;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 80px;
+    height: 40px;
+    cursor: pointer;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #cbd5e1;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.toggle-slider:before {
+    content: "";
+    position: absolute;
+    height: 32px;
+    width: 32px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    left: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(40px);
+}
+
+.toggle-text-off, .toggle-text-on {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider .toggle-text-on {
+    color: white;
+}
+
+.toggle-switch input:not(:checked) + .toggle-slider .toggle-text-off {
+    color: #374151;
+}
+
+/* Contenido de Instituciones */
+.instituciones-content {
+    animation: slideDown 0.4s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Formulario de Institución */
+.institucion-form-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 32px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    padding: 20px 24px;
+}
+
+.form-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-card-subtitle {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.form-card-body {
+    padding: 24px;
+}
+
+/* Grid para formulario */
+.form-grid-instituciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+/* Campos de formulario modernos */
+.form-label-modern {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.form-label-modern i {
+    color: #3b82f6;
+    width: 16px;
+}
+
+.form-control-modern {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-control-modern::placeholder {
+    color: #9ca3af;
+}
+
+/* Botón agregar institución */
+.form-actions {
+    text-align: center;
+}
+
+.btn-add-institucion {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+}
+
+.btn-add-institucion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+}
+
+.btn-add-institucion:active {
+    transform: translateY(0);
+}
+
+/* Lista de instituciones */
+.instituciones-list-container {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.list-header {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.list-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #374151;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.list-counter {
+    background: #3b82f6;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Grid de instituciones */
+.instituciones-grid {
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+}
+
+/* Tarjeta de institución */
+.institucion-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.institucion-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+}
+
+.institucion-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.institucion-info h6 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 4px 0;
+}
+
+.institucion-tipo {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.institucion-detalles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.detalle-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.detalle-item i {
+    color: #3b82f6;
+    width: 16px;
+}
+
+.btn-eliminar-institucion {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.btn-eliminar-institucion:hover {
+    background: #dc2626;
+    transform: scale(1.05);
+}
+
+/* Estado vacío */
+.empty-state-instituciones {
+    text-align: center;
+    padding: 60px 20px;
+    color: #64748b;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+}
+
+.empty-state-instituciones h6 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.empty-state-instituciones p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .instituciones-toggle-container {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .toggle-switch-wrapper {
+        margin-left: 0;
+    }
+    
+    .form-grid-instituciones {
+        grid-template-columns: 1fr;
+    }
+    
+    .list-header {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+    
+    .institucion-card-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        text-align: center;
+    }
+    
+    .institucion-detalles {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Animaciones adicionales */
+.institucion-card {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+
         /* Estilos corregidos */
         .logo-ditt-diamante {
             width: 32px;
@@ -351,7 +788,6 @@
                 <h3><i class="fas fa-project-diagram"></i> Información del Proyecto</h3>
                 <p><strong>Código:</strong> {{ $proyecto->codigo ?? 'N/A' }}</p>
                 <p><strong>Título:</strong> {{ $proyecto->titulo ?? 'N/A' }}</p>
-                <p><strong>Escuela:</strong> {{ $proyecto->escuela->nombre ?? 'N/A' }}</p>
             </div>
 
             @php
@@ -412,80 +848,148 @@
                         <select id="ods_vinculado" name="ods_vinculado[]" class="form-control" multiple style="width:100%">
                             <option value=""></option>
                             @foreach($ods as $odsItem)
-                                <option value="{{ $odsItem->id_ods }}">{{ $odsItem->nombre }}@if($odsItem->nombre) - {{ $odsItem->nombre }}@endif</option>
+                                <option value="{{ $odsItem->id_ods }}">{{ $odsItem->nombre }}@if($odsItem->codigo) - {{ $odsItem->nombre }}@endif</option>
                             @endforeach
                         </select>
                         <small class="form-text text-muted">Puedes buscar y seleccionar varios ODS relacionados al proyecto.</small>
                     </div>
                 </div>
-                <div class="custom-control custom-switch">
-                    <input type="checkbox" class="custom-control-input" id="toggleInstituciones">
-                    <label class="custom-control-label" for="toggleInstituciones">Incluir instituciones</label>
-                </div>
-
-                <!-- Instituciones Colaboradoras -->
-                <div class="form-section">
-                    <div class="section-title d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="fas fa-building"></i> Instituciones Colaboradoras (Opcional)
+<!-- Sección de Instituciones Colaboradoras Mejorada -->
+                <div class="instituciones-section">
+                    <!-- Header con Toggle Mejorado -->
+                    <div class="instituciones-header">
+                        <div class="instituciones-toggle-container">
+                            <div class="toggle-content">
+                                <h4 class="toggle-title">
+                                    <i class="fas fa-handshake"></i>
+                                    ¿Cuenta con instituciones colaboradoras?
+                                </h4>
+                                <p class="toggle-subtitle">
+                                    Agregue instituciones que colaborarán en el desarrollo o implementación del proyecto
+                                </p>
+                            </div>
+                            <div class="toggle-switch-wrapper">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleInstituciones">
+                                    <span class="toggle-slider">
+                                        <span class="toggle-text-off">No</span>
+                                        <span class="toggle-text-on">Sí</span>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
-
                     </div>
 
-                    <div class="institucion-form-block" id="seccionInstituciones">
-                        <h4 style="font-weight:700;margin-bottom:22px;color:#2563eb;">
-                            <i class="fas fa-plus-circle"></i> Agregar Institución Colaboradora
-                        </h4>
+                    <!-- Contenido de Instituciones (Inicialmente Oculto) -->
+                    <div class="instituciones-content" id="seccionInstituciones" style="display: none;">
+                        <!-- Formulario de Agregar Institución -->
+                        <div class="institucion-form-card">
+                            <div class="form-card-header">
+                                <div class="header-content">
+                                    <p class="form-card-subtitle">
+                                        Complete los datos de la institución que colaborará con su proyecto
+                                    </p>
+                                </div>
+                            </div>
 
-                        <h6  style="font-weight:600;margin-bottom:22px;color:#2563eb;"   >El objetivo es vincular instituciones que deseen colaborar con el proyecto.</h6>
+                            <div class="form-card-body">
+                                <div class="form-grid-instituciones">
+                                    <div class="form-group">
+                                        <label for="tipo_institucion" class="form-label-modern">
+                                            <i class="fas fa-building"></i>
+                                            Tipo de Institución <span class="required">*</span>
+                                        </label>
+                                        <select id="tipo_institucion" class="form-control-modern">
+                                            <option value="">Seleccione un tipo</option>
+                                            <option value="publica">🏛️ Pública</option>
+                                            <option value="privada">🏢 Privada</option>
+                                            <option value="sin_fines_lucro">🤝 Sin Fines de Lucro</option>
+                                        </select>
+                                    </div>
 
-                        <div class="form-group">
-                            <label for="tipo_institucion" class="form-label">Tipo de Institución <span class="required">*</span></label>
-                            <select id="tipo_institucion" class="form-control">
-                                <option value="">Seleccione un tipo</option>
-                                <option value="publica">Pública</option>
-                                <option value="privada">Privada</option>
-                                <option value="sin_fines_lucro">Sin Fines de Lucro</option>
-                            </select>
-                        </div>
+                                    <div class="form-group">
+                                        <label for="institucion_nombre" class="form-label-modern">
+                                            <i class="fas fa-university"></i>
+                                            Nombre de la Institución <span class="required">*</span>
+                                        </label>
+                                        <input type="text" id="institucion_nombre" class="form-control-modern" 
+                                            placeholder="Ej: Universidad Nacional, Ministerio de..., etc.">
+                                    </div>
 
-                        <div class="form-group">
-                            <label for="institucion_nombre" class="form-label">Nombre de la Institución</label>
-                            <input type="text" id="institucion_nombre" class="form-control" placeholder="Nombre de la institución">
-                        </div>
+                                    <div class="form-group">
+                                        <label for="nombre_representante" class="form-label-modern">
+                                            <i class="fas fa-user-tie"></i>
+                                            Nombre del Representante <span class="required">*</span>
+                                        </label>
+                                        <input type="text" id="nombre_representante" class="form-control-modern" 
+                                            placeholder="Nombres y apellidos completos">
+                                    </div>
 
-                        <div class="form-group">
-                            <label for="nombre_representante" class="form-label">Nombre del Representante</label>
-                            <div class="input-group">
-                                <input type="text" id="nombre_representante" class="form-control" placeholder="Nombre del representante">
+                                    <div class="form-group">
+                                        <label for="cargo_representante" class="form-label-modern">
+                                            <i class="fas fa-id-badge"></i>
+                                            Cargo del Representante
+                                        </label>
+                                        <input type="text" id="cargo_representante" class="form-control-modern" 
+                                            placeholder="Ej: Director, Coordinador, Gerente, etc.">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="dni_representante" class="form-label-modern">
+                                            <i class="fas fa-id-card"></i>
+                                            DNI del Representante
+                                        </label>
+                                        <input type="text" id="dni_representante" class="form-control-modern" 
+                                            placeholder="12345678" maxlength="8" pattern="[0-9]{8}">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="correo_representante" class="form-label-modern">
+                                            <i class="fas fa-envelope"></i>
+                                            Correo del Representante
+                                        </label>
+                                        <input type="email" id="correo_representante" class="form-control-modern" 
+                                            placeholder="representante@institucion.com">
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="button" class="btn-add-institucion" id="agregarInstitucion">
+                                        <i class="fas fa-plus"></i>
+                                        <span>Agregar Institución</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="cargo_representante" class="form-label">Cargo del Representante (opcional)</label>
-                            <input type="text" id="cargo_representante" class="form-control" placeholder="Ej: Director, Coordinador, etc.">
-                        </div>
-                        <div class="form-group">
-                            <label for="dni_representante" class="form-label">DNI del Representante (opcional)</label>
-                            <input type="text" id="dni_representante" class="form-control" placeholder="DNI del representante">
-                        </div>
-                        <div class="form-group">
-                            <label for="correo_representante" class="form-label">Correo del Representante (opcional)</label>
-                            <input type="email" id="correo_representante" class="form-control" placeholder="correo@ejemplo.com">
-                        </div>
+                        <!-- Lista de Instituciones -->
+                        <div class="instituciones-list-container">
+                            <div class="list-header">
+                                <h5 class="list-title">
+                                    <i class="fas fa-list-check"></i>
+                                    Instituciones Colaboradoras
+                                </h5>
+                                <div class="list-counter" id="contadorInstituciones">
+                                    <i class="fas fa-building"></i> 0 instituciones
+                                </div>
+                            </div>
 
-                        <button type="button" class="btn btn-primary w-100" id="agregarInstitucion">
-                            <i class="fas fa-plus"></i> Agregar Institución
-                        </button>
+                            <div id="listaInstituciones" class="instituciones-grid">
+                                <!-- Las instituciones se mostrarán aquí -->
+                            </div>
+
+                            <!-- Estado vacío -->
+                            <div class="empty-state-instituciones" id="emptyStateInstituciones">
+                                <div class="empty-icon">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <h6>No hay instituciones agregadas</h6>
+                                <p>Use el formulario de arriba para agregar instituciones colaboradoras</p>
+                            </div>
+                        </div>
                     </div>
-
-                    <hr style="margin: 36px 0 24px 0; border: none; border-top: 2px solid #e3e7ef;">
-
-                    <h5 style="font-weight:600;color:#2563eb;margin-bottom:18px;">
-                        <i class="fas fa-list"></i> Instituciones Agregadas
-                    </h5>
-                    <div id="listaInstituciones" style="margin-bottom:16px;"></div>
                 </div>
+
 
                 <div class="text-center mt-4">
                     <div class="button-group">
@@ -513,6 +1017,7 @@
         window.vinculacionExistente = @json($vinculacionExistente);
     </script>
     @endisset
+
 
     <script>
     $(document).ready(function() {
@@ -557,38 +1062,126 @@
             });
         }
 
+        // Función para renderizar instituciones usando jQuery (unificada)
         function renderInstituciones() {
-            const $tbody = $('#tablaInstituciones tbody');
-            $tbody.empty();
+            const $container = $('#listaInstituciones');
+            const $contador = $('#contadorInstituciones');
+            const $emptyState = $('#emptyStateInstituciones');
+
+            // Actualizar contador
+            $contador.html(`<i class="fas fa-building"></i> ${instituciones.length} instituciones`);
+
             if (instituciones.length === 0) {
-                $tbody.html('<tr><td colspan="5" class="text-center">No hay instituciones agregadas.</td></tr>');
+                $container.empty();
+                $emptyState.show();
                 return;
             }
-            instituciones.forEach((inst, index) => {
-                const $row = $(`<tr><td>${inst.nombre}</td><td>${inst.tipo}</td><td>${inst.representante}</td><td>${inst.cargo}</td><td>${inst.dni || ''}</td><td>${inst.correo || ''}</td><td><button type="button" class="btn btn-danger btn-sm btn-eliminar-institucion" data-index="${index}">Eliminar</button></td></tr>`);
-                $tbody.append($row);
-            });
+
+            $emptyState.hide();
+
+            // Generar HTML de instituciones
+            const institucionesHtml = instituciones.map((inst, index) => {
+                const tipoEmoji = {
+                    'publica': '🏛️',
+                    'privada': '🏢',
+                    'sin_fines_lucro': '🤝'
+                };
+
+                return `
+                    <div class="institucion-card">
+                        <div class="institucion-card-header">
+                            <div class="institucion-info">
+                                <h6>${inst.nombre}</h6>
+                                <span class="institucion-tipo">
+                                    ${tipoEmoji[inst.tipo] || '🏢'} ${inst.tipo.replace('_', ' ').toUpperCase()}
+                                </span>
+                            </div>
+                            <button type="button" class="btn-eliminar-institucion" data-index="${index}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="institucion-detalles">
+                            <div class="detalle-item">
+                                <i class="fas fa-user-tie"></i>
+                                <span>${inst.representante}</span>
+                            </div>
+                            <div class="detalle-item">
+                                <i class="fas fa-id-badge"></i>
+                                <span>${inst.cargo}</span>
+                            </div>
+                            ${inst.dni !== 'No especificado' ? `
+                                <div class="detalle-item">
+                                    <i class="fas fa-id-card"></i>
+                                    <span>${inst.dni}</span>
+                                </div>
+                            ` : ''}
+                            ${inst.correo !== 'No especificado' ? `
+                                <div class="detalle-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>${inst.correo}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $container.html(institucionesHtml);
         }
 
         function agregarDatosAlFormulario() {
             $('#hidden-inputs-container').remove();
             const $container = $('<div id="hidden-inputs-container"></div>');
-            vinculaciones.forEach((v, oerIndex) => {
-                $container.append(`<input type="hidden" name="oer[${oerIndex}][id]" value="${v.oerId}">`);
-                v.aerIds.forEach((aerId, aerIndex) => {
-                    $container.append(`<input type="hidden" name="oer[${oerIndex}][aer_ids][${aerIndex}]" value="${aerId}">`);
-                });
-            });
-            odsSeleccionados.forEach((ods, index) => {
-                $container.append(`<input type="hidden" name="ods[${index}]" value="${ods.id}">`);
-            });
-            instituciones.forEach((inst, index) => {
-                $container.append(`<input type="hidden" name="instituciones[${index}][nombre]" value="${inst.nombre}">`);
-                $container.append(`<input type="hidden" name="instituciones[${index}][tipo]" value="${inst.tipo}">`);
-                $container.append(`<input type="hidden" name="instituciones[${index}][representante]" value="${inst.representante}">`);
-                $container.append(`<input type="hidden" name="instituciones[${index}][cargo]" value="${inst.cargo}">`);
-            });
+            
+                         // Agregar vinculaciones OER-AER con los nombres correctos
+             vinculaciones.forEach((v, oerIndex) => {
+                 $container.append(`<input type="hidden" name="oer[${oerIndex}][id_oer]" value="${parseInt(v.oerId)}">`);
+                 v.aerIds.forEach((aerId, aerIndex) => {
+                     // Asegurar que el ID del AER sea un entero
+                     const aerIdNumerico = parseInt(aerId);
+                     $container.append(`<input type="hidden" name="oer[${oerIndex}][aer][${aerIndex}]" value="${aerIdNumerico}">`);
+                 });
+             });
+            
+                         // Agregar ODS seleccionados
+             odsSeleccionados.forEach((ods, index) => {
+                 $container.append(`<input type="hidden" name="ods[${index}]" value="${parseInt(ods.id)}">`);
+             });
+            
+                         // Agregar instituciones colaboradoras (con ambas versiones de nombres)
+             instituciones.forEach((inst, index) => {
+                 // Versión con nombres largos
+                 $container.append(`<input type="hidden" name="instituciones[${index}][nombre_institucion]" value="${inst.nombre}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][tipo_institucion]" value="${inst.tipo}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][nombre_representante]" value="${inst.representante}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][cargo_representante]" value="${inst.cargo}">`);
+                 
+                 // Versión con nombres cortos (por si el backend espera estos)
+                 $container.append(`<input type="hidden" name="instituciones[${index}][nombre]" value="${inst.nombre}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][tipo]" value="${inst.tipo}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][representante]" value="${inst.representante}">`);
+                 $container.append(`<input type="hidden" name="instituciones[${index}][cargo]" value="${inst.cargo}">`);
+                 
+                 if (inst.dni && inst.dni !== 'No especificado') {
+                     $container.append(`<input type="hidden" name="instituciones[${index}][dni_representante]" value="${inst.dni}">`);
+                     $container.append(`<input type="hidden" name="instituciones[${index}][dni]" value="${inst.dni}">`);
+                 }
+                 if (inst.correo && inst.correo !== 'No especificado') {
+                     $container.append(`<input type="hidden" name="instituciones[${index}][correo_representante]" value="${inst.correo}">`);
+                     $container.append(`<input type="hidden" name="instituciones[${index}][correo]" value="${inst.correo}">`);
+                 }
+             });
+            
             $('#vinculacionForm').append($container);
+        }
+
+        function limpiarFormularioInstitucion() {
+            $('#tipo_institucion').val('');
+            $('#institucion_nombre').val('');
+            $('#nombre_representante').val('');
+            $('#cargo_representante').val('');
+            $('#dni_representante').val('');
+            $('#correo_representante').val('');
         }
 
         // ==================================================================
@@ -639,6 +1232,25 @@
         // 4. ASIGNACIÓN DE MANEJADORES DE EVENTOS
         // ==================================================================
 
+        // Manejo del toggle de instituciones
+        $('#toggleInstituciones').on('change', function() {
+            const $seccion = $('#seccionInstituciones');
+            if (this.checked) {
+                $seccion.slideDown(300);
+                $seccion[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                $seccion.slideUp(300);
+            }
+        });
+
+        // Validación de DNI solo números
+        $('#dni_representante').on('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length > 8) {
+                this.value = this.value.slice(0, 8);
+            }
+        });
+
         // Cargar AERs dinámicamente cuando se selecciona un OER
         $('#oer_vinculado').on('change', function() {
             const oerId = $(this).val();
@@ -660,49 +1272,66 @@
             const $loadingIndicator = $('<div class="text-center mt-2 mb-2" id="aer-loading"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> <small>Cargando AERs relacionadas...</small></div>');
             $aerSelect.after($loadingIndicator);
 
-            // Solución alternativa: Cargar AERs directamente desde datos locales
-            // Esta es una solución temporal mientras se resuelve el problema con la API
-            const aersPorOer = {
-                '1': [
-                    { id_aer: 1, nombre: 'AER.01 - Desarrollo sostenible' },
-                    { id_aer: 2, nombre: 'AER.02 - Innovación tecnológica' },
-                    { id_aer: 3, nombre: 'AER.03 - Educación de calidad' }
-                ],
-                '2': [
-                    { id_aer: 4, nombre: 'AER.04 - Salud y bienestar' },
-                    { id_aer: 5, nombre: 'AER.05 - Infraestructura resiliente' }
-                ],
-                '3': [
-                    { id_aer: 6, nombre: 'AER.06 - Reducción de desigualdades' },
-                    { id_aer: 7, nombre: 'AER.07 - Ciudades sostenibles' }
-                ],
-                '4': [
-                    { id_aer: 8, nombre: 'AER.08 - Producción responsable' },
-                    { id_aer: 9, nombre: 'AER.09 - Acción por el clima' }
-                ],
-                '5': [
-                    { id_aer: 10, nombre: 'AER.10 - Vida submarina' },
-                    { id_aer: 11, nombre: 'AER.11 - Ecosistemas terrestres' }
-                ],
-                '6': [
-                    { id_aer: 12, nombre: 'AER.12 - Paz y justicia' },
-                    { id_aer: 13, nombre: 'AER.13 - Alianzas para los objetivos' }
-                ],
-                '7': [
-                    { id_aer: 14, nombre: 'AER.14 - Fin de la pobreza' },
-                    { id_aer: 15, nombre: 'AER.15 - Hambre cero' }
-                ],
-                '8': [
-                    { id_aer: 16, nombre: 'AER.16 - Igualdad de género' },
-                    { id_aer: 17, nombre: 'AER.17 - Agua limpia' }
-                ],
-                '9': [
-                    { id_aer: 18, nombre: 'AER.18 - Energía asequible' },
-                    { id_aer: 19, nombre: 'AER.19 - Trabajo decente' }
-                ]
-            };
+                         // Datos de AERs con IDs numéricos correctos
+             const aersPorOer = {
+                 "1": [
+                     { "id_aer": 1, "codigo": "AER.01.01", "nombre": "Ampliar el acceso oportuno y de calidad a servicios de salud." },
+                     { "id_aer": 2, "codigo": "AER.01.02", "nombre": "Mejorar el acceso a los servicios de salud de las gestantes y mujeres en edad fértil." },
+                     { "id_aer": 3, "codigo": "AER.01.03", "nombre": "Disminuir la incidencia de enfermedades en la primera infancia." }
+                 ],
+                 "2": [
+                     { "id_aer": 4, "codigo": "AER.02.01", "nombre": "Ampliar el acceso oportuno y de calidad a servicios educativos." },
+                     { "id_aer": 5, "codigo": "AER.02.02", "nombre": "Fortalecer la calidad docente de la educación básica regular urbana, rural y bilingüe." },
+                     { "id_aer": 6, "codigo": "AER.02.03", "nombre": "Mejorar la calidad pedagógica en un contexto andino amazónico." }
+                 ],
+                 "3": [
+                     { "id_aer": 7, "codigo": "AER.03.01", "nombre": "Mejorar la atención oportuna a la población vulnerable." },
+                     { "id_aer": 8, "codigo": "AER.03.02", "nombre": "Promover la participación ciudadana de pueblos indígenas." }
+                 ],
+                 "4": [
+                     { "id_aer": 9, "codigo": "AER.04.01", "nombre": "Ampliar la cobertura de servicios básicos." },
+                     { "id_aer": 10, "codigo": "AER.04.02", "nombre": "Incrementar la cobertura de energía eléctrica urbana y rural." }
+                 ],
+                 "5": [
+                     { "id_aer": 11, "codigo": "AER.05.01", "nombre": "Incrementar la productividad sostenible de las cadenas productivas." },
+                     { "id_aer": 12, "codigo": "AER.05.02", "nombre": "Incrementar la productividad hidrobiológica en el departamento." },
+                     { "id_aer": 13, "codigo": "AER.05.03", "nombre": "Impulsar el desarrollo de la oferta exportable." },
+                     { "id_aer": 14, "codigo": "AER.05.04", "nombre": "Mejorar la calidad de la oferta turística." },
+                     { "id_aer": 15, "codigo": "AER.05.05", "nombre": "Promover mecanismos de economías verdes sostenibles." },
+                     { "id_aer": 16, "codigo": "AER.05.06", "nombre": "Promover las condiciones adecuadas para el empleo decente." },
+                     { "id_aer": 17, "codigo": "AER.05.07", "nombre": "Impulsar la competitividad de las MYPES." },
+                     { "id_aer": 18, "codigo": "AER.05.08", "nombre": "Impulsar la innovación tecnológica (I+D+i) en el departamento." },
+                     { "id_aer": 19, "codigo": "AER.05.09", "nombre": "Mejorar las condiciones de la red vial vecinal y departamental." },
+                     { "id_aer": 20, "codigo": "AER.05.10", "nombre": "Incrementar la conectividad aeroportuaria y terminales portuarios fluviales en el departamento." },
+                     { "id_aer": 21, "codigo": "AER.05.11", "nombre": "Promover el acceso al servicio de internet en las localidades rurales." }
+                 ],
+                 "6": [
+                     { "id_aer": 22, "codigo": "AER.06.01", "nombre": "Reducir la deforestación de bosques." },
+                     { "id_aer": 23, "codigo": "AER.06.02", "nombre": "Promover la recuperación de ecosistemas degradados." },
+                     { "id_aer": 24, "codigo": "AER.06.03", "nombre": "Fortalecer adecuadamente el sistema de áreas de conservación natural." },
+                     { "id_aer": 25, "codigo": "AER.06.04", "nombre": "Aprovechar sosteniblemente los servicios ecosistémicos y la producción forestal." },
+                     { "id_aer": 26, "codigo": "AER.06.05", "nombre": "Fortalecer el sistema de gestión ambiental." },
+                     { "id_aer": 27, "codigo": "AER.06.06", "nombre": "Ampliar la cobertura de recolección y tratamiento de residuos sólidos." },
+                     { "id_aer": 28, "codigo": "AER.06.07", "nombre": "Mejorar la gestión integrada de recursos hídricos." }
+                 ],
+                 "7": [
+                     { "id_aer": 29, "codigo": "AER.07.01", "nombre": "Fortalecer la gestión del riesgo de desastres." },
+                     { "id_aer": 30, "codigo": "AER.07.02", "nombre": "Fortalecer el componente prospectivo de la gestión del riesgo de desastres." },
+                     { "id_aer": 31, "codigo": "AER.07.03", "nombre": "Fortalecer el componente correctivo de la gestión del riesgo de desastres." },
+                     { "id_aer": 32, "codigo": "AER.07.04", "nombre": "Fortalecer el componente reactivo de la gestión del riesgo de desastres." }
+                 ],
+                 "8": [
+                     { "id_aer": 33, "codigo": "AER.08.01", "nombre": "Fortalecer la capacidad de gestión de los gobiernos subnacionales." },
+                     { "id_aer": 34, "codigo": "AER.08.02", "nombre": "Mejorar la gestión integrada territorial." },
+                     { "id_aer": 35, "codigo": "AER.08.03", "nombre": "Disminuir los conflictos sociales del departamento." }
+                 ],
+                 "9": [
+                     { "id_aer": 36, "codigo": "AER.09.01", "nombre": "Ampliar mecanismos adecuados de seguridad ciudadana." },
+                     { "id_aer": 37, "codigo": "AER.09.02", "nombre": "Fortalecer alianzas participativas de seguridad ciudadana." }
+                 ]
+             };
 
-            // Usar setTimeout para simular una carga real y dar tiempo a que se muestre el indicador
+            // Usar setTimeout para simular una carga real
             setTimeout(function() {
                 try {
                     $('#aer-loading').remove();
@@ -710,55 +1339,26 @@
 
                     const aerData = aersPorOer[oerId] || [];
 
-                    if (aerData.length > 0) {
-                        aerData.forEach(aer => {
-                            $aerSelect.append(new Option(aer.nombre, aer.id_aer));
-                        });
+                                         if (aerData.length > 0) {
+                         aerData.forEach(aer => {
+                             // Mostrar código y nombre, pero usar ID numérico como valor
+                             const optionText = `${aer.codigo} - ${aer.nombre}`;
+                             $aerSelect.append(new Option(optionText, aer.id_aer));
+                         });
 
-                        // Reinicializar select2
-                        $aerSelect.select2({
-                            placeholder: 'Seleccione una o más AER relacionadas',
-                            allowClear: true
-                        });
-                    } else {
-                        $aerSelect.append('<option value="">No hay AERs disponibles para este OER</option>');
-                    }
+                         // Reinicializar select2
+                         $aerSelect.select2({
+                             placeholder: 'Seleccione una o más AER relacionadas',
+                             allowClear: true
+                         });
+                     } else {
+                         $aerSelect.append('<option value="">No hay AERs disponibles para este OER</option>');
+                     }
                 } catch (e) {
                     console.error('Error en el procesamiento de AERs:', e);
                     mostrarErrorAer($aerSelect, 'Error al procesar los datos de AER');
                 }
             }, 800);
-
-            // Mantener el código AJAX comentado para referencia futura
-            /*
-            $.ajax({
-                url: `/api/oers/${oerId}/aers`,
-                method: 'GET',
-                dataType: 'json',
-                success: function(data) {
-                    $('#aer-loading').remove();
-                    $aerSelect.empty().prop('disabled', false);
-
-                    if (Array.isArray(data) && data.length > 0) {
-                        data.forEach(aer => {
-                            $aerSelect.append(new Option(aer.nombre, aer.id_aer));
-                        });
-                        // Reinicializar select2
-                        $aerSelect.select2({
-                            placeholder: 'Seleccione una o más AER relacionadas',
-                            allowClear: true
-                        });
-                    } else {
-                        $aerSelect.append('<option value="">No hay AERs disponibles para este OER</option>');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error('Error al cargar AERs:', error);
-                    $('#aer-loading').remove();
-                    mostrarErrorAer($aerSelect, 'Error al cargar las AER relacionadas');
-                }
-            });
-            */
         });
 
         // Función auxiliar para mostrar errores de AER
@@ -766,118 +1366,16 @@
             $select.empty().prop('disabled', false);
             $select.append('<option value="">Error al cargar AERs</option>');
 
-            // Mostrar mensaje de error
             const $container = $select.closest('.form-group');
             const errorMsg = $('<div class="alert alert-danger mt-2" role="alert"><i class="fas fa-exclamation-triangle"></i> ' + mensaje + '. Por favor, intente nuevamente.</div>');
             $container.append(errorMsg);
 
-            // Eliminar mensaje después de 5 segundos
             setTimeout(() => {
                 errorMsg.fadeOut('slow', function() {
                     $(this).remove();
                 });
             }, 5000);
         }
-
-        $('#btn-agregar-vinculacion').on('click', function() {
-            const oerId = $('#oer_vinculado').val();
-            const oerText = $('#oer_vinculado option:selected').text();
-            const aerIds = $('#aer_vinculada').val();
-            const aerTexts = $('#aer_vinculada option:selected').map((_, el) => $(el).text()).get();
-            if (!oerId || aerIds.length === 0) { Swal.fire('Error', 'Debe seleccionar un OER y al menos un AER.', 'error'); return; }
-            if (vinculaciones.some(v => v.oerId === oerId)) { Swal.fire('Error', 'Este OER ya ha sido agregado.', 'warning'); return; }
-            vinculaciones.push({ oerId, oerText, aerIds, aerTexts });
-            renderVinculaciones();
-            $('#oer_vinculado, #aer_vinculada').val(null).trigger('change');
-        });
-
-        $(document).on('click', '.btn-eliminar-vinculacion', function() { vinculaciones.splice($(this).data('index'), 1); renderVinculaciones(); });
-
-        $('#btn-agregar-ods').on('click', function() {
-            const odsId = $('#ods_vinculado').val();
-            const odsText = $('#ods_vinculado option:selected').text();
-            if (!odsId) { Swal.fire('Error', 'Debe seleccionar un ODS.', 'error'); return; }
-            if (odsSeleccionados.some(o => o.id === odsId)) { Swal.fire('Error', 'Este ODS ya ha sido agregado.', 'warning'); return; }
-            odsSeleccionados.push({ id: odsId, text: odsText });
-            renderOds();
-            $('#ods_vinculado').val(null).trigger('change');
-        });
-
-        $(document).on('click', '.btn-eliminar-ods', function() { odsSeleccionados.splice($(this).data('index'), 1); renderOds(); });
-
-        $('#btn-agregar-institucion').on('click', function() {
-            const nombre = $('#nombre_institucion').val().trim();
-            const tipo = $('#tipo_institucion').val();
-            const representante = $('#nombre_representante').val().trim();
-            const cargo = $('#cargo_representante').val().trim();
-            if (!nombre || !tipo) { Swal.fire('Error', 'El nombre y el tipo de institución son obligatorios.', 'error'); return; }
-            instituciones.push({ nombre, tipo, representante, cargo });
-            renderInstituciones();
-            $('#form-instituciones')[0].reset();
-        });
-
-        $(document).on('click', '.btn-eliminar-institucion', function() { instituciones.splice($(this).data('index'), 1); renderInstituciones(); });
-
-        $('#vinculacionForm').on('submit', function(e) {
-            e.preventDefault();
-            if (vinculaciones.length === 0 || odsSeleccionados.length === 0 ) {
-                Swal.fire('Datos incompletos', 'Debe agregar al menos una vinculación OER-AER y un ODS.', 'warning');
-                return;
-            }
-            agregarDatosAlFormulario();
-            var formData = new FormData(this);
-            var button = $(this).find('button[type="submit"]');
-            button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Guardando...');
-
-            $.ajax({
-                url: $(this).attr('action'),
-                method: $(this).attr('method'),
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function(response) {
-                    Swal.fire({ title: '¡Éxito!', text: response.message, icon: 'success', timer: 2000, showConfirmButton: false })
-                        .then(() => window.location.href = response.redirect);
-                },
-                error: function(xhr) {
-                    button.prop('disabled', false).html('Guardar Vinculación');
-                    let errorMessage = 'Ocurrió un error al guardar los datos.';
-                    if (xhr.responseJSON && xhr.responseJSON.message) errorMessage = xhr.responseJSON.message;
-                    Swal.fire('Error', errorMessage, 'error');
-                }
-            });
-        });
-
-
-        // Manejador de cambio para OER vinculado
-        $('#oer_vinculado').on('change', function() {
-            const oerId = $(this).val();
-            const $aerSelect = $('#aer_vinculada');
-
-            // Limpiar y deshabilitar el select de AER si no se ha seleccionado OER
-            if (!oerId) {
-                $aerSelect.empty().prop('disabled', true);
-                return;
-            }
-
-            // Habilitar y cargar AERs correspondientes al OER seleccionado
-            $aerSelect.empty().prop('disabled', false);
-
-            // Simular datos de AERs (en un caso real, esto vendría de una petición AJAX)
-            const aerOptions = [
-                { id: 1, nombre: 'AER 1.1.1 - Desarrollo de capacidades' },
-                { id: 2, nombre: 'AER 1.2.3 - Innovación educativa' },
-                { id: 3, nombre: 'AER 2.1.4 - Vinculación tecnológica' }
-            ];
-
-            // Agregar opciones al select de AER
-            aerOptions.forEach(aer => {
-                $aerSelect.append(new Option(aer.nombre, aer.id));
-            });
-
-            // Actualizar Select2
-            $aerSelect.trigger('change');
-        });
 
         // Manejador para agregar vinculación OER-AER
         $('#btnAgregarOerAer').on('click', function() {
@@ -895,131 +1393,36 @@
                 return;
             }
 
-            // Obtener textos de los AER seleccionados
-            const aerTexts = [];
-            $('#aer_vinculada option:selected').each(function() {
-                aerTexts.push($(this).text());
-            });
+                         // Obtener textos de los AER seleccionados
+             const aerTexts = [];
+             $('#aer_vinculada option:selected').each(function() {
+                 aerTexts.push($(this).text());
+             });
 
-            // Agregar a la lista de vinculaciones
-            vinculaciones.push({
-                oerId: oerId,
-                oerText: oerText,
-                aerIds: aerIds,
-                aerTexts: aerTexts
-            });
+             // Verificar que no se repita el OER
+             if (vinculaciones.some(v => v.oerId === parseInt(oerId))) {
+                 Swal.fire('Error', 'Este OER ya ha sido agregado.', 'warning');
+                 return;
+             }
+
+             // Agregar a la lista de vinculaciones (convertir IDs a números)
+             vinculaciones.push({
+                 oerId: parseInt(oerId),
+                 oerText: oerText,
+                 aerIds: aerIds.map(id => parseInt(id)), // Convertir a números
+                 aerTexts: aerTexts
+             });
 
             // Actualizar vista
-            renderVinculaciones();
+            renderVinculacionesOerAer();
 
             // Limpiar selecciones
             $('#oer_vinculado').val(null).trigger('change');
             $('#aer_vinculada').val(null).trigger('change');
         });
 
-        // Manejador para agregar institución
-        $('#agregarInstitucion').on('click', function() {
-            const tipo = $('#tipo_institucion').val();
-            const nombre = $('#institucion_nombre').val().trim();
-            const representante = $('#nombre_representante').val().trim();
-            const cargo = $('#cargo_representante').val().trim();
-
-            // Validar datos
-            if (!tipo || !nombre || !representante) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Datos incompletos',
-                    text: 'Por favor complete todos los campos obligatorios.'
-                });
-                return;
-            }
-
-            // Agregar a la lista de instituciones
-            const dni = $('#dni_representante').val().trim();
-            const correo = $('#correo_representante').val().trim();
-            instituciones.push({
-                tipo: tipo,
-                nombre: nombre,
-                representante: representante,
-                cargo: cargo,
-                dni: dni,
-                correo: correo
-            });
-
-            // Actualizar vista
-            renderInstituciones();
-
-            // Limpiar formulario
-            $('#tipo_institucion').val('');
-            $('#institucion_nombre').val('');
-            $('#nombre_representante').val('');
-            $('#cargo_representante').val('');
-            $('#dni_representante').val('');
-            $('#correo_representante').val('');
-        });
-
-        // Manejador para ODS vinculado
-        $('#ods_vinculado').on('change', function() {
-            odsSeleccionados.length = 0; // Limpiar array
-
-            // Obtener ODS seleccionados
-            $('#ods_vinculado option:selected').each(function() {
-                odsSeleccionados.push({
-                    id: $(this).val(),
-                    text: $(this).text()
-                });
-            });
-        });
-
-        // Manejador para eliminar vinculación
-        $(document).on('click', '.btn-eliminar-oer', function() {
-            const index = $(this).data('index');
-            vinculaciones.splice(index, 1);
-            renderVinculaciones();
-        });
-
-        // Manejador para eliminar institución
-        $(document).on('click', '.btn-eliminar-institucion', function() {
-            const index = $(this).data('index');
-            instituciones.splice(index, 1);
-            renderInstituciones();
-        });
-
-        // Manejador para el envío del formulario
-        $('#vinculacionForm').on('submit', function(e) {
-            // Validar que se hayan agregado vinculaciones
-            if (vinculaciones.length === 0) {
-                e.preventDefault();
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Vinculaciones requeridas',
-                    text: 'Debe agregar al menos una vinculación OER-AER.'
-                });
-                return;
-            }
-
-            // Validar que se hayan seleccionado ODS
-            if (odsSeleccionados.length === 0) {
-                e.preventDefault();
-                Swal.fire({
-                    icon: 'error',
-                    title: 'ODS requeridos',
-                    text: 'Debe seleccionar al menos un ODS vinculado.'
-                });
-                return;
-            }
-
-            // Las instituciones son opcionales, no se requiere validación
-
-            // Agregar datos al formulario
-            agregarDatosAlFormulario();
-            var formData = new FormData(this);
-            // Forzar el token CSRF en el FormData
-            formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
-        });
-
-        // Función para renderizar vinculaciones
-        function renderVinculaciones() {
+        // Función para renderizar vinculaciones OER-AER
+        function renderVinculacionesOerAer() {
             const $container = $('#listaOerAer');
             $container.empty();
 
@@ -1052,162 +1455,230 @@
                 $container.append($card);
             });
 
-            // Agregar inputs ocultos para el envío del formulario
-            const $hiddenInputs = $('#hiddenInputsOerAer');
-            $hiddenInputs.empty();
+                         // Agregar inputs ocultos para el envío del formulario
+             const $hiddenInputs = $('#hiddenInputsOerAer');
+             $hiddenInputs.empty();
 
-            vinculaciones.forEach((vinculacion, index) => {
-                $hiddenInputs.append(`<input type="hidden" name="oer[${index}][id]" value="${vinculacion.oerId}">`);
-                vinculacion.aerIds.forEach((aerId, aerIndex) => {
-                    $hiddenInputs.append(`<input type="hidden" name="oer[${index}][aer][${aerIndex}]" value="${aerId}">`);
-                });
-            });
+                           vinculaciones.forEach((vinculacion, index) => {
+                  $hiddenInputs.append(`<input type="hidden" name="oer[${index}][id_oer]" value="${parseInt(vinculacion.oerId)}">`);
+                  vinculacion.aerIds.forEach((aerId, aerIndex) => {
+                      $hiddenInputs.append(`<input type="hidden" name="oer[${index}][aer][${aerIndex}]" value="${parseInt(aerId)}">`);
+                  });
+              });
         }
 
-        // Función para renderizar instituciones
-        function renderInstituciones() {
-            const $container = $('#listaInstituciones');
-            $container.empty();
+        // Manejador para eliminar vinculación OER-AER
+        $(document).on('click', '.btn-eliminar-oer', function() {
+            const index = $(this).data('index');
+            vinculaciones.splice(index, 1);
+            renderVinculacionesOerAer();
+        });
 
-            if (instituciones.length === 0) {
-                $container.html('<div class="alert alert-info text-center">No hay instituciones agregadas.</div>');
+                 // Manejador para ODS vinculado
+         $('#ods_vinculado').on('change', function() {
+             odsSeleccionados.length = 0; // Limpiar array
+
+             // Obtener ODS seleccionados
+             $('#ods_vinculado option:selected').each(function() {
+                 odsSeleccionados.push({
+                     id: parseInt($(this).val()), // Convertir a número
+                     text: $(this).text()
+                 });
+             });
+         });
+
+        // MANEJADOR CORREGIDO PARA AGREGAR INSTITUCIÓN
+        $('#agregarInstitucion').on('click', function() {
+            const tipo = $('#tipo_institucion').val();
+            const nombre = $('#institucion_nombre').val().trim();
+            const representante = $('#nombre_representante').val().trim();
+            const cargo = $('#cargo_representante').val().trim();
+            const dni = $('#dni_representante').val().trim();
+            const correo = $('#correo_representante').val().trim();
+
+            // Validaciones corregidas
+            if (!tipo) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Datos incompletos',
+                    text: 'Por favor seleccione el tipo de institución.'
+                });
+                return;
+            }
+            
+            if (!nombre) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Datos incompletos',
+                    text: 'Por favor ingrese el nombre de la institución.'
+                });
+                return;
+            }
+            
+            if (!representante) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Datos incompletos',
+                    text: 'Por favor ingrese el nombre del representante.'
+                });
                 return;
             }
 
-            instituciones.forEach((institucion, index) => {
-                // Mapear tipos a clases de colores
-                const tipoClass = {
-                    'publica': 'primary',
-                    'privada': 'success',
-                    'sin_fines_lucro': 'warning'
-                };
+            // Crear objeto institución
+            const institucion = {
+                id: Date.now(),
+                tipo: tipo,
+                nombre: nombre,
+                representante: representante,
+                cargo: cargo || 'No especificado',
+                dni: dni || 'No especificado',
+                correo: correo || 'No especificado'
+            };
 
-                const $card = $('<div class="card mb-3"></div>');
-                const $cardBody = $('<div class="card-body"></div>');
+            // Agregar al array
+            instituciones.push(institucion);
 
-                $cardBody.append(`
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="mb-1">
-                                <span class="badge badge-${tipoClass[institucion.tipo] || 'secondary'} mr-2">
-                                    ${institucion.tipo === 'publica' ? 'Pública' :
-                                      institucion.tipo === 'privada' ? 'Privada' :
-                                      'Sin Fines de Lucro'}
-                                </span>
-                                ${institucion.nombre}
-                            </h5>
-                            <p class="mb-0">Representante: ${institucion.representante}</p>
-                            ${institucion.cargo ? `<p class="mb-0">Cargo: ${institucion.cargo}</p>` : ''}
-                        </div>
-                        <button type="button" class="btn btn-outline-danger btn-sm btn-eliminar-institucion" data-index="${index}">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    </div>
-                `);
+            // Actualizar UI
+            renderInstituciones();
+            limpiarFormularioInstitucion();
 
-                $card.append($cardBody);
-                $container.append($card);
+            // Mostrar mensaje de éxito
+            Swal.fire({
+                icon: 'success',
+                title: 'Institución agregada',
+                text: 'La institución ha sido agregada correctamente.',
+                timer: 1500,
+                showConfirmButton: false
             });
-        }
-        function agregarDatosAlFormulario() {
-                // Limpiar inputs ocultos previos
-                $('#vinculacionForm input[type="hidden"]').remove();
-
-                // Agregar vinculaciones OER-AER
-                vinculaciones.forEach((vinculacion, index) => {
-                    // OER
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: `oer[${index}][id_oer]`,
-                        value: vinculacion.oerId
-                    }).appendTo('#vinculacionForm');
-                    // AERs
-                    vinculacion.aerIds.forEach((aerId, aerIndex) => {
-                        $('<input>').attr({
-                            type: 'hidden',
-                            name: `oer[${index}][aer][${aerIndex}]`,
-                            value: aerId
-                        }).appendTo('#vinculacionForm');
-                    });
-                });
-
-                // Agregar ODS seleccionados
-                odsSeleccionados.forEach((ods, index) => {
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: `ods[${index}]`,
-                        value: ods.id
-                    }).appendTo('#vinculacionForm');
-                });
-
-                // Agregar instituciones
-                if (instituciones.length > 0) {
-                    instituciones.forEach((institucion, index) => {
-                        $('<input>').attr({
-                            type: 'hidden',
-                            name: `instituciones[${index}][nombre_institucion]`,
-                            value: institucion.nombre
-                        }).appendTo('#vinculacionForm');
-                        $('<input>').attr({
-                            type: 'hidden',
-                            name: `instituciones[${index}][tipo]`,
-                            value: institucion.tipo
-                        }).appendTo('#vinculacionForm');
-                        $('<input>').attr({
-                            type: 'hidden',
-                            name: `instituciones[${index}][nombre_representante]`,
-                            value: institucion.representante
-                        }).appendTo('#vinculacionForm');
-                        if (institucion.cargo) {
-                            $('<input>').attr({
-                                type: 'hidden',
-                                name: `instituciones[${index}][cargo_representante]`,
-                                value: institucion.cargo
-                            }).appendTo('#vinculacionForm');
-                        }
-                        if (institucion.dni) {
-                            $('<input>').attr({
-                                type: 'hidden',
-                                name: `instituciones[${index}][dni_representante]`,
-                                value: institucion.dni
-                            }).appendTo('#vinculacionForm');
-                        }
-                        if (institucion.correo) {
-                            $('<input>').attr({
-                                type: 'hidden',
-                                name: `instituciones[${index}][correo_representante]`,
-                                value: institucion.correo
-                            }).appendTo('#vinculacionForm');
-                        }
-                    });
-                } else {
-                    // Agregar un campo instituciones como array vacío para que el backend lo procese correctamente
-                    $('<input>').attr({
-                        type: 'hidden',
-                        name: 'instituciones[]',
-                        value: ''
-                    }).appendTo('#vinculacionForm');
-                }
-            }
-
-        // Inicializar vistas
-        renderVinculaciones();
-        renderInstituciones();
-
-        // Controlar la visibilidad de la sección de instituciones con el toggle
-        $('#toggleInstituciones').on('change', function() {
-            if ($(this).is(':checked')) {
-                $('#seccionInstituciones').slideDown(300);
-                $('#listaInstituciones').parent().slideDown(300);
-            } else {
-                $('#seccionInstituciones').slideUp(300);
-                $('#listaInstituciones').parent().slideUp(300);
-            }
         });
 
-        // Inicializar el estado del toggle (por defecto ocultar)
-        $('#toggleInstituciones').trigger('change');
+        // Manejador para eliminar institución
+        $(document).on('click', '.btn-eliminar-institucion', function() {
+            const index = $(this).data('index');
+            
+            Swal.fire({
+                title: '¿Está seguro?',
+                text: '¿Desea eliminar esta institución?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    instituciones.splice(index, 1);
+                    renderInstituciones();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Eliminado',
+                        text: 'La institución ha sido eliminada.',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        });
+
+                 // Manejador para el envío del formulario
+         $('#vinculacionForm').on('submit', function(e) {
+             e.preventDefault();
+             
+             // Validar que se hayan agregado vinculaciones
+             if (vinculaciones.length === 0) {
+                 Swal.fire({
+                     icon: 'error',
+                     title: 'Vinculaciones requeridas',
+                     text: 'Debe agregar al menos una vinculación OER-AER.'
+                 });
+                 return;
+             }
+
+             // Validar que se hayan seleccionado ODS
+             if (odsSeleccionados.length === 0) {
+                 Swal.fire({
+                     icon: 'error',
+                     title: 'ODS requeridos',
+                     text: 'Debe seleccionar al menos un ODS vinculado.'
+                 });
+                 return;
+             }
+
+             // Agregar datos al formulario
+             agregarDatosAlFormulario();
+             
+             // Debug: mostrar datos que se van a enviar (solo en desarrollo)
+             console.log('Datos a enviar:');
+             console.log('Vinculaciones:', vinculaciones);
+             console.log('ODS:', odsSeleccionados);
+             console.log('Instituciones:', instituciones);
+             
+             // Debug: mostrar TODOS los inputs hidden que se agregaron
+             console.log('=== INPUTS HIDDEN GENERADOS ===');
+             $('#hidden-inputs-container input').each(function() {
+                 console.log('Nombre:', $(this).attr('name'), '| Valor:', $(this).val());
+             });
+             
+             var button = $(this).find('button[type="submit"]');
+             button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Guardando...');
+
+             $.ajax({
+                 url: $(this).attr('action'),
+                 method: $(this).attr('method'),
+                 data: new FormData(this),
+                 processData: false,
+                 contentType: false,
+                 success: function(response) {
+                     Swal.fire({ 
+                         title: '¡Éxito!', 
+                         text: response.message, 
+                         icon: 'success', 
+                         timer: 2000, 
+                         showConfirmButton: false 
+                     }).then(() => {
+                         if (response.redirect) {
+                             window.location.href = response.redirect;
+                         }
+                     });
+                 },
+                 error: function(xhr) {
+                     button.prop('disabled', false).html('Guardar Vinculación');
+                     
+                     console.log('Error completo:', xhr.responseJSON);
+                     
+                     let errorMessage = 'Ocurrió un error al guardar los datos.';
+                     
+                     if (xhr.responseJSON) {
+                         if (xhr.responseJSON.errors) {
+                             // Errores de validación de Laravel
+                             const errors = xhr.responseJSON.errors;
+                             const errorList = Object.keys(errors).map(field => {
+                                 return `• ${field}: ${errors[field][0]}`;
+                             }).join('\n');
+                             
+                             errorMessage = `Errores de validación:\n${errorList}`;
+                         } else if (xhr.responseJSON.message) {
+                             errorMessage = xhr.responseJSON.message;
+                         }
+                     }
+                     
+                     Swal.fire({
+                         icon: 'error',
+                         title: 'Error al guardar',
+                         text: errorMessage,
+                         confirmButtonText: 'Entendido'
+                     });
+                 }
+             });
+         });
+
+        // Inicializar vistas al cargar la página
+        renderVinculacionesOerAer();
+        renderInstituciones();
     });
     </script>
+
+
 </body>
 </html>
