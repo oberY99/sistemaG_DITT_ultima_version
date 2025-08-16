@@ -135,7 +135,7 @@
                                 <i class="fas fa-file-invoice-dollar"></i>
                                 Listado de Proyectos
                             </a>
-                            <a href="{{ route('proyectos.create') }}" class="submenu-item">
+                            <a href="{{ route('proyecto.registro') }}" class="submenu-item">
                                 <i class="fas fa-plus-circle"></i>
                                 Registro Externo de Proyectos
                             </a>

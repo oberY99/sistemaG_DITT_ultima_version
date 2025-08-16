@@ -259,7 +259,8 @@ class ProyectoController extends Controller
             $proyecto->codigo = Proyecto::generarCodigo();
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'];
-            $proyecto->descripcion = $validated['descripcion'] ?? null;
+                        $proyecto->descripcion = $validated['descripcion'] ?? null;
+            $proyecto->objetivo = $request->input('objetivo');
 
             // Combinar problema, beneficiario y solución en resumen_ejecutivo (para compatibilidad)
             $resumen_ejecutivo = $validated['descripcion'];
@@ -518,7 +519,11 @@ class ProyectoController extends Controller
             $proyecto->titulo = $validated['titulo'];
             $proyecto->nombre_comercial = $validated['nombre_comercial'] ?? null;
             $proyecto->descripcion = $validated['descripcion'] ?? null;
+<<<<<<< Current (Your changes)
             $proyecto->objetivo = $request->input('objetivo') ?? $proyecto->objetivo;
+=======
+            $proyecto->objetivo = $request->input('objetivo', $proyecto->objetivo);
+>>>>>>> Incoming (Background Agent changes)
             $proyecto->fecha_inicio = $validated['fecha_inicio'];
             $proyecto->fecha_fin = $validated['fecha_fin'] ?? null;
             $proyecto->presupuesto = $validated['presupuesto'] ?? 0;
