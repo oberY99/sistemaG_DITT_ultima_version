@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistema de Gestión DITT</title>
+    <title>Login - Sistema de Gestión de Innovación DITT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,15 +13,14 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #2596be 0%, #8b5cf6 50%, #f97316 100%);
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2563eb 0%, #6d28d9 50%, #f97316 100%);
             background-size: 400% 400%;
-            animation: gradientShift 8s ease infinite;
+            animation: gradientShift 15s ease infinite; /* Suavizado la animación */
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
         }
 
         @keyframes gradientShift {
@@ -29,159 +29,195 @@
             100% { background-position: 0% 50%; }
         }
 
-        .login-container {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            box-shadow: 
-                0 25px 50px rgba(0, 0, 0, 0.15),
-                0 0 0 1px rgba(255, 255, 255, 0.3) inset;
-            padding: 45px;
+        .main-container {
+            display: flex;
+            flex-direction: row;
             width: 100%;
-            max-width: 440px;
-            position: relative;
+            max-width: 1400px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
             overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15); /* Sombra más sutil */
         }
 
-        .login-container::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, 
-                rgba(37, 150, 190, 0.05), 
-                rgba(139, 92, 246, 0.05), 
-                rgba(249, 115, 22, 0.05));
-            animation: float 6s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: rotate(0deg) translate(-50%, -50%); }
-            50% { transform: rotate(180deg) translate(-50%, -50%); }
-        }
-
-        .logo-section {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .logo {
-            display: inline-flex;
+        .left-half {
+            width: 50%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(109, 40, 217, 0.85) 50%, rgba(249, 115, 22, 0.85) 100%);
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg, #8b5cf6 0%, #2596be 100%);
-            border-radius: 22px;
-            margin-bottom: 25px;
-            box-shadow: 
-                0 15px 35px rgba(139, 92, 246, 0.4),
-                0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 50px; /* Más padding para espacio negativo */
             position: relative;
             overflow: hidden;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .logo::before {
+        .left-half::before {
             content: '';
             position: absolute;
             top: -50%;
             left: -50%;
             width: 200%;
             height: 200%;
-            background: linear-gradient(45deg, 
-                transparent, 
-                rgba(255, 255, 255, 0.2), 
-                transparent);
-            transform: rotate(-45deg);
-            transition: all 0.6s ease;
-            opacity: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent);
+            animation: pulse 6s ease-in-out infinite; /* Suavizado */
         }
 
-        .logo:hover {
-            transform: translateY(-8px) scale(1.05);
-            box-shadow: 
-                0 25px 50px rgba(139, 92, 246, 0.5),
-                0 10px 25px rgba(0, 0, 0, 0.15);
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.1); opacity: 0.7; }
         }
 
-        .logo:hover::before {
-            animation: shine 0.8s ease-out;
-            opacity: 1;
+        .logo-3d {
+            width: 70%; /* Reducido para más espacio */
+            max-width: 350px;
+            height: 250px;
+            margin-bottom: 30px;
+            perspective: 1000px;
         }
 
-        @keyframes shine {
-            0% { transform: translateX(-100%) translateY(-100%) rotate(-45deg); }
-            100% { transform: translateX(100%) translateY(100%) rotate(-45deg); }
+        .logo-3d img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform-style: preserve-3d;
+            animation: cubeRotate 6s ease-in-out infinite; /* Velocidad reducida de 3s a 6s (mitad) */
         }
 
-        .logo:active {
-            transform: translateY(-4px) scale(1.02);
+        @keyframes cubeRotate {
+            0% { transform: rotateY(0deg) rotateX(0deg) translateZ(15px); }
+            25% { transform: rotateY(20deg) rotateX(10deg) translateZ(25px); }
+            50% { transform: rotateY(-20deg) rotateX(-10deg) translateZ(15px); }
+            75% { transform: rotateY(10deg) rotateX(5deg) translateZ(20px); }
+            100% { transform: rotateY(0deg) rotateX(0deg) translateZ(15px); }
         }
 
-        .logo-text {
-            color: white;
-            font-size: 26px;
-            font-weight: 800;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-            letter-spacing: -0.5px;
-            position: relative;
-            z-index: 2;
+        .innovation-title {
+            color: #ffffff;
+            font-size: 36px; /* Más grande para impacto */
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); /* Sombra más sutil */
+        }
+
+        .innovation-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px; /* Reducido de 18px a 16px para que sea más pequeño */
+            font-family: 'Poppins', sans-serif;
+            font-style: italic; /* Cursiva basada en Poppins */
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 400;
+            animation: textDistortion 12s ease-in-out infinite; /* Animación más lenta a 12 segundos */
+        }
+
+        @keyframes textDistortion {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(1deg); }
+            50% { transform: scale(1) rotate(-1deg); }
+            75% { transform: scale(1.05) rotate(1deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .dashboard-preview {
+            width: 100%;
+            max-width: 400px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+        }
+
+        .dash-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .dash-number {
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 600;
+        }
+
+        .dash-label {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .right-half {
+            width: 50%;
+            background: rgba(255, 255, 255); /* Más opaco para profesionalismo */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 16px;
         }
 
         .system-title {
-            color: #1f2937;
+            color: #1e40af;
             font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 12px;
-            background: linear-gradient(135deg, #2596be, #8b5cf6);
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #2563eb, #6d28d9);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
-            line-height: 1.2;
+            text-align: center;
         }
 
         .system-subtitle {
-            color: #64748b;
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 35px;
+            color: #475569;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 400;
         }
 
         .form-group {
-            margin-bottom: 24px;
+            margin-bottom: 18px;
+            text-align: left;
         }
 
         .form-label {
             display: block;
-            color: #374151;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 8px;
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
         }
 
         .form-input {
             width: 100%;
-            padding: 16px 20px;
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            font-size: 16px;
+            padding: 12px 15px;
+            border: 1px solid #e0e7ff;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
             transition: all 0.3s ease;
-            background: #f9fafb;
         }
 
         .form-input:focus {
             outline: none;
-            border-color: #2596be;
-            background: white;
-            box-shadow: 
-                0 0 0 3px rgba(37, 150, 190, 0.15),
-                0 4px 12px rgba(37, 150, 190, 0.1);
-            transform: translateY(-1px);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            background: #ffffff;
         }
 
         .form-input.error {
@@ -191,72 +227,44 @@
 
         .login-button {
             width: 100%;
-            padding: 18px;
-            background: linear-gradient(135deg, #2596be 0%, #8b5cf6 100%);
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
             color: white;
             border: none;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 700;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 
-                0 6px 20px rgba(37, 150, 190, 0.35),
-                0 2px 4px rgba(0, 0, 0, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .login-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, 
-                transparent, 
-                rgba(255, 255, 255, 0.2), 
-                transparent);
-            transition: left 0.5s ease;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
         }
 
         .login-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 
-                0 10px 30px rgba(37, 150, 190, 0.4),
-                0 4px 8px rgba(0, 0, 0, 0.15);
-        }
-
-        .login-button:hover::before {
-            left: 100%;
-        }
-
-        .login-button:active {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
         }
 
         .error-message {
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #dc2626;
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 20px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 15px;
             display: flex;
             align-items: center;
         }
 
         .error-icon {
-            margin-right: 8px;
+            margin-right: 6px;
         }
 
         .remember-section {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .checkbox-wrapper {
@@ -265,158 +273,144 @@
         }
 
         .checkbox {
-            width: 20px;
-            height: 20px;
-            margin-right: 10px;
-            accent-color: #2596be;
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            accent-color: #3b82f6;
             cursor: pointer;
         }
 
         .checkbox-label {
-            color: #6b7280;
-            font-size: 14px;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 400;
         }
 
         .footer-text {
             text-align: center;
             color: #94a3b8;
-            font-size: 13px;
-            margin-top: 35px;
-            font-weight: 500;
+            font-size: 12px;
+            margin-top: 20px;
+            font-weight: 400;
         }
 
         /* Responsive Design */
-        @media (max-width: 480px) {
-            .login-container {
-                padding: 30px 20px;
-                margin: 10px;
-            }
-            
-            .system-title {
-                font-size: 24px;
-            }
-            
-            .logo {
-                width: 80px;
-                height: 80px;
-                border-radius: 20px;
-            }
-            
-            .logo-text {
-                font-size: 22px;
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                border-radius: 0;
             }
 
-            .system-title {
+            .left-half, .right-half {
+                width: 100%;
+                height: auto;
+                padding: 40px 20px;
+            }
+
+            .logo-3d {
+                height: 180px;
+            }
+
+            .innovation-title {
                 font-size: 28px;
             }
-        }
 
-        /* Loading Animation */
-        .loading {
-            opacity: 0.7;
-            pointer-events: none;
-        }
+            .innovation-subtitle {
+                font-size: 14px; /* Ajuste responsivo */
+            }
 
-        .loading .login-button::after {
-            content: '';
-            width: 20px;
-            height: 20px;
-            border: 2px solid #ffffff;
-            border-top: 2px solid transparent;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            display: inline-block;
-            margin-left: 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Glassmorphism effect enhancement */
-        .login-container::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, 
-                rgba(255,255,255,0.1), 
-                rgba(255,255,255,0.05));
-            border-radius: 24px;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .login-container > * {
-            position: relative;
-            z-index: 2;
+            @keyframes cubeRotate {
+                0% { transform: rotateY(0deg) rotateX(0deg) translateZ(10px); }
+                25% { transform: rotateY(8deg) rotateX(4deg) translateZ(12px); }
+                50% { transform: rotateY(-8deg) rotateX(-4deg) translateZ(10px); }
+                75% { transform: rotateY(4deg) rotateX(2deg) translateZ(11px); }
+                100% { transform: rotateY(0deg) rotateX(0deg) translateZ(10px); }
+            }
         }
     </style>
 </head>
 <body>
-    <div class="login-container">
-        <div class="logo-section">
-            <div class="logo">
-                <span class="logo-text">DITT</span>
+    <div class="main-container">
+        <div class="left-half">
+            <div class="logo-3d">
+                <img src="{{ asset('images/inicio/logo-ditt.png') }}" alt="Logo Innovación DITT">
             </div>
-            <h1 class="system-title">Sistema de Gestión</h1>
-            <p class="system-subtitle">Ingresa a tu cuenta para continuar</p>
-        </div>
-
-        @if ($errors->any())
-            <div class="error-message">
-                <span class="error-icon">⚠️</span>
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('login') }}" id="loginForm">
-            @csrf
-            
-            <div class="form-group">
-                <label for="username" class="form-label">Usuario</label>
-                <input 
-                    type="text" 
-                    id="username"
-                    name="username" 
-                    class="form-input {{ $errors->has('username') ? 'error' : '' }}"
-                    value="{{ old('username') }}" 
-                    required
-                    autocomplete="username"
-                    placeholder="Ingresa tu usuario"
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password" class="form-label">Contraseña</label>
-                <input 
-                    type="password" 
-                    id="password"
-                    name="password" 
-                    class="form-input"
-                    required
-                    autocomplete="current-password"
-                    placeholder="Ingresa tu contraseña"
-                >
-            </div>
-
-            <div class="remember-section">
-                <div class="checkbox-wrapper">
-                    <input type="checkbox" id="remember" name="remember" class="checkbox">
-                    <label for="remember" class="checkbox-label">Recordarme</label>
+            <h2 class="innovation-title">Innovación hacia el Futuro</h2> <!-- Agregado emoji para calidez -->
+            <p class="innovation-subtitle">Transformando ideas en realidades que mejoran vidas</p>
+            <div class="dashboard-preview">
+                <div class="dash-card">
+                    <div class="dash-number">156</div>
+                    <div class="dash-label">Ideas Registradas</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-number">42</div>
+                    <div class="dash-label">Proyectos Activos</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-number">28</div>
+                    <div class="dash-label">Usuarios Innovadores</div>
                 </div>
             </div>
+        </div>
+        <div class="right-half">
+            <div class="login-form">
+                <h1 class="system-title">Sistema de Gestión de Innovación</h1>
+                <p class="system-subtitle">Ingresa a tu cuenta para impulsar la innovación</p>
 
-            <button type="submit" class="login-button" id="loginBtn">
-                Iniciar Sesión
-            </button>
-        </form>
+                @if ($errors->any())
+                    <div class="error-message">
+                        <span class="error-icon">⚠️</span>
+                        {{ $errors->first() }}
+                    </div>
+                @endif
 
-        <div class="footer-text">
-            © 2025 DITT - Todos los derechos reservados
+                <form method="POST" action="{{ route('login') }}" id="loginForm">
+                    @csrf
+                    
+                    <div class="form-group">
+                        <label for="username" class="form-label">Usuario</label>
+                        <input 
+                            type="text" 
+                            id="username"
+                            name="username" 
+                            class="form-input {{ $errors->has('username') ? 'error' : '' }}"
+                            value="{{ old('username') }}" 
+                            required
+                            autocomplete="username"
+                            placeholder="Ingresa tu usuario"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input 
+                            type="password" 
+                            id="password"
+                            name="password" 
+                            class="form-input"
+                            required
+                            autocomplete="current-password"
+                            placeholder="Ingresa tu contraseña"
+                        >
+                    </div>
+
+                    <div class="remember-section">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="remember" name="remember" class="checkbox">
+                            <label for="remember" class="checkbox-label">Recordarme</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-button" id="loginBtn">
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <div class="footer-text">
+                    © 2026 DITT - Todos los derechos reservados
+                </div>
+            </div>
         </div>
     </div>
 
@@ -426,11 +420,9 @@
             const button = document.getElementById('loginBtn');
             const form = this;
             
-            // Add loading state
             form.classList.add('loading');
             button.textContent = 'Iniciando sesión...';
             
-            // Remove loading state if there's an error (will be handled by page reload)
             setTimeout(() => {
                 if (form.classList.contains('loading')) {
                     form.classList.remove('loading');
