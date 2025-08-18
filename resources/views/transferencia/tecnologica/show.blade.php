@@ -18,8 +18,8 @@
             </h1>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('transferencia.tecnologica.index') }}" class="btn-icon view" title="Volver"><i class="bi bi-arrow-left"></i></a>
-            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn-icon edit" title="Editar"><i class="fas fa-edit"></i></a>
+            <a href="{{ route('transferencia.tecnologica.index') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+            <a href="{{ route('transferencia.tecnologica.edit', $transferencia->id) }}" class="btn btn-warning"><i class="fas fa-edit"></i> Editar</a>
         </div>
     </div>
 

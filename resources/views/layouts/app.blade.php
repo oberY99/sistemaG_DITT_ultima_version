@@ -139,11 +139,11 @@
                                 <i class="fas fa-plus-circle"></i>
                                 Registro Externo de Proyectos
                             </a>
-                            <a href="{{ route('equipos.listado') }}" class="submenu-item">
+                            <!--                            <a href="{{ route('equipos.listado') }}" class="submenu-item">
                                 <i class="fas fa-folder-open"></i>
                                 Equipos y Participantes
                             </a>
-                            <!-- Navegación diferida comentada por linter JS -->
+ Navegación diferida comentada por linter JS -->
                             <!-- <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
                                 <i class="fas fa-share-alt"></i>
                                 Presupuesto y Recursos
@@ -217,7 +217,7 @@
                             </a>
                             <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
                                 <i class="fas fa-user-tie"></i>
-                                Apoyo y asesorias iHub 
+                                Apoyo y asesorias iHub
                             </a>
                               <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
                                 <i class="fas fa-user-tie"></i>

@@ -21,8 +21,8 @@
     </button>
   @endif
   @if(!is_null($toggleId))
-    <button type="button" class="btn btn-outline-danger" wire:click="toggleEstado({{ $toggleId }})" title="Activar/Desactivar">
-      <i class="fas fa-trash-alt"></i>
+    <button type="button" class="btn btn-outline-secondary" wire:click="toggleEstado({{ $toggleId }})" title="Activar/Desactivar">
+      <i class="fas fa-power-off"></i>
     </button>
   @endif
   @if($onExtra)

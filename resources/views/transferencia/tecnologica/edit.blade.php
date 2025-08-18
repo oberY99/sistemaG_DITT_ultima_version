@@ -26,7 +26,7 @@
             </h1>
         </div>
         <div>
-            <a href="{{ route('transferencia.tecnologica.show', ['transferencia' => $transferencia->id]) }}" class="btn btn-secondary">
+            <a href="{{ route('transferencia.tecnologica.index', ['transferencia' => $transferencia->id]) }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Volver
             </a>
         </div>
@@ -36,7 +36,7 @@
     <form action="{{ route('transferencia.tecnologica.update', ['transferencia' => $transferencia->id]) }}" method="POST" id="formTransferencia">
         @csrf
         @method('PUT')
-        
+
         @include('transferencia.tecnologica._form')
 
             <div class="card-footer text-end">
@@ -71,9 +71,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function actualizarModalidades(tipoId, modalidadPreseleccionada = null) {
         const modalidades = modalidadesPorTipo[tipoId] || [];
-        
+
         modalidadSelect.innerHTML = '<option value="">Seleccione una modalidad</option>';
-        
+
         modalidades.forEach(modalidad => {
             const option = document.createElement('option');
             option.value = modalidad;
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success && data.proyecto) {
                     const proyecto = data.proyecto;
                     investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
-                    
+
                     if (proyecto.investigadores && proyecto.investigadores.length > 0) {
                         proyecto.investigadores.forEach(investigador => {
                             const option = document.createElement('option');
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (selectedTipoId) {
             actualizarModalidades(selectedTipoId, selectedModalidad);
         }
-        
+
         // Cargar investigadores con preselección
         if (proyectoSelect.value) {
             fetchProjectDetails(proyectoSelect.value, selectedInvestigadorId);
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Visibilidad de PI
         toggleSolicitudPiVisibility();
-        
+
         // Detalles de solicitud PI
         if (solicitudPiSelect && solicitudPiSelect.value) {
             fetchSolicitudPiDetails(solicitudPiSelect.value);
@@ -168,18 +168,18 @@ document.addEventListener('DOMContentLoaded', function () {
         // Al cambiar, solo pasamos el tipo, sin preselección
         actualizarModalidades(this.value);
     });
-    
-    proyectoSelect.addEventListener('change', function() { 
+
+    proyectoSelect.addEventListener('change', function() {
         // Al cambiar, solo pasamos el proyecto, sin preselección de investigador
-        fetchProjectDetails(this.value); 
+        fetchProjectDetails(this.value);
     });
 
     propiedadIntelectualSelect.addEventListener('change', toggleSolicitudPiVisibility);
-    
+
     if(solicitudPiSelect) {
         solicitudPiSelect.addEventListener('change', function() { fetchSolicitudPiDetails(this.value); });
     }
-    
+
     // Ejecutar la inicialización al cargar la página.
     initializeForm();
 });
