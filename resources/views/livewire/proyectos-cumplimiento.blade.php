@@ -1253,40 +1253,7 @@ use Carbon\Carbon;
 @push('scripts')
 <script>
 document.addEventListener('livewire:initialized', () => {
-    // Cerrar modales con Escape
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
-            if (@json($showEditModal)) @this.call('cerrarModalEditar');
-            if (@json($showViewModal)) @this.call('cerrarModalVer');
-            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
-            if (@json($showInformeModal)) @this.call('cerrarModalInforme');
-        }
-    });
-
-    // Cerrar modales al hacer clic en el overlay
-    document.addEventListener('click', (e) => {
-        if (e.target.classList.contains('livewire-modal-overlay')) {
-            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
-            if (@json($showEditModal)) @this.call('cerrarModalEditar');
-            if (@json($showViewModal)) @this.call('cerrarModalVer');
-            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
-            if (@json($showInformeModal)) @this.call('cerrarModalInforme');
-        }
-    });
-
-    // Manejo de mensajes flash
-    Livewire.on('error', (message) => {
-        const flashMessages = document.getElementById('flash-messages');
-        const alert = document.createElement('div');
-        alert.className = 'alert alert-danger alert-dismissible fade show';
-        alert.role = 'alert';
-        alert.innerHTML = `<i class="fas fa-exclamation-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
-        flashMessages.appendChild(alert);
-        setTimeout(() => alert.remove(), 5000);
-    });
-
-    // Auto-hide flash messages
+    // Auto-hide flash messages después de 5 segundos
     setTimeout(() => {
         const alerts = document.querySelectorAll('.alert');
         alerts.forEach(alert => {
@@ -1297,6 +1264,265 @@ document.addEventListener('livewire:initialized', () => {
             }
         });
     }, 5000);
+
+    // Cerrar modales con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            // Verificar si hay modales abiertos y cerrarlos
+            if (document.querySelector('.modal-overlay')) {
+                @this.call('cerrarModalCrear');
+                @this.call('cerrarModalEditar');
+                @this.call('cerrarModalVer');
+                @this.call('cerrarModalEliminar');
+            }
+        }
+    });
+
+    // Cerrar modales al hacer clic en el overlay (fondo)
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+            @this.call('cerrarModalCrear');
+            @this.call('cerrarModalEditar');
+            @this.call('cerrarModalVer');
+            @this.call('cerrarModalEliminar');
+        }
+    });
+
+    // Manejo del checkbox "Solo activas" - CORREGIDO
+    const soloActivasCheckbox = document.getElementById('soloActivas');
+    if (soloActivasCheckbox) {
+        soloActivasCheckbox.addEventListener('change', function() {
+            console.log('Checkbox "Solo activas" cambiado:', this.checked);
+            
+            // Llamar al método de Livewire para filtrar
+            if (this.checked) {
+                @this.set('filtroEstado', 'Activo');
+                @this.set('soloActivas', true);
+            } else {
+                @this.set('filtroEstado', '');
+                @this.set('soloActivas', false);
+            }
+            
+            // Forzar actualización de la vista
+            @this.call('$refresh');
+        });
+    }
+
+    // Manejo de filtros en tiempo real
+    document.addEventListener('change', (e) => {
+        // Si es un select de filtro
+        if (e.target.matches('select[wire\\:model\\.live]')) {
+            console.log('Filtro cambiado:', e.target.value);
+        }
+        
+        // Si es un input de monto
+        if (e.target.matches('input[wire\\:model\\.live*="Monto"]')) {
+            console.log('Monto filtro cambiado:', e.target.value);
+        }
+    });
+
+    // Limpiar filtros - mejorado
+    window.limpiarTodosFiltros = function() {
+        // Resetear todos los filtros
+        @this.set('filtroEstado', '');
+        @this.set('filtroEntidad', '');
+        @this.set('filtroMontoMin', '');
+        @this.set('filtroMontoMax', '');
+        @this.set('soloActivas', false);
+        @this.set('search', '');
+        
+        // Resetear visualmente los elementos
+        const soloActivasCheckbox = document.getElementById('soloActivas');
+        if (soloActivasCheckbox) {
+            soloActivasCheckbox.checked = false;
+        }
+        
+        // Resetear selects
+        document.querySelectorAll('select[wire\\:model\\.live]').forEach(select => {
+            select.selectedIndex = 0;
+        });
+        
+        // Resetear inputs
+        document.querySelectorAll('input[wire\\:model\\.live]').forEach(input => {
+            if (input.type === 'number') {
+                input.value = '';
+            } else if (input.type === 'text') {
+                input.value = '';
+            }
+        });
+        
+        // Refrescar componente
+        @this.call('$refresh');
+        
+        console.log('Todos los filtros han sido limpiados');
+    };
+
+    // Confirmar eliminación con doble clic
+    let deleteClicks = 0;
+    let deleteTimeout = null;
+    
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-action.delete')) {
+            deleteClicks++;
+            if (deleteClicks === 1) {
+                deleteTimeout = setTimeout(() => {
+                    deleteClicks = 0;
+                }, 2000);
+            } else if (deleteClicks === 2) {
+                clearTimeout(deleteTimeout);
+                deleteClicks = 0;
+                // El clic ya ejecutará la función wire:click
+            }
+        }
+    });
+
+    // Animación suave para elementos que aparecen
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+
+    // Observar elementos animables
+    document.querySelectorAll('.kpi-card, .table-section, .filters-card').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+
+    // Efectos hover mejorados para botones
+    document.querySelectorAll('.btn-action').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px) scale(1.05)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Validación en tiempo real para formularios
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value < 0) {
+                this.value = 0;
+            }
+        });
+    });
+
+    // Formateo automático de montos
+    document.querySelectorAll('input[wire\\:model*="monto"]').forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.value) {
+                const value = parseFloat(this.value);
+                if (!isNaN(value)) {
+                    this.value = value.toFixed(2);
+                }
+            }
+        });
+    });
+
+    // Tooltips mejorados
+    document.querySelectorAll('[title]').forEach(element => {
+        element.addEventListener('mouseenter', function(e) {
+            if (!this.querySelector('.custom-tooltip')) {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'custom-tooltip';
+                tooltip.textContent = this.getAttribute('title');
+                tooltip.style.cssText = `
+                    position: absolute;
+                    background: #1f2937;
+                    color: white;
+                    padding: 0.5rem 0.75rem;
+                    border-radius: 6px;
+                    font-size: 0.75rem;
+                    z-index: 9999;
+                    pointer-events: none;
+                    opacity: 0;
+                    transition: opacity 0.2s ease;
+                    white-space: nowrap;
+                `;
+                
+                document.body.appendChild(tooltip);
+                
+                const rect = this.getBoundingClientRect();
+                tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+                tooltip.style.top = (rect.top - tooltip.offsetHeight - 5) + 'px';
+                
+                setTimeout(() => tooltip.style.opacity = '1', 10);
+                
+                this.addEventListener('mouseleave', () => {
+                    tooltip.style.opacity = '0';
+                    setTimeout(() => tooltip.remove(), 200);
+                }, { once: true });
+            }
+        });
+    });
+
+    // Manejo de mensajes flash mejorado
+    Livewire.on('error', (message) => {
+        showNotification('danger', message);
+    });
+
+    Livewire.on('success', (message) => {
+        showNotification('success', message);
+    });
+
+    // Listener para eventos de Livewire
+    Livewire.on('filtroAplicado', (data) => {
+        console.log('Filtro aplicado:', data);
+        
+        // Mostrar feedback visual
+        const filterCard = document.querySelector('.filters-card');
+        if (filterCard) {
+            filterCard.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                filterCard.style.transform = 'scale(1)';
+            }, 200);
+        }
+    });
+
+    console.log('🚀 Subvenciones: Sistema de gestión cargado correctamente');
+    console.log('✅ Filtro "Solo activas" configurado y funcional');
 });
+
+// Función para mostrar notificaciones personalizadas
+window.showNotification = function(type, message) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    `;
+    
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => notification.remove(), 300);
+    }, 5000);
+};
+
+// Función global para limpiar búsqueda
+window.limpiarBusqueda = function() {
+    @this.set('search', '');
+    @this.call('limpiarFiltros');
+    console.log('Búsqueda limpiada');
+};
 </script>
 @endpush

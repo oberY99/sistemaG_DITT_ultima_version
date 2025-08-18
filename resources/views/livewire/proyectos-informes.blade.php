@@ -19,62 +19,75 @@ use Carbon\Carbon;
         @endif
     </div>
 
-    <!-- Controles superiores -->
+    <!-- Controles superiores mejorados -->
     <div class="controls-section">
         <div class="controls-row">
+            <!-- Botón nuevo informe -->
             <div class="d-flex align-items-center gap-4">
                 <button type="button" class="btn btn-success btn-lg shadow-sm" wire:click="abrirModalCrear">
                     <i class="fas fa-plus me-2"></i> Nuevo Informe
                 </button>
             </div>
 
+            <!-- Sección de búsqueda mejorada -->
             <div class="search-section">
                 <div class="search-container">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
-                        <input type="text" class="search-input" placeholder="Buscar por proyecto, mes, estado..."
-                               wire:model.live.debounce.300ms="search">
+                        <input type="text" 
+                            class="search-input" 
+                            placeholder="Buscar por proyecto, mes, estado, responsable..."
+                            wire:model.live.debounce.300ms="search"
+                            autocomplete="off">
                         @if($search)
-                            <button class="search-clear-btn" type="button" wire:click="limpiarBusqueda">
+                            <button class="search-clear-btn" 
+                                    type="button" 
+                                    wire:click="limpiarBusqueda"
+                                    title="Limpiar búsqueda">
                                 <i class="fas fa-times"></i>
                             </button>
                         @endif
                     </div>
                 </div>
-                <!-- Filtros -->
+                
+                <!-- Filtros mejorados -->
                 <div class="filter-group">
-                    <select class="form-select filter-select" wire:model.live="filtroProyecto">
-                        <option value="">Todos los proyectos</option>
-                        @foreach($proyectosDisponibles as $proyecto)
-                            <option value="{{ $proyecto->id }}">{{ $proyecto->titulo }}</option>
-                        @endforeach
-                    </select>
-                    <select class="form-select filter-select" wire:model.live="filtroCumplimiento">
+                    <select class="form-select filter-select" 
+                            wire:model.live="filtroCumplimiento"
+                            title="Filtrar por cumplimiento">
                         <option value="">Todos los cumplimientos</option>
                         @foreach($cumplimientosDisponibles as $cumplimiento)
-                            <option value="{{ $cumplimiento->id }}">{{ $cumplimiento->nombre_completo }}</option>
+                            <option value="{{ $cumplimiento->id }}">
+                                {{ Str::limit($cumplimiento->nombre_completo, 35) }}
+                            </option>
                         @endforeach
                     </select>
-                    <select class="form-select filter-select" wire:model.live="filtroEstado">
+                    
+                    <select class="form-select filter-select" 
+                            wire:model.live="filtroEstado"
+                            title="Filtrar por estado">
                         <option value="">Todos los estados</option>
                         <option value="Borrador">Borrador</option>
                         <option value="En Progreso">En Progreso</option>
                         <option value="Listo">Listo</option>
                         <option value="Enviado">Enviado</option>
                     </select>
-                    <button class="btn btn-outline-secondary btn-sm" wire:click="limpiarFiltros">
-                        <i class="fas fa-undo"></i> Limpiar
+                    
+                    <button class="btn btn-outline-secondary btn-sm" 
+                            wire:click="limpiarFiltros"
+                            title="Limpiar todos los filtros">
+                        <i class="fas fa-undo me-1"></i> Limpiar Filtros
                     </button>
                 </div>
             </div>
 
+            <!-- Card de estadísticas -->
             <div class="stats-card">
                 <div class="stats-number">{{ $informes->total() }}</div>
                 <div class="stats-label">Informes Registrados</div>
             </div>
         </div>
     </div>
-
     <!-- Tabla de informes -->
     <div class="table-responsive">
         <table class="table mb-0">
@@ -234,20 +247,7 @@ use Carbon\Carbon;
                     <div class="modal-body">
                         <form wire:submit.prevent="{{ $showCreateModal ? 'guardarInforme' : 'actualizarInforme' }}">
                             <div class="row">
-                                <!-- Proyecto -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Proyecto *</label>
-                                    <select class="form-select @error('id_proyecto') is-invalid @enderror" 
-                                            wire:model.live="id_proyecto" required>
-                                        <option value="">Seleccionar proyecto</option>
-                                        @foreach($proyectosDisponibles as $proyecto)
-                                            <option value="{{ $proyecto->id }}">{{ $proyecto->titulo }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('id_proyecto')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                               
 
                                 <!-- Cumplimiento -->
                                 <div class="col-md-6 mb-3">
@@ -623,6 +623,7 @@ use Carbon\Carbon;
 
 @push('styles')
 <style>
+/* ===== ESTILOS PARA MODALES ===== */
 .livewire-modal-overlay {
     position: fixed;
     top: 0;
@@ -725,6 +726,173 @@ use Carbon\Carbon;
     background: rgba(255, 255, 255, 0.1);
 }
 
+/* ===== ESTILOS PARA CONTROLES Y BÚSQUEDA ===== */
+.controls-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Sección de búsqueda mejorada */
+.search-section {
+    flex: 1;
+    min-width: 400px;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    color: #6c757d;
+    font-size: 1rem;
+    z-index: 2;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    background-color: #fff;
+}
+
+.search-input::placeholder {
+    color: #adb5bd;
+    font-style: italic;
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.search-clear-btn:hover {
+    background-color: #f8f9fa;
+    color: #dc3545;
+}
+
+/* Grupo de filtros */
+.filter-group {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.filter-select {
+    min-width: 180px;
+    max-width: 250px;
+    padding: 0.625rem 0.75rem;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    background-color: #fff;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+.filter-select:hover {
+    border-color: #adb5bd;
+}
+
+.search-input:hover {
+    border-color: #adb5bd;
+}
+
+/* Botón de limpiar filtros */
+.btn-outline-secondary {
+    padding: 0.625rem 1rem;
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: #fff;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Card de estadísticas */
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.25rem;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 150px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.stats-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.stats-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+/* ===== ESTILOS PARA TABLA ===== */
 .table th {
     background-color: #f8f9fa;
     border-bottom: 2px solid #dee2e6;
@@ -740,6 +908,14 @@ use Carbon\Carbon;
     vertical-align: middle;
 }
 
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+}
+
+/* ===== ESTILOS PARA ESTADOS VACÍOS ===== */
 .empty-state {
     padding: 3rem 1rem;
     text-align: center;
@@ -759,16 +935,92 @@ use Carbon\Carbon;
     margin-bottom: 0;
 }
 
-.filter-group {
+/* ===== ESTILOS PARA PAGINACIÓN ===== */
+.pagination-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-top: 1rem;
+    border: 1px solid #e9ecef;
     display: flex;
-    gap: 0.5rem;
+    justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
+    gap: 1rem;
 }
 
-.filter-select {
-    min-width: 150px;
-    max-width: 250px;
+.pagination-info {
+    color: #6c757d;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+}
+
+/* ===== ANIMACIONES ===== */
+.search-input-group {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estado de carga para el buscador */
+.search-input.loading {
+    background-image: linear-gradient(90deg, #f0f0f0 0px, #e8e8e8 40px, #f0f0f0 80px);
+    background-size: 600px;
+    animation: loading 1.2s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0% { background-position: -600px 0; }
+    100% { background-position: 600px 0; }
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1200px) {
+    .search-section {
+        min-width: 350px;
+    }
+    
+    .filter-group {
+        gap: 0.5rem;
+    }
+    
+    .filter-select {
+        min-width: 160px;
+    }
+}
+
+@media (max-width: 992px) {
+    .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+    
+    .search-section {
+        min-width: auto;
+        max-width: none;
+        order: 2;
+    }
+    
+    .stats-card {
+        order: 3;
+        align-self: center;
+    }
+    
+    .d-flex.align-items-center.gap-4 {
+        order: 1;
+        justify-content: center;
+    }
 }
 
 @media (max-width: 768px) {
@@ -776,23 +1028,152 @@ use Carbon\Carbon;
         max-width: 95vw;
         padding: 0.5rem;
     }
+    
     .modal-content {
         max-height: 95vh;
     }
+    
     .modal-header, .modal-body, .modal-footer {
         padding: 1rem;
     }
+    
     .table-responsive {
         font-size: 0.875rem;
     }
+    
+    .controls-section {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .search-input {
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .search-icon {
+        left: 0.875rem;
+        font-size: 0.875rem;
+    }
+    
     .filter-group {
         flex-direction: column;
         align-items: stretch;
+        gap: 0.75rem;
     }
+    
     .filter-select {
         width: 100%;
+        min-width: auto;
         max-width: none;
     }
+    
+    .btn-outline-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .stats-card {
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .search-input {
+        padding: 0.625rem 0.875rem 0.625rem 2.25rem;
+        font-size: 0.875rem;
+    }
+    
+    .search-icon {
+        left: 0.75rem;
+    }
+    
+    .search-clear-btn {
+        right: 0.5rem;
+        padding: 0.375rem;
+    }
+    
+    .controls-section {
+        padding: 0.75rem;
+    }
+    
+    .modal-dialog {
+        padding: 0.25rem;
+    }
+}
+
+/* ===== ESTILOS ADICIONALES PARA MEJORAR LA EXPERIENCIA ===== */
+.btn-group-sm .btn {
+    transition: all 0.2s ease;
+}
+
+.btn-group-sm .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Mejoras para formularios en modales */
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+.invalid-feedback {
+    display: block;
+    font-size: 0.875rem;
+    color: #dc3545;
+    margin-top: 0.25rem;
+}
+
+.text-success {
+    color: #198754 !important;
+}
+
+/* Estilo para mensajes flash */
+#flash-messages .alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+#flash-messages .alert-success {
+    background-color: rgba(25, 135, 84, 0.9);
+    color: white;
+}
+
+#flash-messages .alert-danger {
+    background-color: rgba(220, 53, 69, 0.9);
+    color: white;
+}
+
+/* Mejoras para botones de documentos */
+.btn-outline-info:hover, .btn-outline-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 </style>
 @endpush
