@@ -1,0 +1,2859 @@
+<div>
+    {{-- Header Moderno --}}
+    <div class="dashboard-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="h2 mb-0 fw-bold text-dark">Dashboard Gerencial</h1>
+                <p class="text-muted mb-0">Análisis en tiempo real del POI - DITT UNHEVAL</p>
+            </div>
+            <div class="col-lg-6 text-lg-end mt-3 mt-lg-0">
+                <div class="d-inline-flex gap-2">
+                    <select class="form-select form-select-sm" wire:model.live="filtroRango" style="width: auto;">
+                        <option value="month">Este mes</option>
+                        <option value="quarter">Este trimestre</option>
+                        <option value="year">Este año</option>
+                    </select>
+                    <select class="form-select form-select-sm" wire:model.live="filtroArea" style="width: auto;">
+                        <option value="">Todas las áreas</option>
+                        @foreach($areas as $area)
+                            <option value="{{ $area->id_area }}">{{ $area->nombre }}</option>
+                        @endforeach
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="window.print()">
+                        <i class="bi bi-printer"></i> Imprimir
+                    </button>
+                    <button class="btn btn-sm btn-success" wire:click="$refresh">
+                        <i class="bi bi-arrow-clockwise"></i> Actualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Navegación con Tabs Modernos --}}
+    <div class="nav-tabs-modern mb-4">
+        <ul class="nav nav-pills nav-fill gap-2">
+            <li class="nav-item">
+                <a class="nav-link {{ $vistaActiva == 'general' ? 'active' : '' }}"
+                   href="#" wire:click.prevent="cambiarVista('general')">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="d-none d-sm-inline ms-1">General</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $vistaActiva == 'poi' ? 'active' : '' }}"
+                   href="#" wire:click.prevent="cambiarVista('poi')">
+                    <i class="bi bi-list-task"></i>
+                    <span class="d-none d-sm-inline ms-1">POI</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $vistaActiva == 'innovacion' ? 'active' : '' }}"
+                   href="#" wire:click.prevent="cambiarVista('innovacion')">
+                    <i class="bi bi-lightbulb"></i>
+                    <span class="d-none d-sm-inline ms-1">Innovación</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $vistaActiva == 'transferencia' ? 'active' : '' }}"
+                   href="#" wire:click.prevent="cambiarVista('transferencia')">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span class="d-none d-sm-inline ms-1">Transferencia</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $vistaActiva == 'pi' ? 'active' : '' }}"
+                   href="#" wire:click.prevent="cambiarVista('pi')">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="d-none d-sm-inline ms-1">Prop. Intelectual</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    {{-- Vista General --}}
+    <div class="{{ $vistaActiva != 'general' ? 'd-none' : '' }}">
+        {{-- KPIs Principales --}}
+        <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon bg-primary bg-opacity-10">
+                        <i class="bi bi-folder-check text-primary"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value">{{ $kpisGenerales['proyectos_activos'] }}</div>
+                        <div class="kpi-label">Proyectos Activos</div>
+                        <div class="kpi-trend text-success">
+                            <i class="bi bi-arrow-up"></i> 12% vs mes anterior
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon bg-success bg-opacity-10">
+                        <i class="bi bi-cash-stack text-success"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value">{{ $kpisGenerales['ejecucion_presupuestal'] }}%</div>
+                        <div class="kpi-label">Ejecución Presupuestal</div>
+                        <div class="progress progress-sm mt-2">
+                            <div class="progress-bar bg-success" style="width: {{ $kpisGenerales['ejecucion_presupuestal'] }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon bg-info bg-opacity-10">
+                        <i class="bi bi-clipboard-check text-info"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value">{{ $kpisGenerales['cumplimiento_poi'] }}%</div>
+                        <div class="kpi-label">Cumplimiento POI</div>
+                        <div class="progress progress-sm mt-2">
+                            <div class="progress-bar bg-info" style="width: {{ $kpisGenerales['cumplimiento_poi'] }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon bg-warning bg-opacity-10">
+                        <i class="bi bi-graph-up text-warning"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value">{{ $kpisGenerales['productividad_mes'] }}</div>
+                        <div class="kpi-label">Proyectos Completados</div>
+                        <div class="kpi-trend text-warning">
+                            <i class="bi bi-dash"></i> Sin cambios
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Gráficos Principales --}}
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Tendencia de Actividad</h5>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-light" onclick="exportChart('tendenciaChart')">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="tendenciaChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Estado de Proyectos</h5>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="estadoProyectosChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Vista POI --}}
+    <div class="{{ $vistaActiva != 'poi' ? 'd-none' : '' }}">
+        {{-- KPIs POI --}}
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="mini-stat-card">
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-list-ul"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ $kpisPoi['total'] }}</h3>
+                        <p>Total Tareas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mini-stat-card">
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ $kpisPoi['completadas'] }}</h3>
+                        <p>Completadas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mini-stat-card">
+                    <div class="stat-icon bg-info">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ $kpisPoi['en_proceso'] }}</h3>
+                        <p>En Proceso</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mini-stat-card">
+                    <div class="stat-icon bg-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ $kpisPoi['retrasadas'] }}</h3>
+                        <p>Retrasadas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Gráfico de Distribución por Área --}}
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Distribución de Tareas por Área</h5>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="distribucionAreaChart" height="400"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Vista Innovación --}}
+    <div class="{{ $vistaActiva != 'innovacion' ? 'd-none' : '' }}">
+        {{-- KPIs de Innovación --}}
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card-gradient gradient-blue">
+                    <div class="stat-value counter-value" data-target="{{ $kpisGenerales['proyectos_activos'] ?? 0 }}">0</div>
+                    <div class="stat-label">Proyectos Activos</div>
+                    <div class="stat-icon"><i class="bi bi-lightbulb"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-gradient gradient-green">
+                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['financiados'] ?? 0 }}">0</div>
+                    <div class="stat-label">Financiamiento Externo</div>
+                    <div class="stat-icon"><i class="bi bi-bank"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-gradient gradient-purple">
+                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['indiceCalidad'] ?? 75 }}">0</div>
+                    <div class="stat-label">Índice de Calidad %</div>
+                    <div class="stat-icon"><i class="bi bi-award"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-gradient gradient-orange">
+                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['colaboraciones'] ?? 5 }}">0</div>
+                    <div class="stat-label">Colaboraciones Int.</div>
+                    <div class="stat-icon"><i class="bi bi-globe"></i></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Gráficos de Innovación --}}
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Proyectos por Tipo de Innovación
+                        </h5>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-light" onclick="exportChart('innovacionTipoChart')">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="innovacionTipoChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Financiamiento por Fuente</h5>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="financiamientoChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Métricas Adicionales --}}
+        <div class="row g-3 mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-rocket me-2"></i>
+                            Indicadores de Innovación
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-primary counter-value" data-target="12">0</h3>
+                                    <p class="mb-0">Patentes Solicitadas</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-success counter-value" data-target="8">0</h3>
+                                    <p class="mb-0">Publicaciones Científicas</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-info counter-value" data-target="15">0</h3>
+                                    <p class="mb-0">Prototipos Desarrollados</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-warning counter-value" data-target="6">0</h3>
+                                    <p class="mb-0">Premios y Reconocimientos</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Vista Transferencia --}}
+    <div class="{{ $vistaActiva != 'transferencia' ? 'd-none' : '' }}">
+        {{-- KPIs Principales de Transferencia --}}
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-info"><i class="bi bi-arrow-left-right"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Transferencias</span>
+                        <span class="info-box-number">{{ $kpisTransferencia['total_transferencias'] ?? 4 }}</span>
+                        <small class="text-muted">{{ $kpisTransferencia['activas'] ?? 1 }} activas, {{ $kpisTransferencia['inactivas'] ?? 3 }} inactivas</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-success"><i class="bi bi-building"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Spin-Offs / Startups</span>
+                        <span class="info-box-number">{{ $kpisTransferencia['spin_offs_total'] ?? 4 }}</span>
+                        <small class="text-muted">{{ $kpisTransferencia['spin_offs_constituidas'] ?? 1 }} constituidas</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-warning"><i class="bi bi-file-earmark-text"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Contratos {{ date('Y') }}</span>
+                        <span class="info-box-number">{{ $kpisTransferencia['contratos_anio'] ?? 0 }}</span>
+                        <small class="text-muted">Con proyecto vinculado: {{ $kpisTransferencia['con_proyecto'] ?? 4 }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-primary"><i class="bi bi-currency-dollar"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Valor Económico</span>
+                        <span class="info-box-number">S/ {{ number_format($kpisTransferencia['valor_economico'] ?? 0, 2) }}</span>
+                        <small class="text-muted">Empleos generados: {{ $kpisTransferencia['empleos_generados'] ?? 0 }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Sección de Niveles TRL --}}
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-bar-chart-line me-2"></i>
+                            Niveles de Madurez Tecnológica (TRL)
+                        </h5>
+                        <div class="chart-actions">
+                            <span class="badge bg-primary">{{ $kpisTransferencia['total_niveles'] ?? 9 }} Niveles</span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <div class="trl-overview mb-3">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="trl-stat">
+                                        <h3 class="text-primary">{{ $kpisTransferencia['total_niveles'] ?? 9 }}</h3>
+                                        <small class="text-muted">Total Niveles</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="trl-stat">
+                                        <h3 class="text-success">{{ $kpisTransferencia['transferencias_asociadas'] ?? 0 }}</h3>
+                                        <small class="text-muted">Transferencias Asociadas</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- Gráfico TRL con Chart.js --}}
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="trlChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Estado de Transferencias</h5>
+                    </div>
+                    <div class="chart-body">
+                        <div class="transfer-stats">
+                            <div class="stat-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stat-label">
+                                        <i class="bi bi-check-circle text-success me-2"></i>Activas
+                                    </span>
+                                    <span class="stat-value text-success">{{ $kpisTransferencia['activas'] ?? 1 }}</span>
+                                </div>
+                                <div class="progress mt-1" style="height: 4px;">
+                                    <div class="progress-bar bg-success" style="width: {{ ($kpisTransferencia['total_transferencias'] ?? 0) > 0 ? (($kpisTransferencia['activas'] ?? 0) / $kpisTransferencia['total_transferencias']) * 100 : 0 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="stat-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stat-label">
+                                        <i class="bi bi-pause-circle text-warning me-2"></i>Inactivas
+                                    </span>
+                                    <span class="stat-value text-warning">{{ $kpisTransferencia['inactivas'] ?? 3 }}</span>
+                                </div>
+                                <div class="progress mt-1" style="height: 4px;">
+                                    <div class="progress-bar bg-warning" style="width: {{ ($kpisTransferencia['total_transferencias'] ?? 0) > 0 ? (($kpisTransferencia['inactivas'] ?? 0) / $kpisTransferencia['total_transferencias']) * 100 : 0 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="stat-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stat-label">
+                                        <i class="bi bi-link-45deg text-info me-2"></i>Con Proyecto
+                                    </span>
+                                    <span class="stat-value text-info">{{ $kpisTransferencia['con_proyecto'] ?? 4 }}</span>
+                                </div>
+                                <div class="progress mt-1" style="height: 4px;">
+                                    <div class="progress-bar bg-info" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- Gráfico de estado con Chart.js --}}
+                        <div class="chart-container" style="position: relative; height: 200px;">
+                            <canvas id="transferStatusChart"></canvas>
+                        </div>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <span class="badge bg-success me-2">{{ $kpisTransferencia['activas'] ?? 0 }} Activas</span>
+                                <span class="badge bg-warning">{{ $kpisTransferencia['inactivas'] ?? 0 }} Inactivas</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Resumen Simple de Transferencias --}}
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Resumen de Transferencias Tecnológicas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <h3 class="text-primary">{{ $kpisTransferencia['total_transferencias'] ?? 0 }}</h3>
+                                    <p class="mb-0">Total Transferencias</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <h3 class="text-success">{{ $kpisTransferencia['spin_offs_total'] ?? 0 }}</h3>
+                                    <p class="mb-0">Spin-Offs / Startups</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <h3 class="text-info">{{ $kpisTransferencia['con_proyecto'] ?? 0 }}</h3>
+                                    <p class="mb-0">Con Proyecto Vinculado</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Vista Propiedad Intelectual --}}
+    <div class="{{ $vistaActiva != 'pi' ? 'd-none' : '' }}">
+        {{-- KPIs de Propiedad Intelectual --}}
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="counter-card">
+                    <div class="counter-value" data-target="{{ $kpisPi['portafolio'] ?? 25 }}">0</div>
+                    <div class="counter-label">Portafolio PI</div>
+                    <div class="counter-icon"><i class="bi bi-folder-check"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="counter-card">
+                    <div class="counter-value" data-target="{{ $kpisPi['tasaExito'] ?? 78 }}">0</div>
+                    <div class="counter-label">Tasa de Éxito %</div>
+                    <div class="counter-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="counter-card">
+                    <div class="counter-value" data-target="{{ $kpisPi['valorCartera'] ?? 150000 }}">0</div>
+                    <div class="counter-label">Valor de Cartera (S/)</div>
+                    <div class="counter-icon"><i class="bi bi-currency-dollar"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="counter-card">
+                    <div class="counter-value" data-target="{{ $kpisPi['asesorias'] ?? 42 }}">0</div>
+                    <div class="counter-label">Asesorías</div>
+                    <div class="counter-icon"><i class="bi bi-people"></i></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Gráficos de Propiedad Intelectual --}}
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Tipos de Propiedad Intelectual
+                        </h5>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-light" onclick="exportChart('tiposPIChart')">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="tiposPIChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Estado de Solicitudes</h5>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="estadoSolicitudesChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Resumen de Propiedad Intelectual --}}
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-award me-2"></i>
+                            Resumen de Propiedad Intelectual
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <h3 class="text-primary counter-value" data-target="18">0</h3>
+                                    <h6 class="text-uppercase text-muted mb-3">Patentes</h6>
+                                    <ul class="list-unstyled text-start">
+                                        <li><i class="bi bi-check2 text-success me-2"></i>Invención</li>
+                                        <li><i class="bi bi-check2 text-success me-2"></i>Modelo de Utilidad</li>
+                                        <li><i class="bi bi-check2 text-success me-2"></i>Diseño Industrial</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <h3 class="text-success counter-value" data-target="12">0</h3>
+                                    <h6 class="text-uppercase text-muted mb-3">Marcas</h6>
+                                    <ul class="list-unstyled text-start">
+                                        <li><i class="bi bi-tag text-info me-2"></i>Marcas Comerciales</li>
+                                        <li><i class="bi bi-tag text-info me-2"></i>Marcas de Servicio</li>
+                                        <li><i class="bi bi-tag text-info me-2"></i>Nombres Comerciales</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <h3 class="text-info counter-value" data-target="8">0</h3>
+                                    <h6 class="text-uppercase text-muted mb-3">Derechos de Autor</h6>
+                                    <ul class="list-unstyled text-start">
+                                        <li><i class="bi bi-book text-warning me-2"></i>Software</li>
+                                        <li><i class="bi bi-book text-warning me-2"></i>Publicaciones</li>
+                                        <li><i class="bi bi-book text-warning me-2"></i>Material Didáctico</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Loading Overlay --}}
+    <div wire:loading.flex class="loading-overlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+</div>
+
+@push('styles')
+<style>
+/* Variables CSS */
+:root {
+    --primary-color: #4e73df;
+    --success-color: #1cc88a;
+    --info-color: #36b9cc;
+    --warning-color: #f6c23e;
+    --danger-color: #e74a3b;
+    --light-bg: #f8f9fc;
+    --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    --hover-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e3e6f0;
+    background: white;
+    margin: -1.5rem -1.5rem 1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+/* Navegación Moderna */
+.nav-tabs-modern .nav-pills {
+    background: #f8f9fc;
+    padding: 0.5rem;
+    border-radius: 12px;
+}
+
+.nav-tabs-modern .nav-link {
+    color: #858796;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: transparent;
+}
+
+.nav-tabs-modern .nav-link:hover {
+    color: var(--primary-color);
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-tabs-modern .nav-link.active {
+    color: white;
+    background: var(--primary-color);
+    box-shadow: 0 4px 6px rgba(78, 115, 223, 0.25);
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hover-shadow);
+}
+
+.kpi-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.kpi-content {
+    flex: 1;
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2e3a4b;
+    line-height: 1;
+}
+
+.kpi-label {
+    color: #858796;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.kpi-trend {
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Chart Cards */
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+}
+
+.chart-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid #e3e6f0;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+.chart-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #2e3a4b;
+}
+
+.chart-actions {
+    margin-left: auto;
+}
+
+.chart-body {
+    padding: 1.25rem;
+}
+
+/* Mini Stat Cards */
+.mini-stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.mini-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hover-shadow);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #2e3a4b;
+}
+
+.stat-content p {
+    margin: 0;
+    color: #858796;
+    font-size: 0.875rem;
+}
+
+/* Gradient Stat Cards */
+.stat-card-gradient {
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    color: white;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.gradient-blue {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-green {
+    background: linear-gradient(135deg, #1cc88a 0%, #13b876 100%);
+}
+
+.gradient-purple {
+    background: linear-gradient(135deg, #5a67d8 0%, #794acf 100%);
+}
+
+.gradient-orange {
+    background: linear-gradient(135deg, #f6c23e 0%, #f39c12 100%);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    margin-top: 0.5rem;
+}
+
+.stat-icon {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    font-size: 3rem;
+    opacity: 0.1;
+}
+
+/* Info Boxes */
+.info-box {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.info-box:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hover-shadow);
+}
+
+.info-box-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+
+.info-box-content {
+    padding: 1.25rem;
+    flex: 1;
+}
+
+.info-box-text {
+    display: block;
+    color: #858796;
+    font-size: 0.875rem;
+}
+
+.info-box-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2e3a4b;
+    margin-top: 0.25rem;
+}
+
+/* Counter Cards */
+.counter-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.counter-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hover-shadow);
+}
+
+.counter-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1;
+}
+
+.counter-label {
+    color: #858796;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+.counter-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 2rem;
+    color: var(--primary-color);
+    opacity: 0.3;
+}
+
+/* Progress */
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background: #e3e6f0;
+}
+
+.progress-sm {
+    height: 6px;
+}
+
+.progress-bar {
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.kpi-card, .chart-card, .mini-stat-card, .stat-card-gradient, .info-box, .counter-card {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-header {
+        text-align: center;
+    }
+
+    .nav-tabs-modern .nav-link {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .kpi-value, .stat-value, .counter-value {
+        font-size: 1.75rem;
+    }
+
+    .chart-body {
+        padding: 0.75rem;
+    }
+}
+
+/* KPI Cards Modernas */
+.kpi-card-modern {
+    position: relative;
+    border-radius: 20px;
+    padding: 2rem;
+    color: white;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: all 0.4s ease;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.kpi-card-modern:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.kpi-icon-modern {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 2.5rem;
+    opacity: 0.3;
+}
+
+.kpi-value-modern {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-label-modern {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+
+.kpi-detail-modern {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.kpi-wave {
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    animation: wave 3s ease-in-out infinite;
+}
+
+@keyframes wave {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.1) rotate(180deg); }
+}
+
+/* Chart Cards Modernas */
+.chart-card-modern {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.chart-card-modern:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.chart-header-modern {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #f8f9fc 0%, #e3e6f0 100%);
+    border-bottom: 1px solid #e3e6f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-title-modern {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2e3a4b;
+    display: flex;
+    align-items: center;
+}
+
+.chart-actions-modern {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.badge-modern {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.btn-export-modern {
+    background: #4e73df;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.btn-export-modern:hover {
+    background: #2e59d9;
+    transform: scale(1.1);
+}
+
+.chart-body-modern {
+    padding: 2rem;
+}
+
+.chart-container-modern {
+    position: relative;
+    margin-top: 1rem;
+}
+
+/* Stats Modernas */
+.stat-modern {
+    padding: 1rem;
+    background: rgba(78, 115, 223, 0.1);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.stat-modern:hover {
+    background: rgba(78, 115, 223, 0.2);
+    transform: scale(1.05);
+}
+
+/* Transfer Legend */
+.transfer-legend-modern {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.legend-item-modern {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color-modern {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.legend-text-modern {
+    font-size: 0.85rem;
+    color: #5a5c69;
+}
+
+/* Impact Dashboard */
+.impact-dashboard-modern {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 25px;
+    color: white;
+    overflow: hidden;
+    position: relative;
+}
+
+.impact-header-modern {
+    padding: 2rem 2rem 1rem;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.impact-title-modern {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.impact-subtitle-modern {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+.impact-body-modern {
+    padding: 1rem 2rem 2rem;
+    position: relative;
+    z-index: 2;
+}
+
+.impact-metric-modern {
+    text-align: center;
+    padding: 2rem 1rem;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.impact-metric-modern:hover {
+    transform: translateY(-10px);
+}
+
+.impact-metric-modern.commercial {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+}
+
+.impact-metric-modern.non-commercial {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+}
+
+.impact-metric-modern.startups {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+}
+
+.impact-number-modern {
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.impact-label-modern {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.impact-details-modern {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+.impact-item-modern {
+    margin-bottom: 0.3rem;
+}
+
+.impact-icon-modern {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 2rem;
+    opacity: 0.3;
+}
+
+/* Transfer Summary Card */
+.transfer-summary-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    color: white;
+    overflow: hidden;
+    box-shadow: var(--hover-shadow);
+}
+
+.transfer-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.transfer-body {
+    padding: 2rem 1.5rem;
+}
+
+.transfer-metric {
+    padding: 1rem;
+}
+
+.metric-value {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.metric-details small {
+    opacity: 0.8;
+    font-size: 0.75rem;
+}
+
+/* TRL Stats */
+.trl-overview {
+    background: #f8f9fc;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.trl-stat h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Transfer Stats */
+.transfer-stats .stat-item {
+    padding: 0.75rem;
+    background: #f8f9fc;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #5a5c69;
+}
+
+.stat-value {
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+/* Print Styles */
+@media print {
+    .btn, .form-select, .nav-tabs-modern {
+        display: none !important;
+    }
+
+    .chart-card, .transfer-summary-card {
+        page-break-inside: avoid;
+    }
+}
+</style>
+@endpush
+
+@push('scripts')
+<script src="{{ asset('js/dashboard-charts.js') }}"></script>
+<script>
+// DATOS DESDE LIVEWIRE - Hacer disponibles globalmente
+window.dashboardData = @json($datosGraficos ?? []);
+window.transferKpis = @json($kpisTransferencia ?? []);
+
+console.log('Dashboard Data:', window.dashboardData);
+console.log('Transfer KPIs:', window.transferKpis);
+
+// INICIALIZACIÓN INMEDIATA
+document.addEventListener('DOMContentLoaded', () {
+    // Inicializar gráficos inmediatamente
+    setTimeout(() => {
+        initializeAllCharts();
+        animateAllCounters();
+    }, 300);
+
+    // Escuchar cambios de vista
+    setupViewListeners();
+});
+
+// FUNCIÓN PARA INICIALIZAR TODOS LOS GRÁFICOS
+function initializeAllCharts() {
+    console.log('Inicializando todos los gráficos...');
+
+    // Gráficos de General
+    createTrendChart();
+    createProjectStatusChart();
+
+    // Gráficos de POI
+    createAreaDistributionChart();
+
+    // Gráficos de Innovación
+    createInnovationTypeChart();
+    createFundingChart();
+
+    // Gráficos de Transferencia
+    createTRLChart();
+    createTransferStatusChart();
+    createEvolutionChart();
+    createSpinOffTypesChart();
+
+    // Gráficos de PI
+    createPITypesChart();
+    createPIStatusChart();
+}
+
+function initializeChartsForView(vista) {
+    switch (vista) {
+        case 'general':
+            createTrendChart();
+            createProjectStatusChart();
+            resizeChart('tendenciaChart');
+            resizeChart('estadoProyectosChart');
+            break;
+        case 'poi':
+            createAreaDistributionChart();
+            resizeChart('distribucionAreaChart');
+            break;
+        case 'innovacion':
+            createInnovationTypeChart();
+            createFundingChart();
+            resizeChart('innovacionTipoChart');
+            resizeChart('financiamientoChart');
+            break;
+        case 'transferencia':
+            createTRLChart();
+            createTransferStatusChart();
+            resizeChart('trlChart');
+            resizeChart('transferStatusChart');
+            break;
+        case 'pi':
+            createPITypesChart();
+            createPIStatusChart();
+            resizeChart('tiposPIChart');
+            resizeChart('estadoSolicitudesChart');
+            break;
+    }
+}
+
+function resizeChart(chartId) {
+    if (charts[chartId]) {
+        charts[chartId].resize();
+    }
+}
+
+// GRÁFICO DE TENDENCIAS (GENERAL)
+function createTrendChart() {
+    const canvas = document.getElementById('tendenciaChart');
+    if (!canvas) {
+        console.error('No se encontró el elemento canvas para el gráfico de tendencia');
+        return;
+    }
+
+    if (charts.tendenciaChart) {
+        charts.tendenciaChart.destroy();
+    }
+
+    // Usar datos del dashboard o datos de ejemplo si no hay datos
+    let data = [
+        {mes: 'Ene', proyectos: 2, tareas_completadas: 5},
+        {mes: 'Feb', proyectos: 3, tareas_completadas: 8},
+        {mes: 'Mar', proyectos: 4, tareas_completadas: 12},
+        {mes: 'Abr', proyectos: 3, tareas_completadas: 10},
+        {mes: 'May', proyectos: 5, tareas_completadas: 15},
+        {mes: 'Jun', proyectos: 4, tareas_completadas: 13}
+    ];
+
+    if (dashboardData && dashboardData.tendencia_mensual && Array.isArray(dashboardData.tendencia_mensual)) {
+        data = dashboardData.tendencia_mensual;
+        console.log('Usando datos reales para el gráfico de tendencia:', data);
+    } else {
+        console.warn('Usando datos de ejemplo para el gráfico de tendencia');
+    }
+
+    charts.tendenciaChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: data.map(item => item.mes),
+            datasets: [{
+                label: 'Proyectos',
+                data: data.map(item => item.proyectos),
+                borderColor: '#4e73df',
+                backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#4e73df',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5
+            }, {
+                label: 'Tareas Completadas',
+                data: data.map(item => item.tareas_completadas),
+                borderColor: '#1cc88a',
+                backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#1cc88a',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                easing: 'easeOutQuart'
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de tendencias creado');
+}
+
+    /**
+     * Inicialización segura del dashboard
+     */
+    init() {
+        if (this.isInitialized) {
+            console.log('Dashboard ya inicializado');
+            return;
+        }
+
+        this.setupEventListeners();
+        this.initializeCharts();
+        this.animateCounters();
+        this.isInitialized = true;
+
+        console.log('Dashboard inicializado correctamente');
+    }
+
+    /**
+     * Configurar event listeners una sola vez
+     */
+    setupEventListeners() {
+        // Livewire events
+        document.addEventListener('livewire:navigated', () => this.handleLivewireUpdate());
+        document.addEventListener('livewire:updated', () => this.handleLivewireUpdate());
+
+        // Vista cambiada
+        window.addEventListener('vista-cambiada', (e) => this.changeView(e.detail.vista));
+    }
+
+    /**
+     * Manejo seguro de actualizaciones de Livewire
+     */
+    handleLivewireUpdate() {
+        // Debounce para evitar múltiples llamadas
+        clearTimeout(this.updateTimeout);
+        this.updateTimeout = setTimeout(() => {
+            this.refreshData();
+            this.updateChartsForCurrentView();
+        }, 150);
+    }
+
+    /**
+     * Actualizar datos desde el servidor
+     */
+    refreshData() {
+        try {
+            // Solo actualizar si hay nuevos datos
+            const newData = @json($datosGraficos);
+            const newKpis = @json($kpisTransferencia);
+
+            if (JSON.stringify(newData) !== JSON.stringify(this.data)) {
+                this.data = newData;
+                this.kpis = newKpis;
+                console.log('Datos actualizados');
+            }
+        } catch (error) {
+            console.warn('Error actualizando datos:', error);
+        }
+    }
+
+    /**
+     * Cambiar vista de forma segura
+     */
+    changeView(newView) {
+        if (this.currentView === newView) {
+            return; // No hacer nada si es la misma vista
+        }
+
+        this.currentView = newView;
+        this.updateChartsForCurrentView();
+        console.log(`Vista cambiada a: ${newView}`);
+    }
+
+    /**
+     * Actualizar gráficos según la vista actual
+     */
+    updateChartsForCurrentView() {
+        switch (this.currentView) {
+            case 'general':
+                this.initializeGeneralCharts();
+                break;
+            case 'poi':
+                this.initializePOICharts();
+                break;
+            case 'innovacion':
+                this.initializeInnovacionCharts();
+                break;
+            case 'transferencia':
+                this.initializeTransferCharts();
+                break;
+            case 'pi':
+                this.initializePICharts();
+                break;
+            default:
+                console.log(`Vista ${this.currentView} no requiere gráficos especiales`);
+        }
+    }
+
+    /**
+     * Inicializar gráficos generales
+     */
+    initializeGeneralCharts() {
+        this.createTrendChart();
+        this.createProjectStatusChart();
+    }
+
+    /**
+     * Inicializar gráficos de POI
+     */
+    initializePOICharts() {
+        this.createAreaDistributionChart();
+    }
+
+    /**
+     * Inicializar gráficos de Innovación
+     */
+    initializeInnovacionCharts() {
+        this.createInnovacionTipoChart();
+        this.createFinanciamientoChart();
+    }
+
+    /**
+     * Inicializar gráficos de Propiedad Intelectual
+     */
+    initializePICharts() {
+        this.createTiposPIChart();
+        this.createEstadoSolicitudesChart();
+    }
+
+    /**
+     * Inicializar gráficos de transferencia (COMPLETOS)
+     */
+    initializeTransferCharts() {
+        this.createTRLChart();
+        this.createTransferStatusChart();
+        this.createEvolucionTransferChart();
+        this.createTiposSpinOffChart();
+    }
+
+    /**
+     * Crear gráfico TRL con control de estado
+     */
+    createTRLChart() {
+        const chartId = 'trlChart';
+        const canvas = document.getElementById(chartId);
+
+        if (!canvas) {
+            console.warn(`Canvas ${chartId} no encontrado`);
+            return;
+        }
+
+        // Destruir gráfico anterior si existe
+        this.destroyChart(chartId);
+
+        const trlData = this.getTRLData();
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: trlData.labels,
+                datasets: [{
+                    label: 'Transferencias por Nivel',
+                    data: trlData.values,
+                    backgroundColor: trlData.values.map(value =>
+                        value > 0 ? '#1cc88a' : '#e3e6f0'
+                    ),
+                    borderColor: trlData.values.map(value =>
+                        value > 0 ? '#17a673' : '#d1d3e2'
+                    ),
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 800,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: (context) => trlData.descriptions[context.dataIndex]
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: Math.max(...trlData.values) + 1,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+        console.log(`Gráfico ${chartId} creado exitosamente`);
+    }
+
+    /**
+     * Crear gráfico de estado de transferencias
+     */
+    createTransferStatusChart() {
+        const chartId = 'transferStatusChart';
+        const canvas = document.getElementById(chartId);
+
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Activas', 'Inactivas'],
+                datasets: [{
+                    data: [this.kpis.activas || 0, this.kpis.inactivas || 0],
+                    backgroundColor: ['#1cc88a', '#f6c23e'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                animation: {
+                    duration: 600,
+                    easing: 'easeOutCubic'
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de tipos de innovación
+     */
+    createInnovacionTipoChart() {
+        const chartId = 'innovacionTipoChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Tecnológica', 'Proceso', 'Producto', 'Organizacional', 'Social'],
+                datasets: [{
+                    label: 'Proyectos',
+                    data: [8, 6, 12, 4, 3],
+                    backgroundColor: [
+                        '#4e73df',
+                        '#1cc88a',
+                        '#36b9cc',
+                        '#f6c23e',
+                        '#e74a3b'
+                    ],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800 },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de financiamiento
+     */
+    createFinanciamientoChart() {
+        const chartId = 'financiamientoChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['CONCYTEC', 'Fondos Propios', 'Internacional', 'Privado'],
+                datasets: [{
+                    data: [45, 30, 15, 10],
+                    backgroundColor: ['#1cc88a', '#4e73df', '#36b9cc', '#f6c23e'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 600 },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 15, usePointStyle: true }
+                    }
+                }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de tipos de PI
+     */
+    createTiposPIChart() {
+        const chartId = 'tiposPIChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Patentes', 'Marcas', 'Derechos de Autor', 'Diseños', 'Secretos'],
+                datasets: [{
+                    label: 'Solicitudes',
+                    data: [18, 12, 8, 5, 3],
+                    backgroundColor: '#4e73df',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800 },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de estado de solicitudes PI
+     */
+    createEstadoSolicitudesChart() {
+        const chartId = 'estadoSolicitudesChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Aprobadas', 'En Proceso', 'Rechazadas'],
+                datasets: [{
+                    data: [28, 15, 3],
+                    backgroundColor: ['#1cc88a', '#f6c23e', '#e74a3b'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                animation: { duration: 600 },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de evolución de transferencias
+     */
+    createEvolucionTransferChart() {
+        const chartId = 'evolucionTransferChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [{
+                    label: 'Transferencias',
+                    data: [1, 2, 3, 2, 4, 4],
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#4e73df',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1200,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: { stepSize: 1 },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Crear gráfico de tipos de spin-offs
+     */
+    createTiposSpinOffChart() {
+        const chartId = 'tiposSpinOffChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Tecnología', 'Servicios', 'Manufactura', 'Consultoría'],
+                datasets: [{
+                    data: [2, 1, 1, 0],
+                    backgroundColor: [
+                        '#4e73df',
+                        '#1cc88a',
+                        '#36b9cc',
+                        '#f6c23e'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutBounce'
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Obtener datos TRL de forma segura
+     */
+    getTRLData() {
+        const defaultData = {
+            labels: ['TRL 1', 'TRL 2', 'TRL 3', 'TRL 4', 'TRL 5', 'TRL 6', 'TRL 7', 'TRL 8', 'TRL 9'],
+            values: [0, 0, 1, 1, 0, 0, 0, 0, 1],
+            descriptions: [
+                'Principios básicos observados',
+                'Concepto tecnológico formulado',
+                'Prueba de concepto analítica y experimental',
+                'Validación tecnológica en laboratorio',
+                'Validación tecnológica en entorno relevante',
+                'Demostración tecnológica en entorno relevante',
+                'Demostración de prototipo en entorno operacional',
+                'Sistema completo y calificado',
+                'Sistema real probado en entorno operacional'
+            ]
+        };
+
+        if (this.data.datos_trl && Array.isArray(this.data.datos_trl)) {
+            return {
+                labels: this.data.datos_trl.map(item => item.nivel),
+                values: this.data.datos_trl.map(item => item.transferencias),
+                descriptions: this.data.datos_trl.map(item => item.nombre)
+            };
+        }
+
+        return defaultData;
+    }
+
+    /**
+     * Destruir gráfico de forma segura
+     */
+    destroyChart(chartId) {
+        if (this.charts.has(chartId)) {
+            try {
+                this.charts.get(chartId).destroy();
+                this.charts.delete(chartId);
+                console.log(`Gráfico ${chartId} destruido`);
+            } catch (error) {
+                console.warn(`Error destruyendo gráfico ${chartId}:`, error);
+            }
+        }
+    }
+
+    /**
+     * Animar contadores con control de estado
+     */
+    animateCounters() {
+        const counters = document.querySelectorAll('.counter-value');
+
+        counters.forEach(counter => {
+            const id = counter.id || counter.dataset.id || Math.random().toString(36);
+
+            // Evitar re-animación
+            if (this.animatedElements.has(id)) {
+                return;
+            }
+
+            const target = parseInt(counter.getAttribute('data-target')) || 0;
+            this.animateCounter(counter, target, id);
+        });
+    }
+
+    /**
+     * Animar un contador individual
+     */
+    animateCounter(element, target, id) {
+        this.animatedElements.add(id);
+
+        const duration = 1200;
+        const startTime = performance.now();
+        const startValue = 0;
+
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing function
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentValue = Math.floor(startValue + (target - startValue) * easeOutQuart);
+
+            element.textContent = currentValue;
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                element.textContent = target;
+                // Permitir re-animación después de 5 segundos
+                setTimeout(() => this.animatedElements.delete(id), 5000);
+            }
+        };
+
+        requestAnimationFrame(animate);
+    }
+
+    /**
+     * Crear gráficos iniciales (implementación básica)
+     */
+    initializeCharts() {
+        try {
+            console.log('Inicializando gráficos...');
+            console.log('Datos disponibles:', dashboardData);
+
+            // Destruir gráficos existentes
+            Object.values(charts).forEach(chart => {
+                if (chart && typeof chart.destroy === 'function') {
+                    chart.destroy();
+                }
+            });
+
+            // Inicializar gráficos solo si los datos están disponibles
+            if (dashboardData && dashboardData.tendencia_mensual) {
+                this.createTrendChart();
+            }
+
+            if (dashboardData && dashboardData.estado_proyectos) {
+                this.createProjectStatusChart();
+            }
+
+            // Inicializar otros gráficos si es necesario
+            if (typeof createAreaDistributionChart === 'function') {
+                createAreaDistributionChart();
+            }
+
+            if (typeof createInnovationTypeChart === 'function') {
+                createInnovationTypeChart();
+            }
+
+            console.log('Gráficos inicializados correctamente');
+        } catch (error) {
+            console.error('Error al inicializar gráficos:', error);
+        }
+    }
+
+    createTrendChart() {
+        const chartId = 'tendenciaChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas || !this.data.tendencia_mensual) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: this.data.tendencia_mensual.map(item => item.mes),
+                datasets: [{
+                    label: 'Proyectos',
+                    data: this.data.tendencia_mensual.map(item => item.proyectos),
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1000 }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    createProjectStatusChart() {
+        const chartId = 'estadoProyectosChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas || !this.data.estado_proyectos) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: this.data.estado_proyectos.map(item => item.estado),
+                datasets: [{
+                    data: this.data.estado_proyectos.map(item => item.total),
+                    backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800 }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    createAreaDistributionChart() {
+        const chartId = 'distribucionAreaChart';
+        const canvas = document.getElementById(chartId);
+        if (!canvas || !this.data.distribucion_area) return;
+
+        this.destroyChart(chartId);
+
+        const chart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: this.data.distribucion_area.map(item => item.area),
+                datasets: [{
+                    label: 'Total Tareas',
+                    data: this.data.distribucion_area.map(item => item.total),
+                    backgroundColor: 'rgba(78, 115, 223, 0.8)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1000 }
+            }
+        });
+
+        this.charts.set(chartId, chart);
+    }
+
+    /**
+     * Exportar gráfico
+     */
+    exportChart(chartId) {
+        if (!this.charts.has(chartId)) {
+            console.warn(`Gráfico ${chartId} no encontrado`);
+            return;
+        }
+
+        try {
+            const chart = this.charts.get(chartId);
+            const url = chart.toBase64Image();
+            const link = document.createElement('a');
+            link.download = `${chartId}_${new Date().toISOString().split('T')[0]}.png`;
+            link.href = url;
+            link.click();
+            console.log(`Gráfico ${chartId} exportado`);
+        } catch (error) {
+            console.error('Error exportando gráfico:', error);
+        }
+    }
+
+    /**
+     * Limpiar recursos
+     */
+    destroy() {
+        this.charts.forEach((chart, id) => this.destroyChart(id));
+        this.animatedElements.clear();
+        this.isInitialized = false;
+        console.log('Dashboard destruido');
+    }
+
+
+// Configuración global de Chart.js
+Chart.defaults.font.family = "'Nunito', sans-serif";
+Chart.defaults.color = '#858796';
+Chart.defaults.animation.duration = 800;
+
+// Instancia global del dashboard
+let dashboardManager;
+
+// Inicialización cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    dashboardManager = new DashboardManager();
+    dashboardManager.init();
+});
+
+// Funciones globales para compatibilidad
+function exportChart(chartId) {
+    if (dashboardManager) {
+        dashboardManager.exportChart(chartId);
+    }
+}
+
+// Cleanup al salir de la página
+window.addEventListener('beforeunload', function() {
+    if (dashboardManager) {
+        dashboardManager.destroy();
+    }
+});
+
+
+// GRÁFICO DE ESTADO DE PROYECTOS (GENERAL)
+function createProjectStatusChart() {
+    const canvas = document.getElementById('estadoProyectosChart');
+    if (!canvas) return;
+
+    if (charts.estadoProyectosChart) {
+        charts.estadoProyectosChart.destroy();
+    }
+
+    const data = dashboardData.estado_proyectos || [
+        {estado: 'Activos', total: 8},
+        {estado: 'Completados', total: 12},
+        {estado: 'En Pausa', total: 3},
+        {estado: 'Cancelados', total: 2}
+    ];
+
+    charts.estadoProyectosChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: data.map(item => item.estado),
+            datasets: [{
+                data: data.map(item => item.total),
+                backgroundColor: [
+                    '#4e73df',
+                    '#1cc88a',
+                    '#36b9cc',
+                    '#f6c23e'
+                ],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 800,
+                easing: 'easeOutBounce'
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de estado de proyectos creado');
+}
+
+// GRÁFICO DE DISTRIBUCIÓN POR ÁREA (POI)
+function createAreaDistributionChart() {
+    const canvas = document.getElementById('distribucionAreaChart');
+    if (!canvas) return;
+
+    if (charts.distribucionAreaChart) {
+        charts.distribucionAreaChart.destroy();
+    }
+
+    const data = dashboardData.distribucion_area || [
+        {area: 'Innovación', total: 8, completadas: 6},
+        {area: 'Transferencia', total: 6, completadas: 4},
+        {area: 'PI', total: 5, completadas: 3},
+        {area: 'Gestión', total: 4, completadas: 2}
+    ];
+
+    charts.distribucionAreaChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: data.map(item => item.area),
+            datasets: [{
+                label: 'Total Tareas',
+                data: data.map(item => item.total),
+                backgroundColor: 'rgba(78, 115, 223, 0.8)',
+                borderColor: '#4e73df',
+                borderWidth: 1,
+                borderRadius: 4
+            }, {
+                label: 'Completadas',
+                data: data.map(item => item.completadas),
+                backgroundColor: 'rgba(28, 200, 138, 0.8)',
+                borderColor: '#1cc88a',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                delay: (context) => context.dataIndex * 100
+            },
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de distribución por área creado');
+}
+
+// GRÁFICO DE TIPOS DE INNOVACIÓN
+function createInnovationTypeChart() {
+    const canvas = document.getElementById('innovacionTipoChart');
+    if (!canvas) return;
+
+    if (charts.innovacionTipoChart) {
+        charts.innovacionTipoChart.destroy();
+    }
+
+    charts.innovacionTipoChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Tecnológica', 'Proceso', 'Producto', 'Organizacional', 'Social'],
+            datasets: [{
+                label: 'Proyectos',
+                data: [8, 6, 12, 4, 3],
+                backgroundColor: [
+                    '#4e73df',
+                    '#1cc88a',
+                    '#36b9cc',
+                    '#f6c23e',
+                    '#e74a3b'
+                ],
+                borderRadius: 6,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: 'easeOutBounce',
+                delay: (context) => context.dataIndex * 150
+            },
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de tipos de innovación creado');
+}
+
+// GRÁFICO DE FINANCIAMIENTO
+function createFundingChart() {
+    const canvas = document.getElementById('financiamientoChart');
+    if (!canvas) return;
+
+    if (charts.financiamientoChart) {
+        charts.financiamientoChart.destroy();
+    }
+
+    charts.financiamientoChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['CONCYTEC', 'Fondos Propios', 'Internacional', 'Privado'],
+            datasets: [{
+                data: [45, 30, 15, 10],
+                backgroundColor: ['#1cc88a', '#4e73df', '#36b9cc', '#f6c23e'],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                easing: 'easeOutQuart'
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15, usePointStyle: true }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de financiamiento creado');
+}
+
+// GRÁFICO TRL (TRANSFERENCIA)
+function createTRLChart() {
+    const canvas = document.getElementById('trlChart');
+    if (!canvas) return;
+
+    if (charts.trlChart) {
+        charts.trlChart.destroy();
+    }
+
+    const trlData = [0, 0, 1, 1, 0, 0, 0, 0, 1]; // Datos reales de TRL
+
+    charts.trlChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['TRL 1', 'TRL 2', 'TRL 3', 'TRL 4', 'TRL 5', 'TRL 6', 'TRL 7', 'TRL 8', 'TRL 9'],
+            datasets: [{
+                label: 'Transferencias',
+                data: trlData,
+                backgroundColor: trlData.map((value, index) => {
+                    if (value > 0) {
+                        const colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+                        return colors[index % colors.length];
+                    }
+                    return '#e3e6f0';
+                }),
+                borderColor: trlData.map(value => value > 0 ? '#2e59d9' : '#d1d3e2'),
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: 'easeOutBounce',
+                delay: (context) => context.dataIndex * 100
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 2,
+                    ticks: { stepSize: 1 },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico TRL creado');
+}
+
+// GRÁFICO DE ESTADO DE TRANSFERENCIAS
+function createTransferStatusChart() {
+    const canvas = document.getElementById('transferStatusChart');
+    if (!canvas) return;
+
+    if (charts.transferStatusChart) {
+        charts.transferStatusChart.destroy();
+    }
+
+    const activas = transferKpis.activas || 1;
+    const inactivas = transferKpis.inactivas || 3;
+
+    charts.transferStatusChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Activas', 'Inactivas'],
+            datasets: [{
+                data: [activas, inactivas],
+                backgroundColor: ['#1cc88a', '#f6c23e'],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            animation: {
+                duration: 800,
+                easing: 'easeOutQuart'
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    console.log('Gráfico de estado de transferencias creado');
+}
+
+// GRÁFICO DE EVOLUCIÓN
+function createEvolutionChart() {
+    const canvas = document.getElementById('evolucionTransferChart');
+    if (!canvas) return;
+
+    if (charts.evolucionTransferChart) {
+        charts.evolucionTransferChart.destroy();
+    }
+
+    charts.evolucionTransferChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+            datasets: [{
+                label: 'Transferencias',
+                data: [1, 2, 3, 2, 4, 4],
+                borderColor: '#4e73df',
+                backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#4e73df',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 3,
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: 'easeOutQuart'
+            },
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 5,
+                    ticks: { stepSize: 1 },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de evolución creado');
+}
+
+// GRÁFICO DE TIPOS DE SPIN-OFFS
+function createSpinOffTypesChart() {
+    const canvas = document.getElementById('tiposSpinOffChart');
+    if (!canvas) return;
+
+    if (charts.tiposSpinOffChart) {
+        charts.tiposSpinOffChart.destroy();
+    }
+
+    charts.tiposSpinOffChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Tecnología', 'Servicios', 'Manufactura', 'Consultoría'],
+            datasets: [{
+                data: [2, 1, 1, 0],
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e'],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            animation: {
+                duration: 1000,
+                easing: 'easeOutBounce'
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, usePointStyle: true }
+                }
+            }
+        }
+    });
+
+    console.log('Gráfico de tipos de spin-offs creado');
+}
+
+// GRÁFICO DE TIPOS DE PI
+function createPITypesChart() {
+    const canvas = document.getElementById('tiposPIChart');
+    if (!canvas) return;
+
+    if (charts.tiposPIChart) {
+        charts.tiposPIChart.destroy();
+    }
+
+    charts.tiposPIChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Patentes', 'Marcas', 'Derechos de Autor', 'Diseños', 'Secretos'],
+            datasets: [{
+                label: 'Solicitudes',
+                data: [18, 12, 8, 5, 3],
+                backgroundColor: '#4e73df',
+                borderRadius: 6,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                delay: (context) => context.dataIndex * 100
+            },
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    console.log('Gráfico de tipos de PI creado');
+}
+
+// GRÁFICO DE ESTADO DE SOLICITUDES PI
+function createPIStatusChart() {
+    const canvas = document.getElementById('estadoSolicitudesChart');
+    if (!canvas) return;
+
+    if (charts.estadoSolicitudesChart) {
+        charts.estadoSolicitudesChart.destroy();
+    }
+
+    charts.estadoSolicitudesChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Aprobadas', 'En Proceso', 'Rechazadas'],
+            datasets: [{
+                data: [28, 15, 3],
+                backgroundColor: ['#1cc88a', '#f6c23e', '#e74a3b'],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            animation: { duration: 600 },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    console.log('Gráfico de estado de solicitudes PI creado');
+}
+
+// ANIMACIÓN DE CONTADORES
+function animateAllCounters() {
+    console.log('Iniciando animación de contadores...');
+
+    const counters = document.querySelectorAll('.counter-value');
+
+    counters.forEach((counter, index) => {
+        const target = parseInt(counter.getAttribute('data-target')) || 0;
+        const id = `counter-${index}`;
+
+        if (animatedElements.has(id)) return;
+        animatedElements.add(id);
+
+        animateCounter(counter, target, 1500);
+    });
+}
+
+function animateCounter(element, target, duration) {
+    const startTime = performance.now();
+    const startValue = 0;
+
+    function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Easing function
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentValue = Math.floor(startValue + (target - startValue) * easeOutQuart);
+
+        element.textContent = currentValue.toLocaleString();
+
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            element.textContent = target.toLocaleString();
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+
+// CONFIGURAR LISTENERS DE VISTA
+function setupViewListeners() {
+    // Escuchar eventos de Livewire
+    document.addEventListener('livewire:updated', function() {
+        console.log('Livewire updated - reinicializando gráficos...');
+        setTimeout(() => {
+            initializeAllCharts();
+            animateAllCounters();
+        }, 300);
+    });
+
+    // Escuchar cambios de vista
+    window.addEventListener('vista-cambiada', function(e) {
+        console.log('Vista cambiada a:', e.detail.vista);
+        setTimeout(() => {
+            initializeAllCharts();
+            animateAllCounters();
+        }, 200);
+    });
+}
+
+// FUNCIÓN DE EXPORTACIÓN
+function exportChart(chartId) {
+    if (charts[chartId]) {
+        const url = charts[chartId].toBase64Image();
+        const link = document.createElement('a');
+        link.download = `${chartId}_${new Date().toISOString().split('T')[0]}.png`;
+        link.href = url;
+        link.click();
+        console.log(`Gráfico ${chartId} exportado`);
+    } else {
+        console.warn(`Gráfico ${chartId} no encontrado`);
+    }
+}
+
+console.log('Dashboard JavaScript cargado completamente');
+</script>
+@endpush

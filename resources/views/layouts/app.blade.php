@@ -808,6 +808,8 @@
     <!-- Cargar los assets compilados con Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <!-- Alpine ya se inicializa dentro de app.js vía Vite; evitar doble carga -->
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <!-- SweetAlert2 global -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @livewireScripts
