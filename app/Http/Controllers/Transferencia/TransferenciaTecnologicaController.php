@@ -25,7 +25,48 @@ class TransferenciaTecnologicaController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('transferencia.tecnologica.index', compact('transferencias'));
+        // Calculate KPIs
+        $kpiTotal = TransferenciaTecnologica::count();
+        $kpiActivos = TransferenciaTecnologica::where('activo', true)->count();
+        $kpiInactivos = TransferenciaTecnologica::where('activo', false)->count();
+        $kpiConProyecto = TransferenciaTecnologica::whereNotNull('id_proyecto')->count();
+        $kpiSinProyecto = TransferenciaTecnologica::whereNull('id_proyecto')->count();
+
+        // Get data for filters
+        $sectores = \App\Models\SectorAplicacion::where('activo', true)->orderBy('nombre')->get();
+        $tiposTransferencia = \App\Models\TipoTransferencia::where('activo', true)->orderBy('nombre')->get();
+        $estados = ['Borrador', 'En Proceso', 'Completado', 'Cancelado'];
+        $modalidades = ['Comercial', 'No Comercial', 'Mixta'];
+        
+        // Niveles TRL (Technology Readiness Level) como objetos con id y nombre
+        $nivelesTrl = collect(range(1, 9))->map(function($nivel) {
+            $nombres = [
+                1 => 'Nivel 1 - Principios básicos observados',
+                2 => 'Nivel 2 - Concepto tecnológico formulado',
+                3 => 'Nivel 3 - Validación experimental de concepto',
+                4 => 'Nivel 4 - Validación en laboratorio',
+                5 => 'Nivel 5 - Validación en entorno relevante',
+                6 => 'Nivel 6 - Demostración en entorno relevante',
+                7 => 'Nivel 7 - Demostración en entorno operacional',
+                8 => 'Nivel 8 - Sistema completo y calificado',
+                9 => 'Nivel 9 - Sistema probado en operación real'
+            ];
+            return (object)['id' => $nivel, 'nombre' => $nombres[$nivel]];
+        });
+
+        return view('transferencia.tecnologica.index', compact(
+            'transferencias',
+            'kpiTotal',
+            'kpiActivos',
+            'kpiInactivos',
+            'kpiConProyecto',
+            'kpiSinProyecto',
+            'sectores',
+            'tiposTransferencia',
+            'estados',
+            'modalidades',
+            'nivelesTrl'
+        ));
     }
 
     public function create()

@@ -24,11 +24,19 @@ class TransferenciasListado extends Component
     public $filtroTipoTransferencia = '';
     public $filtroSector = '';
     public $filtroNivelTrl = '';
+    public $soloActivos = true; // Agregar esta propiedad que faltaba
 
     // Propiedades del modal
     public $mostrarModal = false;
     public $editando = false;
     public $transferencia_id = null;
+
+    // KPIs - No necesitan ser públicas, se calculan en render()
+    public $kpiTotal = 0;
+    public $kpiActivos = 0;
+    public $kpiInactivos = 0;
+    public $kpiConProyecto = 0;
+    public $kpiSinProyecto = 0;
 
     // Propiedades del formulario
     public $id_proyecto = '';
@@ -61,13 +69,44 @@ class TransferenciasListado extends Component
     protected $paginationTheme = 'bootstrap';
 
     protected $listeners = [
-        'confirmarEliminacion' => 'eliminar',
+        'toggle' => 'toggleEstado',
         'transferenciasActualizadas' => '$refresh'
     ];
+
+    protected function rules()
+    {
+        return [
+            'id_proyecto' => 'nullable|exists:proyecto,id_proyecto', // Corregir nombre de columna
+            'id_investigador_principal' => 'required|exists:persona,id_persona',
+            'id_tipo_transferencia' => 'required|exists:tipos_transferencia,id_tipo',
+            'id_sector_aplicacion' => 'required|exists:sectores_aplicacion,id_sector',
+            'titulo' => 'required|string|max:255',
+            'descripcion' => 'required|string',
+            'resumen' => 'nullable|string|max:1000',
+            'objetivos' => 'nullable|string',
+            'metodologia' => 'nullable|string',
+            'resultados_esperados' => 'nullable|string',
+            'impacto_esperado' => 'nullable|string',
+            'palabras_clave' => 'nullable|array',
+            'nivel_trl' => 'required|integer|min:1|max:9',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'nullable|date|after:fecha_inicio',
+            'presupuesto' => 'nullable|numeric|min:0',
+            'estado' => 'required|in:Borrador,En Evaluación,Aprobado,En Proceso,Completado,Cancelado',
+            'modalidad' => 'required|in:Comercial,No Comercial,Mixta',
+            'observaciones' => 'nullable|string',
+            'activo' => 'boolean'
+        ];
+    }
 
     public function mount()
     {
         $this->resetearFormulario();
+        $this->cargarDatosSelectores();
+    }
+
+    private function cargarDatosSelectores()
+    {
         $this->proyectos = Proyecto::where('activo', true)->orderBy('nombre')->get();
         $this->investigadores = Persona::whereHas('docenteEscuela')->orderBy('apellidos')->get();
         $this->tiposTransferencia = TipoTransferencia::where('activo', true)->orderBy('nombre')->get();
@@ -77,48 +116,77 @@ class TransferenciasListado extends Component
 
     public function render()
     {
-        $transferencias = TransferenciaTecnologica::query()
+        // Construir query base
+        $query = TransferenciaTecnologica::query()
             ->with([
                 'proyecto',
                 'investigadorPrincipal',
                 'tipoTransferencia',
                 'sectorAplicacion',
                 'nivelTrlActual'
-            ])
-            ->when($this->buscar, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('titulo', 'like', '%' . $this->buscar . '%')
-                      ->orWhere('descripcion', 'like', '%' . $this->buscar . '%')
-                      ->orWhereHas('investigadorPrincipal', function ($subQ) {
-                          $subQ->where('nombres', 'like', '%' . $this->buscar . '%')
-                               ->orWhere('apellidos', 'like', '%' . $this->buscar . '%');
-                      });
-                });
-            })
-            ->when($this->filtroEstado, function ($query) {
-                $query->where('estado', $this->filtroEstado);
-            })
-            ->when($this->filtroModalidad, function ($query) {
-                $query->where('modalidad', $this->filtroModalidad);
-            })
-            ->when($this->filtroTipoTransferencia, function ($query) {
-                $query->where('id_tipo_transferencia', $this->filtroTipoTransferencia);
-            })
-            ->when($this->filtroSector, function ($query) {
-                $query->where('id_sector_aplicacion', $this->filtroSector);
-            })
-            ->when($this->filtroNivelTrl, function ($query) {
-                $query->where('nivel_trl', $this->filtroNivelTrl);
-            })
-            ->activos()
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ]);
+
+        // Aplicar filtros
+        if ($this->buscar) {
+            $query->where(function ($q) {
+                $q->where('titulo', 'like', '%' . $this->buscar . '%')
+                  ->orWhere('descripcion', 'like', '%' . $this->buscar . '%')
+                  ->orWhereHas('investigadorPrincipal', function ($subQ) {
+                      $subQ->where('nombres', 'like', '%' . $this->buscar . '%')
+                           ->orWhere('apellidos', 'like', '%' . $this->buscar . '%');
+                  });
+            });
+        }
+
+        if ($this->filtroEstado) {
+            $query->where('estado', $this->filtroEstado);
+        }
+
+        if ($this->filtroModalidad) {
+            $query->where('modalidad', $this->filtroModalidad);
+        }
+
+        if ($this->filtroTipoTransferencia) {
+            $query->where('id_tipo_transferencia', $this->filtroTipoTransferencia);
+        }
+
+        if ($this->filtroSector) {
+            $query->where('id_sector_aplicacion', $this->filtroSector);
+        }
+
+        if ($this->filtroNivelTrl) {
+            $query->where('nivel_trl', $this->filtroNivelTrl);
+        }
+
+        // Filtro de activos/inactivos
+        if ($this->soloActivos) {
+            $query->where('activo', true);
+        }
+
+        $transferencias = $query->orderBy('created_at', 'desc')->paginate(10);
+
+        // Calcular KPIs
+        $this->calcularKpis();
 
         return view('livewire.transferencia.transferencias-listado', [
             'transferencias' => $transferencias,
             'estadosDisponibles' => ['Borrador', 'En Evaluación', 'Aprobado', 'En Proceso', 'Completado', 'Cancelado'],
-            'modalidadesDisponibles' => ['Comercial', 'No Comercial', 'Mixta']
+            'modalidadesDisponibles' => ['Comercial', 'No Comercial', 'Mixta'],
+            'kpiTotal' => $this->kpiTotal,
+            'kpiActivos' => $this->kpiActivos,
+            'kpiInactivos' => $this->kpiInactivos,
+            'kpiConProyecto' => $this->kpiConProyecto,
+            'kpiSinProyecto' => $this->kpiSinProyecto
         ]);
+    }
+
+    private function calcularKpis()
+    {
+        $this->kpiTotal = TransferenciaTecnologica::count();
+        $this->kpiActivos = TransferenciaTecnologica::where('activo', true)->count();
+        $this->kpiInactivos = TransferenciaTecnologica::where('activo', false)->count();
+        $this->kpiConProyecto = TransferenciaTecnologica::whereNotNull('id_proyecto')->count();
+        $this->kpiSinProyecto = TransferenciaTecnologica::whereNull('id_proyecto')->count();
     }
 
     public function limpiarFiltros()
@@ -131,6 +199,7 @@ class TransferenciasListado extends Component
             'filtroSector',
             'filtroNivelTrl'
         ]);
+        $this->soloActivos = true; // Mantener este como default
         $this->resetPage();
     }
 
@@ -143,7 +212,8 @@ class TransferenciasListado extends Component
     public function editarTransferencia($id)
     {
         try {
-            $transferencia = TransferenciaTecnologica::findOrFail($id);
+            // Buscar por la clave primaria correcta
+            $transferencia = TransferenciaTecnologica::where('id_transferencia', $id)->firstOrFail();
             
             $this->transferencia_id = $transferencia->id_transferencia;
             $this->id_proyecto = $transferencia->id_proyecto;
@@ -212,7 +282,7 @@ class TransferenciasListado extends Component
             ];
 
             if ($this->editando) {
-                $transferencia = TransferenciaTecnologica::findOrFail($this->transferencia_id);
+                $transferencia = TransferenciaTecnologica::where('id_transferencia', $this->transferencia_id)->firstOrFail();
                 $transferencia->update($datos);
                 $mensaje = 'Transferencia tecnológica actualizada exitosamente.';
             } else {
@@ -240,22 +310,33 @@ class TransferenciasListado extends Component
         ]);
     }
 
-    public function eliminar($id)
+    public function toggleEstado($id)
     {
+        Log::info('TransferenciasListado: toggleEstado llamado', ['id' => $id]);
         try {
-            DB::beginTransaction();
-
             $transferencia = TransferenciaTecnologica::findOrFail($id);
-            $transferencia->update(['activo' => false]);
-
-            DB::commit();
-
-            session()->flash('success', 'Transferencia tecnológica eliminada exitosamente.');
+            Log::info('TransferenciasListado: Transferencia encontrada', ['transferencia' => $transferencia->toArray()]);
+            
+            $transferencia->delete();
+            Log::info('TransferenciasListado: Transferencia eliminada exitosamente');
+            
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'message' => '¡Transferencia eliminada correctamente!'
+            ]);
+            
             $this->dispatch('transferenciasActualizadas');
-
+            
         } catch (\Exception $e) {
-            DB::rollBack();
-            session()->flash('error', 'Error al eliminar: ' . $e->getMessage());
+            Log::error('TransferenciasListado: Error al eliminar transferencia', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Error al eliminar: ' . $e->getMessage()
+            ]);
         }
     }
 
@@ -296,6 +377,7 @@ class TransferenciasListado extends Component
         $this->activo = true;
     }
 
+    // Métodos para resetear paginación cuando cambian los filtros
     public function updatingBuscar()
     {
         $this->resetPage();
@@ -322,6 +404,11 @@ class TransferenciasListado extends Component
     }
 
     public function updatingFiltroNivelTrl()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSoloActivos()
     {
         $this->resetPage();
     }

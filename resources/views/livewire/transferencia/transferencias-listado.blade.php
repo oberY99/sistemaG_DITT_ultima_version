@@ -2,26 +2,65 @@
     {{-- Encabezado --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">
-                <i class="fas fa-exchange-alt text-primary me-2"></i>
-                Transferencias Tecnológicas
-            </h4>
-            <p class="text-muted mb-0">Gestión de procesos de transferencia de tecnología y conocimiento</p>
+            <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-share-alt text-primary"></i> Transferencia Tecnológica</h1>
+            <p class="text-muted mb-0">Gestión de transferencias de tecnología y conocimiento</p>
         </div>
-        <button type="button" class="btn btn-register" wire:click="nuevaTransferencia">
-            <i class="fas fa-plus me-2"></i>Nueva Transferencia
-        </button>
+        <div class="search-section-solo search-section">
+            <div class="search-container">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Buscar transferencias por título o investigador" wire:model.live="buscar" />
+            </div>
+            <button type="button" class="btn-register" wire:click="nuevaTransferencia" style="display:flex;align-items:center;gap:6px;">
+                <i class="bi bi-plus-lg"></i>
+                <span>Nueva Transferencia</span>
+            </button>
+        </div>
+    </div>
+
+    {{-- KPIs --}}
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6"><i class="bi bi-share"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiTotal }}</div>
+                    <div class="text-muted small">Total transferencias</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#fff7ed;color:#f59e0b"><i class="bi bi-clock-history"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiActivos }}</div>
+                    <div class="text-muted small">Activos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e0f2fe;color:#0284c7"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiInactivos }}</div>
+                    <div class="text-muted small">Inactivos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#f0fdf4;color:#16a34a"><i class="bi bi-arrow-repeat"></i></div>
+                <div>
+                    <div class="fw-bold">{{ $kpiConProyecto }}</div>
+                    <div class="text-muted small">Con proyecto vinculado</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Filtros --}}
-    <div class="card mb-4">
+    <div class="card mb-3">
         <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label">Buscar</label>
-                    <input type="text" class="form-control" wire:model.live="buscar" 
-                           placeholder="Buscar por título, descripción o investigador...">
-                </div>
+            <div class="row g-3 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label">Estado</label>
                     <select class="form-select" wire:model.live="filtroEstado">
@@ -58,8 +97,6 @@
                         @endforeach
                     </select>
                 </div>
-            </div>
-            <div class="row mt-3">
                 <div class="col-md-2">
                     <label class="form-label">Sector</label>
                     <select class="form-select" wire:model.live="filtroSector">
@@ -69,142 +106,120 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-10 d-flex align-items-end">
-                    <button type="button" class="btn btn-outline-secondary" wire:click="limpiarFiltros">
-                        <i class="fas fa-times me-1"></i>Limpiar Filtros
-                    </button>
+                <div class="col-md-2">
+                    <div class="d-flex flex-column">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="soloActivos" wire:model.live="soloActivos">
+                            <label class="form-check-label" for="soloActivos">Solo activos</label>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2" wire:click="limpiarFiltros">
+                            <i class="bi bi-funnel"></i> Limpiar filtros
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     {{-- Tabla de transferencias --}}
-    <div class="card">
-        <div class="card-body">
+    <div class="table-section">
+        <div class="table-responsive">
             @if($transferencias->count() > 0)
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-light">
+                <table class="table table-hover" width="100%">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Título</th>
+                            <th>Investigador Principal</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Modalidad</th>
+                            <th>TRL</th>
+                            <th>Fechas</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($transferencias as $transferencia)
                             <tr>
-                                <th>Título</th>
-                                <th>Investigador Principal</th>
-                                <th>Tipo</th>
-                                <th>Estado</th>
-                                <th>Modalidad</th>
-                                <th>TRL</th>
-                                <th>Fechas</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($transferencias as $transferencia)
-                                <tr>
-                                    <td>
-                                        <div class="fw-bold">{{ $transferencia->titulo }}</div>
-                                        <small class="text-muted">
-                                            {{ Str::limit($transferencia->descripcion, 80) }}
-                                        </small>
-                                        @if($transferencia->proyecto)
-                                            <div class="mt-1">
-                                                <span class="badge bg-info">
-                                                    <i class="fas fa-project-diagram me-1"></i>
-                                                    {{ $transferencia->proyecto->nombre }}
-                                                </span>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($transferencia->investigadorPrincipal)
-                                            <div class="fw-bold">
-                                                {{ $transferencia->investigadorPrincipal->nombres }} 
-                                                {{ $transferencia->investigadorPrincipal->apellidos }}
-                                            </div>
-                                            <small class="text-muted">
-                                                {{ $transferencia->investigadorPrincipal->email }}
-                                            </small>
-                                        @else
-                                            <span class="text-muted">No asignado</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($transferencia->tipoTransferencia)
-                                            <span class="badge bg-secondary">
-                                                {{ $transferencia->tipoTransferencia->nombre }}
+                                <td>
+                                    <div class="fw-bold">{{ $transferencia->titulo }}</div>
+                                    <small class="text-muted">
+                                        {{ Str::limit($transferencia->resumen, 80) }}
+                                    </small>
+                                    @if($transferencia->proyecto)
+                                        <div class="mt-1">
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-project-diagram me-1"></i>
+                                                {{ $transferencia->proyecto->nombre }}
                                             </span>
-                                        @endif
-                                        @if($transferencia->sectorAplicacion)
-                                            <div class="mt-1">
-                                                <small class="text-muted">
-                                                    {{ $transferencia->sectorAplicacion->nombre }}
-                                                </small>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{{ $transferencia->estado_badge }}">
-                                            {{ $transferencia->estado }}
+                                        </div>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($transferencia->investigadorPrincipal)
+                                        <div class="fw-bold">
+                                            {{ $transferencia->investigadorPrincipal->nombres }} 
+                                            {{ $transferencia->investigadorPrincipal->apellidos }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $transferencia->investigadorPrincipal->email }}
+                                        </small>
+                                    @else
+                                        <span class="text-muted">No asignado</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($transferencia->tipoTransferencia)
+                                        <span class="badge bg-secondary">
+                                            {{ $transferencia->tipoTransferencia->nombre }}
                                         </span>
-                                        @if($transferencia->progreso_porcentaje > 0)
-                                            <div class="progress mt-1" style="height: 4px;">
-                                                <div class="progress-bar" role="progressbar" 
-                                                     style="width: {{ $transferencia->progreso_porcentaje }}%">
-                                                </div>
-                                            </div>
+                                        <div class="mt-1">
+                                            <small class="text-muted">
+                                                {{ $transferencia->sectorAplicacion->nombre ?? 'Sin sector' }}
+                                            </small>
+                                        </div>
+                                    @else
+                                        <span class="text-muted">Sin tipo</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        {{ $transferencia->estado }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ $transferencia->modalidad }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">TRL {{ $transferencia->nivel_trl }}</span>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        <div><strong>Inicio:</strong> {{ $transferencia->fecha_inicio?->format('d/m/Y') }}</div>
+                                        @if($transferencia->fecha_fin)
+                                            <div><strong>Fin:</strong> {{ $transferencia->fecha_fin->format('d/m/Y') }}</div>
                                         @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{{ $transferencia->modalidad_badge }}">
-                                            {{ $transferencia->modalidad }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="badge bg-primary me-2">TRL {{ $transferencia->nivel_trl }}</span>
-                                            @if($transferencia->nivelTrlActual)
-                                                <i class="fas fa-info-circle text-muted" 
-                                                   title="{{ $transferencia->nivelTrlActual->descripcion }}"></i>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="small">
-                                            <div><strong>Inicio:</strong> {{ $transferencia->fecha_inicio?->format('d/m/Y') }}</div>
-                                            @if($transferencia->fecha_fin)
-                                                <div><strong>Fin:</strong> {{ $transferencia->fecha_fin->format('d/m/Y') }}</div>
-                                            @endif
-                                            @if($transferencia->duracion_meses)
-                                                <div class="text-muted">{{ $transferencia->duracion_meses }} meses</div>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" class="btn btn-outline-warning" 
-                                                    wire:click="editarTransferencia({{ $transferencia->id_transferencia }})"
-                                                    title="Editar">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button type="button" class="btn btn-outline-danger" 
-                                                    wire:click="confirmarEliminacion({{ $transferencia->id_transferencia }})"
-                                                    title="Eliminar">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- Paginación --}}
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <div class="text-muted">
-                        Mostrando {{ $transferencias->firstItem() }} a {{ $transferencias->lastItem() }} 
-                        de {{ $transferencias->total() }} resultados
-                    </div>
-                    <x-ui.pagination-modern :paginator="$transferencias" :livewire="true" />
-                </div>
+                                        @if($transferencia->presupuesto)
+                                            <div class="text-muted">S/ {{ number_format($transferencia->presupuesto, 2) }}</div>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                    <x-ui.action-buttons
+                                            :editRoute="route('transferencia.tecnologica.edit', $transferencia->id)"
+                                            :deleteId="$transferencia->id"
+                                            :extraRoute="route('transferencia.tecnologica.show', $transferencia->id)"
+                                            extraIcon="fas fa-eye"
+                                        />
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             @else
                 <div class="text-center py-5">
                     <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
@@ -219,6 +234,13 @@
                 </div>
             @endif
         </div>
+        
+        @if($transferencias->count() > 0)
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted">Mostrando {{ $transferencias->firstItem() }} a {{ $transferencias->lastItem() }} de {{ $transferencias->total() }}</div>
+                {{ $transferencias->links() }}
+            </div>
+        @endif
     </div>
 
     {{-- Modal de formulario --}}
@@ -261,7 +283,18 @@
                                     </select>
                                     @error('id_investigador_principal') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Proyecto Asociado</label>
+                                    <select class="form-select @error('id_proyecto') is-invalid @enderror" 
+                                            wire:model="id_proyecto">
+                                        <option value="">Sin proyecto asociado</option>
+                                        @foreach($proyectos as $proyecto)
+                                            <option value="{{ $proyecto->id_proyecto }}">{{ $proyecto->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_proyecto') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-md-6">
                                     <label class="form-label">Tipo de Transferencia <span class="text-danger">*</span></label>
                                     <select class="form-select @error('id_tipo_transferencia') is-invalid @enderror" 
                                             wire:model="id_tipo_transferencia">
@@ -272,7 +305,7 @@
                                     </select>
                                     @error('id_tipo_transferencia') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <label class="form-label">Sector de Aplicación <span class="text-danger">*</span></label>
                                     <select class="form-select @error('id_sector_aplicacion') is-invalid @enderror" 
                                             wire:model="id_sector_aplicacion">
@@ -282,17 +315,6 @@
                                         @endforeach
                                     </select>
                                     @error('id_sector_aplicacion') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Proyecto Asociado</label>
-                                    <select class="form-select @error('id_proyecto') is-invalid @enderror" 
-                                            wire:model="id_proyecto">
-                                        <option value="">Sin proyecto asociado</option>
-                                        @foreach($proyectos as $proyecto)
-                                            <option value="{{ $proyecto->id }}">{{ $proyecto->nombre }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('id_proyecto') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label">Descripción <span class="text-danger">*</span></label>
@@ -365,11 +387,9 @@
                                     <label class="form-label">Nivel TRL <span class="text-danger">*</span></label>
                                     <select class="form-select @error('nivel_trl') is-invalid @enderror" 
                                             wire:model="nivel_trl">
-                                        @foreach($nivelesTrl as $nivel)
-                                            <option value="{{ $nivel->nivel }}">
-                                                TRL {{ $nivel->nivel }} - {{ $nivel->nombre }}
-                                            </option>
-                                        @endforeach
+                                        @for($i = 1; $i <= 9; $i++)
+                                            <option value="{{ $i }}">TRL {{ $i }}</option>
+                                        @endfor
                                     </select>
                                     @error('nivel_trl') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
@@ -432,7 +452,13 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-cancel" wire:click="cerrarModal">Cancelar</button>
-                        <button type="button" class="btn btn-save" wire:click="guardar">{{ $editando ? 'Actualizar' : 'Guardar' }}</button>
+                        <button type="button" class="btn btn-save" wire:click="guardar" wire:loading.attr="disabled">
+                            <span wire:loading.remove>{{ $editando ? 'Actualizar' : 'Guardar' }}</span>
+                            <span wire:loading>
+                                <i class="spinner-border spinner-border-sm me-2" role="status"></i>
+                                Guardando...
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
