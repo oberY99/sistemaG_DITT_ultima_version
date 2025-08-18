@@ -746,6 +746,13 @@ Route::middleware(['auth'])->group(function () {
     // RUTAS DEL DASHBOARD GERENCIAL POI
     // ===============================
     Route::get('/dashboard/gerencial', [\App\Http\Controllers\DashboardGerencialController::class, 'index'])->name('dashboard.gerencial');
+    Route::get('/dashboard/gerencial/transferencia', function() {
+        return view('dashboard.gerencial-livewire');
+    })->name('dashboard.gerencial.transferencia');
+
+    Route::get('/dashboard/transferencia', function() {
+        return view('dashboard.transferencia-simple');
+    })->name('dashboard.transferencia.simple');
     Route::post('/dashboard/gerencial/filtrar', [\App\Http\Controllers\DashboardGerencialController::class, 'filtrarDatos'])->name('dashboard.gerencial.filtrar');
     Route::post('/dashboard/gerencial/drilldown', [\App\Http\Controllers\DashboardGerencialController::class, 'getDrilldownData'])->name('dashboard.gerencial.drilldown');
     Route::post('/dashboard/datos-graficos', [\App\Http\Controllers\DashboardGerencialController::class, 'obtenerDatosGraficos'])->name('dashboard.datos.graficos');

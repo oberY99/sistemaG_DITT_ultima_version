@@ -46,7 +46,7 @@ class DashboardGerencialController extends Controller
             if ($areaId && $areaId !== '') {
                 $query->where('pt.area_id', $areaId);
             }
-            
+
             if ($estado && $estado !== '') {
                 $query->where('pt.estado', $estado);
             }
@@ -69,7 +69,7 @@ class DashboardGerencialController extends Controller
             $data = $tareas->map(function($t) {
                 // Determinar color del estado
                 $estadoColor = $this->getEstadoColor($t->estado);
-                
+
                 return [
                     'id' => $t->id,
                     'tarea_operativa_poi_2025' => $t->tarea_operativa_poi_2025 ?: 'Sin descripción',
@@ -108,7 +108,7 @@ class DashboardGerencialController extends Controller
         } catch (\Exception $e) {
             Log::error('Error en tareasPoiAjax: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
-            
+
             return response()->json([
                 'success' => false,
                 'error' => 'Error al obtener tareas POI',
@@ -140,6 +140,12 @@ class DashboardGerencialController extends Controller
      */
     public function index(Request $request)
     {
+        // Si se solicita la vista Livewire, usar la nueva vista
+        if ($request->get('livewire') === '1' || $request->get('transferencia') === '1') {
+            return view('dashboard.gerencial-livewire');
+        }
+
+        // Mantener la vista original para compatibilidad
         // Áreas disponibles para filtros
         $areas = DB::table('areas')->select('id', 'nombre')->orderBy('nombre')->get();
 
@@ -150,7 +156,7 @@ class DashboardGerencialController extends Controller
 
         // Estadísticas generales corregidas
         $ahora = Carbon::now();
-        
+
         // Consulta base para estadísticas
         $totalTareas = DB::table('poi_tareas')->count();
         $tareasCompletadas = DB::table('poi_tareas')
