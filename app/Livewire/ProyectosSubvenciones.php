@@ -14,12 +14,17 @@ class ProyectosSubvenciones extends Component
 {
     use WithPagination;
 
-    // Propiedades públicas para filtros y búsqueda
+    // Propiedades públicas para filtros y búsqueda - CORREGIDO
     public $search = '';
-    public $sortField = 'id';  // Cambié a 'id' que es más estándar
+    public $sortField = 'id';
     public $sortDirection = 'desc';
     public $filtroEstado = '';
     public $filtroEntidad = '';
+    
+    // ✅ NUEVAS PROPIEDADES AGREGADAS
+    public $filtroMontoMin = '';
+    public $filtroMontoMax = '';
+    public $soloActivas = false;
 
     // Propiedades del formulario
     public $codigo_subvencion;
@@ -92,6 +97,7 @@ class ProyectosSubvenciones extends Component
         $this->generarCodigoSubvencion();
     }
 
+    // ✅ MÉTODOS UPDATING CORREGIDOS Y AMPLIADOS
     public function updatingSearch()
     {
         $this->resetPage();
@@ -100,11 +106,37 @@ class ProyectosSubvenciones extends Component
     public function updatedFiltroEstado()
     {
         $this->resetPage();
+        $this->dispatch('filtroAplicado', ['tipo' => 'estado', 'valor' => $this->filtroEstado]);
     }
 
     public function updatedFiltroEntidad()
     {
         $this->resetPage();
+        $this->dispatch('filtroAplicado', ['tipo' => 'entidad', 'valor' => $this->filtroEntidad]);
+    }
+
+    // ✅ NUEVOS MÉTODOS PARA LOS FILTROS AGREGADOS
+    public function updatedFiltroMontoMin()
+    {
+        $this->resetPage();
+        $this->dispatch('filtroAplicado', ['tipo' => 'montoMin', 'valor' => $this->filtroMontoMin]);
+    }
+
+    public function updatedFiltroMontoMax()
+    {
+        $this->resetPage();
+        $this->dispatch('filtroAplicado', ['tipo' => 'montoMax', 'valor' => $this->filtroMontoMax]);
+    }
+
+    public function updatedSoloActivas()
+    {
+        if ($this->soloActivas) {
+            $this->filtroEstado = 'Activo';
+        } else {
+            $this->filtroEstado = '';
+        }
+        $this->resetPage();
+        $this->dispatch('filtroAplicado', ['tipo' => 'soloActivas', 'valor' => $this->soloActivas]);
     }
 
     public function sortBy($field)
@@ -118,11 +150,18 @@ class ProyectosSubvenciones extends Component
         $this->resetPage();
     }
 
+    // ✅ MÉTODO LIMPIAR FILTROS AMPLIADO
     public function limpiarFiltros()
     {
         $this->filtroEstado = '';
         $this->filtroEntidad = '';
+        $this->filtroMontoMin = '';
+        $this->filtroMontoMax = '';
+        $this->soloActivas = false;
         $this->resetPage();
+        
+        // Emitir evento para JavaScript
+        $this->dispatch('filtrosLimpiados');
     }
 
     public function limpiarBusqueda()
@@ -360,9 +399,12 @@ class ProyectosSubvenciones extends Component
         }
     }
 
+    // ✅ MÉTODO RENDER COMPLETAMENTE CORREGIDO
     public function render()
     {
-        $query = Subvenciones::query();
+        $query = Subvenciones::with(['proyecto' => function($q) {
+            $q->select('id_proyecto', 'codigo', 'titulo');
+        }]);
 
         // Aplicar filtros de búsqueda
         if ($this->search) {
@@ -373,8 +415,11 @@ class ProyectosSubvenciones extends Component
             });
         }
 
-        // Aplicar filtro de estado
-        if ($this->filtroEstado) {
+        // ✅ FILTRO "SOLO ACTIVAS" - CORREGIDO
+        if ($this->soloActivas) {
+            $query->where('estado_subvencion', 'Activo');
+        } elseif ($this->filtroEstado) {
+            // Solo aplicar filtro de estado si "Solo activas" no está marcado
             $query->where('estado_subvencion', $this->filtroEstado);
         }
 
@@ -383,11 +428,22 @@ class ProyectosSubvenciones extends Component
             $query->where('entidad_financiadora', 'like', '%' . $this->filtroEntidad . '%');
         }
 
+        // ✅ NUEVOS FILTROS DE MONTO AGREGADOS
+        if ($this->filtroMontoMin !== '' && $this->filtroMontoMin !== null) {
+            $query->where('monto_subvencion', '>=', $this->filtroMontoMin);
+        }
+
+        if ($this->filtroMontoMax !== '' && $this->filtroMontoMax !== null) {
+            $query->where('monto_subvencion', '<=', $this->filtroMontoMax);
+        }
+
         // Aplicar ordenamiento
         $query->orderBy($this->sortField, $this->sortDirection);
 
+        $subvenciones = $query->paginate(10);
+
         return view('livewire.proyectos-subvenciones', [
-            'subvenciones' => $query->paginate(10),
+            'subvenciones' => $subvenciones,
             'proyectosDisponibles' => $this->obtenerProyectosDisponibles(),
         ]);
     }

@@ -195,10 +195,10 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="innovacion-submenu">
-                            <a href="{{ route('proyectos.innovacion') }}" class="submenu-item">
+                            <!--<a href="{{ route('proyectos.innovacion') }}" class="submenu-item">
                                 <i class="fas fa-rocket"></i>
                                 Proyectos de Innovación
-                            </a>
+                            </a>-->
                             <a href="{{ route('proyectos.subvenciones') }}" class="submenu-item">
                                 <i class="fas fa-seedling"></i>
                                 Proyectos Subvencionados
