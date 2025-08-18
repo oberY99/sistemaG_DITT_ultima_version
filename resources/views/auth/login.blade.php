@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Sistema de Gestión de Innovación DITT</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+            <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -13,20 +13,12 @@
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #2563eb 0%, #6d28d9 50%, #f97316 100%);
-            background-size: 400% 400%;
-            animation: gradientShift 15s ease infinite; /* Suavizado la animación */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
         }
 
         .main-container {
@@ -35,20 +27,20 @@
             width: 100%;
             max-width: 1400px;
             height: 100vh;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 24px;
+            background: #ffffff;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15); /* Sombra más sutil */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
 
         .left-half {
             width: 50%;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(109, 40, 217, 0.85) 50%, rgba(249, 115, 22, 0.85) 100%);
+            background: linear-gradient(135deg, #0c1426 0%, #1e293b 50%, #1e3a8a 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 50px; /* Más padding para espacio negativo */
+            padding: 60px 50px;
             position: relative;
             overflow: hidden;
         }
@@ -56,12 +48,31 @@
         .left-half::before {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent);
-            animation: pulse 6s ease-in-out infinite; /* Suavizado */
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.08), transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.06), transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(147, 51, 234, 0.04), transparent 60%);
+            pointer-events: none;
+            animation: techPulse 12s ease-in-out infinite;
+        }
+
+        @keyframes techPulse {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1) rotate(0deg);
+            }
+            33% { 
+                opacity: 0.7; 
+                transform: scale(1.05) rotate(1deg);
+            }
+            66% { 
+                opacity: 0.9; 
+                transform: scale(0.98) rotate(-1deg);
+            }
         }
 
         @keyframes pulse {
@@ -94,23 +105,28 @@
         }
 
         .innovation-title {
+            font-family: 'Space Grotesk', sans-serif;
             color: #ffffff;
-            font-size: 36px; /* Más grande para impacto */
+            font-size: 48px;
             font-weight: 700;
             text-align: center;
-            margin-bottom: 15px;
-            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); /* Sombra más sutil */
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            z-index: 2;
         }
 
         .innovation-subtitle {
             color: rgba(255, 255, 255, 0.9);
-            font-size: 16px; /* Reducido de 18px a 16px para que sea más pequeño */
-            font-family: 'Poppins', sans-serif;
-            font-style: italic; /* Cursiva basada en Poppins */
-            text-align: center;
-            margin-bottom: 40px;
+            font-size: 18px;
+            font-family: 'Inter', sans-serif;
             font-weight: 400;
-            animation: textDistortion 12s ease-in-out infinite; /* Animación más lenta a 12 segundos */
+            text-align: center;
+            margin-bottom: 50px;
+            line-height: 1.5;
+            max-width: 350px;
+            z-index: 2;
         }
 
         @keyframes textDistortion {
@@ -121,6 +137,7 @@
             100% { transform: scale(1) rotate(0deg); }
         }
 
+        /* Animación stagger para las cards */
         .dashboard-preview {
             width: 100%;
             max-width: 400px;
@@ -131,93 +148,167 @@
 
         .dash-card {
             background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 16px;
-            padding: 20px;
+            padding: 24px 20px;
             text-align: center;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            cursor: pointer;
+            animation: cardSlideIn 0.8s ease-out;
+        }
+
+        .dash-card:nth-child(1) { animation-delay: 0.1s; }
+        .dash-card:nth-child(2) { animation-delay: 0.2s; }
+        .dash-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes cardSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .dash-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-8px) scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
         }
 
         .dash-number {
             color: #ffffff;
-            font-size: 30px;
-            font-weight: 600;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
         }
 
         .dash-label {
-            color: rgba(255, 255, 255, 0.75);
+            color: rgba(255, 255, 255, 0.85);
             font-size: 14px;
-            font-weight: 400;
+            font-weight: 500;
+            line-height: 1.3;
         }
 
         .right-half {
             width: 50%;
-            background: rgba(255, 255, 255); /* Más opaco para profesionalismo */
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 80px 60px;
         }
 
         .login-form {
             width: 100%;
-            max-width: 420px;
-            padding: 30px;
-            background: #ffffff;
-            border-radius: 16px;
+            max-width: 400px;
         }
 
         .system-title {
-            color: #1e40af;
-            font-size: 32px;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #0a0a23;
+            font-size: 36px;
             font-weight: 700;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #2563eb, #6d28d9);
+            margin-bottom: 12px;
+            text-align: center;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-align: center;
+            background-clip: text;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            50% { 
+                background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
         }
 
         .system-subtitle {
-            color: #475569;
-            font-size: 14px;
+            color: #64748b;
+            font-size: 16px;
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 40px;
             font-weight: 400;
+            line-height: 1.4;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 28px;
             text-align: left;
         }
 
         .form-label {
             display: block;
-            color: #1e293b;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 6px;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
 
+        /* Microinteracciones mejoradas */
         .form-input {
             width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #e0e7ff;
-            border-radius: 8px;
-            font-size: 14px;
-            background: #f8fafc;
-            transition: all 0.3s ease;
+            padding: 20px 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 16px;
+            background: #ffffff;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            position: relative;
+        }
+
+        .form-input:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
 
         .form-input:focus {
             outline: none;
             border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12), 0 8px 25px rgba(59, 130, 246, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* Labels flotantes */
+        .form-group {
+            margin-bottom: 28px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            transform: translateY(-2px);
+            color: #3b82f6;
+            font-size: 13px;
         }
 
         .form-input.error {
@@ -227,33 +318,79 @@
 
         .login-button {
             width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            padding: 20px;
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 50%, #10b981 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 15px;
+            border-radius: 16px;
+            font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .login-button:hover::before {
+            left: 100%;
         }
 
         .login-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.35);
+            background: linear-gradient(135deg, #2563eb 0%, #0891b2 50%, #059669 100%);
+        }
+
+        /* Loading state para el botón */
+        .login-button.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .login-button.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: buttonSpin 1s linear infinite;
+        }
+
+        @keyframes buttonSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
         .error-message {
-            background: #fef2f2;
+            background: linear-gradient(135deg, #fef2f2, #fef7f7);
             border: 1px solid #fecaca;
             color: #dc2626;
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            margin-bottom: 15px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 24px;
             display: flex;
             align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
         }
 
         .error-icon {
@@ -264,7 +401,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: 32px;
         }
 
         .checkbox-wrapper {
@@ -273,24 +410,24 @@
         }
 
         .checkbox {
-            width: 16px;
-            height: 16px;
-            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
             accent-color: #3b82f6;
             cursor: pointer;
         }
 
         .checkbox-label {
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 400;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
         }
 
         .footer-text {
             text-align: center;
-            color: #94a3b8;
-            font-size: 12px;
-            margin-top: 20px;
+            color: #9ca3af;
+            font-size: 13px;
+            margin-top: 32px;
             font-weight: 400;
         }
 
@@ -336,7 +473,7 @@
             <div class="logo-3d">
                 <img src="{{ asset('images/inicio/logo-ditt.png') }}" alt="Logo Innovación DITT">
             </div>
-            <h2 class="innovation-title">Innovación hacia el Futuro</h2> <!-- Agregado emoji para calidez -->
+            <h2 class="innovation-title">Innovación hacia el Futuro</h2>
             <p class="innovation-subtitle">Transformando ideas en realidades que mejoran vidas</p>
             <div class="dashboard-preview">
                 <div class="dash-card">
@@ -415,40 +552,60 @@
     </div>
 
     <script>
-        // Enhanced form handling
+        // Enhanced form handling with better loading state
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             const button = document.getElementById('loginBtn');
             const form = this;
             
-            form.classList.add('loading');
-            button.textContent = 'Iniciando sesión...';
+            // Add loading class for animation
+            button.classList.add('loading');
+            button.textContent = '';
             
             setTimeout(() => {
-                if (form.classList.contains('loading')) {
-                    form.classList.remove('loading');
+                if (button.classList.contains('loading')) {
+                    button.classList.remove('loading');
                     button.textContent = 'Iniciar Sesión';
                 }
-            }, 5000);
+            }, 3000);
         });
 
-        // Add focus effects to inputs
+        // Enhanced focus effects with floating labels
         const inputs = document.querySelectorAll('.form-input');
         inputs.forEach(input => {
             input.addEventListener('focus', function() {
                 this.parentElement.style.transform = 'translateY(-2px)';
+                this.parentElement.querySelector('.form-label').style.color = '#3b82f6';
             });
             
             input.addEventListener('blur', function() {
                 this.parentElement.style.transform = 'translateY(0)';
+                if (!this.value) {
+                    this.parentElement.querySelector('.form-label').style.color = '#374151';
+                }
             });
         });
 
-        // Auto-focus first input
+        // Auto-focus with smooth animation
         document.addEventListener('DOMContentLoaded', function() {
             const firstInput = document.getElementById('username');
-            if (firstInput && !firstInput.value) {
-                firstInput.focus();
+            if (firstInput) {
+                setTimeout(() => {
+                    firstInput.focus();
+                }, 500);
             }
+            
+            // Add entrance animation to form elements
+            const formElements = document.querySelectorAll('.form-group, .login-button, .system-title, .system-subtitle');
+            formElements.forEach((element, index) => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                
+                setTimeout(() => {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, 100 + (index * 100));
+            });
         });
     </script>
 </body>
