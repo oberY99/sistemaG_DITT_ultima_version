@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,10 +28,27 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ditt-modules.css') }}">
     <style>
-      .subnav-sticky{position:sticky;top:80px;z-index:10;background:#fff;padding:8px 0;border-bottom:1px solid #e5e7eb}
-      .subnav-sticky .nav-link{border-radius:999px}
-      .subnav-sticky .nav-link.active{background:#2563eb;color:#fff}
-      html{scroll-behavior:smooth}
+        .subnav-sticky {
+            position: sticky;
+            top: 80px;
+            z-index: 10;
+            background: #fff;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb
+        }
+
+        .subnav-sticky .nav-link {
+            border-radius: 999px
+        }
+
+        .subnav-sticky .nav-link.active {
+            background: #2563eb;
+            color: #fff
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
     </style>
 
     @livewireStyles
@@ -38,6 +56,7 @@
 
 
 </head>
+
 <body>
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
@@ -45,9 +64,7 @@
             <div class="logo logo-premium">
                 <div class="logo-container">
                     <div class="logo-image-wrapper">
-                        <img src="{{ asset('images/inicio/logo.png') }}"
-                             alt="Logo DITT"
-                             class="logo-image">
+                        <img src="{{ asset('images/inicio/logo.png') }}" alt="Logo DITT" class="logo-image">
                         <div class="logo-indicator"></div>
                     </div>
                 </div>
@@ -59,8 +76,8 @@
             @auth
                 @php
                     $userRole = Auth::user()->id_rol_usuario;
-                    $username = strtolower((string)(Auth::user()->username ?? ''));
-                    $isAdminOrSuper = in_array((int)$userRole, [1,5], true) || in_array($username, ['ober','ever'], true);
+                    $username = strtolower((string) (Auth::user()->username ?? ''));
+                    $isAdminOrSuper = in_array((int) $userRole, [1, 5], true) || in_array($username, ['ober', 'ever'], true);
                     $allowedSections = [
                         1 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'propiedad', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
                         2 => ['dashboard', 'personas', 'proyectos', 'innovacion', 'transferencia', 'eventos', 'gestion-administrativa', 'vinculacion', 'evaluacion', 'indicadores', 'reportes'],
@@ -73,7 +90,7 @@
                 <!-- Dashboard -->
                 @if (in_array('dashboard', $allowedSections[$userRole] ?? []))
                     <div class="nav-item">
-                        <a href="{{ route('inicio') }}" class="nav-link {{ request()->routeIs('inicio') || request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <a href="{{ route('dashboard.gerencial') }}" class="submenu-item">
                             <div class="nav-link-content">
                                 <i class="fas fa-tachometer-alt nav-icon"></i>
                                 Dashboard
@@ -83,7 +100,7 @@
                 @endif
 
                 <!-- Gestión de Personas -->
-                @php $isSuperadmin = auth()->check() && ((Auth::user()->id_rol_usuario == 5) || in_array(strtolower((string)(Auth::user()->username ?? '')), ['ober','ever'], true)); @endphp
+                @php $isSuperadmin = auth()->check() && ((Auth::user()->id_rol_usuario == 5) || in_array(strtolower((string) (Auth::user()->username ?? '')), ['ober', 'ever'], true)); @endphp
                 @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.personas')))
                     <div class="nav-item has-submenu">
                         <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'usuarios-submenu')">
@@ -131,7 +148,7 @@
                             <i class="fas fa-chevron-down chevron"></i>
                         </a>
                         <div class="nav-submenu" id="proyectos-submenu">
-                        <a href="{{ route('proyectos.listado') }}" class="submenu-item">
+                            <a href="{{ route('proyectos.listado') }}" class="submenu-item">
                                 <i class="fas fa-file-invoice-dollar"></i>
                                 Listado de Proyectos
                             </a>
@@ -140,14 +157,14 @@
                                 Registro Externo de Proyectos
                             </a>
                             <!--                            <a href="{{ route('equipos.listado') }}" class="submenu-item">
-                                <i class="fas fa-folder-open"></i>
-                                Equipos y Participantes
-                            </a>
- Navegación diferida comentada por linter JS -->
+                                                            <i class="fas fa-folder-open"></i>
+                                                            Equipos y Participantes
+                                                        </a>
+                             Navegación diferida comentada por linter JS -->
                             <!-- <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('{{ route('transferencia.tecnologica.index') }}')">
-                                <i class="fas fa-share-alt"></i>
-                                Presupuesto y Recursos
-                            </a> -->
+                                                            <i class="fas fa-share-alt"></i>
+                                                            Presupuesto y Recursos
+                                                        </a> -->
 
                         </div>
                     </div>
@@ -155,7 +172,8 @@
 
                 <!-- Semilleros (módulo independiente) -->
                 <div class="nav-item">
-                    <a href="{{ route('proyectos.semilleros') }}" class="nav-link {{ request()->routeIs('proyectos.semilleros') ? 'active' : '' }}">
+                    <a href="{{ route('proyectos.semilleros') }}"
+                        class="nav-link {{ request()->routeIs('proyectos.semilleros') ? 'active' : '' }}">
                         <div class="nav-link-content">
                             <i class="fas fa-users nav-icon"></i>
                             Semilleros
@@ -219,7 +237,7 @@
                                 <i class="fas fa-user-tie"></i>
                                 Apoyo y asesorias iHub
                             </a>
-                              <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
+                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('ihub-asesorias')">
                                 <i class="fas fa-user-tie"></i>
                                 Visitas iHub
                             </a>
@@ -339,30 +357,30 @@
 
                 <!-- Gestión Administrativa -->
                 @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.gestion_admin')))
-                <!--
-                    <div class="nav-item has-submenu">
-                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
-                            <div class="nav-link-content">
-                                <i class="fas fa-cogs nav-icon"></i>
-                                Gestión Administrativa
-                            </div>
-                            <i class="fas fa-chevron-down chevron"></i>
-                        </a>
-                        <div class="nav-submenu" id="gestion-administrativa-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('gestiones-administrativas')">
-                                <i class="fas fa-university"></i>
-                                Gestiones Administrativas
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('oficinas')">
-                                <i class="fas fa-building"></i>
-                                Oficinas
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('unidades-academicas')">
-                                <i class="fas fa-graduation-cap"></i>
-                                Unidades Académicas
-                            </a>
-                        </div>
-                    </div>-->
+                    <!--
+                                    <div class="nav-item has-submenu">
+                                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'gestion-administrativa-submenu')">
+                                            <div class="nav-link-content">
+                                                <i class="fas fa-cogs nav-icon"></i>
+                                                Gestión Administrativa
+                                            </div>
+                                            <i class="fas fa-chevron-down chevron"></i>
+                                        </a>
+                                        <div class="nav-submenu" id="gestion-administrativa-submenu">
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('gestiones-administrativas')">
+                                                <i class="fas fa-university"></i>
+                                                Gestiones Administrativas
+                                            </a>
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('oficinas')">
+                                                <i class="fas fa-building"></i>
+                                                Oficinas
+                                            </a>
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('unidades-academicas')">
+                                                <i class="fas fa-graduation-cap"></i>
+                                                Unidades Académicas
+                                            </a>
+                                        </div>
+                                    </div>-->
                 @endif
 
                 <!-- Vinculación y Colaboraciones -->
@@ -422,34 +440,34 @@
 
                 <!-- Indicadores y KPIs -->
                 @if (in_array('indicadores', $allowedSections[$userRole] ?? []))
-                <!--
-                    <div class="nav-item has-submenu">
-                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
-                            <div class="nav-link-content">
-                                <i class="fas fa-chart-bar nav-icon"></i>
-                                Indicadores y KPIs
-                            </div>
-                            <i class="fas fa-chevron-down chevron"></i>
-                        </a>
-                        <div class="nav-submenu" id="indicadores-submenu">
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-indicadores')">
-                                <i class="fas fa-plus-square"></i>
-                                Crear Indicadores
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('metas-anuales')">
-                                <i class="fas fa-bullseye"></i>
-                                Metas Anuales
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('frecuencia-medicion')">
-                                <i class="fas fa-clock"></i>
-                                Frecuencia de Medición
-                            </a>
-                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('cumplimiento-metas')">
-                                <i class="fas fa-percentage"></i>
-                                Cumplimiento de Metas
-                            </a>
-                        </div>
-                    </div> -->
+                    <!--
+                                    <div class="nav-item has-submenu">
+                                        <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(event, 'indicadores-submenu')">
+                                            <div class="nav-link-content">
+                                                <i class="fas fa-chart-bar nav-icon"></i>
+                                                Indicadores y KPIs
+                                            </div>
+                                            <i class="fas fa-chevron-down chevron"></i>
+                                        </a>
+                                        <div class="nav-submenu" id="indicadores-submenu">
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('crear-indicadores')">
+                                                <i class="fas fa-plus-square"></i>
+                                                Crear Indicadores
+                                            </a>
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('metas-anuales')">
+                                                <i class="fas fa-bullseye"></i>
+                                                Metas Anuales
+                                            </a>
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('frecuencia-medicion')">
+                                                <i class="fas fa-clock"></i>
+                                                Frecuencia de Medición
+                                            </a>
+                                            <a href="javascript:void(0)" class="submenu-item" onclick="navegarA('cumplimiento-metas')">
+                                                <i class="fas fa-percentage"></i>
+                                                Cumplimiento de Metas
+                                            </a>
+                                        </div>
+                                    </div> -->
                 @endif
 
                 <!-- Propiedad Intelectual (plantilla DOI) -->
@@ -465,13 +483,13 @@
                 <!-- Reportes y Analytics -->
                 @if (auth()->check() && ($isAdminOrSuper || Gate::allows('menu.reportes')))
                     <!--<div class="nav-item">
-                        <a href="{{ route('reportes.analytics') }}" class="nav-link">
-                            <div class="nav-link-content">
-                                <i class="fas fa-chart-area nav-icon"></i>
-                                Reportes y Analytics
-                            </div>
-                        </a>
-                    </div>-->
+                                        <a href="{{ route('reportes.analytics') }}" class="nav-link">
+                                            <div class="nav-link-content">
+                                                <i class="fas fa-chart-area nav-icon"></i>
+                                                Reportes y Analytics
+                                            </div>
+                                        </a>
+                                    </div>-->
                     <div class="nav-item">
                         <a href="{{ route('reportes.builder') }}" class="nav-link">
                             <div class="nav-link-content">
@@ -592,7 +610,7 @@
         }
 
         // CERRAR DROPDOWN AL HACER CLIC FUERA
-        document.addEventListener('click', function(event) {
+        document.addEventListener('click', function (event) {
             const userMenuContainer = event.target.closest('.user-menu-container');
             const dropdown = document.getElementById('userDropdown');
 
@@ -710,14 +728,14 @@
         }
 
         // Cerrar modal al hacer clic fuera
-        document.getElementById('globalModal').addEventListener('click', function(e) {
+        document.getElementById('globalModal').addEventListener('click', function (e) {
             if (e.target === this) {
                 cerrarModal();
             }
         });
 
         // Debug al cargar página
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             console.log('✅ Sistema DITT cargado correctamente - Layout limpio');
         });
     </script>
@@ -733,7 +751,7 @@
                 return;
             }
             console.log('[DNI-AUTO] Listener adjuntado a', dniInputId);
-            dniInput.addEventListener('input', function() {
+            dniInput.addEventListener('input', function () {
                 console.log('[DNI-AUTO] Input cambiado:', dniInput.value);
                 const dni = dniInput.value.trim();
                 if (dni.length === 8 && /^\d{8}$/.test(dni)) {
@@ -814,54 +832,54 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @livewireScripts
     <script>
-      window.addEventListener('toast', (e) => {
-        const { type = 'success', message = '' } = e.detail || {};
-        const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        toast.innerHTML = `<span class="icon">${type === 'success' ? '✔' : '⚠'}</span><span>${message}</span>`;
-        document.body.appendChild(toast);
-        setTimeout(() => { toast.remove(); }, 3000);
-      });
+        window.addEventListener('toast', (e) => {
+            const { type = 'success', message = '' } = e.detail || {};
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span class="icon">${type === 'success' ? '✔' : '⚠'}</span><span>${message}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        });
 
-      // Confirmación elegante para formularios con data-confirm
-      document.addEventListener('submit', function(e){
-        const form = e.target.closest('form[data-confirm]');
-        if(!form) return;
-        e.preventDefault();
-        const msg = form.getAttribute('data-confirm') || '¿Confirmas la acción?';
-        Swal.fire({
-          title: 'Confirmación',
-          text: msg,
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Sí, continuar',
-          cancelButtonText: 'Cancelar'
-        }).then((r)=>{ if(r.isConfirmed){ form.submit(); }});
-      });
+        // Confirmación elegante para formularios con data-confirm
+        document.addEventListener('submit', function (e) {
+            const form = e.target.closest('form[data-confirm]');
+            if (!form) return;
+            e.preventDefault();
+            const msg = form.getAttribute('data-confirm') || '¿Confirmas la acción?';
+            Swal.fire({
+                title: 'Confirmación',
+                text: msg,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, continuar',
+                cancelButtonText: 'Cancelar'
+            }).then((r) => { if (r.isConfirmed) { form.submit(); } });
+        });
 
-      // Limpieza de backdrops heredados (evita fondo negro persistente)
-      function limpiarBackdrops() {
-        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-        document.body.classList.remove('modal-open');
-        document.body.style.overflow = '';
-      }
-      document.addEventListener('DOMContentLoaded', limpiarBackdrops);
-      window.addEventListener('modal-closed', limpiarBackdrops);
+        // Limpieza de backdrops heredados (evita fondo negro persistente)
+        function limpiarBackdrops() {
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('DOMContentLoaded', limpiarBackdrops);
+        window.addEventListener('modal-closed', limpiarBackdrops);
     </script>
 
     @if (session('success'))
-      <script>
-        document.addEventListener('DOMContentLoaded', function(){
-          window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: "{{ addslashes(session('success')) }}" } }));
-        });
-      </script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: "{{ addslashes(session('success')) }}" } }));
+            });
+        </script>
     @endif
     @if (session('error'))
-      <script>
-        document.addEventListener('DOMContentLoaded', function(){
-          window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', message: "{{ addslashes(session('error')) }}" } }));
-        });
-      </script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', message: "{{ addslashes(session('error')) }}" } }));
+            });
+        </script>
     @endif
 
     @stack('modals')
@@ -870,34 +888,35 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
-      // Mejora UX para selects múltiples de áreas con Select2 si está cargado
-      document.addEventListener('DOMContentLoaded', function(){
-        if (window.jQuery && jQuery().select2) {
-          jQuery('.js-areas-select').select2({
-            width: '100%',
-            placeholder: function(){ return jQuery(this).data('placeholder') || 'Selecciona áreas'; },
-            allowClear: true
-          });
-        }
-        // Visor de PDF en modal simple
-        document.body.addEventListener('click', function(e){
-          var a = e.target.closest('.js-view-pdf');
-          if (!a) return;
-          e.preventDefault();
-          var url = a.getAttribute('data-pdf-url');
-          var modal = document.createElement('div');
-          modal.style.position='fixed'; modal.style.inset='0'; modal.style.background='rgba(0,0,0,0.65)'; modal.style.zIndex='1050';
-          modal.innerHTML = '<div style="position:absolute;top:5%;left:5%;width:90%;height:90%;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden">'+
-                            '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #e5e7eb">'+
-                            '<strong>Vista previa PDF</strong>'+
-                            '<button id="pdfCloseBtn" style="border:none;background:#ef4444;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer">Cerrar</button>'+
-                            '</div>'+
-                            '<iframe src="'+url+'#toolbar=1&navpanes=0&scrollbar=1" style="width:100%;height:calc(100% - 42px);border:0"></iframe>'+
-                            '</div>';
-          document.body.appendChild(modal);
-          modal.addEventListener('click', function(ev){ if (ev.target === modal || ev.target.id==='pdfCloseBtn'){ modal.remove(); }});
+        // Mejora UX para selects múltiples de áreas con Select2 si está cargado
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.jQuery && jQuery().select2) {
+                jQuery('.js-areas-select').select2({
+                    width: '100%',
+                    placeholder: function () { return jQuery(this).data('placeholder') || 'Selecciona áreas'; },
+                    allowClear: true
+                });
+            }
+            // Visor de PDF en modal simple
+            document.body.addEventListener('click', function (e) {
+                var a = e.target.closest('.js-view-pdf');
+                if (!a) return;
+                e.preventDefault();
+                var url = a.getAttribute('data-pdf-url');
+                var modal = document.createElement('div');
+                modal.style.position = 'fixed'; modal.style.inset = '0'; modal.style.background = 'rgba(0,0,0,0.65)'; modal.style.zIndex = '1050';
+                modal.innerHTML = '<div style="position:absolute;top:5%;left:5%;width:90%;height:90%;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #e5e7eb">' +
+                    '<strong>Vista previa PDF</strong>' +
+                    '<button id="pdfCloseBtn" style="border:none;background:#ef4444;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer">Cerrar</button>' +
+                    '</div>' +
+                    '<iframe src="' + url + '#toolbar=1&navpanes=0&scrollbar=1" style="width:100%;height:calc(100% - 42px);border:0"></iframe>' +
+                    '</div>';
+                document.body.appendChild(modal);
+                modal.addEventListener('click', function (ev) { if (ev.target === modal || ev.target.id === 'pdfCloseBtn') { modal.remove(); } });
+            });
         });
-      });
     </script>
 </body>
+
 </html>
