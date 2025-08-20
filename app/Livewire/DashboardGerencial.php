@@ -9,6 +9,7 @@ use App\Models\SpinOff;
 use App\Models\SolicitudPi;
 use App\Models\Area;
 use App\Models\Presupuesto;
+use App\Services\DashboardDataService;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -31,35 +32,103 @@ class DashboardGerencial extends Component
     // Datos para gráficos
     public array $datosGraficos = [];
 
+    // Servicio de datos
+    protected ?DashboardDataService $dashboardDataService = null;
+
     public function mount()
     {
-        $this->cargarDatos();
+        try {
+            Log::info('🚀 Iniciando montaje del Dashboard Gerencial');
+            $this->dashboardDataService = new DashboardDataService();
+
+            // Cargar datos iniciales
+            $this->cargarDatos();
+
+            $this->dispatch('datos-actualizados', [
+                'kpisGenerales' => $this->kpisGenerales,
+                'kpisPoi' => $this->kpisPoi,
+                'kpisInnovacion' => $this->kpisInnovacion,
+                'kpisTransferencia' => $this->kpisTransferencia,
+                'kpisPi' => $this->kpisPi,
+                'datosGraficos' => $this->datosGraficos,
+            ]);
+
+            // Forzar la carga de datos específicos para la vista actual
+            if (method_exists($this, 'cargarKPIs' . ucfirst($this->vistaActiva))) {
+                $method = 'cargarKPIs' . ucfirst($this->vistaActiva);
+                $this->$method();
+            }
+
+            Log::info('✅ Dashboard Gerencial inicializado correctamente');
+        } catch (\Exception $e) {
+            Log::error('❌ Error inicializando Dashboard Gerencial: ' . $e->getMessage());
+            Log::error($e->getTraceAsString());
+
+            // Inicializar con valores por defecto
+            $this->inicializarValoresPorDefecto();
+        }
     }
 
     public function updatedFiltroRango()
     {
+        Log::info('Filtro de rango actualizado: ' . $this->filtroRango);
         $this->cargarDatos();
     }
 
     public function updatedFiltroArea()
     {
+        Log::info('Filtro de área actualizado: ' . $this->filtroArea);
         $this->cargarDatos();
     }
 
     public function cambiarVista($vista)
     {
-        \Log::info("Cambiando vista a: " . $vista);
-        $this->vistaActiva = $vista;
+        try {
 
-        // Dispatch event para el JavaScript
-        $this->dispatch('vista-cambiada', ['vista' => $vista]);
+            Log::info("🔄 [cambiarVista] Solicitado cambio a vista: " . $vista);
 
-        // Recargar datos si es necesario
-        if ($vista === 'transferencia') {
-            $this->cargarKPIsTransferencia();
+            // Validar que la vista sea válida
+            $vistasValidas = ['general', 'poi', 'innovacion', 'transferencia', 'pi'];
+            if (!in_array($vista, $vistasValidas)) {
+                throw new \Exception("Vista no válida: " . $vista);
+            }
+
+            // Actualizar la vista activa
+            $this->vistaActiva = $vista;
+
+
+
+            // Cargar datos específicos para la vista seleccionada
+            $metodoCarga = 'cargarKPIs' . ucfirst($vista);
+            if (method_exists($this, $metodoCarga)) {
+                Log::info("🔍 Cargando datos para la vista: " . $vista);
+
+                $this->$metodoCarga();
+                $this->dispatch('refresh-charts');
+            }
+
+            $this->dispatch('datos-actualizados', [
+                'kpisGenerales' => $this->kpisGenerales,
+                'kpisPoi' => $this->kpisPoi,
+                'kpisInnovacion' => $this->kpisInnovacion,
+                'kpisTransferencia' => $this->kpisTransferencia,
+                'kpisPi' => $this->kpisPi,
+                'datosGraficos' => $this->datosGraficos,
+            ]);
+
+            // Forzar la recarga de gráficos
+            $this->dispatch('vista-cambiada', ['vista' => $vista]);
+
+            Log::info("✅ [cambiarVista] Vista cambiada correctamente a: " . $vista);
+
+        } catch (\Exception $e) {
+            Log::error("❌ [cambiarVista] Error: " . $e->getMessage());
+            Log::error($e->getTraceAsString());
+
+            // Restaurar la vista anterior en caso de error
+            $this->vistaActiva = $this->vistaActiva ?? 'general';
+            $this->dispatch('error', message: 'Error al cambiar de vista: ' . $e->getMessage());
         }
-
-        \Log::info("Vista cambiada exitosamente a: " . $this->vistaActiva);
     }
 
     private function cargarDatos()
@@ -152,20 +221,21 @@ class DashboardGerencial extends Component
             ];
 
         } catch (\Exception $e) {
-            \Log::error('Error cargando KPIs POI: ' . $e->getMessage());
+            Log::error('Error cargando KPIs POI: ' . $e->getMessage());
 
+            // Valores por defecto en caso de error (todos reales: 0)
             $this->kpisPoi = [
-                'total' => 19,
-                'completadas' => 2,
-                'en_proceso' => 10,
-                'retrasadas' => 1,
-                'pendientes' => 6,
-                'promedio_cumplimiento' => 10.5,
-                'meta_total' => 100,
-                'resultado_total' => 10.5,
-                'proximas_vencer' => 3,
-                'tareas_criticas' => 2,
-                'eficiencia' => 10.5,
+                'total' => 0,
+                'completadas' => 0,
+                'en_proceso' => 0,
+                'retrasadas' => 0,
+                'pendientes' => 0,
+                'promedio_cumplimiento' => 0,
+                'meta_total' => 0,
+                'resultado_total' => 0,
+                'proximas_vencer' => 0,
+                'tareas_criticas' => 0,
+                'eficiencia' => 0,
             ];
         }
     }
@@ -181,22 +251,28 @@ class DashboardGerencial extends Component
                 $q->where('nombre', 'finalizado');
             })->count();
             $totalProyectos = Proyecto::count();
-            $indiceCalidad = $totalProyectos > 0 ? round(($proyectosCompletados / $totalProyectos) * 100, 1) : 75;
+            $indiceCalidad = $totalProyectos > 0 ? round(($proyectosCompletados / $totalProyectos) * 100, 1) : 0;
 
-            // Colaboraciones (usar un valor base)
-            $colaboracionesInternacionales = 5;
+            // Colaboraciones (obtener de base de datos real o 0)
+            $colaboracionesInternacionales = 0; // TODO: Implementar consulta real cuando exista la tabla
 
             $this->kpisInnovacion = [
                 'financiados' => $proyectosFinanciados,
                 'indiceCalidad' => $indiceCalidad,
                 'colaboraciones' => $colaboracionesInternacionales,
+                'publicaciones' => 0, // TODO: Implementar consulta real cuando exista la tabla
+                'prototipos' => 0, // TODO: Implementar consulta real cuando exista la tabla
+                'premios' => 0, // TODO: Implementar consulta real cuando exista la tabla
             ];
         } catch (\Exception $e) {
-            // Valores por defecto en caso de error
+            // Valores por defecto en caso de error (todos reales: 0)
             $this->kpisInnovacion = [
                 'financiados' => 0,
-                'indiceCalidad' => 75,
-                'colaboraciones' => 5,
+                'indiceCalidad' => 0,
+                'colaboraciones' => 0,
+                'publicaciones' => 0,
+                'prototipos' => 0,
+                'premios' => 0,
             ];
         }
     }
@@ -204,143 +280,139 @@ class DashboardGerencial extends Component
     private function cargarKPIsTransferencia()
     {
         try {
-            // Consulta optimizada para obtener todos los datos de transferencia en una sola consulta
-            $transferenciasData = DB::table('transferencias_tecnologicas as tt')
-                ->leftJoin('estado_transferencias as et', 'tt.estado_id', '=', 'et.id')
-                ->select([
-                    DB::raw('COUNT(*) as total_transferencias'),
-                    DB::raw('SUM(CASE WHEN et.nombre = "Activa" THEN 1 ELSE 0 END) as activas'),
-                    DB::raw('SUM(CASE WHEN et.nombre != "Activa" OR et.nombre IS NULL THEN 1 ELSE 0 END) as inactivas'),
-                    DB::raw('SUM(CASE WHEN tt.id_proyecto IS NOT NULL THEN 1 ELSE 0 END) as con_proyecto'),
-                    DB::raw('COUNT(DISTINCT tt.nivel_trl) as niveles_trl_usados')
-                ])
-                ->first();
-
-            // Consulta optimizada para spin-offs
-            $spinOffsData = DB::table('spin_offs as so')
-                ->leftJoin('estados_spin_off as eso', 'so.estado_spin_off_id', '=', 'eso.id')
-                ->select([
-                    DB::raw('COUNT(*) as total_spin_offs'),
-                    DB::raw('SUM(CASE WHEN eso.nombre = "Constituida" THEN 1 ELSE 0 END) as constituidas'),
-                    DB::raw('SUM(CASE WHEN eso.nombre = "Operación" THEN 1 ELSE 0 END) as en_operacion'),
-                    DB::raw('SUM(CASE WHEN so.tipo = "Spin-Off" THEN 1 ELSE 0 END) as spin_offs'),
-                    DB::raw('SUM(CASE WHEN so.tipo = "Startup" THEN 1 ELSE 0 END) as startups')
-                ])
-                ->first();
-
-            // Contratos y valor económico (si existe la tabla)
-            $contratosData = ['contratos_anio' => 0, 'valor_economico' => 0];
-            if (Schema::hasTable('contratos_transferencia')) {
-                $contratosData = DB::table('contratos_transferencia')
-                    ->whereYear('fecha_firma', Carbon::now()->year)
-                    ->select([
-                        DB::raw('COUNT(*) as contratos_anio'),
-                        DB::raw('COALESCE(SUM(valor_economico), 0) as valor_economico')
-                    ])
-                    ->first();
+            // Asegurar que el servicio esté inicializado
+            if (!$this->dashboardDataService) {
+                $this->dashboardDataService = new DashboardDataService();
             }
 
-            // Datos de niveles TRL con transferencias asociadas
-            $trlData = DB::table('niveles_trl as nt')
-                ->leftJoin('transferencias_tecnologicas as tt', 'nt.nivel', '=', 'tt.nivel_trl')
-                ->select([
-                    'nt.nivel',
-                    'nt.nombre',
-                    'nt.descripcion',
-                    DB::raw('COUNT(tt.id) as transferencias_count')
-                ])
-                ->groupBy('nt.id', 'nt.nivel', 'nt.nombre', 'nt.descripcion')
-                ->orderBy('nt.nivel')
-                ->get();
+            // Usar el servicio de datos para obtener información real con filtros aplicados
+            $this->kpisTransferencia = $this->dashboardDataService->getAllTransferenciaData();
 
-            // Calcular empleos generados basado en spin-offs activas
-            $empleosGenerados = ($spinOffsData->en_operacion ?? 0) * 3; // Promedio 3 empleos por spin-off
+            // Aplicar filtros específicos si están activos
+            if ($this->filtroRango || $this->filtroArea) {
+                $this->aplicarFiltrosTransferencia();
+            }
 
-            $this->kpisTransferencia = [
-                // Transferencias
-                'total_transferencias' => $transferenciasData->total_transferencias ?? 0,
-                'activas' => $transferenciasData->activas ?? 0,
-                'inactivas' => $transferenciasData->inactivas ?? 0,
-                'con_proyecto' => $transferenciasData->con_proyecto ?? 0,
+            // Agregar datos adicionales para gráficos profesionales
+            $graficosData = $this->dashboardDataService->getGraficosData();
+            $this->kpisTransferencia = array_merge($this->kpisTransferencia, [
+                'comercial' => $graficosData['transferencias_realizadas']['comercial'],
+                'no_comercial' => $graficosData['transferencias_realizadas']['no_comercial'],
+                'empresas_base_tecnologica' => $graficosData['transferencias_realizadas']['empresas_base_tecnologica'],
+                'datos_trl' => $graficosData['niveles_trl']
+            ]);
 
-                // Spin-offs
-                'spin_offs_total' => $spinOffsData->total_spin_offs ?? 0,
-                'spin_offs_constituidas' => $spinOffsData->constituidas ?? 0,
-                'spin_offs_en_operacion' => $spinOffsData->en_operacion ?? 0,
-                'spin_offs_activas' => ($spinOffsData->constituidas ?? 0) + ($spinOffsData->en_operacion ?? 0),
-                'spin_offs_count' => $spinOffsData->spin_offs ?? 0,
-                'startups_count' => $spinOffsData->startups ?? 0,
+            Log::info('KPIs de transferencia cargados con datos reales y filtros aplicados', [
+                'filtro_rango' => $this->filtroRango,
+                'filtro_area' => $this->filtroArea,
+                'total_transferencias' => $this->kpisTransferencia['total_transferencias'],
+                'comercial' => $this->kpisTransferencia['comercial'] ?? 'NO_DEFINIDO',
+                'no_comercial' => $this->kpisTransferencia['no_comercial'] ?? 'NO_DEFINIDO',
+                'empresas_base_tecnologica' => $this->kpisTransferencia['empresas_base_tecnologica'] ?? 'NO_DEFINIDO'
+            ]);
 
-                // Contratos y economía
-                'contratos_anio' => $contratosData->contratos_anio ?? 0,
-                'valor_economico' => $contratosData->valor_economico ?? 0,
-                'empleos_generados' => $empleosGenerados,
-
-                // TRL
-                'total_niveles' => 9,
-                'transferencias_asociadas' => $trlData->sum('transferencias_count'),
-                'datos_trl' => $trlData->toArray(),
-
-                // Datos adicionales para gráficos
-                'comercial' => $transferenciasData->activas ?? 0, // Para el gráfico como en la imagen
-                'no_comercial' => max(0, ($transferenciasData->total_transferencias ?? 0) - ($transferenciasData->activas ?? 0)),
-                'empresas_base_tecnologica' => $spinOffsData->total_spin_offs ?? 0,
-            ];
+            // ✅ Emitir evento con datos actualizados para JavaScript
+            $this->dispatch('kpis-transferencia-updated', $this->kpisTransferencia);
 
         } catch (\Exception $e) {
-            \Log::error('Error cargando KPIs de transferencia: ' . $e->getMessage());
+            Log::error('Error cargando KPIs de transferencia: ' . $e->getMessage());
 
-            // Valores por defecto profesionales
+            // En caso de error, usar valores por defecto pero logear el problema
             $this->kpisTransferencia = [
-                'total_transferencias' => 4,
-                'activas' => 1,
-                'inactivas' => 3,
-                'con_proyecto' => 4,
-                'spin_offs_total' => 4,
-                'spin_offs_constituidas' => 1,
-                'spin_offs_en_operacion' => 1,
-                'spin_offs_activas' => 2,
+                'total_transferencias' => 0,
+                'activas' => 0,
+                'inactivas' => 0,
+                'con_proyecto' => 0,
+                'spin_offs_total' => 0,
+                'spin_offs_constituidas' => 0,
+                'spin_offs_en_operacion' => 0,
+                'spin_offs_activas' => 0,
                 'contratos_anio' => 0,
                 'valor_economico' => 0,
-                'empleos_generados' => 3,
-                'total_niveles' => 9,
-                'transferencias_asociadas' => 3,
-                'comercial' => 350,
-                'no_comercial' => 7523,
-                'empresas_base_tecnologica' => 35,
-                'datos_trl' => [
-                    ['nivel' => 1, 'nombre' => 'Principios básicos observados', 'transferencias_count' => 0],
-                    ['nivel' => 2, 'nombre' => 'Concepto tecnológico formulado', 'transferencias_count' => 0],
-                    ['nivel' => 3, 'nombre' => 'Prueba de concepto analítica y experimental', 'transferencias_count' => 1],
-                    ['nivel' => 4, 'nombre' => 'Validación tecnológica en laboratorio', 'transferencias_count' => 1],
-                    ['nivel' => 5, 'nombre' => 'Validación tecnológica en entorno relevante', 'transferencias_count' => 0],
-                    ['nivel' => 6, 'nombre' => 'Demostración tecnológica en entorno relevante', 'transferencias_count' => 1],
-                    ['nivel' => 7, 'nombre' => 'Demostración de prototipo en entorno operacional', 'transferencias_count' => 0],
-                    ['nivel' => 8, 'nombre' => 'Sistema completo y calificado', 'transferencias_count' => 0],
-                    ['nivel' => 9, 'nombre' => 'Sistema real probado en entorno operacional', 'transferencias_count' => 1],
-                ]
+                'empleos_generados' => 0,
+                'total_niveles' => 0,
+                'transferencias_asociadas' => 0,
+                'comercial' => 0,
+                'no_comercial' => 0,
+                'empresas_base_tecnologica' => 0,
+                'datos_trl' => []
             ];
+        }
+    }
+
+    private function aplicarFiltrosTransferencia()
+    {
+        try {
+            // Aplicar filtros específicos a las consultas de transferencia
+            $query = DB::table('transferencias_tecnologicas as tt')
+                ->leftJoin('estados_transferencia as et', 'tt.estado_id', '=', 'et.id');
+
+            // Aplicar filtro de rango temporal
+            if ($this->filtroRango) {
+                switch ($this->filtroRango) {
+                    case 'month':
+                        $query->whereMonth('tt.created_at', Carbon::now()->month)
+                              ->whereYear('tt.created_at', Carbon::now()->year);
+                        break;
+                    case 'quarter':
+                        $query->whereBetween('tt.created_at', [
+                            Carbon::now()->startOfQuarter(),
+                            Carbon::now()->endOfQuarter()
+                        ]);
+                        break;
+                    case 'year':
+                        $query->whereYear('tt.created_at', Carbon::now()->year);
+                        break;
+                }
+            }
+
+            // Aplicar filtro por área si existe relación
+            if ($this->filtroArea) {
+                // Asumir que existe una relación con proyectos que tienen área
+                $query->join('proyecto as p', 'tt.id_proyecto', '=', 'p.id_proyecto')
+                      ->where('p.id_area', $this->filtroArea);
+            }
+
+            // Recalcular KPIs con filtros aplicados
+            $transferenciasData = $query->select([
+                DB::raw('COUNT(*) as total_transferencias'),
+                DB::raw('SUM(CASE WHEN et.nombre = "Activa" THEN 1 ELSE 0 END) as activas'),
+                DB::raw('SUM(CASE WHEN et.nombre != "Activa" OR et.nombre IS NULL THEN 1 ELSE 0 END) as inactivas'),
+                DB::raw('SUM(CASE WHEN tt.id_proyecto IS NOT NULL THEN 1 ELSE 0 END) as con_proyecto')
+            ])->first();
+
+            // Actualizar KPIs con datos filtrados
+            $this->kpisTransferencia['total_transferencias'] = $transferenciasData->total_transferencias ?? 0;
+            $this->kpisTransferencia['activas'] = $transferenciasData->activas ?? 0;
+            $this->kpisTransferencia['inactivas'] = $transferenciasData->inactivas ?? 0;
+            $this->kpisTransferencia['con_proyecto'] = $transferenciasData->con_proyecto ?? 0;
+
+        } catch (\Exception $e) {
+            Log::error('Error aplicando filtros a transferencias: ' . $e->getMessage());
         }
     }
 
     private function cargarKPIsPI()
     {
         try {
-            // Intentar obtener datos reales de solicitudes PI
+            // Inicializar con valores reales (0) por defecto
             $totalSolicitudes = 0;
-            $tasaExito = 78;
-            $valorCartera = 150000;
-            $asesorias = 42;
-            $portafolio = 25;
+            $tasaExito = 0;
+            $valorCartera = 0;
+            $asesorias = 0;
+            $portafolio = 0;
 
             // Si existe la tabla de solicitudes PI, usar datos reales
             if (Schema::hasTable('solicitud_pi')) {
                 $totalSolicitudes = DB::table('solicitud_pi')->count();
+                $portafolio = $totalSolicitudes;
+
                 if ($totalSolicitudes > 0) {
                     $aprobadas = DB::table('solicitud_pi')->where('estado', 'aprobado')->count();
                     $tasaExito = round(($aprobadas / $totalSolicitudes) * 100, 1);
-                    $portafolio = $totalSolicitudes;
                 }
+
+                // TODO: Implementar consultas reales para valorCartera y asesorias cuando existan los campos
             }
 
             $this->kpisPi = [
@@ -348,14 +420,22 @@ class DashboardGerencial extends Component
                 'tasaExito' => $tasaExito,
                 'valorCartera' => $valorCartera,
                 'asesorias' => $asesorias,
+                'patentes_solicitadas' => 0, // TODO: Implementar consulta real cuando exista la tabla
+                'patentes' => 0, // TODO: Implementar consulta real cuando exista la tabla
+                'marcas' => 0, // TODO: Implementar consulta real cuando exista la tabla
+                'derechos_autor' => 0, // TODO: Implementar consulta real cuando exista la tabla
             ];
         } catch (\Exception $e) {
-            // Valores por defecto en caso de error
+            // Valores por defecto en caso de error (todos reales: 0)
             $this->kpisPi = [
-                'portafolio' => 25,
-                'tasaExito' => 78,
-                'valorCartera' => 150000,
-                'asesorias' => 42,
+                'portafolio' => 0,
+                'tasaExito' => 0,
+                'valorCartera' => 0,
+                'asesorias' => 0,
+                'patentes_solicitadas' => 0,
+                'patentes' => 0,
+                'marcas' => 0,
+                'derechos_autor' => 0,
             ];
         }
     }
@@ -363,20 +443,23 @@ class DashboardGerencial extends Component
     private function cargarDatosGraficos()
     {
         try {
-            // Datos para gráfico de tendencia mensual
+            // Datos para gráfico de tendencia mensual (mantener lógica existente)
             $tendenciaMensual = $this->obtenerTendenciaMensual();
 
-            // Distribución por área
+            // Distribución por área (mantener lógica existente)
             $distribucionArea = $this->obtenerDistribucionPorArea();
 
-            // Estado de proyectos
+            // Estado de proyectos (mantener lógica existente)
             $estadoProyectos = $this->obtenerEstadoProyectos();
 
-            // Comparativa anual
+            // Comparativa anual (mantener lógica existente)
             $comparativaAnual = $this->obtenerComparativaAnual();
 
-            // Datos TRL para transferencia
+            // Datos TRL reales para transferencia
             $datosTRL = $this->obtenerDatosTRL();
+
+            // Datos reales de transferencias para gráficos
+            $graficosTransferencia = $this->dashboardDataService->getGraficosData();
 
             $this->datosGraficos = [
                 'tendencia_mensual' => $tendenciaMensual,
@@ -384,24 +467,31 @@ class DashboardGerencial extends Component
                 'estado_proyectos' => $estadoProyectos,
                 'comparativa_anual' => $comparativaAnual,
                 'datos_trl' => $datosTRL,
+                'transferencias_realizadas' => $graficosTransferencia['transferencias_realizadas'],
+                'niveles_trl_grafico' => $graficosTransferencia['niveles_trl']
             ];
 
             // Forzar la actualización de la vista
             $this->dispatch('datosCargados');
 
+            Log::info('Datos de gráficos cargados con información real de transferencias');
+
         } catch (\Exception $e) {
             Log::error('Error al cargar datos de gráficos: ' . $e->getMessage());
 
-            // Proporcionar datos de ejemplo en caso de error
+            // Proporcionar estructura mínima en caso de error
             $this->datosGraficos = [
-                'tendencia_mensual' => [
-                    ['mes' => 'Ene', 'proyectos' => 2, 'tareas_completadas' => 5],
-                    ['mes' => 'Feb', 'proyectos' => 3, 'tareas_completadas' => 8],
-                    ['mes' => 'Mar', 'proyectos' => 4, 'tareas_completadas' => 12],
-                    ['mes' => 'Abr', 'proyectos' => 3, 'tareas_completadas' => 10],
-                    ['mes' => 'May', 'proyectos' => 5, 'tareas_completadas' => 15],
-                    ['mes' => 'Jun', 'proyectos' => 4, 'tareas_completadas' => 13]
-                ]
+                'tendencia_mensual' => [],
+                'distribucion_area' => [],
+                'estado_proyectos' => [],
+                'comparativa_anual' => [],
+                'datos_trl' => [],
+                'transferencias_realizadas' => [
+                    'comercial' => 0,
+                    'no_comercial' => 0,
+                    'empresas_base_tecnologica' => 0
+                ],
+                'niveles_trl_grafico' => []
             ];
 
             $this->dispatch('datosCargados');
@@ -484,64 +574,24 @@ class DashboardGerencial extends Component
     private function obtenerDatosTRL()
     {
         try {
-            // Consulta optimizada para obtener datos TRL reales
-            $nivelesTRL = DB::table('niveles_trl as nt')
-                ->leftJoin('transferencias_tecnologicas as tt', 'nt.nivel', '=', 'tt.nivel_trl')
-                ->select([
-                    'nt.nivel',
-                    'nt.nombre as nivel_nombre',
-                    'nt.descripcion as nombre',
-                    DB::raw('COUNT(tt.id) as transferencias')
-                ])
-                ->groupBy('nt.id', 'nt.nivel', 'nt.nombre', 'nt.descripcion')
-                ->orderBy('nt.nivel')
-                ->get()
-                ->map(function($item) {
-                    return [
-                        'nivel' => 'TRL ' . $item->nivel,
-                        'nombre' => $item->nombre,
-                        'transferencias' => $item->transferencias,
-                        'nivel_numero' => $item->nivel,
-                        'categoria' => $this->getTRLCategoria($item->nivel)
-                    ];
-                })
-                ->toArray();
+            // Usar el servicio de datos para obtener información TRL real
+            $trlData = $this->dashboardDataService->getNivelesTrlData();
 
-            // Si no hay datos en la tabla niveles_trl, crear estructura básica
-            if (empty($nivelesTRL)) {
-                $nivelesTRL = [];
-                for ($i = 1; $i <= 9; $i++) {
-                    $transferenciasCount = DB::table('transferencias_tecnologicas')
-                        ->where('nivel_trl', $i)
-                        ->count();
-
-                    $nivelesTRL[] = [
-                        'nivel' => 'TRL ' . $i,
-                        'nombre' => $this->getTRLNombre($i),
-                        'transferencias' => $transferenciasCount,
-                        'nivel_numero' => $i,
-                        'categoria' => $this->getTRLCategoria($i)
-                    ];
-                }
-            }
-
-            return $nivelesTRL;
+            return collect($trlData['datos_trl'])->map(function($item) {
+                return [
+                    'nivel' => 'TRL ' . $item['nivel'],
+                    'nombre' => $item['nombre'] ?? $item['descripcion'] ?? 'Nivel TRL ' . $item['nivel'],
+                    'transferencias' => $item['transferencias_count'],
+                    'nivel_numero' => $item['nivel'],
+                    'categoria' => $this->getTRLCategoria($item['nivel'])
+                ];
+            })->toArray();
 
         } catch (\Exception $e) {
-            \Log::error('Error obteniendo datos TRL: ' . $e->getMessage());
+            Log::error('Error obteniendo datos TRL: ' . $e->getMessage());
 
-            // Datos de ejemplo profesionales basados en la imagen
-            return [
-                ['nivel' => 'TRL 1', 'nombre' => 'Principios básicos observados', 'transferencias' => 0, 'categoria' => 'Investigación'],
-                ['nivel' => 'TRL 2', 'nombre' => 'Concepto tecnológico formulado', 'transferencias' => 0, 'categoria' => 'Investigación'],
-                ['nivel' => 'TRL 3', 'nombre' => 'Prueba de concepto analítica y experimental', 'transferencias' => 1, 'categoria' => 'Investigación'],
-                ['nivel' => 'TRL 4', 'nombre' => 'Validación tecnológica en laboratorio', 'transferencias' => 1, 'categoria' => 'Desarrollo'],
-                ['nivel' => 'TRL 5', 'nombre' => 'Validación tecnológica en entorno relevante', 'transferencias' => 0, 'categoria' => 'Desarrollo'],
-                ['nivel' => 'TRL 6', 'nombre' => 'Demostración tecnológica en entorno relevante', 'transferencias' => 1, 'categoria' => 'Desarrollo'],
-                ['nivel' => 'TRL 7', 'nombre' => 'Demostración de prototipo en entorno operacional', 'transferencias' => 0, 'categoria' => 'Comercialización'],
-                ['nivel' => 'TRL 8', 'nombre' => 'Sistema completo y calificado', 'transferencias' => 0, 'categoria' => 'Comercialización'],
-                ['nivel' => 'TRL 9', 'nombre' => 'Sistema real probado en entorno operacional', 'transferencias' => 1, 'categoria' => 'Comercialización'],
-            ];
+            // Retornar array vacío en caso de error, el servicio ya maneja los defaults
+            return [];
         }
     }
 
@@ -569,9 +619,80 @@ class DashboardGerencial extends Component
         return 'Comercialización';
     }
 
+    /**
+     * Inicializar valores por defecto en caso de error crítico
+     */
+    private function inicializarValoresPorDefecto()
+    {
+        $this->kpisGenerales = [
+            'proyectos_activos' => 0,
+            'ejecucion_presupuestal' => 0,
+            'cumplimiento_poi' => 0,
+            'productividad_mes' => 0,
+        ];
+
+        $this->kpisPoi = [
+            'total' => 0,
+            'completadas' => 0,
+            'en_proceso' => 0,
+            'retrasadas' => 0,
+        ];
+
+        $this->kpisInnovacion = [
+            'financiados' => 0,
+            'indiceCalidad' => 0,
+            'colaboraciones' => 0,
+            'publicaciones' => 0,
+            'prototipos' => 0,
+            'premios' => 0,
+        ];
+
+        $this->kpisTransferencia = [
+            'total_transferencias' => 0,
+            'activas' => 0,
+            'inactivas' => 0,
+            'con_proyecto' => 0,
+            'spin_offs_total' => 0,
+            'spin_offs_constituidas' => 0,
+            'valor_economico' => 0,
+            'empleos_generados' => 0,
+            'total_niveles' => 0,
+            'transferencias_asociadas' => 0,
+        ];
+
+        $this->kpisPi = [
+            'portafolio' => 0,
+            'tasaExito' => 0,
+            'valorCartera' => 0,
+            'asesorias' => 0,
+            'patentes_solicitadas' => 0,
+            'patentes' => 0,
+            'marcas' => 0,
+            'derechos_autor' => 0,
+        ];
+
+        $this->datosGraficos = [
+            'tendencia_mensual' => [],
+            'distribucion_area' => [],
+            'estado_proyectos' => [],
+            'transferencias_realizadas' => [
+                'comercial' => 0,
+                'no_comercial' => 0,
+                'empresas_base_tecnologica' => 0
+            ]
+        ];
+
+        Log::info('Valores por defecto inicializados debido a error crítico');
+    }
+
     public function render()
     {
-        $areas = Area::where('activo', true)->orderBy('nombre')->get();
+        try {
+            $areas = Area::where('activo', true)->orderBy('nombre')->get();
+        } catch (\Exception $e) {
+            Log::error('Error obteniendo áreas: ' . $e->getMessage());
+            $areas = collect(); // Colección vacía en caso de error
+        }
 
         return view('livewire.dashboard-gerencial', [
             'areas' => $areas,

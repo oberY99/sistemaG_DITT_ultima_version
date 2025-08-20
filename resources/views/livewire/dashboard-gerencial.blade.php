@@ -265,7 +265,7 @@
             </div>
             <div class="col-md-3">
                 <div class="stat-card-gradient gradient-purple">
-                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['indiceCalidad'] ?? 75 }}">0
+                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['indiceCalidad'] ?? 0 }}">0
                     </div>
                     <div class="stat-label">Ãndice de Calidad %</div>
                     <div class="stat-icon"><i class="bi bi-award"></i></div>
@@ -273,7 +273,7 @@
             </div>
             <div class="col-md-3">
                 <div class="stat-card-gradient gradient-orange">
-                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['colaboraciones'] ?? 5 }}">0
+                    <div class="stat-value counter-value" data-target="{{ $kpisInnovacion['colaboraciones'] ?? 0 }}">0
                     </div>
                     <div class="stat-label">Colaboraciones Int.</div>
                     <div class="stat-icon"><i class="bi bi-globe"></i></div>
@@ -328,25 +328,29 @@
                         <div class="row text-center">
                             <div class="col-md-3">
                                 <div class="p-3">
-                                    <h3 class="text-primary counter-value" data-target="12">0</h3>
+                                    <h3 class="text-primary counter-value"
+                                        data-target="{{ $kpisPi['patentes_solicitadas'] ?? 0 }}">0</h3>
                                     <p class="mb-0">Patentes Solicitadas</p>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="p-3">
-                                    <h3 class="text-success counter-value" data-target="8">0</h3>
+                                    <h3 class="text-success counter-value"
+                                        data-target="{{ $kpisInnovacion['publicaciones'] ?? 0 }}">0</h3>
                                     <p class="mb-0">Publicaciones CientÃ­ficas</p>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="p-3">
-                                    <h3 class="text-info counter-value" data-target="15">0</h3>
+                                    <h3 class="text-info counter-value"
+                                        data-target="{{ $kpisInnovacion['prototipos'] ?? 0 }}">0</h3>
                                     <p class="mb-0">Prototipos Desarrollados</p>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="p-3">
-                                    <h3 class="text-warning counter-value" data-target="6">0</h3>
+                                    <h3 class="text-warning counter-value"
+                                        data-target="{{ $kpisInnovacion['premios'] ?? 0 }}">0</h3>
                                     <p class="mb-0">Premios y Reconocimientos</p>
                                 </div>
                             </div>
@@ -366,9 +370,9 @@
                     <span class="info-box-icon bg-info"><i class="bi bi-arrow-left-right"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Total Transferencias</span>
-                        <span class="info-box-number">{{ $kpisTransferencia['total_transferencias'] ?? 4 }}</span>
-                        <small class="text-muted">{{ $kpisTransferencia['activas'] ?? 1 }} activas,
-                            {{ $kpisTransferencia['inactivas'] ?? 3 }} inactivas</small>
+                        <span class="info-box-number">{{ $kpisTransferencia['total_transferencias'] ?? 0 }}</span>
+                        <small class="text-muted">{{ $kpisTransferencia['activas'] ?? 0 }} activas,
+                            {{ $kpisTransferencia['inactivas'] ?? 0 }} inactivas</small>
                     </div>
                 </div>
             </div>
@@ -377,8 +381,8 @@
                     <span class="info-box-icon bg-success"><i class="bi bi-building"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Spin-Offs / Startups</span>
-                        <span class="info-box-number">{{ $kpisTransferencia['spin_offs_total'] ?? 4 }}</span>
-                        <small class="text-muted">{{ $kpisTransferencia['spin_offs_constituidas'] ?? 1 }}
+                        <span class="info-box-number">{{ $kpisTransferencia['spin_offs_total'] ?? 0 }}</span>
+                        <small class="text-muted">{{ $kpisTransferencia['spin_offs_constituidas'] ?? 0 }}
                             constituidas</small>
                     </div>
                 </div>
@@ -390,7 +394,7 @@
                         <span class="info-box-text">Contratos {{ date('Y') }}</span>
                         <span class="info-box-number">{{ $kpisTransferencia['contratos_anio'] ?? 0 }}</span>
                         <small class="text-muted">Con proyecto vinculado:
-                            {{ $kpisTransferencia['con_proyecto'] ?? 4 }}</small>
+                            {{ $kpisTransferencia['con_proyecto'] ?? 0 }}</small>
                     </div>
                 </div>
             </div>
@@ -420,19 +424,32 @@
                         </h4>
                     </div>
                     <div class="chart-body" style="padding: 2rem;">
+                        <div class="row text-center mb-4">
+                            <div class="col-md-4">
+                                <div style="font-size: 2.5rem; font-weight: bold; color: #3b82f6;">{{ $kpisTransferencia['comercial'] ?? 0 }}</div>
+                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">COMERCIAL</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div style="font-size: 2.5rem; font-weight: bold; color: #22c55e;">{{ $kpisTransferencia['no_comercial'] ?? 0 }}</div>
+                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">NO COMERCIAL</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div style="font-size: 2.5rem; font-weight: bold; color: #f59e42;">{{ $kpisTransferencia['empresas_base_tecnologica'] ?? 0 }}</div>
+                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">EMPRESAS DE BASE TECNOLÓGICA</div>
+                            </div>
+                        </div>
                         <div class="chart-container" style="position: relative; height: 400px;">
                             <canvas id="transferenciasRealizadasChart"></canvas>
                         </div>
-
                         {{-- Detalles adicionales como en la imagen --}}
                         <div class="row mt-4 text-center">
                             <div class="col-md-4">
                                 <div class="transfer-detail">
                                     <h6 class="text-white-50">COMERCIAL</h6>
                                     <ul class="list-unstyled text-white small">
-                                        <li>• LICENCIAS</li>
-                                        <li>• CONSULTORÍAS</li>
-                                        <li>• ASESORAMIENTO</li>
+                                        @foreach(($kpisTransferencia['detalle']['Comercial'] ?? []) as $mod => $cant)
+                                            <li>• {{ strtoupper($mod) }}: <b>{{ $cant }}</b></li>
+                                        @endforeach
                                     </ul>
                                 </div>
                             </div>
@@ -440,18 +457,19 @@
                                 <div class="transfer-detail">
                                     <h6 class="text-white-50">NO COMERCIAL</h6>
                                     <ul class="list-unstyled text-white small">
-                                        <li>• ACUERDOS DE COLABORACIÓN</li>
-                                        <li>• CAPACITACIÓN Y FORMACIÓN</li>
-                                        <li>• PUBLICACIONES Y DIVULGACIÓN</li>
+                                        @foreach(($kpisTransferencia['detalle']['No Comercial'] ?? []) as $mod => $cant)
+                                            <li>• {{ strtoupper($mod) }}: <b>{{ $cant }}</b></li>
+                                        @endforeach
                                     </ul>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="transfer-detail">
-                                    <h6 class="text-white-50">EMPRESAS DE BASE TECNOLÓGICA</h6>
+                                    <h6 class="text-white-50">hhhfEMPRESAS DE BASE TECNOLÓGICA</h6>
                                     <ul class="list-unstyled text-white small">
-                                        <li>• SPIN-OFFS</li>
-                                        <li>• STARTUPS</li>
+                                        @foreach(($kpisTransferencia['detalle']['Generación de Empresas de Base Tecnológica'] ?? []) as $mod => $cant)
+                                            <li>• {{ strtoupper($mod) }}: <b>{{ $cant }}</b></li>
+                                        @endforeach
                                     </ul>
                                 </div>
                             </div>
@@ -471,7 +489,7 @@
                             Niveles de Madurez TecnolÃ³gica (TRL)
                         </h5>
                         <div class="chart-actions">
-                            <span class="badge bg-primary">{{ $kpisTransferencia['total_niveles'] ?? 9 }} Niveles</span>
+                            <span class="badge bg-primary">{{ $kpisTransferencia['total_niveles'] ?? 0 }} Niveles</span>
                         </div>
                     </div>
                     <div class="chart-body">
@@ -479,14 +497,15 @@
                             <div class="row text-center">
                                 <div class="col-6">
                                     <div class="trl-stat">
-                                        <h3 class="text-primary">{{ $kpisTransferencia['total_niveles'] ?? 9 }}</h3>
+                                        <h3 class="text-primary">{{ $kpisTransferencia['total_niveles'] ?? 0 }}</h3>
                                         <small class="text-muted">Total Niveles</small>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="trl-stat">
                                         <h3 class="text-success">
-                                            {{ $kpisTransferencia['transferencias_asociadas'] ?? 0 }}</h3>
+                                            {{ $kpisTransferencia['transferencias_asociadas'] ?? 0 }}
+                                        </h3>
                                         <small class="text-muted">Transferencias Asociadas</small>
                                     </div>
                                 </div>
@@ -512,7 +531,7 @@
                                         <i class="bi bi-check-circle text-success me-2"></i>Activas
                                     </span>
                                     <span
-                                        class="stat-value text-success">{{ $kpisTransferencia['activas'] ?? 1 }}</span>
+                                        class="stat-value text-success">{{ $kpisTransferencia['activas'] ?? 0 }}</span>
                                 </div>
                                 <div class="progress mt-1" style="height: 4px;">
                                     <div class="progress-bar bg-success"
@@ -526,7 +545,7 @@
                                         <i class="bi bi-pause-circle text-warning me-2"></i>Inactivas
                                     </span>
                                     <span
-                                        class="stat-value text-warning">{{ $kpisTransferencia['inactivas'] ?? 3 }}</span>
+                                        class="stat-value text-warning">{{ $kpisTransferencia['inactivas'] ?? 0 }}</span>
                                 </div>
                                 <div class="progress mt-1" style="height: 4px;">
                                     <div class="progress-bar bg-warning"
@@ -540,7 +559,7 @@
                                         <i class="bi bi-link-45deg text-info me-2"></i>Con Proyecto
                                     </span>
                                     <span
-                                        class="stat-value text-info">{{ $kpisTransferencia['con_proyecto'] ?? 4 }}</span>
+                                        class="stat-value text-info">{{ $kpisTransferencia['con_proyecto'] ?? 0 }}</span>
                                 </div>
                                 <div class="progress mt-1" style="height: 4px;">
                                     <div class="progress-bar bg-info" style="width: 100%"></div>
@@ -607,28 +626,28 @@
         <div class="row g-3 mb-4">
             <div class="col-md-3">
                 <div class="counter-card">
-                    <div class="counter-value" data-target="{{ $kpisPi['portafolio'] ?? 25 }}">0</div>
+                    <div class="counter-value" data-target="{{ $kpisPi['portafolio'] ?? 0 }}">0</div>
                     <div class="counter-label">Portafolio PI</div>
                     <div class="counter-icon"><i class="bi bi-folder-check"></i></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="counter-card">
-                    <div class="counter-value" data-target="{{ $kpisPi['tasaExito'] ?? 78 }}">0</div>
+                    <div class="counter-value" data-target="{{ $kpisPi['tasaExito'] ?? 0 }}">0</div>
                     <div class="counter-label">Tasa de Ã‰xito %</div>
                     <div class="counter-icon"><i class="bi bi-graph-up-arrow"></i></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="counter-card">
-                    <div class="counter-value" data-target="{{ $kpisPi['valorCartera'] ?? 150000 }}">0</div>
+                    <div class="counter-value" data-target="{{ $kpisPi['valorCartera'] ?? 0 }}">0</div>
                     <div class="counter-label">Valor de Cartera (S/)</div>
                     <div class="counter-icon"><i class="bi bi-currency-dollar"></i></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="counter-card">
-                    <div class="counter-value" data-target="{{ $kpisPi['asesorias'] ?? 42 }}">0</div>
+                    <div class="counter-value" data-target="{{ $kpisPi['asesorias'] ?? 0 }}">0</div>
                     <div class="counter-label">AsesorÃ­as</div>
                     <div class="counter-icon"><i class="bi bi-people"></i></div>
                 </div>
@@ -682,7 +701,8 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="text-center p-3">
-                                    <h3 class="text-primary counter-value" data-target="18">0</h3>
+                                    <h3 class="text-primary counter-value" data-target="{{ $kpisPi['patentes'] ?? 0 }}">
+                                        0</h3>
                                     <h6 class="text-uppercase text-muted mb-3">Patentes</h6>
                                     <ul class="list-unstyled text-start">
                                         <li><i class="bi bi-check2 text-success me-2"></i>InvenciÃ³n</li>
@@ -693,7 +713,8 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="text-center p-3">
-                                    <h3 class="text-success counter-value" data-target="12">0</h3>
+                                    <h3 class="text-success counter-value" data-target="{{ $kpisPi['marcas'] ?? 0 }}">0
+                                    </h3>
                                     <h6 class="text-uppercase text-muted mb-3">Marcas</h6>
                                     <ul class="list-unstyled text-start">
                                         <li><i class="bi bi-tag text-info me-2"></i>Marcas Comerciales</li>
@@ -704,7 +725,8 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="text-center p-3">
-                                    <h3 class="text-info counter-value" data-target="8">0</h3>
+                                    <h3 class="text-info counter-value"
+                                        data-target="{{ $kpisPi['derechos_autor'] ?? 0 }}">0</h3>
                                     <h6 class="text-uppercase text-muted mb-3">Derechos de Autor</h6>
                                     <ul class="list-unstyled text-start">
                                         <li><i class="bi bi-book text-warning me-2"></i>Software</li>
@@ -1474,7 +1496,7 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('js/dashboard-professional.js') }}"></script>
+    <script src="{{ asset('js/dashboard-professional.js') }}?v={{ time() }}"></script>
     <script>
         // DATOS DESDE LIVEWIRE - Hacer disponibles globalmente
         window.dashboardData = @json($datosGraficos ?? []);
@@ -1485,6 +1507,78 @@
         console.log('Dashboard Gerencial - Datos cargados');
         console.log('Dashboard Data:', window.dashboardData);
         console.log('Transfer KPIs:', window.transferKpis);
+
+        // 🔍 DIAGNÓSTICO: Verificar estado de Livewire
+        console.log('🔍 DIAGNÓSTICO DESPUÉS DE CACHE CLEAR:');
+        console.log('  - Livewire disponible:', typeof window.Livewire !== 'undefined');
+        console.log('  - Vista activa actual:', '{{ $vistaActiva }}');
+        console.log('  - Elementos de navegación:', document.querySelectorAll('.nav-link').length);
+
+        // ✅ Verificar datos específicos del gráfico principal
+        if (window.transferKpis) {
+            console.log('📈 DATOS REALES DEL GRÁFICO:');
+            console.log('  - Comercial:', window.transferKpis.comercial || 0);
+            console.log('  - No Comercial:', window.transferKpis.no_comercial || 0);
+            console.log('  - Empresas Base Tecnológica:', window.transferKpis.empresas_base_tecnologica || 0);
+
+            // Verificar que NO sean los valores ficticios
+            if (window.transferKpis.comercial === 350 || window.transferKpis.no_comercial === 7523 || window.transferKpis.empresas_base_tecnologica === 35) {
+                console.error('❌ PROBLEMA: Aún se están cargando valores ficticios!');
+            } else {
+                console.log('✅ CORRECTO: Se están cargando datos reales');
+            }
+        } else {
+            console.error('❌ PROBLEMA: window.transferKpis no está definido');
+        }
+
+        // 🚨 SCRIPT DE EMERGENCIA: Manejo manual de vistas si Livewire falla
+        function emergencyViewHandler() {
+            console.log('🚨 Activando manejo manual de vistas...');
+
+            document.querySelectorAll('.nav-link').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const text = this.textContent.trim();
+                    let targetView = 'general';
+
+                    if (text.includes('POI')) targetView = 'poi';
+                    else if (text.includes('Innovación')) targetView = 'innovacion';
+                    else if (text.includes('Transferencia')) targetView = 'transferencia';
+                    else if (text.includes('Prop. Intelectual')) targetView = 'pi';
+
+                    console.log('🔄 Cambiando vista manualmente a:', targetView);
+
+                    // Actualizar pestañas activas
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Mostrar/ocultar vistas
+                    const views = {
+                        'general': document.querySelector('div[class*="vistaActiva != \'general\'"]')?.parentElement,
+                        'poi': document.querySelector('div[class*="vistaActiva != \'poi\'"]')?.parentElement,
+                        'innovacion': document.querySelector('div[class*="vistaActiva != \'innovacion\'"]')?.parentElement,
+                        'transferencia': document.querySelector('div[class*="vistaActiva != \'transferencia\'"]')?.parentElement,
+                        'pi': document.querySelector('div[class*="vistaActiva != \'pi\'"]')?.parentElement
+                    };
+
+                    // Ocultar todas las vistas
+                    Object.values(views).forEach(view => {
+                        if (view) view.classList.add('d-none');
+                    });
+
+                    // Mostrar vista seleccionada
+                    if (views[targetView]) {
+                        views[targetView].classList.remove('d-none');
+                    }
+
+                    // Recrear gráficos si es necesario
+                    if (typeof window.createAllProfessionalCharts === 'function') {
+                        setTimeout(() => window.createAllProfessionalCharts(), 300);
+                    }
+                });
+            });
+        }
 
         // Escuchar eventos de Livewire
         document.addEventListener('livewire:initialized', function () {
@@ -1501,40 +1595,21 @@
             });
         });
 
-        // SOLUCIÓN DEFINITIVA - JavaScript puro para navegación
+        // Manejo simplificado de pestañas - Dejamos que Livewire maneje el estado
         document.addEventListener('click', function (e) {
             const navLink = e.target.closest('.nav-link');
             if (navLink && navLink.hasAttribute('wire:click.prevent')) {
-                console.log('🖱️ Click en pestaña:', navLink.textContent.trim());
+                console.log('🔄 Cambio de pestaña iniciado');
 
-                // PREVENIR el comportamiento de Livewire que no funciona
-                e.preventDefault();
-                e.stopPropagation();
-
-                // Extraer la vista del atributo wire:click
-                const wireClick = navLink.getAttribute('wire:click.prevent');
-                const vistaMatch = wireClick.match(/cambiarVista\('(.+?)'\)/);
-
-                if (vistaMatch && vistaMatch[1]) {
-                    const targetView = vistaMatch[1];
-                    console.log('🎯 Cambiando a vista:', targetView);
-
-                    // Cambiar pestañas activas
-                    document.querySelectorAll('.nav-link').forEach(link => {
-                        link.classList.remove('active');
-                    });
-                    navLink.classList.add('active');
-
-                    // Cambiar contenido usando JavaScript puro
-                    cambiarVistaManual(targetView);
-
-                    // Recrear gráficos
-                    setTimeout(function () {
-                        if (typeof window.createAllProfessionalCharts === 'function') {
+                // Actualizar gráficos después de que Livewire haya terminado
+                window.Livewire.hook('morph.updated', () => {
+                    if (typeof window.createAllProfessionalCharts === 'function') {
+                        setTimeout(() => {
+                            console.log('Actualizando gráficos...');
                             window.createAllProfessionalCharts();
-                        }
-                    }, 300);
-                }
+                        }, 300);
+                    }
+                });
             }
         });
 
@@ -1615,8 +1690,7 @@
                     window.createAllProfessionalCharts();
                 }
             }, 500);
-            });
-        };
+        }
 
         // Función de diagnóstico
         window.diagnosticarVistas = function () {
@@ -1637,7 +1711,7 @@
         };
 
         // Función para probar todas las vistas
-        window.probarTodasLasVistas = function() {
+        window.probarTodasLasVistas = function () {
             const vistas = ['general', 'poi', 'innovacion', 'transferencia', 'pi'];
             let index = 0;
 
@@ -1660,6 +1734,33 @@
         console.log('  - diagnosticarVistas() - Ver estado de las vistas');
         console.log('  - forceViewChange("vista") - Cambiar vista manualmente');
         console.log('  - probarTodasLasVistas() - Probar todas las vistas automáticamente');
+
+        // 🚨 ACTIVAR SCRIPT DE EMERGENCIA si Livewire no funciona
+        setTimeout(function () {
+            if (typeof window.Livewire === 'undefined') {
+                console.warn('⚠️ Livewire no disponible, activando manejo manual');
+                emergencyViewHandler();
+            } else {
+                console.log('✅ Livewire funcionando correctamente');
+            }
+        }, 3000);
+
+
+        window.Livewire.on('datos-actualizados', function (event) {
+            console.log('📊 Datos recibidos -  ULTIMA:', event);
+            console.log('📊 Datos actualizados recibidos para todas las vistas');
+
+            window.dashboardData = event.datosGraficos || {};
+            window.transferKpis = event.kpisTransferencia || {};
+            window.poiKpis = event.kpisPoi || {};
+            window.generalKpis = event.kpisGenerales || {};
+            // Agrega los demás si es necesario (kpisInnovacion, kpisPi)
+
+            // Recrear gráficos con los datos frescos
+            if (typeof window.createAllProfessionalCharts === 'function') {
+                setTimeout(() => window.createAllProfessionalCharts(), 100);
+            }
+        });
     </script>
 @endpush
 

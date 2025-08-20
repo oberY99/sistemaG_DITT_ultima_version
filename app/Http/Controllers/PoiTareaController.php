@@ -19,10 +19,16 @@ class PoiTareaController extends Controller
 
     public function create()
     {
-        // Cargar áreas activas para el selector de Área Responsable
-        // Con nueva tipificación: internas para responsable, temáticas para clasificación
-        $areas = \App\Models\Area::activas()->internas()->ordenadas()->get();
-        $areasTematicas = \App\Models\Area::activas()->tematicas()->orderBy('nombre')->get();
+        $areas = \App\Models\Area::whereIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->orderBy('orden')->get();
+        $areasTematicas = \App\Models\Area::whereNotIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->orderBy('nombre')->get();
         $usuarios = Usuario::active()->get();
         $usuarioLogueadoId = auth()->user()->id_usuario ?? null;
         return view('poi.create', compact('areas', 'areasTematicas', 'usuarios', 'usuarioLogueadoId'));
@@ -47,8 +53,16 @@ class PoiTareaController extends Controller
 
     public function edit(PoiTarea $poiTarea)
     {
-        $areas = Area::activas()->internas()->ordenadas()->get();
-        $areasTematicas = Area::activas()->tematicas()->orderBy('nombre')->get();
+        $areas = Area::whereIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->orderBy('orden')->get();
+        $areasTematicas = Area::whereNotIn('nombre', [
+            'Innovación',
+            'Transferencia Tecnológica',
+            'Propiedad Intelectual'
+        ])->orderBy('nombre')->get();
         $usuarios = Usuario::active()->get();
         $usuarioLogueadoId = auth()->user()->id_usuario ?? null;
         return view('poi.edit', compact('poiTarea', 'areas', 'areasTematicas', 'usuarios', 'usuarioLogueadoId'));
