@@ -157,151 +157,6 @@ function destroyChart(chartId) {
     }
 }
 
-/**
- * GRÁFICO PROFESIONAL DE TRANSFERENCIAS TECNOLÓGICAS
- *
- * CORRECCIÓN CRÍTICA: Esta función fue modificada para usar datos reales
- * en lugar de valores ficticios de fallback.
- *
- * CAMBIOS REALIZADOS:
- * - Reemplazados valores ficticios (350, 7523, 35) por datos reales
- * - Implementados colores diferenciados por categoría
- * - Agregados tooltips informativos con subcategorías
- * - Mejorado manejo de errores sin mostrar datos falsos
- *
- * @function createTransferenciasRealizadasChart
- */
-function createTransferenciasRealizadasChart() {
-    const canvas = document.getElementById('transferenciasRealizadasChart');
-    /*if (!canvas) {
-        console.warn('Canvas transferenciasRealizadasChart no encontrado');
-        return;
-    }*/
-
-    destroyChart('transferenciasRealizadasChart');
-
-    // ✅ Usar función de validación en lugar de acceso directo
-    const validKpis = getTransferKpis();
-
-    // ✅ Log específico para el gráfico principal
-    console.log('📊 Creando gráfico con datos reales:', validKpis);
-
-    // ✅ Verificar si todos los valores son 0
-    const totalTransferencias = validKpis.comercial + validKpis.no_comercial + validKpis.empresas_base_tecnologica;
-    if (totalTransferencias === 0) {
-        console.warn('⚠️ Todos los valores de transferencia son 0 - mostrando gráfico vacío');
-    }
-
-    try {
-        charts.transferenciasRealizadasChart = new Chart(canvas.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: ['COMERCIAL', 'NO COMERCIAL', 'EMPRESAS DE BASE\nTECNOLÓGICA'],
-                datasets: [{
-                    data: [
-                        validKpis.comercial,
-                        validKpis.no_comercial,
-                        validKpis.empresas_base_tecnologica
-                    ],
-                    backgroundColor: [
-                        '#3b82f6',  // Azul para COMERCIAL
-                        '#10b981',  // Verde para NO COMERCIAL
-                        '#f59e0b'   // Naranja para EMPRESAS BASE TECNOLÓGICA
-                    ],
-                    borderRadius: 8,
-                    borderWidth: 0,
-                    barThickness: 120
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(0,0,0,0.8)',
-                        titleColor: '#fff',
-                        bodyColor: '#fff',
-                        cornerRadius: 8,
-                        displayColors: false,
-                        callbacks: {
-                            title: function(context) {
-                                return context[0].label;
-                            },
-                            label: function(context) {
-                                return `Total: ${context.parsed.y.toLocaleString()}`;
-                            },
-                            afterLabel: function(context) {
-                                // ✅ Mostrar subcategorías en tooltips
-                                const index = context.dataIndex;
-                                if (index === 0) { // COMERCIAL
-                                    return ['', '• Licencias', '• Consultorías', '• Asesoramiento'];
-                                } else if (index === 1) { // NO COMERCIAL
-                                    return ['', '• Acuerdos de Colaboración', '• Capacitación y Formación', '• Publicaciones y Divulgación'];
-                                } else if (index === 2) { // EMPRESAS BASE TECNOLÓGICA
-                                    return ['', '• Spin-offs', '• Startups'];
-                                }
-                                return '';
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        display: false,
-                        beginAtZero: true
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            color: '#1f2937',
-                            font: {
-                                size: 14,
-                                weight: 'bold'
-                            },
-                            maxRotation: 0
-                        }
-                    }
-                },
-                layout: {
-                    padding: {
-                        top: 60,
-                        bottom: 20
-                    }
-                }
-            },
-            plugins: [{
-                afterDatasetsDraw: function(chart) {
-                    const ctx = chart.ctx;
-                    chart.data.datasets.forEach((dataset, i) => {
-                        const meta = chart.getDatasetMeta(i);
-                        meta.data.forEach((bar, index) => {
-                            const data = dataset.data[index];
-
-                            // ✅ Dibujar el número con el color correspondiente a cada categoría
-                            const colors = ['#3b82f6', '#10b981', '#f59e0b']; // Azul, Verde, Naranja
-                            ctx.fillStyle = colors[index] || '#8B2635';
-                            ctx.font = 'bold 48px Inter';
-                            ctx.textAlign = 'center';
-                            ctx.fillText(
-                                data.toLocaleString(),
-                                bar.x,
-                                bar.y - 20
-                            );
-                        });
-                    });
-                }
-            }]
-        });
-
-        console.log('✅ Gráfico de transferencias realizadas creado exitosamente con datos reales:', validKpis);
-    } catch (error) {
-        console.error('❌ Error creando gráfico de transferencias realizadas:', error);
-
-        // ✅ Mostrar mensaje de error en lugar de datos ficticios
-        showChartError('transferenciasRealizadasChart', 'Error cargando datos de transferencias');
-    }
-}
 
 // GRÁFICO TRL PROFESIONAL
 function createTRLChart() {
@@ -668,7 +523,6 @@ function createAllProfessionalCharts() {
         }
 
         if (vistaActiva === 'Transferencia' || vistaActiva.includes('Transferencia')) {
-            createChartWithRetry(createTransferenciasRealizadasChart, 'transferenciasRealizadasChart');
             createChartWithRetry(createTRLChart, 'trlChart');
             createChartWithRetry(createTransferStatusChart, 'transferStatusChart');
         }
@@ -823,15 +677,7 @@ if (typeof window.Livewire !== 'undefined') {
         // ✅ Escuchar actualizaciones de KPIs de transferencia
         window.Livewire.on('kpis-transferencia-updated', function(newKpis) {
             console.log('🔄 KPIs de transferencia actualizados:', newKpis);
-
-            // Actualizar datos globales
             window.transferKpis = newKpis;
-
-            // Recrear gráfico con nuevos datos
-            setTimeout(function() {
-                createTransferenciasRealizadasChart();
-                console.log('📊 Gráfico actualizado automáticamente con nuevos datos');
-            }, 100);
         });
     });
 }

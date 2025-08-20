@@ -64,7 +64,7 @@
                 <a class="nav-link {{ $vistaActiva == 'innovacion' ? 'active' : '' }}" href="#"
                     wire:click.prevent="cambiarVista('innovacion')">
                     <i class="bi bi-lightbulb"></i>
-                    <span class="d-none d-sm-inline ms-1">InnovaciÃ³n</span>
+                    <span class="d-none d-sm-inline ms-1">Innovación</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -109,7 +109,7 @@
                     </div>
                     <div class="kpi-content">
                         <div class="kpi-value">{{ $kpisGenerales['ejecucion_presupuestal'] }}%</div>
-                        <div class="kpi-label">EjecuciÃ³n Presupuestal</div>
+                        <div class="kpi-label">Ejecución Presupuestal</div>
                         <div class="progress progress-sm mt-2">
                             <div class="progress-bar bg-success"
                                 style="width: {{ $kpisGenerales['ejecucion_presupuestal'] }}%"></div>
@@ -228,12 +228,12 @@
             </div>
         </div>
 
-        {{-- GrÃ¡fico de DistribuciÃ³n por Ãrea --}}
+        {{-- GrÃ¡fico de Distribución por Ãrea --}}
         <div class="row g-3">
             <div class="col-12">
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h5 class="chart-title">DistribuciÃ³n de Tareas por Ãrea</h5>
+                        <h5 class="chart-title">Distribución de Tareas por Área</h5>
                     </div>
                     <div class="chart-body">
                         <canvas id="distribucionAreaChart" height="400"></canvas>
@@ -288,7 +288,7 @@
                     <div class="chart-header">
                         <h5 class="chart-title">
                             <i class="bi bi-graph-up me-2"></i>
-                            Proyectos por Tipo de InnovaciÃ³n
+                            Proyectos por Tipo de Innovación
                         </h5>
                         <div class="chart-actions">
                             <button class="btn btn-sm btn-light" onclick="exportChart('innovacionTipoChart')">
@@ -321,7 +321,7 @@
                         style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
                         <h5 class="mb-0">
                             <i class="bi bi-rocket me-2"></i>
-                            Indicadores de InnovaciÃ³n
+                            Indicadores de Innovación
                         </h5>
                     </div>
                     <div class="card-body">
@@ -416,7 +416,8 @@
         <div class="row g-3 mb-4">
             <div class="col-12">
                 <div class="chart-card"
-                    style="background: linear-gradient(135deg, #8B2635 0%, #A73D4A 100%); color: white;">
+                    style="background: #88949cab;color: white;transparent;">
+                    {{-- Encabezado del Gráfico --}}
                     <div class="chart-header" style="border-bottom: 1px solid rgba(255,255,255,0.2);">
                         <h4 class="chart-title text-white text-center mb-0"
                             style="font-size: 1.5rem; font-weight: bold;">
@@ -426,20 +427,17 @@
                     <div class="chart-body" style="padding: 2rem;">
                         <div class="row text-center mb-4">
                             <div class="col-md-4">
-                                <div style="font-size: 2.5rem; font-weight: bold; color: #3b82f6;">{{ $kpisTransferencia['comercial'] ?? 0 }}</div>
-                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">COMERCIAL</div>
+                                <div style="font-size: 3.5rem; font-weight: bold; color: #3b82f6;">{{ $kpisTransferencia['comercial'] ?? 0 }}</div>
+                                <div style="font-size: 1.2rem; color: #fff; letter-spacing: 1px;">COMERCIAL</div>
                             </div>
                             <div class="col-md-4">
-                                <div style="font-size: 2.5rem; font-weight: bold; color: #22c55e;">{{ $kpisTransferencia['no_comercial'] ?? 0 }}</div>
-                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">NO COMERCIAL</div>
+                                <div style="font-size: 3.5rem; font-weight: bold; color: #22c55e;">{{ $kpisTransferencia['no_comercial'] ?? 0 }}</div>
+                                <div style="font-size: 1.2rem; color: #fff; letter-spacing: 1px;">NO COMERCIAL</div>
                             </div>
                             <div class="col-md-4">
-                                <div style="font-size: 2.5rem; font-weight: bold; color: #f59e42;">{{ $kpisTransferencia['empresas_base_tecnologica'] ?? 0 }}</div>
-                                <div style="font-size: 1rem; color: #fff; letter-spacing: 1px;">EMPRESAS DE BASE TECNOLÓGICA</div>
+                                <div style="font-size: 3.5rem; font-weight: bold; color: #f59e42;">{{ $kpisTransferencia['empresas_base_tecnologica'] ?? 0 }}</div>
+                                <div style="font-size: 1.2rem; color: #fff; letter-spacing: 1px;">EMPRESAS DE BASE TECNOLÓGICA</div>
                             </div>
-                        </div>
-                        <div class="chart-container" style="position: relative; height: 400px;">
-                            <canvas id="transferenciasRealizadasChart"></canvas>
                         </div>
                         {{-- Detalles adicionales como en la imagen --}}
                         <div class="row mt-4 text-center">
@@ -465,7 +463,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="transfer-detail">
-                                    <h6 class="text-white-50">hhhfEMPRESAS DE BASE TECNOLÓGICA</h6>
+                                    <h6 class="text-white-50">EMPRESAS DE BASE TECNOLÓGICA</h6>
                                     <ul class="list-unstyled text-white small">
                                         @foreach(($kpisTransferencia['detalle']['Generación de Empresas de Base Tecnológica'] ?? []) as $mod => $cant)
                                             <li>• {{ strtoupper($mod) }}: <b>{{ $cant }}</b></li>
@@ -479,14 +477,14 @@
             </div>
         </div>
 
-        {{-- SecciÃ³n de Niveles TRL --}}
+        {{-- seccion de Niveles TRL --}}
         <div class="row g-3 mb-4">
             <div class="col-lg-8">
                 <div class="chart-card">
                     <div class="chart-header">
                         <h5 class="chart-title">
                             <i class="bi bi-bar-chart-line me-2"></i>
-                            Niveles de Madurez TecnolÃ³gica (TRL)
+                            Niveles de Madurez Tecnologica (TRL)
                         </h5>
                         <div class="chart-actions">
                             <span class="badge bg-primary">{{ $kpisTransferencia['total_niveles'] ?? 0 }} Niveles</span>
@@ -583,41 +581,7 @@
             </div>
         </div>
 
-        {{-- Resumen Simple de Transferencias --}}
-        <div class="row g-3">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">
-                            <i class="bi bi-graph-up me-2"></i>
-                            Resumen de Transferencias TecnolÃ³gicas
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row text-center">
-                            <div class="col-md-4">
-                                <div class="p-3">
-                                    <h3 class="text-primary">{{ $kpisTransferencia['total_transferencias'] ?? 0 }}</h3>
-                                    <p class="mb-0">Total Transferencias</p>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="p-3">
-                                    <h3 class="text-success">{{ $kpisTransferencia['spin_offs_total'] ?? 0 }}</h3>
-                                    <p class="mb-0">Spin-Offs / Startups</p>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="p-3">
-                                    <h3 class="text-info">{{ $kpisTransferencia['con_proyecto'] ?? 0 }}</h3>
-                                    <p class="mb-0">Con Proyecto Vinculado</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+
     </div>
 
     {{-- Vista Propiedad Intelectual --}}
@@ -1756,9 +1720,16 @@
             window.generalKpis = event.kpisGenerales || {};
             // Agrega los demás si es necesario (kpisInnovacion, kpisPi)
 
+            // Log visual para depuración
+            console.log('🎯 Forzando recreación de gráfico de transferencias con:', window.transferKpis);
+
             // Recrear gráficos con los datos frescos
             if (typeof window.createAllProfessionalCharts === 'function') {
                 setTimeout(() => window.createAllProfessionalCharts(), 100);
+            }
+            // Forzar recreación específica del gráfico de transferencias
+            if (typeof window.createTransferenciasRealizadasChart === 'function') {
+                setTimeout(() => window.createTransferenciasRealizadasChart(), 200);
             }
         });
     </script>
