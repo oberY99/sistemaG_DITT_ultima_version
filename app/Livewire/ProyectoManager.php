@@ -22,10 +22,10 @@ class ProyectoManager extends Component
     public string $busquedaIntegrante = '';
     public array $sugerenciasIntegrante = [];
     public array $formIntegrante = [
-        'id_persona' => null,
-        'vinculo' => 'Interno',
-        'rol' => 'Investigador',
-        'observaciones' => null,
+    'id_persona' => null,
+    'vinculo' => 'Interno',
+    'rol' => 'Miembro innovador',
+    'observaciones' => null,
     ];
 
     // Campos para Instituciones
@@ -85,15 +85,15 @@ class ProyectoManager extends Component
         $proyecto = Proyecto::findOrFail($this->proyectoId);
         $persona = Persona::findOrFail($this->formIntegrante['id_persona']);
 
-        // Regla: solo un Investigador Principal por proyecto
-        $rolSeleccionado = $this->formIntegrante['rol'] ?? 'Investigador';
-        if ($rolSeleccionado === 'Investigador Principal') {
+        // Regla: solo un Miembro innovador por proyecto
+        $rolSeleccionado = $this->formIntegrante['rol'] ?? 'Miembro innovador';
+        if ($rolSeleccionado === 'Miembro innovador') {
             $yaExisteIP = Integrante::where('proyecto_id', $proyecto->id_proyecto)
                 ->where('activo', true)
-                ->where('rol', 'Investigador Principal')
+                ->where('rol', 'Miembro innovador')
                 ->exists();
             if ($yaExisteIP) {
-                $this->dispatch('toast', type: 'error', message: 'Ya existe un Investigador Principal en este proyecto.');
+                $this->dispatch('toast', type: 'error', message: 'Ya existe un Miembro innovador en este proyecto.');
                 return;
             }
         }
@@ -104,7 +104,7 @@ class ProyectoManager extends Component
             'dni' => $persona->nro_doc,
             'nombre' => $persona->nombres,
             'vinculo' => $this->formIntegrante['vinculo'] ?? 'Interno',
-            'rol' => $this->formIntegrante['rol'] ?? 'Investigador',
+            'rol' => $this->formIntegrante['rol'] ?? 'Miembro innovador',
             'activo' => true,
         ]);
         // Si ya existía, asegurar que quede activo y actualizar vínculo si cambió
@@ -112,8 +112,8 @@ class ProyectoManager extends Component
         if (!empty($this->formIntegrante['vinculo'])) { $nuevo->vinculo = $this->formIntegrante['vinculo']; }
         if (!empty($this->formIntegrante['rol'])) { $nuevo->rol = $this->formIntegrante['rol']; }
         $nuevo->save();
-        $this->reset(['formIntegrante','busquedaIntegrante','sugerenciasIntegrante']);
-        $this->formIntegrante = ['id_persona'=>null,'vinculo'=>'Interno','rol'=>'Investigador','observaciones'=>null];
+    $this->reset(['formIntegrante','busquedaIntegrante','sugerenciasIntegrante']);
+    $this->formIntegrante = ['id_persona'=>null,'vinculo'=>'Interno','rol'=>'Miembro innovador','observaciones'=>null];
         $this->dispatch('set-busqueda-integrante', label: '');
         $this->dispatch('toast', type: 'success', message: 'Integrante agregado');
     }
@@ -131,15 +131,15 @@ class ProyectoManager extends Component
         if (!in_array($campo, $permitidos, true)) return;
         $i = Integrante::find($id);
         if (!$i) return;
-        // Regla para rol: solo un Investigador Principal por proyecto
-        if ($campo === 'rol' && $valor === 'Investigador Principal') {
+        // Regla para rol: solo un Miembro innovador por proyecto
+        if ($campo === 'rol' && $valor === 'Miembro innovador') {
             $existeOtro = Integrante::where('proyecto_id', $i->proyecto_id)
                 ->where('id_integrante', '!=', $i->id_integrante)
                 ->where('activo', true)
-                ->where('rol', 'Investigador Principal')
+                ->where('rol', 'Miembro innovador')
                 ->exists();
             if ($existeOtro) {
-                $this->dispatch('toast', type: 'error', message: 'Solo puede haber un Investigador Principal.');
+                $this->dispatch('toast', type: 'error', message: 'Solo puede haber un Miembro innovador.');
                 return;
             }
         }

@@ -37,7 +37,7 @@
                 <small class="form-text text-muted">Al seleccionar un proyecto, sus datos (título, resumen, TRL) se usarán como plantilla.</small>
             </div>
             <div class="col-md-6 mb-3">
-                <label for="id_investigador_principal" class="form-label">Investigador Principal <span class="text-danger">*</span></label>
+                <label for="id_investigador_principal" class="form-label">Miembro innovador <span class="text-danger">*</span></label>
                 <select class="form-select @error('id_investigador_principal') is-invalid @enderror" id="id_investigador_principal" name="id_investigador_principal" required>
                     <option value="">Seleccione un proyecto primero</option>
                 </select>

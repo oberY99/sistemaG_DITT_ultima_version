@@ -86,11 +86,11 @@
         <div class="col-md-3">
           <label class="form-label">Rol</label>
           <select class="form-select" wire:model="formIntegrante.rol">
-            <option>Investigador Principal</option>
-            <option>Investigador</option>
+            <option></option>
+            <option>Líder innovador</option>
+            <option>Miembro innovador</option>
+            <option>Asesor</option>
             <option>Colaborador</option>
-            <option>Estudiante</option>
-            <option>Responsable Técnico</option>
           </select>
         </div>
         <div class="col-md-2">
@@ -118,16 +118,15 @@
                 </td>
                 <td>
                   <div class="d-flex align-items-center gap-2">
-                    @if(($i->rol ?? '')==='Investigador Principal')
-                      <span class="badge bg-primary">IP</span>
+                    @if(($i->rol ?? '')==='Líder innovador')
+                      <span class="badge bg-primary">Líder</span>
                     @endif
                     <select class="form-select form-select-sm" style="min-width:180px"
                             wire:change="updateIntegranteInline({{ $i->id_integrante }}, 'rol', $event.target.value)">
-                      <option @selected(($i->rol ?? '')==='Investigador Principal')>Investigador Principal</option>
-                      <option @selected(($i->rol ?? '')==='Investigador')>Investigador</option>
+                      <option @selected(($i->rol ?? '')==='Líder innovador')>Líder innovador</option>
+                      <option @selected(($i->rol ?? '')==='Miembro innovador')>Miembro innovador</option>
+                      <option @selected(($i->rol ?? '')==='Asesor')>Asesor</option>
                       <option @selected(($i->rol ?? '')==='Colaborador')>Colaborador</option>
-                      <option @selected(($i->rol ?? '')==='Estudiante')>Estudiante</option>
-                      <option @selected(($i->rol ?? '')==='Responsable Técnico')>Responsable Técnico</option>
                     </select>
                   </div>
                 </td>

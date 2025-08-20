@@ -35,7 +35,7 @@
                 <dt class="col-sm-3">Resumen:</dt>
                 <dd class="col-sm-9">{{ $transferencia->resumen ?? 'No disponible.' }}</dd>
 
-                <dt class="col-sm-3">Investigador Principal:</dt>
+                <dt class="col-sm-3">Miembro innovador:</dt>
                 <dd class="col-sm-9">{{ $transferencia->investigadorPrincipal->nombre_completo ?? 'No asignado' }}</dd>
 
                 <dt class="col-sm-3">Proyecto Relacionado:</dt>

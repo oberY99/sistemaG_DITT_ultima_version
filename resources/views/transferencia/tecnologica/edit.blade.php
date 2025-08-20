@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 if (data.success && data.proyecto) {
                     const proyecto = data.proyecto;
-                    investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
+                    investigadorSelect.innerHTML = '<option value="">Seleccione un miembro innovador</option>';
 
                     if (proyecto.investigadores && proyecto.investigadores.length > 0) {
                         proyecto.investigadores.forEach(investigador => {
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         });
                     }
                 } else {
-                    investigadorSelect.innerHTML = '<option value="" disabled>No se encontraron investigadores</option>';
+                    investigadorSelect.innerHTML = '<option value="" disabled>No se encontraron miembros innovadores</option>';
                 }
             });
     }

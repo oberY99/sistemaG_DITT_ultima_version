@@ -143,7 +143,7 @@
                                             $claseBadge = 'bg-secondary';
 
                                             switch ($rolCompleto) {
-                                                case 'Investigador Principal':
+                                                case 'Miembro innovador':
                                                     $rolAbreviado = 'Inv. P.';
                                                     $claseBadge = 'bg-primary';
                                                     break;
@@ -158,7 +158,7 @@
                                                     $rolAbreviado = 'Doc.';
                                                     $claseBadge = 'bg-info';
                                                     break;
-                                                case 'Investigador':
+                                                case 'Miembro innovador':
                                                     $rolAbreviado = 'Inv.';
                                                     $claseBadge = 'bg-primary';
                                                     break;

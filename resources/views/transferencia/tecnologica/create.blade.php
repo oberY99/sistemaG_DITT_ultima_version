@@ -64,7 +64,7 @@
     const tipoTransferenciaSelect = document.getElementById('id_tipo_transferencia');
     const modalidadSelect = document.getElementById('modalidad');
         const proyectoSelect = document.getElementById('id_proyecto');
-        const investigadorSelect = document.getElementById('id_investigador_principal');
+    const investigadorSelect = document.getElementById('id_investigador_principal');
     const propiedadIntelectualSelect = document.getElementById('propiedad_intelectual');
     const campoSolicitudPi = document.getElementById('campo_solicitud_pi');
     const solicitudPiSelect = document.getElementById('id_solicitud_pi');
@@ -107,7 +107,7 @@
                     if(document.getElementById('nivel_trl')) document.getElementById('nivel_trl').value = proyecto.nivel_trl || '';
 
                     // Cargar investigadores
-                    investigadorSelect.innerHTML = '<option value="">Seleccione un investigador</option>';
+                    investigadorSelect.innerHTML = '<option value="">Seleccione un miembro innovador</option>';
                     if (proyecto.investigadores && proyecto.investigadores.length > 0) {
                         proyecto.investigadores.forEach(investigador => {
                             const option = document.createElement('option');
@@ -120,7 +120,7 @@
                         });
                     }
                 } else {
-                    investigadorSelect.innerHTML = '<option value="" disabled>No se encontraron investigadores</option>';
+                    investigadorSelect.innerHTML = '<option value="" disabled>No se encontraron miembros innovadores</option>';
                 }
             });
     }

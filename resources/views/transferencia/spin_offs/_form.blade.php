@@ -8,7 +8,7 @@
             @foreach ($transferencias as $transferencia)
                 <option value="{{ $transferencia->id }}" 
                     {{ old('id_transferencia', $spinOff->id_transferencia ?? '') == $transferencia->id ? 'selected' : '' }}>
-                    {{ $transferencia->titulo }} (Investigador: {{ $transferencia->investigadorPrincipal->nombre_completo ?? 'N/A' }})
+                    {{ $transferencia->titulo }} (Miembro innovador: {{ $transferencia->investigadorPrincipal->nombre_completo ?? 'N/A' }})
                 </option>
             @endforeach
         </select>
