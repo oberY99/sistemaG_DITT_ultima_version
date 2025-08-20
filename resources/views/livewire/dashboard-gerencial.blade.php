@@ -11,10 +11,10 @@
                     <select class="form-select form-select-sm" wire:model.live="filtroRango" style="width: auto;">
                         <option value="month">Este mes</option>
                         <option value="quarter">Este trimestre</option>
-                        <option value="year">Este aÃ±o</option>
+                        <option value="year">Este año</option>
                     </select>
                     <select class="form-select form-select-sm" wire:model.live="filtroArea" style="width: auto;">
-                        <option value="">Todas las Ã¡reas</option>
+                        <option value="">Todas las Áreas</option>
                         @foreach($areas as $area)
                             <option value="{{ $area->id_area }}">{{ $area->nombre }}</option>
                         @endforeach
