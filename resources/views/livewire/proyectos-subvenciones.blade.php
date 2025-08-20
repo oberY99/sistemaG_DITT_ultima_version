@@ -610,7 +610,7 @@ use Carbon\Carbon;
                     <i class="fas fa-hand-holding-usd me-2"></i>
                     <span>Nueva Subvención</span>
                 </button>
-                <a href="http://127.0.0.1:8000/proyectos/crear" class="btn-register-secondary">
+                <a href="{{ route('proyectos.create') }}" class="btn-register-secondary">
                     <i class="fas fa-plus me-2"></i>
                     <span>Registrar Proyecto</span>
                 </a>

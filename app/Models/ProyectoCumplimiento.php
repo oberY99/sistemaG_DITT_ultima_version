@@ -34,16 +34,17 @@ class ProyectoCumplimiento extends Model
     protected $fillable = [
         'id_proyecto_subvencionado',
         'titulo',
-        'descripcion',              // AGREGADO
-        'porcentaje_avance',
         'estado',
-        'prioridad',               // AGREGADO
         'fecha_inicio',
         'fecha_vencimiento',
         'fecha_completado',
-        'observaciones',           // AGREGADO
-        'riesgos_identificados',   // AGREGADO
-        'acciones_correctivas',    // AGREGADO
+        'porcentaje_avance',
+        // Verifica si estos campos existen en tu tabla antes de descomentarlos:
+        // 'descripcion',
+        // 'prioridad',
+        // 'observaciones',
+        // 'riesgos_identificados',
+        // 'acciones_correctivas',
     ];
 
     /**
@@ -289,8 +290,6 @@ class ProyectoCumplimiento extends Model
         return false;
     }
 
-    // NUEVOS MÉTODOS AGREGADOS PARA COMPATIBILIDAD
-    
     /**
      * Obtener estado de cumplimiento formateado
      *

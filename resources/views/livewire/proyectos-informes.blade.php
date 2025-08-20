@@ -19,40 +19,62 @@ use Carbon\Carbon;
         @endif
     </div>
 
-    <!-- Controles superiores mejorados -->
-    <div class="controls-section">
-        <div class="controls-row">
-            <!-- Botón nuevo informe -->
-            <div class="d-flex align-items-center gap-4">
-                <button type="button" class="btn btn-success btn-lg shadow-sm" wire:click="abrirModalCrear">
-                    <i class="fas fa-plus me-2"></i> Nuevo Informe
-                </button>
+<!-- Controles superiores con estadísticas al mismo nivel -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-file-alt text-primary"></i> Informes</h1>
+            <p class="text-muted mb-0">Gestión de informes de proyectos</p>
+        </div>
+        <div class="search-section-solo search-section">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" 
+                    class="search-input" 
+                    placeholder="Buscar por proyecto, mes, estado, responsable..."
+                    wire:model.live.debounce.300ms="search"
+                    autocomplete="off">
+                @if($search)
+                    <button class="search-clear-btn" 
+                            type="button" 
+                            wire:click="limpiarBusqueda"
+                            title="Limpiar búsqueda">
+                        <i class="fas fa-times"></i>
+                    </button>
+                @endif
             </div>
+            <div class="button-group">
+                <button type="button" class="btn btn-success btn-md shadow-sm" wire:click="abrirModalCrear">
+                    <i class="fas fa-plus me-2"></i> Informe
+                </button>
+                <a href="{{ route('proyectos.cumplimiento') }}" class="btn btn-register-secondary btn-md shadow-sm">
+                    <i class="fas fa-hand-holding-usd me-2"></i> Cumplimiento
+                </a>
+            </div>
+        </div>
+    </div>
 
-            <!-- Sección de búsqueda mejorada -->
-            <div class="search-section">
-                <div class="search-container">
-                    <div class="search-input-group">
-                        <i class="fas fa-search search-icon"></i>
-                        <input type="text" 
-                            class="search-input" 
-                            placeholder="Buscar por proyecto, mes, estado, responsable..."
-                            wire:model.live.debounce.300ms="search"
-                            autocomplete="off">
-                        @if($search)
-                            <button class="search-clear-btn" 
-                                    type="button" 
-                                    wire:click="limpiarBusqueda"
-                                    title="Limpiar búsqueda">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        @endif
-                    </div>
+    <!-- KPIs -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded shadow-sm">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#eef2ff;color:#3b82f6">
+                    <i class="fas fa-file-alt"></i>
                 </div>
-                
-                <!-- Filtros mejorados -->
-                <div class="filter-group">
-                    <select class="form-select filter-select" 
+                <div>
+                    <div class="fw-bold">{{ $informes->total() }}</div>
+                    <div class="text-muted small">Total Informes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Cumplimiento</label>
+                    <select class="form-select" 
                             wire:model.live="filtroCumplimiento"
                             title="Filtrar por cumplimiento">
                         <option value="">Todos los cumplimientos</option>
@@ -62,8 +84,10 @@ use Carbon\Carbon;
                             </option>
                         @endforeach
                     </select>
-                    
-                    <select class="form-select filter-select" 
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" 
                             wire:model.live="filtroEstado"
                             title="Filtrar por estado">
                         <option value="">Todos los estados</option>
@@ -72,151 +96,153 @@ use Carbon\Carbon;
                         <option value="Listo">Listo</option>
                         <option value="Enviado">Enviado</option>
                     </select>
-                    
-                    <button class="btn btn-outline-secondary btn-sm" 
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary btn-sm w-100" 
                             wire:click="limpiarFiltros"
                             title="Limpiar todos los filtros">
                         <i class="fas fa-undo me-1"></i> Limpiar Filtros
                     </button>
                 </div>
             </div>
-
-            <!-- Card de estadísticas -->
-            <div class="stats-card">
-                <div class="stats-number">{{ $informes->total() }}</div>
-                <div class="stats-label">Informes Registrados</div>
-            </div>
         </div>
     </div>
+
     <!-- Tabla de informes -->
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead>
-                <tr>
-                    <th style="width: 80px;">
-                        <a href="#" wire:click.prevent="sortBy('id')">
-                            ID
-                            @if($sortField === 'id')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th style="width: 120px;">
-                        <a href="#" wire:click.prevent="sortBy('mes')">
-                            Mes
-                            @if($sortField === 'mes')
-                                <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                            @endif
-                        </a>
-                    </th>
-                    <th>Proyecto</th>
-                    <th>Cumplimiento</th>
-                    <th>Responsable</th>
-                    <th>Estado</th>
-                    <th>Gasto</th>
-                    <th>Fecha</th>
-                    <th>Documentos</th>
-                    <th style="width: 150px;">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($informes as $informe)
+    <div class="table-section">
+        <div class="table-responsive">
+            <table class="table table-hover" width="100%">
+                <thead class="table-light">
                     <tr>
-                        <td>
-                            <span class="badge bg-primary">{{ $informe->id }}</span>
-                        </td>
-                        <td>
-                            <strong class="text-primary">{{ $informe->mes }}</strong>
-                        </td>
-                        <td>
-                            <div class="fw-bold text-dark">
-                                {{ Str::limit($informe->proyecto->titulo ?? 'Sin proyecto', 40) }}
-                            </div>
-                        </td>
-                        <td>
-                            <div class="text-dark">
-                                {{ Str::limit($informe->cumplimiento->titulo ?? 'Sin cumplimiento', 40) }}
-                            </div>
-                        </td>
-                        <td>{{ $informe->responsable ?? '-' }}</td>
-                        <td>
-                            <span class="badge {{ 
-                                $informe->estado === 'Listo' ? 'bg-success' : 
-                                ($informe->estado === 'En Progreso' ? 'bg-primary' : 
-                                ($informe->estado === 'Enviado' ? 'bg-info' : 'bg-warning')) 
-                            }}">
-                                {{ $informe->estado }}
-                            </span>
-                        </td>
-                        <td>
-                            {{ $informe->gasto ? 'S/. ' . number_format($informe->gasto, 2) : '-' }}
-                        </td>
-                        <td>
-                            {{ $informe->fecha_informe ? Carbon::parse($informe->fecha_informe)->format('d/m/Y') : '-' }}
-                        </td>
-                        <td>
-                            <div class="d-flex gap-1">
-                                @if($informe->informes_tecnicos)
-                                    <button type="button" class="btn btn-outline-info btn-sm" 
-                                            wire:click="verDocumentoPDF({{ $informe->id }})" 
-                                            title="Ver Documento Técnico">
-                                        <i class="fas fa-file-pdf"></i>
-                                    </button>
+                        <th style="width: 80px;">
+                            <a href="#" wire:click.prevent="sortBy('id')">
+                                <span>ID</span>
+                                @if($sortField === 'id')
+                                    <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                @else
+                                    <i class="fas fa-sort text-muted"></i>
                                 @endif
-                                @if($informe->informes_financieros)
-                                    <button type="button" class="btn btn-outline-success btn-sm" 
-                                            wire:click="verAnexoPDF({{ $informe->id }})" 
-                                            title="Ver Anexo Financiero">
-                                        <i class="fas fa-file-invoice-dollar"></i>
-                                    </button>
+                            </a>
+                        </th>
+                        <th style="width: 120px;">
+                            <a href="#" wire:click.prevent="sortBy('mes')">
+                                <span>Mes</span>
+                                @if($sortField === 'mes')
+                                    <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                @else
+                                    <i class="fas fa-sort text-muted"></i>
                                 @endif
-                                @if(!$informe->informes_tecnicos && !$informe->informes_financieros)
-                                    <span class="text-muted">-</span>
-                                @endif
-                            </div>
-                        </td>
-                        <td>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-outline-primary" 
-                                        wire:click="verInforme({{ $informe->id }})" 
-                                        title="Ver Detalles">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-outline-warning" 
-                                        wire:click="editarInforme({{ $informe->id }})" 
-                                        title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button type="button" class="btn btn-outline-danger" 
-                                        wire:click="confirmarEliminar({{ $informe->id }})" 
-                                        title="Eliminar">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </td>
+                            </a>
+                        </th>
+                        <th>Proyecto</th>
+                        <th>Cumplimiento</th>
+                        <th>Responsable</th>
+                        <th>Estado</th>
+                        <th>Gasto</th>
+                        <th>Fecha</th>
+                        <th>Documentos</th>
+                        <th style="width: 150px;" class="text-center">Acciones</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="10" class="text-center py-4">
-                            <div class="empty-state">
-                                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
-                                <h5>No hay informes registrados</h5>
-                                <p class="text-muted">
-                                    @if($search || $filtroEstado || $filtroProyecto || $filtroCumplimiento)
-                                        No se encontraron resultados para los filtros aplicados
-                                    @else
-                                        Comienza agregando tu primer informe
+                </thead>
+                <tbody>
+                    @forelse($informes as $informe)
+                        <tr>
+                            <td>
+                                <span class="badge bg-primary">{{ $informe->id }}</span>
+                            </td>
+                            <td>
+                                <strong class="text-primary">{{ $informe->mes }}</strong>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">
+                                    {{ Str::limit($informe->proyecto->titulo ?? 'Sin proyecto', 40) }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-dark">
+                                    {{ Str::limit($informe->cumplimiento->titulo ?? 'Sin cumplimiento', 40) }}
+                                </div>
+                            </td>
+                            <td>{{ $informe->responsable ?? '-' }}</td>
+                            <td>
+                                <span class="badge {{ 
+                                    $informe->estado === 'Listo' ? 'bg-success' : 
+                                    ($informe->estado === 'En Progreso' ? 'bg-primary' : 
+                                    ($informe->estado === 'Enviado' ? 'bg-info' : 'bg-warning')) 
+                                }}">
+                                    {{ $informe->estado }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ $informe->gasto ? 'S/. ' . number_format($informe->gasto, 2) : '-' }}
+                            </td>
+                            <td>
+                                {{ $informe->fecha_informe ? Carbon::parse($informe->fecha_informe)->format('d/m/Y') : '-' }}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    @if($informe->informes_tecnicos)
+                                        <button type="button" class="btn btn-outline-info btn-sm" 
+                                                wire:click="verDocumentoPDF({{ $informe->id }})" 
+                                                title="Ver Documento Técnico">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </button>
                                     @endif
-                                </p>
-                            </div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                                    @if($informe->informes_financieros)
+                                        <button type="button" class="btn btn-outline-success btn-sm" 
+                                                wire:click="verAnexoPDF({{ $informe->id }})" 
+                                                title="Ver Anexo Financiero">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </button>
+                                    @endif
+                                    @if(!$informe->informes_tecnicos && !$informe->informes_financieros)
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary" 
+                                            wire:click="verInforme({{ $informe->id }})" 
+                                            title="Ver Detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-warning" 
+                                            wire:click="editarInforme({{ $informe->id }})" 
+                                            title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" 
+                                            wire:click="confirmarEliminar({{ $informe->id }})" 
+                                            title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="10" class="text-center py-4">
+                                <div class="empty-state">
+                                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                    <h5>No hay informes registrados</h5>
+                                    <p class="text-muted">
+                                        @if($search || $filtroEstado || $filtroCumplimiento)
+                                            No se encontraron resultados para los filtros aplicados
+                                        @else
+                                            Comienza agregando tu primer informe
+                                        @endif
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <!-- Paginación -->
+    <!-- Paginación Manual Corregida -->
     @if($informes->hasPages())
         <div class="pagination-section">
             <div class="pagination-info">
@@ -224,8 +250,14 @@ use Carbon\Carbon;
                 Mostrando {{ $informes->firstItem() ?? 0 }} al {{ $informes->lastItem() ?? 0 }}
                 de {{ $informes->total() }} informes
             </div>
-            <div>
-                {{ $informes->links() }}
+            <div class="pagination-wrapper">
+                <button wire:click="setPage(1)" class="btn btn-sm btn-outline-primary {{ $informes->currentPage() === 1 ? 'disabled' : '' }}" wire:loading.attr="disabled">Primera</button>
+                <button wire:click="previousPage" class="btn btn-sm btn-outline-primary {{ $informes->onFirstPage() ? 'disabled' : '' }}" wire:loading.attr="disabled">Anterior</button>
+                @for ($i = max(1, $informes->currentPage() - 2); $i <= min($informes->lastPage(), $informes->currentPage() + 2); $i++)
+                    <button wire:click="setPage({{ $i }})" class="btn btn-sm btn-outline-primary {{ $informes->currentPage() === $i ? 'active' : '' }}" wire:loading.attr="disabled">{{ $i }}</button>
+                @endfor
+                <button wire:click="nextPage" class="btn btn-sm btn-outline-primary {{ $informes->onLastPage() ? 'disabled' : '' }}" wire:loading.attr="disabled">Siguiente</button>
+                <button wire:click="setPage({{ $informes->lastPage() }})" class="btn btn-sm btn-outline-primary {{ $informes->currentPage() === $informes->lastPage() ? 'disabled' : '' }}" wire:loading.attr="disabled">Última</button>
             </div>
         </div>
     @endif
@@ -247,9 +279,6 @@ use Carbon\Carbon;
                     <div class="modal-body">
                         <form wire:submit.prevent="{{ $showCreateModal ? 'guardarInforme' : 'actualizarInforme' }}">
                             <div class="row">
-                               
-
-                                <!-- Cumplimiento -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Cumplimiento *</label>
                                     <select class="form-select @error('id_cumplimiento') is-invalid @enderror" 
@@ -264,33 +293,25 @@ use Carbon\Carbon;
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row">
-                                <!-- Mes -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Mes *</label>
-                                    <select class="form-select @error('mes') is-invalid @enderror" 
-                                            wire:model.live="mes" required>
+                                    <select class="form-select @error('mes') is-invalid @enderror" wire:model.live="mes" required>
                                         <option value="">Seleccionar mes</option>
-                                        <option value="ENERO">Enero</option>
-                                        <option value="FEBRERO">Febrero</option>
-                                        <option value="MARZO">Marzo</option>
-                                        <option value="ABRIL">Abril</option>
-                                        <option value="MAYO">Mayo</option>
-                                        <option value="JUNIO">Junio</option>
-                                        <option value="JULIO">Julio</option>
-                                        <option value="AGOSTO">Agosto</option>
-                                        <option value="SEPTIEMBRE">Septiembre</option>
-                                        <option value="OCTUBRE">Octubre</option>
-                                        <option value="NOVIEMBRE">Noviembre</option>
-                                        <option value="DICIEMBRE">Diciembre</option>
+                                        @php
+                                            $meses = [
+                                                'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+                                                'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+                                            ];
+                                        @endphp
+                                        @foreach($meses as $mes)
+                                            <option value="{{ $mes }}">{{ $mes }}</option>
+                                        @endforeach
                                     </select>
                                     @error('mes')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-
-                                <!-- Estado -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Estado *</label>
                                     <select class="form-select @error('estado') is-invalid @enderror" 
@@ -306,9 +327,7 @@ use Carbon\Carbon;
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row">
-                                <!-- Responsable -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Responsable</label>
                                     <input type="text" class="form-control @error('responsable') is-invalid @enderror" 
@@ -317,8 +336,6 @@ use Carbon\Carbon;
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-
-                                <!-- Gasto -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Gasto (S/.)</label>
                                     <input type="number" step="0.01" class="form-control @error('gasto') is-invalid @enderror" 
@@ -328,9 +345,7 @@ use Carbon\Carbon;
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row">
-                                <!-- Fecha -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Fecha del Informe *</label>
                                     <input type="date" class="form-control @error('fecha_informe') is-invalid @enderror" 
@@ -340,9 +355,7 @@ use Carbon\Carbon;
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row">
-                                <!-- Documento Técnico -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Documento Técnico (PDF)</label>
                                     @if($showEditModal && $archivo_tecnico_actual)
@@ -367,8 +380,6 @@ use Carbon\Carbon;
                                         </small>
                                     @endif
                                 </div>
-
-                                <!-- Anexo Financiero -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Anexo Financiero (PDF)</label>
                                     @if($showEditModal && $archivo_financiero_actual)
@@ -394,8 +405,6 @@ use Carbon\Carbon;
                                     @endif
                                 </div>
                             </div>
-
-                            <!-- Comentarios -->
                             <div class="mb-3">
                                 <label class="form-label">Comentarios</label>
                                 <textarea class="form-control @error('comentarios') is-invalid @enderror" 
@@ -404,7 +413,6 @@ use Carbon\Carbon;
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" 
                                         wire:click="{{ $showCreateModal ? 'cerrarModalCrear' : 'cerrarModalEditar' }}">
@@ -435,77 +443,95 @@ use Carbon\Carbon;
                         </button>
                     </div>
                     <div class="modal-body">
-                        <div class="row mb-3">
+                        <div class="row mb-4">
                             <div class="col-md-6">
-                                <strong>ID:</strong> <span class="badge bg-primary">{{ $selectedInforme->id }}</span>
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Mes:</strong> <span class="badge bg-info">{{ $selectedInforme->mes }}</span>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Proyecto:</strong>
-                                <div>{{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</div>
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Cumplimiento:</strong>
-                                <div>{{ $selectedInforme->cumplimiento->titulo ?? 'Sin cumplimiento' }}</div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Responsable:</strong> {{ $selectedInforme->responsable ?? 'No asignado' }}
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Gasto:</strong> {{ $selectedInforme->gasto ? 'S/. ' . number_format($selectedInforme->gasto, 2) : 'No especificado' }}
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Estado:</strong>
-                                <span class="badge {{ 
-                                    $selectedInforme->estado === 'Listo' ? 'bg-success' : 
-                                    ($selectedInforme->estado === 'En Progreso' ? 'bg-primary' : 
-                                    ($selectedInforme->estado === 'Enviado' ? 'bg-info' : 'bg-warning')) 
-                                }}">
-                                    {{ $selectedInforme->estado }}
-                                </span>
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Fecha:</strong> {{ $selectedInforme->fecha_informe ? Carbon::parse($selectedInforme->fecha_informe)->format('d/m/Y') : 'N/A' }}
-                            </div>
-                        </div>
-
-                        @if($selectedInforme->informes_tecnicos || $selectedInforme->informes_financieros)
-                            <div class="row mb-3">
-                                <div class="col-12">
-                                    <strong>Documentos:</strong>
-                                    <div class="mt-2">
-                                        @if($selectedInforme->informes_tecnicos)
-                                            <a href="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
-                                               target="_blank" class="btn btn-outline-primary btn-sm me-2">
-                                                <i class="fas fa-file-pdf me-1"></i>Documento Técnico
-                                            </a>
-                                        @endif
-                                        @if($selectedInforme->informes_financieros)
-                                            <a href="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
-                                               target="_blank" class="btn btn-outline-success btn-sm">
-                                                <i class="fas fa-file-invoice-dollar me-1"></i>Anexo Financiero
-                                            </a>
-                                        @endif
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small text-uppercase">ID</label>
+                                    <div class="mt-1">
+                                        <span class="badge bg-primary fs-6 px-3 py-2">{{ $selectedInforme->id }}</span>
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small text-uppercase">Mes</label>
+                                    <div class="mt-1">
+                                        <span class="badge bg-info fs-6 px-3 py-2">{{ $selectedInforme->mes }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Proyecto</label>
+                            <div class="mt-2">
+                                <h5 class="text-dark fw-bold">{{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</h5>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Cumplimiento</label>
+                            <div class="mt-2">
+                                <span class="text-muted">{{ $selectedInforme->cumplimiento->titulo ?? 'Sin cumplimiento' }}</span>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Responsable</label>
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedInforme->responsable ?? 'No asignado' }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Gasto</label>
+                                <div class="mt-2">
+                                    <span class="badge bg-success fs-6 px-3 py-2">{{ $selectedInforme->gasto ? 'S/. ' . number_format($selectedInforme->gasto, 2) : 'No especificado' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Estado</label>
+                                <div class="mt-1">
+                                    <span class="badge {{ 
+                                        $selectedInforme->estado === 'Listo' ? 'bg-success' : 
+                                        ($selectedInforme->estado === 'En Progreso' ? 'bg-primary' : 
+                                        ($selectedInforme->estado === 'Enviado' ? 'bg-info' : 'bg-warning')) 
+                                    }} fs-6 px-3 py-2">
+                                        {{ $selectedInforme->estado }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Fecha</label>
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary fs-6 px-3 py-2">{{ $selectedInforme->fecha_informe ? Carbon::parse($selectedInforme->fecha_informe)->format('d/m/Y') : 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        @if($selectedInforme->informes_tecnicos || $selectedInforme->informes_financieros)
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Documentos</label>
+                                <div class="mt-2">
+                                    @if($selectedInforme->informes_tecnicos)
+                                        <a href="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
+                                           target="_blank" class="btn btn-outline-primary btn-sm me-2">
+                                            <i class="fas fa-file-pdf me-1"></i>Documento Técnico
+                                        </a>
+                                    @endif
+                                    @if($selectedInforme->informes_financieros)
+                                        <a href="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
+                                           target="_blank" class="btn btn-outline-success btn-sm">
+                                            <i class="fas fa-file-invoice-dollar me-1"></i>Anexo Financiero
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
                         @endif
-
                         @if($selectedInforme->comentarios)
-                            <div class="mb-3">
-                                <strong>Comentarios:</strong>
-                                <p class="text-muted mt-1">{{ $selectedInforme->comentarios }}</p>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Comentarios</label>
+                                <div class="mt-2">
+                                    <p class="text-muted">{{ $selectedInforme->comentarios }}</p>
+                                </div>
                             </div>
                         @endif
                     </div>
@@ -522,9 +548,9 @@ use Carbon\Carbon;
         </div>
     @endif
 
-    <!-- Modal Ver PDF Documento Técnico -->
-    @if($showPdfDocumentoModal && $selectedInforme && $selectedInforme->informes_tecnicos)
-        <div class="livewire-modal-overlay">
+    <!-- Modal Ver PDF Documento Técnico CORREGIDO -->
+    @if($showPdfDocumentoModal && $selectedInforme)
+        <div class="livewire-modal-overlay" id="modal-pdf-documento">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -536,26 +562,36 @@ use Carbon\Carbon;
                         </button>
                     </div>
                     <div class="modal-body p-0">
-                        <iframe src="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
-                                width="100%" height="600px" style="border: none;"></iframe>
+                        @if($selectedInforme->informes_tecnicos)
+                            <iframe src="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
+                                    width="100%" height="600px" style="border: none;"></iframe>
+                        @else
+                            <div class="p-4 text-center">
+                                <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                                <h5>Archivo no encontrado</h5>
+                                <p class="text-muted">El documento técnico no está disponible.</p>
+                            </div>
+                        @endif
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="cerrarModalVer">
                             <i class="fas fa-times me-2"></i>Cerrar
                         </button>
-                        <a href="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
-                           target="_blank" class="btn btn-primary">
-                            <i class="fas fa-download me-2"></i>Descargar
-                        </a>
+                        @if($selectedInforme->informes_tecnicos)
+                            <a href="{{ asset('storage/' . $selectedInforme->informes_tecnicos) }}" 
+                               target="_blank" class="btn btn-primary">
+                                <i class="fas fa-download me-2"></i>Descargar
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- Modal Ver PDF Anexo Financiero -->
-    @if($showPdfAnexoModal && $selectedInforme && $selectedInforme->informes_financieros)
-        <div class="livewire-modal-overlay">
+    <!-- Modal Ver PDF Anexo Financiero CORREGIDO -->
+    @if($showPdfAnexoModal && $selectedInforme)
+        <div class="livewire-modal-overlay" id="modal-pdf-anexo">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -567,17 +603,27 @@ use Carbon\Carbon;
                         </button>
                     </div>
                     <div class="modal-body p-0">
-                        <iframe src="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
-                                width="100%" height="600px" style="border: none;"></iframe>
+                        @if($selectedInforme->informes_financieros)
+                            <iframe src="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
+                                    width="100%" height="600px" style="border: none;"></iframe>
+                        @else
+                            <div class="p-4 text-center">
+                                <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                                <h5>Archivo no encontrado</h5>
+                                <p class="text-muted">El anexo financiero no está disponible.</p>
+                            </div>
+                        @endif
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="cerrarModalVer">
                             <i class="fas fa-times me-2"></i>Cerrar
                         </button>
-                        <a href="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
-                           target="_blank" class="btn btn-primary">
-                            <i class="fas fa-download me-2"></i>Descargar
-                        </a>
+                        @if($selectedInforme->informes_financieros)
+                            <a href="{{ asset('storage/' . $selectedInforme->informes_financieros) }}" 
+                               target="_blank" class="btn btn-primary">
+                                <i class="fas fa-download me-2"></i>Descargar
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -601,7 +647,7 @@ use Carbon\Carbon;
                         <div class="mb-4">
                             <i class="fas fa-trash-alt text-danger" style="font-size: 4rem; opacity: 0.7;"></i>
                         </div>
-                        <h5 class="mb-3">¿Eliminar este informe?</h5>
+                        <h5 class="mb-3 text-dark">¿Eliminar este informe?</h5>
                         <p class="text-muted">
                             Esta acción no se puede deshacer. El informe y sus archivos serán eliminados permanentemente.
                             <br><strong>{{ $selectedInforme->mes }} - {{ $selectedInforme->proyecto->titulo ?? 'Sin proyecto' }}</strong>
@@ -623,599 +669,408 @@ use Carbon\Carbon;
 
 @push('styles')
 <style>
-/* ===== ESTILOS PARA MODALES ===== */
-.livewire-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1050;
-    overflow-y: auto;
-    padding: 1rem;
-}
-
-.modal-dialog {
-    max-width: 500px;
-    width: 100%;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    min-height: 100%;
-}
-
-.modal-dialog.modal-lg { max-width: 800px; }
-.modal-dialog.modal-xl { max-width: 1200px; }
-
-.modal-content {
-    width: 100%;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    max-height: 90vh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.modal-header {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-}
-
-.modal-header.bg-danger {
-    background: #dc3545;
-    color: white;
-}
-
-.modal-title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.modal-body {
-    padding: 1.5rem;
-    overflow-y: auto;
-    flex: 1;
-}
-
-.modal-footer {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-top: 1px solid #dee2e6;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-    flex-shrink: 0;
-}
-
-.btn-close-custom {
-    background: none;
-    border: none;
-    font-size: 1.2rem;
-    color: #6c757d;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 4px;
-    transition: all 0.2s;
-}
-
-.btn-close-custom:hover {
-    background: rgba(0, 0, 0, 0.1);
-    color: #000;
-}
-
-.bg-danger .btn-close-custom {
-    color: white;
-}
-
-.bg-danger .btn-close-custom:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-/* ===== ESTILOS PARA CONTROLES Y BÚSQUEDA ===== */
-.controls-section {
-    background: #fff;
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e9ecef;
-}
-
-.controls-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    flex-wrap: wrap;
-}
-
-/* Sección de búsqueda mejorada */
-.search-section {
-    flex: 1;
-    min-width: 400px;
-    max-width: 800px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.search-container {
-    position: relative;
-    width: 100%;
-}
-
-.search-input-group {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
-.search-icon {
-    position: absolute;
-    left: 1rem;
-    color: #6c757d;
-    font-size: 1rem;
-    z-index: 2;
-}
-
-.search-input {
-    width: 100%;
-    padding: 0.875rem 1rem 0.875rem 2.75rem;
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    background-color: #fff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-    background-color: #fff;
-}
-
-.search-input::placeholder {
-    color: #adb5bd;
-    font-style: italic;
-}
-
-.search-clear-btn {
-    position: absolute;
-    right: 0.75rem;
-    background: none;
-    border: none;
-    color: #6c757d;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    z-index: 2;
-}
-
-.search-clear-btn:hover {
-    background-color: #f8f9fa;
-    color: #dc3545;
-}
-
-/* Grupo de filtros */
-.filter-group {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-.filter-select {
-    min-width: 180px;
-    max-width: 250px;
-    padding: 0.625rem 0.75rem;
-    border: 2px solid #e9ecef;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    transition: all 0.3s ease;
-    background-color: #fff;
-}
-
-.filter-select:focus {
-    outline: none;
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-}
-
-.filter-select:hover {
-    border-color: #adb5bd;
-}
-
-.search-input:hover {
-    border-color: #adb5bd;
-}
-
-/* Botón de limpiar filtros */
-.btn-outline-secondary {
-    padding: 0.625rem 1rem;
-    border: 2px solid #6c757d;
-    color: #6c757d;
-    background: #fff;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-outline-secondary:hover {
-    background-color: #6c757d;
-    border-color: #6c757d;
-    color: #fff;
-    transform: translateY(-1px);
-}
-
-/* Card de estadísticas */
-.stats-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 1.25rem;
-    border-radius: 10px;
-    text-align: center;
-    min-width: 150px;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.stats-number {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 0.25rem;
-}
-
-.stats-label {
-    font-size: 0.875rem;
-    opacity: 0.9;
-    font-weight: 500;
-}
-
-/* ===== ESTILOS PARA TABLA ===== */
-.table th {
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #dee2e6;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
-    padding: 0.75rem 0.5rem;
-}
-
-.table td {
-    padding: 0.75rem 0.5rem;
-    vertical-align: middle;
-}
-
-.table-responsive {
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e9ecef;
-}
-
-/* ===== ESTILOS PARA ESTADOS VACÍOS ===== */
-.empty-state {
-    padding: 3rem 1rem;
-    text-align: center;
-}
-
-.empty-state i {
-    opacity: 0.5;
-}
-
-.empty-state h5 {
-    color: #6c757d;
-    margin-bottom: 0.5rem;
-}
-
-.empty-state p {
-    color: #adb5bd;
-    margin-bottom: 0;
-}
-
-/* ===== ESTILOS PARA PAGINACIÓN ===== */
-.pagination-section {
-    background: #fff;
-    border-radius: 8px;
-    padding: 1rem 1.5rem;
-    margin-top: 1rem;
-    border: 1px solid #e9ecef;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.pagination-info {
-    color: #6c757d;
-    font-size: 0.875rem;
-    display: flex;
-    align-items: center;
-}
-
-/* ===== ANIMACIONES ===== */
-.search-input-group {
-    animation: fadeInUp 0.5s ease-out;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
+    /* Estilos adaptados del diseño moderno */
+    .search-section-solo {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+
+    .search-section-solo .search-container {
+        position: relative;
+        margin-right: 0.5rem;
     }
-}
 
-/* Estado de carga para el buscador */
-.search-input.loading {
-    background-image: linear-gradient(90deg, #f0f0f0 0px, #e8e8e8 40px, #f0f0f0 80px);
-    background-size: 600px;
-    animation: loading 1.2s ease-in-out infinite;
-}
-
-@keyframes loading {
-    0% { background-position: -600px 0; }
-    100% { background-position: 600px 0; }
-}
-
-/* ===== RESPONSIVE DESIGN ===== */
-@media (max-width: 1200px) {
-    .search-section {
-        min-width: 350px;
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
     }
-    
-    .filter-group {
+
+    .search-input {
+        padding: 0.625rem 2rem 0.625rem 2.5rem;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        width: 250px;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+
+    .search-clear-btn {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 0.375rem;
+        border-radius: 50%;
+        transition: color 0.3s ease;
+    }
+
+    .search-clear-btn:hover {
+        color: #dc3545;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .btn-md {
+        padding: 0.5rem 1.75rem;
+        font-size: 0.9rem;
+        min-width: 140px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .btn-register-secondary {
+        background-color: #6c757d;
+        color: #fff;
+        border: none;
+        padding: 0.5rem 1.75rem;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-register-secondary:hover {
+        background-color: #5a6268;
+        color: #fff;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+    }
+
+    .table-section {
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-light th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-state {
+        padding: 3rem 1rem;
+        text-align: center;
+    }
+
+    /* PAGINACIÓN CORREGIDA */
+    .pagination-section {
+        background: #fff;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        margin-top: 1rem;
+        border: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pagination-info {
+        color: #6c757d;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        flex: 1;
+    }
+
+    .pagination-wrapper .pagination {
+        margin: 0;
+    }
+
+    .pagination-wrapper .page-link {
+        color: #007bff;
+        border: 1px solid #dee2e6;
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.125rem;
+        border-radius: 0.375rem;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-wrapper .page-link:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+    }
+
+    .pagination-wrapper .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: white;
+    }
+
+    .pagination-wrapper .page-item.disabled .page-link {
+        color: #6c757d;
+        background-color: #fff;
+        border-color: #dee2e6;
+    }
+
+    .livewire-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1050;
+    }
+
+    .modal-dialog {
+        max-width: 500px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .modal-dialog.modal-lg { max-width: 800px; }
+    .modal-dialog.modal-xl { max-width: 1200px; }
+
+    .modal-content {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .modal-header.bg-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
         gap: 0.5rem;
     }
-    
-    .filter-select {
-        min-width: 160px;
-    }
-}
 
-@media (max-width: 992px) {
-    .controls-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 1.5rem;
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
     }
-    
-    .search-section {
-        min-width: auto;
-        max-width: none;
-        order: 2;
-    }
-    
-    .stats-card {
-        order: 3;
-        align-self: center;
-    }
-    
-    .d-flex.align-items-center.gap-4 {
-        order: 1;
-        justify-content: center;
-    }
-}
 
-@media (max-width: 768px) {
-    .modal-dialog {
-        max-width: 95vw;
-        padding: 0.5rem;
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
     }
-    
-    .modal-content {
-        max-height: 95vh;
-    }
-    
-    .modal-header, .modal-body, .modal-footer {
-        padding: 1rem;
-    }
-    
-    .table-responsive {
-        font-size: 0.875rem;
-    }
-    
-    .controls-section {
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
-    
-    .search-input {
-        padding: 0.75rem 1rem 0.75rem 2.5rem;
-        font-size: 0.875rem;
-    }
-    
-    .search-icon {
-        left: 0.875rem;
-        font-size: 0.875rem;
-    }
-    
-    .filter-group {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-    }
-    
-    .filter-select {
-        width: 100%;
-        min-width: auto;
-        max-width: none;
-    }
-    
-    .btn-outline-secondary {
-        width: 100%;
-        justify-content: center;
-    }
-    
-    .stats-card {
-        padding: 1rem;
-    }
-    
-    .stats-number {
-        font-size: 1.5rem;
-    }
-    
-    .pagination-section {
-        flex-direction: column;
-        text-align: center;
-        gap: 0.75rem;
-    }
-}
 
-@media (max-width: 576px) {
-    .search-input {
-        padding: 0.625rem 0.875rem 0.625rem 2.25rem;
-        font-size: 0.875rem;
+    .btn-close-custom {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        color: #6c757d;
+        cursor: pointer;
+        transition: color 0.3s ease;
     }
-    
-    .search-icon {
-        left: 0.75rem;
+
+    .btn-close-custom:hover {
+        color: #000;
     }
-    
-    .search-clear-btn {
-        right: 0.5rem;
-        padding: 0.375rem;
+
+    .bg-danger .btn-close-custom {
+        color: white;
     }
-    
-    .controls-section {
-        padding: 0.75rem;
+
+    .bg-danger .btn-close-custom:hover {
+        color: #fff;
     }
-    
-    .modal-dialog {
-        padding: 0.25rem;
+
+    @media (max-width: 768px) {
+        .search-input {
+            width: 180px;
+        }
+        .button-group {
+            flex-direction: column;
+        }
+        .btn-md {
+            width: 100%;
+            margin-bottom: 0.25rem;
+            min-width: 0;
+        }
+        .modal-dialog {
+            max-width: 95vw;
+        }
+        .pagination-section {
+            flex-direction: column;
+            text-align: center;
+        }
+        .pagination-info {
+            order: 2;
+            margin-top: 0.5rem;
+        }
+        .pagination-wrapper {
+            order: 1;
+        }
     }
-}
-
-/* ===== ESTILOS ADICIONALES PARA MEJORAR LA EXPERIENCIA ===== */
-.btn-group-sm .btn {
-    transition: all 0.2s ease;
-}
-
-.btn-group-sm .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.badge {
-    font-weight: 500;
-    letter-spacing: 0.02em;
-}
-
-.table tbody tr {
-    transition: background-color 0.2s ease;
-}
-
-.table tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.02);
-}
-
-/* Mejoras para formularios en modales */
-.form-control:focus, .form-select:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-}
-
-.invalid-feedback {
-    display: block;
-    font-size: 0.875rem;
-    color: #dc3545;
-    margin-top: 0.25rem;
-}
-
-.text-success {
-    color: #198754 !important;
-}
-
-/* Estilo para mensajes flash */
-#flash-messages .alert {
-    border: none;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px);
-}
-
-#flash-messages .alert-success {
-    background-color: rgba(25, 135, 84, 0.9);
-    color: white;
-}
-
-#flash-messages .alert-danger {
-    background-color: rgba(220, 53, 69, 0.9);
-    color: white;
-}
-
-/* Mejoras para botones de documentos */
-.btn-outline-info:hover, .btn-outline-success:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
 </style>
 @endpush
 
 @push('scripts')
 <script>
-document.addEventListener('livewire:initialized', () => {
-    // Cerrar modales con Escape
-    document.addEventListener('keydown', (e) => {
+    // *** FUNCIÓN PARA INICIALIZAR EVENT LISTENERS ***
+    function initializeEventListeners() {
+        console.log('Inicializando event listeners...');
+    }
+
+    // *** FUNCIÓN PARA MANEJAR CLICKS EN MODALES ***
+    function handleModalClick(e) {
+        const modal = e.target.closest('.livewire-modal-overlay');
+        if (modal && e.target === modal) {
+            const wireId = modal.closest('[wire\\:id]')?.getAttribute('wire:id');
+            if (wireId) {
+                const component = Livewire.find(wireId);
+                if (component) {
+                    if (component.get('showCreateModal')) {
+                        component.call('cerrarModalCrear');
+                    } else if (component.get('showEditModal')) {
+                        component.call('cerrarModalEditar');
+                    } else if (component.get('showViewModal')) {
+                        component.call('cerrarModalVer');
+                    } else if (component.get('showDeleteModal')) {
+                        component.call('cerrarModalEliminar');
+                    } else if (component.get('showPdfDocumentoModal')) {
+                        component.call('cerrarModalVer');
+                    } else if (component.get('showPdfAnexoModal')) {
+                        component.call('cerrarModalVer');
+                    }
+                }
+            }
+        }
+    }
+
+    // *** FUNCIÓN PARA MANEJAR TECLA ESCAPE ***
+    function handleEscapeKey(e) {
         if (e.key === 'Escape') {
-            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
-            if (@json($showEditModal)) @this.call('cerrarModalEditar');
-            if (@json($showViewModal)) @this.call('cerrarModalVer');
-            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
-            if (@json($showPdfDocumentoModal)) @this.call('cerrarModalVer');
-            if (@json($showPdfAnexoModal)) @this.call('cerrarModalVer');
+            const activeModal = document.querySelector('.livewire-modal-overlay');
+            if (activeModal) {
+                const wireId = activeModal.closest('[wire\\:id]')?.getAttribute('wire:id');
+                if (wireId) {
+                    const livewireComponent = Livewire.find(wireId);
+                    if (livewireComponent) {
+                        if (livewireComponent.get('showCreateModal')) {
+                            livewireComponent.call('cerrarModalCrear');
+                        } else if (livewireComponent.get('showEditModal')) {
+                            livewireComponent.call('cerrarModalEditar');
+                        } else if (livewireComponent.get('showViewModal')) {
+                            livewireComponent.call('cerrarModalVer');
+                        } else if (livewireComponent.get('showDeleteModal')) {
+                            livewireComponent.call('cerrarModalEliminar');
+                        } else if (livewireComponent.get('showPdfDocumentoModal')) {
+                            livewireComponent.call('cerrarModalVer');
+                        } else if (livewireComponent.get('showPdfAnexoModal')) {
+                            livewireComponent.call('cerrarModalVer');
+                        }
+                    }
+                }
+            }
         }
-    });
+    }
 
-    // Cerrar modales al hacer clic en el overlay
-    document.addEventListener('click', (e) => {
-        if (e.target.classList.contains('livewire-modal-overlay')) {
-            if (@json($showCreateModal)) @this.call('cerrarModalCrear');
-            if (@json($showEditModal)) @this.call('cerrarModalEditar');
-            if (@json($showViewModal)) @this.call('cerrarModalVer');
-            if (@json($showDeleteModal)) @this.call('cerrarModalEliminar');
-            if (@json($showPdfDocumentoModal)) @this.call('cerrarModalVer');
-            if (@json($showPdfAnexoModal)) @this.call('cerrarModalVer');
-        }
-    });
-
-    // Auto-hide flash messages
-    setTimeout(() => {
+    // *** FUNCIÓN PARA OCULTAR MENSAJES FLASH ***
+    function hideFlashMessages() {
         const alerts = document.querySelectorAll('.alert');
         alerts.forEach(alert => {
-            if (alert.querySelector('.btn-close')) {
+            if (alert.style.opacity !== '0') {
                 alert.style.transition = 'opacity 0.5s ease';
                 alert.style.opacity = '0';
-                setTimeout(() => alert.remove(), 500);
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 500);
             }
         });
-    }, 5000);
-});
+    }
+
+    // *** INICIALIZACIÓN ***
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM cargado, configurando listeners...');
+        document.addEventListener('click', handleModalClick);
+        document.addEventListener('keydown', handleEscapeKey);
+    });
+
+    // *** LIVEWIRE HOOKS ***
+    document.addEventListener('livewire:init', function() {
+        console.log('Livewire inicializado');
+    });
+
+    // *** MANEJAR ACTUALIZACIONES DE LIVEWIRE ***
+    Livewire.hook('morph.updated', ({ component }) => {
+        console.log('Componente actualizado - botones deberían funcionar');
+    });
+
+    // *** MANEJAR MENSAJES FLASH ***
+    Livewire.hook('request.finished', () => {
+        setTimeout(hideFlashMessages, 5000);
+    });
+
+    // *** MANEJAR REFRESCO DE COMPONENTE ***
+    document.addEventListener('livewire:load', function () {
+        Livewire.on('refresh-component', () => {
+            console.log('Refrescando componente Livewire...');
+            Livewire.restart();
+        });
+    });
+
+    // *** DEBUGGING: VERIFICAR CLICKS ***
+    document.addEventListener('click', function(e) {
+        if (e.target.matches('[wire\\:click]') || e.target.closest('[wire\\:click]')) {
+            const wireClick = e.target.getAttribute('wire:click') || e.target.closest('[wire\\:click]').getAttribute('wire:click');
+            console.log('Botón clickeado:', wireClick);
+        }
+    });
 </script>
 @endpush

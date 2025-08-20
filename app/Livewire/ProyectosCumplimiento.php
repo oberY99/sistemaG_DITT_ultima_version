@@ -4,24 +4,28 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\WithFileUploads; // AGREGAR ESTA LÍNEA
+use Livewire\WithFileUploads;
 use App\Models\ProyectoCumplimiento;
 use App\Models\Proyecto;
 use App\Models\Informes;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage; // AGREGAR ESTA LÍNEA
-use Illuminate\Support\Str; // AGREGAR ESTA LÍNEA
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProyectosCumplimiento extends Component
 {
-    use WithPagination, WithFileUploads; // MODIFICAR ESTA LÍNEA
+    use WithPagination, WithFileUploads;
 
     // Propiedades de filtros y búsqueda
     public $search = '';
     public $filtroAno = '';
     public $filtroEstado = '';
+    public $filtroProyecto = '';
+    public $filtroDesde = '';
+    public $filtroHasta = '';
+    public $soloActivos = false;
     
     // Propiedades de ordenamiento
     public $sortField = 'id_proyecto_subvencionado';
@@ -46,10 +50,10 @@ class ProyectosCumplimiento extends Component
     public $selectedCumplimiento = null;
     public $cumplimientoEditandoId = null;
 
-    // NUEVA PROPIEDAD PARA CONTROLAR FILAS EXPANDIDAS
+    // Propiedades para filas expandidas
     public $filasExpandidas = [];
 
-    // NUEVAS PROPIEDADES PARA EL FORMULARIO DE INFORMES
+    // Propiedades para formulario de informes
     public $informe_id_cumplimiento = '';
     public $informe_mes = '';
     public $informe_responsable = '';
@@ -57,12 +61,10 @@ class ProyectosCumplimiento extends Component
     public $informe_estado = '';
     public $informe_comentarios = '';
     public $informe_fecha = '';
-    
-    // NUEVAS PROPIEDADES PARA MANEJAR EDICIÓN DE INFORMES
     public $informeEditandoId = null;
     public $modoEdicionInforme = false;
 
-    // NUEVAS PROPIEDADES PARA ARCHIVOS - AGREGAR ESTAS LÍNEAS
+    // Propiedades para archivos
     public $informe_tecnicos = null;
     public $informe_financieros = null;
 
@@ -83,18 +85,12 @@ class ProyectosCumplimiento extends Component
         'id_proyecto_subvencionado.required' => 'Debe seleccionar un proyecto.',
         'id_proyecto_subvencionado.exists' => 'El proyecto seleccionado no existe.',
         'titulo.required' => 'El título del cumplimiento es obligatorio.',
-        'titulo.string' => 'El título debe ser un texto.',
-        'titulo.max' => 'El título no puede exceder los 255 caracteres.',
         'porcentaje_avance.required' => 'El porcentaje de cumplimiento es obligatorio.',
         'porcentaje_avance.numeric' => 'El porcentaje debe ser un número.',
         'porcentaje_avance.min' => 'El porcentaje no puede ser menor a 0.',
         'porcentaje_avance.max' => 'El porcentaje no puede ser mayor a 100.',
         'fecha_vencimiento.required' => 'La fecha de vencimiento es obligatoria.',
-        'fecha_vencimiento.date' => 'La fecha de vencimiento debe ser una fecha válida.',
-        'fecha_inicio.date' => 'La fecha de inicio debe ser una fecha válida.',
-        'fecha_completado.date' => 'La fecha de completado debe ser una fecha válida.',
         'estado.required' => 'Debe seleccionar un estado.',
-        'estado.in' => 'El estado seleccionado no es válido.',
     ];
 
     protected $listeners = ['refreshComponent' => '$refresh'];
@@ -109,13 +105,16 @@ class ProyectosCumplimiento extends Component
     {
         $cumplimientos = $this->obtenerCumplimientos();
         $proyectosDisponibles = $this->obtenerProyectosDisponibles();
+        $proyectosParaFiltro = $this->obtenerProyectosParaFiltro();
 
         return view('livewire.proyectos-cumplimiento', [
             'cumplimientos' => $cumplimientos,
-            'proyectosDisponibles' => $proyectosDisponibles
+            'proyectosDisponibles' => $proyectosDisponibles,
+            'proyectosParaFiltro' => $proyectosParaFiltro
         ]);
     }
 
+    // MÉTODO ACTUALIZADO CON TODOS LOS FILTROS
     private function obtenerCumplimientos()
     {
         $query = ProyectoCumplimiento::with('proyecto');
@@ -136,34 +135,91 @@ class ProyectosCumplimiento extends Component
             $query->where('estado', $this->filtroEstado);
         }
 
+        if ($this->filtroProyecto) {
+            $query->where('id_proyecto_subvencionado', $this->filtroProyecto);
+        }
+
         if ($this->filtroAno) {
             $query->whereYear('fecha_vencimiento', $this->filtroAno);
+        }
+
+        if ($this->filtroDesde) {
+            $query->where('fecha_vencimiento', '>=', $this->filtroDesde);
+        }
+
+        if ($this->filtroHasta) {
+            $query->where('fecha_vencimiento', '<=', $this->filtroHasta);
+        }
+
+        if ($this->soloActivos) {
+            $query->whereHas('proyecto', function ($q) {
+                $q->where('activo', '1');
+            });
         }
 
         return $query->orderBy($this->sortField, $this->sortDirection)->paginate(10);
     }
 
+    // MÉTODO CORREGIDO: Solo proyectos con subvenciones activas y fase 1
     private function obtenerProyectosDisponibles()
     {
         $anoActual = date('Y');
         
-        return Proyecto::where('id_fase', 1)
-                     ->where('activo', '1')
-                     ->whereYear('created_at', $anoActual)
-                     ->whereNotExists(function ($query) use ($anoActual) {
-                         $query->select(\DB::raw(1))
-                               ->from('cumplimiento')
-                               ->whereColumn('cumplimiento.id_proyecto_subvencionado', 'proyecto.id_proyecto')
-                               ->whereYear('cumplimiento.created_at', $anoActual);
-                     })
-                     ->orderBy('titulo')
-                     ->get()
-                     ->map(function ($proyecto) {
-                         return (object)[
-                             'id_proyecto' => $proyecto->id_proyecto,
-                             'titulo' => $proyecto->titulo ?? 'Sin título',
-                         ];
-                     });
+        return DB::table('proyectos_subvencionados as ps')
+            ->join('proyecto as p', 'ps.id_proyecto', '=', 'p.id_proyecto')
+            ->leftJoin('cumplimiento as c', function($join) use ($anoActual) {
+                $join->on('c.id_proyecto_subvencionado', '=', 'p.id_proyecto')
+                     ->whereYear('c.created_at', $anoActual);
+            })
+            ->where('ps.estado_subvencion', 'Activo')
+            ->where('p.activo', '1')
+            ->where('p.id_fase', '1')
+            ->whereYear('ps.created_at', $anoActual)
+            ->whereNull('c.id')
+            ->select(
+                'p.id_proyecto',
+                'p.titulo as proyecto_titulo',
+                'ps.nombre_subvencion',
+                'ps.monto_subvencion',
+                'ps.entidad_financiadora',
+                'p.codigo'
+            )
+            ->orderBy('p.titulo')
+            ->get()
+            ->map(function ($item) {
+                return (object)[
+                    'id_proyecto' => $item->id_proyecto,
+                    'titulo' => $item->proyecto_titulo . ' - ' . $item->nombre_subvencion,
+                    'proyecto_titulo' => $item->proyecto_titulo,
+                    'nombre_subvencion' => $item->nombre_subvencion,
+                    'monto_subvencion' => $item->monto_subvencion,
+                    'entidad_financiadora' => $item->entidad_financiadora,
+                    'codigo' => $item->codigo ?? null
+                ];
+            });
+    }
+
+    // MÉTODO NUEVO: Para obtener proyectos para el filtro
+    private function obtenerProyectosParaFiltro()
+    {
+        return DB::table('proyectos_subvencionados as ps')
+            ->join('proyecto as p', 'ps.id_proyecto', '=', 'p.id_proyecto')
+            ->where('ps.estado_subvencion', 'Activo')
+            ->where('p.activo', '1')
+            ->where('p.id_fase', '1')
+            ->select(
+                'p.id_proyecto',
+                'p.titulo as proyecto_titulo',
+                'ps.nombre_subvencion'
+            )
+            ->orderBy('p.titulo')
+            ->get()
+            ->map(function ($item) {
+                return (object)[
+                    'id_proyecto' => $item->id_proyecto,
+                    'titulo' => $item->proyecto_titulo . ' - ' . $item->nombre_subvencion
+                ];
+            });
     }
 
     // MÉTODO PARA ALTERNAR EXPANSIÓN DE FILAS
@@ -176,7 +232,7 @@ class ProyectosCumplimiento extends Component
         }
     }
 
-    // MÉTODO PARA OBTENER INFORMES POR CUMPLIMIENTO
+    // MÉTODO MEJORADO PARA OBTENER INFORMES POR CUMPLIMIENTO
     public function obtenerInformesPorCumplimiento($cumplimientoId)
     {
         $informes = Informes::where('id_cumplimiento', $cumplimientoId)->get();
@@ -190,38 +246,57 @@ class ProyectosCumplimiento extends Component
         $informesPorMes = [];
         
         foreach ($meses as $numeroMes => $nombreMes) {
-            // Buscar informe por nombre del mes
-            $informe = $informes->where('mes', $nombreMes)->first();
-            
-            // Si no encuentra por nombre normal, buscar por nombre en mayúsculas
-            if (!$informe) {
-                $informe = $informes->where('mes', strtoupper($nombreMes))->first();
-            }
+            // Buscar informe por diferentes variaciones del nombre del mes
+            $informe = $informes->first(function($inf) use ($nombreMes) {
+                $mesInforme = strtolower(trim($inf->mes));
+                $mesComparar = strtolower($nombreMes);
+                return $mesInforme === $mesComparar || 
+                       $mesInforme === strtoupper($nombreMes) ||
+                       $mesInforme === ucfirst($mesComparar);
+            });
             
             $informesPorMes[] = (object)[
                 'numero_mes' => $numeroMes,
                 'nombre_mes' => $nombreMes,
                 'tiene_informe' => $informe ? true : false,
                 'informe' => $informe,
-                'gasto' => $informe ? $informe->gasto : 0,
-                'estado' => $informe ? $informe->estado : 'Sin informe',
+                'gasto' => $informe ? ($informe->gasto ?? 0) : 0,
+                'estado' => $informe ? ($informe->estado ?? 'Sin estado') : 'Sin informe',
                 'fecha_informe' => $informe ? $informe->fecha_informe : null,
+                'responsable' => $informe ? ($informe->responsable ?? '') : '',
+                'comentarios' => $informe ? ($informe->comentarios ?? '') : '',
             ];
         }
 
         return collect($informesPorMes);
     }
 
-    // MÉTODO PARA CALCULAR TOTAL DE GASTOS POR CUMPLIMIENTO
     public function calcularTotalGastos($cumplimientoId)
     {
         return Informes::where('id_cumplimiento', $cumplimientoId)->sum('gasto');
     }
 
-    // MÉTODO PARA CONTAR INFORMES COMPLETADOS
     public function contarInformesCompletados($cumplimientoId)
     {
         return Informes::where('id_cumplimiento', $cumplimientoId)->count();
+    }
+
+    // MÉTODO PARA OBTENER ESTADÍSTICAS POR CUMPLIMIENTO
+    public function obtenerEstadisticasPorMes($cumplimientoId)
+    {
+        $informes = Informes::where('id_cumplimiento', $cumplimientoId)->get();
+        
+        return [
+            'total_meses' => 12,
+            'informes_creados' => $informes->count(),
+            'informes_enviados' => $informes->where('estado', 'Enviado')->count(),
+            'informes_listos' => $informes->where('estado', 'Listo')->count(),
+            'informes_progreso' => $informes->where('estado', 'En Progreso')->count(),
+            'informes_borrador' => $informes->where('estado', 'Borrador')->count(),
+            'total_gastos' => $informes->sum('gasto'),
+            'promedio_gastos' => $informes->count() > 0 ? $informes->avg('gasto') : 0,
+            'porcentaje_completado' => round(($informes->count() / 12) * 100, 2),
+        ];
     }
 
     private function calcularEstadisticas()
@@ -273,252 +348,6 @@ class ProyectosCumplimiento extends Component
         $this->selectedCumplimiento = null;
     }
 
-    // === MÉTODOS PARA MODAL DE INFORMES ===
-    
-    // MÉTODO MODIFICADO PARA ABRIR MODAL DE INFORME (CREAR O EDITAR) - CON ARCHIVOS
-    public function abrirModalInforme($cumplimientoId, $mes = null)
-    {
-        $this->resetearFormularioInforme();
-        $this->informe_id_cumplimiento = $cumplimientoId;
-        
-        if ($mes) {
-            $this->informe_mes = $mes;
-            
-            // Verificar si ya existe un informe para este mes
-            $informeExistente = Informes::where('id_cumplimiento', $cumplimientoId)
-                                      ->where('mes', $mes)
-                                      ->first();
-            
-            if ($informeExistente) {
-                // MODO EDICIÓN - Cargar datos del informe existente
-                $this->modoEdicionInforme = true;
-                $this->informeEditandoId = $informeExistente->id;
-                $this->informe_mes = $informeExistente->mes;
-                $this->informe_responsable = $informeExistente->responsable;
-                $this->informe_gasto = $informeExistente->gasto;
-                $this->informe_estado = $informeExistente->estado;
-                $this->informe_comentarios = $informeExistente->comentarios;
-                $this->informe_fecha = $informeExistente->fecha_informe ? 
-                    Carbon::parse($informeExistente->fecha_informe)->format('Y-m-d') : '';
-                    
-                // RESETEAR ARCHIVOS (no cargar archivos existentes, solo mostrar info)
-                $this->informe_tecnicos = null;
-                $this->informe_financieros = null;
-            } else {
-                // MODO CREACIÓN - Formulario vacío
-                $this->modoEdicionInforme = false;
-                $this->informeEditandoId = null;
-            }
-        } else {
-            // MODO CREACIÓN - Sin mes preseleccionado
-            $this->modoEdicionInforme = false;
-            $this->informeEditandoId = null;
-        }
-        
-        $this->showInformeModal = true;
-    }
-
-    // NUEVO MÉTODO ESPECÍFICO PARA CREAR INFORME (BOTÓN +)
-    public function abrirModalCrearInforme($cumplimientoId)
-    {
-        $this->resetearFormularioInforme();
-        $this->informe_id_cumplimiento = $cumplimientoId;
-        $this->modoEdicionInforme = false;
-        $this->informeEditandoId = null;
-        $this->showInformeModal = true;
-    }
-
-    public function cerrarModalInforme()
-    {
-        $this->showInformeModal = false;
-        $this->resetearFormularioInforme();
-        $this->modoEdicionInforme = false;
-        $this->informeEditandoId = null;
-    }
-
-    // MÉTODO MODIFICADO PARA RESETEAR FORMULARIO - CON ARCHIVOS
-    private function resetearFormularioInforme()
-    {
-        $this->informe_id_cumplimiento = '';
-        $this->informe_mes = '';
-        $this->informe_responsable = '';
-        $this->informe_gasto = '';
-        $this->informe_estado = '';
-        $this->informe_comentarios = '';
-        $this->informe_fecha = '';
-        $this->informe_tecnicos = null;
-        $this->informe_financieros = null;
-        $this->resetErrorBag(['informe_mes', 'informe_estado', 'informe_gasto', 'informe_tecnicos', 'informe_financieros']);
-    }
-
-    // MÉTODO MODIFICADO PARA GUARDAR O ACTUALIZAR INFORME - CON ARCHIVOS
-    public function guardarInforme()
-    {
-        $this->validate([
-            'informe_id_cumplimiento' => 'required|exists:cumplimiento,id',
-            'informe_mes' => 'required|string',
-            'informe_responsable' => 'nullable|string|max:255',
-            'informe_gasto' => 'nullable|numeric|min:0',
-            'informe_estado' => 'required|in:Borrador,En Progreso,Listo,Enviado',
-            'informe_comentarios' => 'nullable|string',
-            'informe_fecha' => 'nullable|date',
-            'informe_tecnicos' => 'nullable|file|max:10240|mimes:pdf',
-            'informe_financieros' => 'nullable|file|max:10240|mimes:pdf',
-        ], [
-            'informe_id_cumplimiento.required' => 'El cumplimiento es obligatorio.',
-            'informe_mes.required' => 'El mes es obligatorio.',
-            'informe_estado.required' => 'El estado es obligatorio.',
-            'informe_gasto.numeric' => 'El gasto debe ser un número.',
-            'informe_gasto.min' => 'El gasto no puede ser negativo.',
-            'informe_tecnicos.mimes' => 'El documento técnico debe ser un archivo PDF.',
-            'informe_tecnicos.max' => 'El documento técnico no puede exceder 10MB.',
-            'informe_financieros.mimes' => 'El anexo financiero debe ser un archivo PDF.',
-            'informe_financieros.max' => 'El anexo financiero no puede exceder 10MB.',
-        ]);
-
-        try {
-            $data = [
-                'id_cumplimiento' => $this->informe_id_cumplimiento,
-                'id_proyecto' => ProyectoCumplimiento::find($this->informe_id_cumplimiento)->id_proyecto_subvencionado,
-                'mes' => $this->informe_mes,
-                'responsable' => $this->informe_responsable,
-                'gasto' => $this->informe_gasto ?: 0,
-                'estado' => $this->informe_estado,
-                'comentarios' => $this->informe_comentarios,
-                'fecha_informe' => $this->informe_fecha ?: now()->format('Y-m-d'),
-            ];
-
-            if ($this->modoEdicionInforme && $this->informeEditandoId) {
-                // ACTUALIZAR INFORME EXISTENTE
-                $informe = Informes::find($this->informeEditandoId);
-                if ($informe) {
-                    // Manejar archivos en edición
-                    if ($this->informe_tecnicos) {
-                        // Eliminar archivo anterior si existe
-                        if ($informe->informes_tecnicos && Storage::disk('public')->exists($informe->informes_tecnicos)) {
-                            Storage::disk('public')->delete($informe->informes_tecnicos);
-                        }
-                        $data['informes_tecnicos'] = $this->guardarArchivo($this->informe_tecnicos, 'tecnico', $informe->id);
-                    }
-
-                    if ($this->informe_financieros) {
-                        // Eliminar archivo anterior si existe
-                        if ($informe->informes_financieros && Storage::disk('public')->exists($informe->informes_financieros)) {
-                            Storage::disk('public')->delete($informe->informes_financieros);
-                        }
-                        $data['informes_financieros'] = $this->guardarArchivo($this->informe_financieros, 'financiero', $informe->id);
-                    }
-
-                    $informe->update($data);
-                    $mensaje = 'Informe actualizado exitosamente.';
-                } else {
-                    session()->flash('error', 'Informe no encontrado.');
-                    return;
-                }
-            } else {
-                // CREAR NUEVO INFORME
-                // Verificar si ya existe un informe para este cumplimiento y mes
-                $informeExistente = Informes::where('id_cumplimiento', $this->informe_id_cumplimiento)
-                                          ->where('mes', $this->informe_mes)
-                                          ->first();
-
-                if ($informeExistente) {
-                    session()->flash('error', 'Ya existe un informe para este mes en este cumplimiento.');
-                    return;
-                }
-
-                $informe = Informes::create($data);
-                
-                // Guardar archivos para nuevo informe
-                if ($informe && $this->informe_tecnicos) {
-                    $rutaTecnico = $this->guardarArchivo($this->informe_tecnicos, 'tecnico', $informe->id);
-                    $informe->update(['informes_tecnicos' => $rutaTecnico]);
-                }
-
-                if ($informe && $this->informe_financieros) {
-                    $rutaFinanciero = $this->guardarArchivo($this->informe_financieros, 'financiero', $informe->id);
-                    $informe->update(['informes_financieros' => $rutaFinanciero]);
-                }
-
-                $mensaje = 'Informe registrado exitosamente.';
-            }
-
-            if ($informe) {
-                $this->cerrarModalInforme();
-                session()->flash('message', $mensaje);
-                $this->calcularEstadisticas(); // Actualizar estadísticas
-            } else {
-                session()->flash('error', 'No se pudo procesar el informe.');
-            }
-        } catch (\Exception $e) {
-            Log::error('Error al procesar informe: ' . $e->getMessage());
-            session()->flash('error', 'Error al procesar el informe: ' . $e->getMessage());
-        }
-    }
-
-    // NUEVO MÉTODO PARA GUARDAR ARCHIVOS
-    private function guardarArchivo($archivo, $tipo, $informeId)
-    {
-        try {
-            $fecha = now()->format('Y-m-d');
-            $extension = $archivo->getClientOriginalExtension();
-            $nombreArchivo = $tipo . '_informe_' . $informeId . '_' . time() . '.' . $extension;
-            $carpeta = 'documentos/informes/' . $fecha . '/' . $tipo;
-            
-            // Crear directorio si no existe
-            Storage::disk('public')->makeDirectory($carpeta);
-            
-            // Guardar archivo
-            $rutaCompleta = $carpeta . '/' . $nombreArchivo;
-            Storage::disk('public')->putFileAs($carpeta, $archivo, $nombreArchivo);
-            
-            return $rutaCompleta;
-        } catch (\Exception $e) {
-            Log::error('Error al guardar archivo: ' . $e->getMessage());
-            throw $e;
-        }
-    }
-
-    // NUEVO MÉTODO PARA OBTENER INFO DE ARCHIVOS EXISTENTES (para mostrar en el modal)
-    public function obtenerInfoArchivos($informeId)
-    {
-        $informe = Informes::find($informeId);
-        if (!$informe) return null;
-        
-        return (object)[
-            'tiene_tecnico' => !empty($informe->informes_tecnicos),
-            'tiene_financiero' => !empty($informe->informes_financieros),
-            'ruta_tecnico' => $informe->informes_tecnicos,
-            'ruta_financiero' => $informe->informes_financieros,
-        ];
-    }
-
-    // NUEVO MÉTODO PARA ELIMINAR INFORME - CON ARCHIVOS
-    public function eliminarInforme($informeId)
-    {
-        try {
-            $informe = Informes::find($informeId);
-            if ($informe) {
-                // Eliminar archivos si existen
-                if ($informe->informes_tecnicos && Storage::disk('public')->exists($informe->informes_tecnicos)) {
-                    Storage::disk('public')->delete($informe->informes_tecnicos);
-                }
-                if ($informe->informes_financieros && Storage::disk('public')->exists($informe->informes_financieros)) {
-                    Storage::disk('public')->delete($informe->informes_financieros);
-                }
-                
-                $informe->delete();
-                session()->flash('message', 'Informe eliminado exitosamente.');
-                $this->calcularEstadisticas(); // Actualizar estadísticas
-            } else {
-                session()->flash('error', 'Informe no encontrado.');
-            }
-        } catch (\Exception $e) {
-            Log::error('Error al eliminar informe: ' . $e->getMessage());
-            session()->flash('error', 'Error al eliminar el informe.');
-        }
-    }
-
     // === MÉTODOS PARA CUMPLIMIENTOS ===
     public function guardarCumplimiento()
     {
@@ -562,8 +391,7 @@ class ProyectosCumplimiento extends Component
         }
     }
 
-// REEMPLAZA EL MÉTODO validarProyectoUnicoPorAno() EN TU CONTROLLER CON ESTA VERSIÓN CORREGIDA:
-
+    // MÉTODO CORREGIDO PARA VALIDAR PROYECTOS SUBVENCIONADOS CON FASE 1
     private function validarProyectoUnicoPorAno()
     {
         if (empty($this->id_proyecto_subvencionado)) {
@@ -574,15 +402,17 @@ class ProyectosCumplimiento extends Component
         
         // SOLO VALIDAR EN MODO CREACIÓN, NO EN EDICIÓN
         if ($this->showCreateModal && !$this->cumplimientoEditandoId) {
-            // Verificar si el proyecto subvencionado pertenece al año actual
-            $proyecto = Proyecto::where('id_proyecto', $this->id_proyecto_subvencionado)
-                            ->where('id_fase', 1)
-                            ->where('activo', '1')
-                            ->whereYear('created_at', $anoActual)
-                            ->first();
+            // Verificar que el proyecto tiene una subvención activa en el año actual Y tiene id_fase = 1
+            $tieneSubvencionActual = DB::table('proyectos_subvencionados as ps')
+                ->join('proyecto as p', 'ps.id_proyecto', '=', 'p.id_proyecto')
+                ->where('ps.id_proyecto', $this->id_proyecto_subvencionado)
+                ->where('ps.estado_subvencion', 'Activo')
+                ->where('p.id_fase', '1')
+                ->whereYear('ps.created_at', $anoActual)
+                ->exists();
 
-            if (!$proyecto) {
-                $this->addError('id_proyecto_subvencionado', 'El proyecto seleccionado no es válido para el año actual o no cumple los requisitos.');
+            if (!$tieneSubvencionActual) {
+                $this->addError('id_proyecto_subvencionado', 'El proyecto seleccionado no tiene una subvención activa para el año actual (' . $anoActual . ') o no está en fase 1.');
                 return;
             }
 
@@ -595,14 +425,11 @@ class ProyectosCumplimiento extends Component
                 $this->addError('id_proyecto_subvencionado', 'Ya existe un cumplimiento para este proyecto en el año actual (' . $anoActual . ').');
             }
         }
-        
-        // EN MODO EDICIÓN NO HACER VALIDACIONES RESTRICTIVAS
-        // El proyecto ya está seleccionado y no se puede cambiar
     }
         
     public function editarCumplimiento($id)
     {
-        $cumplimiento = ProyectoCumplimiento::find($id);
+        $cumplimiento = ProyectoCumplimiento::with('proyecto')->find($id);
         
         if (!$cumplimiento) {
             session()->flash('error', 'Cumplimiento no encontrado.');
@@ -610,6 +437,7 @@ class ProyectosCumplimiento extends Component
         }
 
         $this->cumplimientoEditandoId = $id;
+        $this->selectedCumplimiento = $cumplimiento;
         $this->id_proyecto_subvencionado = $cumplimiento->id_proyecto_subvencionado;
         $this->titulo = $cumplimiento->titulo ?? '';
         $this->porcentaje_avance = $cumplimiento->porcentaje_avance ?? 0;
@@ -628,7 +456,7 @@ class ProyectosCumplimiento extends Component
 
     public function actualizarCumplimiento()
     {
-        $this->validarProyectoUnicoPorAno();
+        // En modo edición NO validamos proyectos, ya que no se puede cambiar
         $this->validate();
 
         try {
@@ -640,7 +468,6 @@ class ProyectosCumplimiento extends Component
             }
             
             $dataToUpdate = [
-                'id_proyecto_subvencionado' => $this->id_proyecto_subvencionado,
                 'titulo' => $this->titulo,
                 'porcentaje_avance' => $this->porcentaje_avance,
                 'estado' => $this->estado,
@@ -708,12 +535,388 @@ class ProyectosCumplimiento extends Component
         }
     }
 
-    // === MÉTODOS AUXILIARES ===
+    // === MÉTODOS PARA MODAL DE INFORMES MEJORADOS ===
+    
+    public function abrirModalInforme($cumplimientoId, $mes = null)
+    {
+        $this->resetearFormularioInforme();
+        $this->informe_id_cumplimiento = $cumplimientoId;
+        
+        // Obtener la referencia del cumplimiento
+        $cumplimiento = ProyectoCumplimiento::with('proyecto')->find($cumplimientoId);
+        if ($cumplimiento) {
+            $this->selectedCumplimiento = $cumplimiento;
+        }
+        
+        if ($mes) {
+            $this->informe_mes = $mes;
+            
+            // Buscar informe existente para este cumplimiento y mes
+            $informeExistente = Informes::where('id_cumplimiento', $cumplimientoId)
+                                      ->where(function($query) use ($mes) {
+                                          $query->where('mes', $mes)
+                                                ->orWhere('mes', strtoupper($mes))
+                                                ->orWhere('mes', ucfirst(strtolower($mes)));
+                                      })
+                                      ->first();
+            
+            if ($informeExistente) {
+                // MODO EDICIÓN - Cargar todos los datos del informe existente
+                $this->modoEdicionInforme = true;
+                $this->informeEditandoId = $informeExistente->id;
+                $this->informe_mes = $informeExistente->mes;
+                $this->informe_responsable = $informeExistente->responsable ?? '';
+                $this->informe_gasto = $informeExistente->gasto ?? 0;
+                $this->informe_estado = $informeExistente->estado ?? 'Borrador';
+                $this->informe_comentarios = $informeExistente->comentarios ?? '';
+                
+                // Formatear fecha correctamente
+                if ($informeExistente->fecha_informe) {
+                    try {
+                        $this->informe_fecha = Carbon::parse($informeExistente->fecha_informe)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $this->informe_fecha = now()->format('Y-m-d');
+                    }
+                } else {
+                    $this->informe_fecha = now()->format('Y-m-d');
+                }
+                
+                // Limpiar archivos temporales (no cargar archivos existentes en el formulario)
+                $this->informe_tecnicos = null;
+                $this->informe_financieros = null;
+                
+            } else {
+                // MODO CREACIÓN - Configurar valores por defecto
+                $this->modoEdicionInforme = false;
+                $this->informeEditandoId = null;
+                $this->informe_mes = $mes;
+                $this->informe_responsable = '';
+                $this->informe_gasto = 0;
+                $this->informe_estado = 'Borrador';
+                $this->informe_comentarios = '';
+                $this->informe_fecha = now()->format('Y-m-d');
+                $this->informe_tecnicos = null;
+                $this->informe_financieros = null;
+            }
+        } else {
+            // Crear informe sin mes específico
+            $this->modoEdicionInforme = false;
+            $this->informeEditandoId = null;
+            $this->informe_mes = '';
+            $this->informe_responsable = '';
+            $this->informe_gasto = 0;
+            $this->informe_estado = 'Borrador';
+            $this->informe_comentarios = '';
+            $this->informe_fecha = now()->format('Y-m-d');
+            $this->informe_tecnicos = null;
+            $this->informe_financieros = null;
+        }
+        
+        $this->showInformeModal = true;
+    }
+
+    public function abrirModalCrearInforme($cumplimientoId)
+    {
+        $this->resetearFormularioInforme();
+        $this->informe_id_cumplimiento = $cumplimientoId;
+        
+        // Obtener la referencia del cumplimiento
+        $cumplimiento = ProyectoCumplimiento::with('proyecto')->find($cumplimientoId);
+        if ($cumplimiento) {
+            $this->selectedCumplimiento = $cumplimiento;
+        }
+        
+        $this->modoEdicionInforme = false;
+        $this->informeEditandoId = null;
+        $this->informe_fecha = now()->format('Y-m-d');
+        $this->informe_estado = 'Borrador';
+        $this->showInformeModal = true;
+    }
+
+    public function cerrarModalInforme()
+    {
+        $this->showInformeModal = false;
+        $this->resetearFormularioInforme();
+        $this->modoEdicionInforme = false;
+        $this->informeEditandoId = null;
+        $this->selectedCumplimiento = null;
+    }
+
+    // MÉTODO MEJORADO PARA GUARDAR INFORME
+    public function guardarInforme()
+    {
+        $this->validate([
+            'informe_id_cumplimiento' => 'required|exists:cumplimiento,id',
+            'informe_mes' => 'required|string',
+            'informe_responsable' => 'nullable|string|max:255',
+            'informe_gasto' => 'nullable|numeric|min:0',
+            'informe_estado' => 'required|in:Borrador,En Progreso,Listo,Enviado',
+            'informe_comentarios' => 'nullable|string',
+            'informe_fecha' => 'nullable|date',
+            'informe_tecnicos' => 'nullable|file|max:10240|mimes:pdf',
+            'informe_financieros' => 'nullable|file|max:10240|mimes:pdf',
+        ]);
+
+        try {
+            $data = [
+                'id_cumplimiento' => $this->informe_id_cumplimiento,
+                'id_proyecto' => ProyectoCumplimiento::find($this->informe_id_cumplimiento)->id_proyecto_subvencionado,
+                'mes' => $this->informe_mes,
+                'responsable' => $this->informe_responsable ?? '',
+                'gasto' => $this->informe_gasto ?? 0,
+                'estado' => $this->informe_estado,
+                'comentarios' => $this->informe_comentarios ?? '',
+                'fecha_informe' => $this->informe_fecha ?: now()->format('Y-m-d'),
+            ];
+
+            if ($this->modoEdicionInforme && $this->informeEditandoId) {
+                // ACTUALIZAR INFORME EXISTENTE
+                $informe = Informes::find($this->informeEditandoId);
+                if (!$informe) {
+                    session()->flash('error', 'Informe no encontrado.');
+                    return;
+                }
+                
+                // Manejar archivo técnico
+                if ($this->informe_tecnicos) {
+                    // Eliminar archivo anterior si existe
+                    if ($informe->informes_tecnicos && Storage::disk('public')->exists($informe->informes_tecnicos)) {
+                        Storage::disk('public')->delete($informe->informes_tecnicos);
+                    }
+                    $data['informes_tecnicos'] = $this->guardarArchivo($this->informe_tecnicos, 'tecnico', $informe->id);
+                }
+
+                // Manejar archivo financiero
+                if ($this->informe_financieros) {
+                    // Eliminar archivo anterior si existe
+                    if ($informe->informes_financieros && Storage::disk('public')->exists($informe->informes_financieros)) {
+                        Storage::disk('public')->delete($informe->informes_financieros);
+                    }
+                    $data['informes_financieros'] = $this->guardarArchivo($this->informe_financieros, 'financiero', $informe->id);
+                }
+
+                $informe->update($data);
+                $mensaje = 'Informe actualizado exitosamente.';
+                
+            } else {
+                // CREAR NUEVO INFORME
+                
+                // Verificar si ya existe un informe para este mes
+                $informeExistente = Informes::where('id_cumplimiento', $this->informe_id_cumplimiento)
+                                          ->where(function($query) {
+                                              $query->where('mes', $this->informe_mes)
+                                                    ->orWhere('mes', strtoupper($this->informe_mes))
+                                                    ->orWhere('mes', ucfirst(strtolower($this->informe_mes)));
+                                          })
+                                          ->first();
+
+                if ($informeExistente) {
+                    session()->flash('error', 'Ya existe un informe para este mes en este cumplimiento.');
+                    return;
+                }
+
+                $informe = Informes::create($data);
+                
+                // Guardar archivos después de crear el informe
+                if ($informe) {
+                    if ($this->informe_tecnicos) {
+                        $rutaTecnico = $this->guardarArchivo($this->informe_tecnicos, 'tecnico', $informe->id);
+                        $informe->update(['informes_tecnicos' => $rutaTecnico]);
+                    }
+
+                    if ($this->informe_financieros) {
+                        $rutaFinanciero = $this->guardarArchivo($this->informe_financieros, 'financiero', $informe->id);
+                        $informe->update(['informes_financieros' => $rutaFinanciero]);
+                    }
+                }
+
+                $mensaje = 'Informe creado exitosamente.';
+            }
+
+            if ($informe) {
+                $this->cerrarModalInforme();
+                session()->flash('message', $mensaje);
+                $this->calcularEstadisticas();
+            } else {
+                session()->flash('error', 'No se pudo procesar el informe.');
+            }
+            
+        } catch (\Exception $e) {
+            Log::error('Error al procesar informe: ' . $e->getMessage());
+            session()->flash('error', 'Error al procesar el informe: ' . $e->getMessage());
+        }
+    }
+
+    public function eliminarInforme($informeId)
+    {
+        try {
+            $informe = Informes::find($informeId);
+            if ($informe) {
+                if ($informe->informes_tecnicos && Storage::disk('public')->exists($informe->informes_tecnicos)) {
+                    Storage::disk('public')->delete($informe->informes_tecnicos);
+                }
+                if ($informe->informes_financieros && Storage::disk('public')->exists($informe->informes_financieros)) {
+                    Storage::disk('public')->delete($informe->informes_financieros);
+                }
+                
+                $informe->delete();
+                session()->flash('message', 'Informe eliminado exitosamente.');
+                $this->calcularEstadisticas();
+            } else {
+                session()->flash('error', 'Informe no encontrado.');
+            }
+        } catch (\Exception $e) {
+            Log::error('Error al eliminar informe: ' . $e->getMessage());
+            session()->flash('error', 'Error al eliminar el informe.');
+        }
+    }
+
+    // MÉTODO AUXILIAR PARA OBTENER INFORMACIÓN DE ARCHIVOS
+    public function obtenerArchivosExistentes($informeId)
+    {
+        if (!$informeId) return null;
+        
+        $informe = Informes::find($informeId);
+        if (!$informe) return null;
+        
+        return [
+            'tecnico' => [
+                'existe' => !empty($informe->informes_tecnicos),
+                'ruta' => $informe->informes_tecnicos,
+                'nombre' => $informe->informes_tecnicos ? basename($informe->informes_tecnicos) : null
+            ],
+            'financiero' => [
+                'existe' => !empty($informe->informes_financieros),
+                'ruta' => $informe->informes_financieros,
+                'nombre' => $informe->informes_financieros ? basename($informe->informes_financieros) : null
+            ]
+        ];
+    }
+
+    // MÉTODO PARA ELIMINAR ARCHIVO ESPECÍFICO
+    public function eliminarArchivo($informeId, $tipoArchivo)
+    {
+        try {
+            $informe = Informes::find($informeId);
+            if (!$informe) {
+                session()->flash('error', 'Informe no encontrado.');
+                return;
+            }
+            
+            $campoArchivo = $tipoArchivo === 'tecnico' ? 'informes_tecnicos' : 'informes_financieros';
+            $rutaArchivo = $informe->{$campoArchivo};
+            
+            if ($rutaArchivo && Storage::disk('public')->exists($rutaArchivo)) {
+                Storage::disk('public')->delete($rutaArchivo);
+                $informe->update([$campoArchivo => null]);
+                
+                session()->flash('message', 'Archivo eliminado exitosamente.');
+            } else {
+                session()->flash('error', 'Archivo no encontrado.');
+            }
+            
+        } catch (\Exception $e) {
+            Log::error('Error al eliminar archivo: ' . $e->getMessage());
+            session()->flash('error', 'Error al eliminar el archivo.');
+        }
+    }
+
+    // MÉTODO PARA DESCARGAR ARCHIVOS
+    public function descargarArchivo($informeId, $tipoArchivo)
+    {
+        try {
+            $informe = Informes::find($informeId);
+            if (!$informe) {
+                session()->flash('error', 'Informe no encontrado.');
+                return;
+            }
+            
+            $campoArchivo = $tipoArchivo === 'tecnico' ? 'informes_tecnicos' : 'informes_financieros';
+            $rutaArchivo = $informe->{$campoArchivo};
+            
+            if ($rutaArchivo && Storage::disk('public')->exists($rutaArchivo)) {
+                return Storage::disk('public')->download($rutaArchivo);
+            } else {
+                session()->flash('error', 'Archivo no encontrado.');
+                return;
+            }
+            
+        } catch (\Exception $e) {
+            Log::error('Error al descargar archivo: ' . $e->getMessage());
+            session()->flash('error', 'Error al descargar el archivo.');
+            return;
+        }
+    }
+
+    private function guardarArchivo($archivo, $tipo, $informeId)
+    {
+        try {
+            $fecha = now()->format('Y-m-d');
+            $extension = $archivo->getClientOriginalExtension();
+            $nombreArchivo = $tipo . '_informe_' . $informeId . '_' . time() . '.' . $extension;
+            $carpeta = 'documentos/informes/' . $fecha . '/' . $tipo;
+            
+            Storage::disk('public')->makeDirectory($carpeta);
+            
+            $rutaCompleta = $carpeta . '/' . $nombreArchivo;
+            Storage::disk('public')->putFileAs($carpeta, $archivo, $nombreArchivo);
+            
+            return $rutaCompleta;
+        } catch (\Exception $e) {
+            Log::error('Error al guardar archivo: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function obtenerInfoArchivos($informeId)
+    {
+        $informe = Informes::find($informeId);
+        if (!$informe) return null;
+        
+        return (object)[
+            'tiene_tecnico' => !empty($informe->informes_tecnicos),
+            'tiene_financiero' => !empty($informe->informes_financieros),
+            'ruta_tecnico' => $informe->informes_tecnicos,
+            'ruta_financiero' => $informe->informes_financieros,
+            'nombre_tecnico' => $informe->informes_tecnicos ? basename($informe->informes_tecnicos) : null,
+            'nombre_financiero' => $informe->informes_financieros ? basename($informe->informes_financieros) : null,
+        ];
+    }
+
+    // MÉTODO PARA VALIDAR Y ABRIR MODAL INFORME
+    public function validarYAbrirModalInforme($cumplimientoId, $mes = null)
+    {
+        $cumplimiento = ProyectoCumplimiento::find($cumplimientoId);
+        
+        if (!$cumplimiento) {
+            session()->flash('error', 'Cumplimiento no encontrado.');
+            return;
+        }
+        
+        // Guardar referencia al cumplimiento seleccionado
+        $this->selectedCumplimiento = $cumplimiento;
+        
+        $this->abrirModalInforme($cumplimientoId, $mes);
+    }
+
+    // MÉTODO PARA EXPORTAR INFORMES (OPCIONAL)
+    public function exportarInformesCumplimiento($cumplimientoId)
+    {
+        // Este método puede implementarse más tarde para exportar a Excel/PDF
+        Log::info("Solicitud de exportación de informes para cumplimiento: " . $cumplimientoId);
+        session()->flash('message', 'Funcionalidad de exportación en desarrollo.');
+    }
+
+    // === MÉTODOS AUXILIARES ACTUALIZADOS ===
     public function limpiarBusqueda()
     {
         $this->search = '';
         $this->filtroAno = '';
         $this->filtroEstado = '';
+        $this->filtroProyecto = '';
+        $this->filtroDesde = '';
+        $this->filtroHasta = '';
+        $this->soloActivos = false;
         $this->resetPage();
         $this->calcularEstadisticas();
     }
@@ -723,6 +926,10 @@ class ProyectosCumplimiento extends Component
         $this->search = '';
         $this->filtroAno = '';
         $this->filtroEstado = '';
+        $this->filtroProyecto = '';
+        $this->filtroDesde = '';
+        $this->filtroHasta = '';
+        $this->soloActivos = false;
         $this->resetPage();
         $this->calcularEstadisticas();
     }
@@ -738,8 +945,34 @@ class ProyectosCumplimiento extends Component
         $this->fecha_completado = '';
         $this->mes_cumplimiento = '';
         $this->cumplimientoEditandoId = null;
+        $this->selectedCumplimiento = null;
         $this->resetErrorBag();
     }
+
+    // MÉTODO MEJORADO PARA RESETEAR FORMULARIO DE INFORME
+    private function resetearFormularioInforme()
+    {
+        $this->informe_id_cumplimiento = '';
+        $this->informe_mes = '';
+        $this->informe_responsable = '';
+        $this->informe_gasto = 0;
+        $this->informe_estado = 'Borrador';
+        $this->informe_comentarios = '';
+        $this->informe_fecha = '';
+        $this->informe_tecnicos = null;
+        $this->informe_financieros = null;
+        $this->informeEditandoId = null;
+        $this->modoEdicionInforme = false;
+        
+        // Limpiar errores específicos de informe
+        $this->resetErrorBag([
+            'informe_mes', 'informe_estado', 'informe_gasto', 
+            'informe_responsable', 'informe_fecha', 'informe_comentarios',
+            'informe_tecnicos', 'informe_financieros'
+        ]);
+    }
+
+    // === MÉTODOS DE EVENTOS ACTUALIZADOS ===
 
     public function updatedEstado()
     {
@@ -762,6 +995,30 @@ class ProyectosCumplimiento extends Component
     }
 
     public function updatedFiltroEstado()
+    {
+        $this->resetPage();
+        $this->calcularEstadisticas();
+    }
+
+    public function updatedFiltroProyecto()
+    {
+        $this->resetPage();
+        $this->calcularEstadisticas();
+    }
+
+    public function updatedFiltroDesde()
+    {
+        $this->resetPage();
+        $this->calcularEstadisticas();
+    }
+
+    public function updatedFiltroHasta()
+    {
+        $this->resetPage();
+        $this->calcularEstadisticas();
+    }
+
+    public function updatedSoloActivos()
     {
         $this->resetPage();
         $this->calcularEstadisticas();
